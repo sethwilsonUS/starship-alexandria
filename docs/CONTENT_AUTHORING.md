@@ -14,7 +14,7 @@ No TypeScript change is required when editing an existing excerpt, NPC line, jou
 | `public/content/journals.yaml` | Themed environmental writing |
 | `public/content/vaults.yaml` | One clue/vault narrative loop per destination |
 | `public/content/dialogue.yaml` | Transporter choices and dynamic hint templates |
-| `public/content/gameloop.yaml` | Collection-completion dialogue; the final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
+| `public/content/gameloop.yaml` | Opening transmission and collection-completion dialogue. The final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
 | `public/content/how-to-play.json` | Shared visible guide copy and spoken control phrasing |
 | `public/content/artifacts.yaml` | Persistent curiosity metadata |
 
@@ -160,7 +160,7 @@ The expedition registry also contains a structural vault definition—placement 
 
 `dialogue.yaml` contains the three transporter states: no new fragments, fragments still present, and all fragments recovered. Choice `action` values are runtime contracts; reuse existing values instead of inventing prose-like action names.
 
-`gameloop.yaml` contains the completion sequence shown when the archive is complete:
+`gameloop.yaml` opens with the three required fields `prologue.narrator`, `prologue.readingRoom` and `prologue.alexandria`. These lines appear on the first launch. The `victory` section follows them and plays once the last fragment reaches the ship.
 
 ```yaml
 victory:

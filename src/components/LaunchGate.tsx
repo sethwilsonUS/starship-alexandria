@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { cancelSpeech, unlockAudioSystem } from '@/utils/speech';
@@ -18,6 +18,15 @@ export default function LaunchGate() {
   const actions = useGameStore((state) => state.actions);
 
   useModalFocus(open, dialogRef);
+  // Synchronization can finish after the initial, disabled Resume button
+  // received its one autofocus attempt. Leave deliberate focus changes alone.
+  useEffect(() => {
+    const panel = dialogRef.current;
+    if (!open || !returning || (!ready && !error) || !panel) return;
+    if (document.activeElement === document.body || document.activeElement === panel) {
+      panel.querySelector<HTMLButtonElement>('[data-autofocus]')?.focus();
+    }
+  }, [open, returning, ready, error]);
   if (!open) return null;
 
   const begin = () => {

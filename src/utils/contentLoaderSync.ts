@@ -8,6 +8,7 @@ import { getBookCatalogSync } from '@/data/books';
 import type { FragmentDef } from '@/types/books';
 import type { JournalEntryDef } from '@/data/journalEntries';
 import type { Artifact } from '@/data/artifacts';
+import type { GameloopYaml } from './contentLoader';
 
 // Journal cache (set by BootScene)
 let _journalCache: JournalEntryDef[] | null = null;
@@ -38,15 +39,7 @@ export function getArtifactCacheSync(): Artifact[] {
 }
 
 // Gameloop cache (set by BootScene)
-interface GameloopDialogueLine {
-  text: string;
-  voiceLineId?: string;
-  choices?: Array<{ label: string; key: string; action: string }>;
-}
-
-export interface GameloopContent {
-  victory: { lines: GameloopDialogueLine[] };
-}
+export type GameloopContent = GameloopYaml;
 
 let _gameloopCache: GameloopContent | null = null;
 

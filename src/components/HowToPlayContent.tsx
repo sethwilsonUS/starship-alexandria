@@ -1,4 +1,6 @@
 import { HOW_TO_PLAY } from '@/content/howToPlay';
+import { useGameStore } from '@/store/gameStore';
+import { getGameloopCacheSync } from '@/utils/contentLoaderSync';
 import HowToPlayNarration from './HowToPlayNarration';
 
 interface HowToPlayContentProps {
@@ -7,6 +9,8 @@ interface HowToPlayContentProps {
 }
 
 export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayContentProps) {
+  const ready = useGameStore((state) => state.session.contentReady);
+  const prologue = titleLevel === 1 && ready ? getGameloopCacheSync().prologue : null;
   const Title = titleLevel === 1 ? 'h1' : 'h2';
   const SectionTitle = titleLevel === 1 ? 'h2' : 'h3';
 
@@ -16,13 +20,11 @@ export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayConte
       <Title id={titleId} className="how-to-guide__title" tabIndex={-1} data-autofocus>
         {HOW_TO_PLAY.title}
       </Title>
-      {titleLevel === 1 && (
+      {prologue && (
         <div className="transmission">
-          <p>Most of us made it to the colony. Our libraries were still on Earth.</p>
-          <blockquote>
-            “Alexandria, this is the reading room. We’ve moved the books upstairs. The water’s still rising.”
-          </blockquote>
-          <p>“Reading room, we copy. Keep a light on.”</p>
+          <p>{prologue.narrator}</p>
+          <blockquote>{prologue.readingRoom}</blockquote>
+          <p>{prologue.alexandria}</p>
         </div>
       )}
       <p id={`${titleId}-intro`} className="how-to-guide__intro">

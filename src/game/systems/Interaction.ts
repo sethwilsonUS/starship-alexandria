@@ -128,6 +128,9 @@ export class InteractionSystem {
     if (!this.player) return;
 
     if (this.isPlayerMoving) {
+      // Movement clears the prompt before the new tile is evaluated. A return
+      // to this tile is a fresh discovery cue, even after crossing empty floor.
+      this.lastAnnouncedId = null;
       if (this.currentInteractive) {
         this.currentInteractive = null;
         EventBridge.emit('interaction-available', { type: '', label: undefined });

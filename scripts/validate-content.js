@@ -500,6 +500,12 @@ function validateGameloop() {
     voiceLineIds.set(line.voiceLineId, location);
   }
 
+  for (const speaker of ['narrator', 'readingRoom', 'alexandria']) {
+    if (!isNonEmptyString(data.prologue?.[speaker])) {
+      addError('gameloop.yaml', `prologue.${speaker}: Expected a non-empty string`);
+    }
+  }
+
   // Validate victory
   if (!data.victory) {
     addError('gameloop.yaml', 'Missing "victory" section');

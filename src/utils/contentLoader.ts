@@ -96,6 +96,11 @@ export interface GameloopDialogueLineYaml {
 }
 
 export interface GameloopYaml {
+  prologue: {
+    narrator: string;
+    readingRoom: string;
+    alexandria: string;
+  };
   victory: {
     lines: GameloopDialogueLineYaml[];
   };

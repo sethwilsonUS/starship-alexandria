@@ -1,4 +1,9 @@
-# Ship-level completion dialogue. Destination vault copy lives in vaults.yaml.
+# Ship-level opening and completion dialogue. Destination vault copy lives in vaults.yaml.
+
+prologue:
+  narrator: Most of us made it to the colony. Our libraries were still on Earth.
+  readingRoom: “Alexandria, this is the reading room. We’ve moved the books upstairs. The water’s still rising.”
+  alexandria: “Reading room, we copy. Keep a light on.”
 
 victory:
   lines:

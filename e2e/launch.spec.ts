@@ -116,7 +116,7 @@ test('@cross-browser @smoke onboarding and persistent utilities remain accessibl
 
   const resume = resumeGate.getByRole('button', { name: 'Resume aboard Alexandria' });
   await expect(resume).toBeEnabled();
-  await resume.focus();
+  await expect(resume).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(resumeGate).toBeHidden();
   await expect(page.locator('#game-controls')).toBeFocused();

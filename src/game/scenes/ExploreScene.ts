@@ -196,6 +196,19 @@ export default class ExploreScene extends Scene {
       isPlayerMidStep()
     )
       return;
+    // A pickup lifts clear of the hood once the archivist stands on its tile.
+    // The visible object takes precedence over the floor underneath it.
+    const selected = this.highlightedInteractiveId
+      ? this.interactiveContainers.get(this.highlightedInteractiveId)
+      : undefined;
+    if (selected?.visible && selected.getData('pickup')) {
+      const icon = selected.getByName('object') as Phaser.GameObjects.Sprite | null;
+      if (icon?.getBounds().contains(pointer.worldX, pointer.worldY)) {
+        document.getElementById('game-controls')?.focus({ preventScroll: true });
+        EventBridge.emit('input-action', { action: 'interact' });
+        return;
+      }
+    }
     const x = Math.floor(pointer.worldX / TILE_SIZE),
       y = Math.floor(pointer.worldY / TILE_SIZE);
     const landmark = session.landmarks.find(

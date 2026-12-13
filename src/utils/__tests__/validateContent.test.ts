@@ -258,9 +258,25 @@ afterEach(() => {
   tempDirs = [];
 });
 
-describe('validate-content gameloop voiceLineId validation', () => {
+describe('validate-content opening and completion dialogue', () => {
+  it('rejects missing, blank or non-text prologue lines', () => {
+    const root = createValidContentTree(`
+prologue:
+  readingRoom: "   "
+  alexandria: 42
+victory:
+  lines: [{ text: "You made it." }]
+`);
+    const result = runValidator(root);
+    expect(result.status).toBe(1);
+    for (const speaker of ['narrator', 'readingRoom', 'alexandria']) {
+      expect(result.stdout + result.stderr).toContain(`prologue.${speaker}: Expected a non-empty string`);
+    }
+  });
+
   it('rejects duplicate gameloop voiceLineId values across victory lines', () => {
     const root = createValidContentTree(`
+prologue: { narrator: "Earth.", readingRoom: "Hello?", alexandria: "We hear you." }
 victory:
   lines:
     - text: "You made it."
@@ -279,6 +295,7 @@ victory:
 
 describe('validate-content literary and destination schema validation', () => {
   const validGameloop = `
+prologue: { narrator: "Earth.", readingRoom: "Hello?", alexandria: "We hear you." }
 victory:
   lines: [{ text: "You made it." }]
 `;

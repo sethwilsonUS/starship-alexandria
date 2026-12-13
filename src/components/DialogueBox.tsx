@@ -32,6 +32,7 @@ export default function DialogueBox() {
   const openedAtRef = useRef<number>(0);
   const typewriterRef = useRef<NodeJS.Timeout | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const firstChoice = useRef<HTMLButtonElement>(null);
 
   const lines = currentDialogue ?? [];
   const currentLine = lines[lineIndex];
@@ -46,16 +47,26 @@ export default function DialogueBox() {
       : (currentLine?.text ?? '');
   const displayedText = fullText.slice(0, displayedChars);
   const isFullyRevealed = displayedChars >= fullText.length;
+  const showChoices = Boolean(hasChoices && (reducedMotion || isFullyRevealed));
 
   const close = useCallback(() => {
     cancelSpeech();
     closeDialogue();
     unlockInteractions();
+    setDisplayedChars(0);
     setLineIndex(0);
     if (hasChoices) EventBridge.emit('dialogue-choice', { action: 'cancel' });
   }, [closeDialogue, hasChoices]);
 
   useModalFocus(isOpen, dialogRef, close);
+
+  // Revealing a choice line removes the focused skip button. Move to the first
+  // choice only when focus was lost, preserving a deliberate focus on Close.
+  useEffect(() => {
+    if (showChoices && !dialogRef.current?.contains(document.activeElement)) {
+      firstChoice.current?.focus();
+    }
+  }, [showChoices]);
 
   // Clear typewriter timer without touching React state; callers decide state.
   const clearTypewriter = useCallback(() => {
@@ -109,11 +120,13 @@ export default function DialogueBox() {
     // Advance to next line
     if (hasChoices) return;
     if (lineIndex < lines.length - 1) {
+      setDisplayedChars(0);
       setLineIndex((i) => i + 1);
     } else {
       cancelSpeech();
       closeDialogue();
       unlockInteractions();
+      setDisplayedChars(0);
       setLineIndex(0);
     }
   }, [isTyping, clearTypewriter, fullText.length, hasChoices, lineIndex, lines.length, closeDialogue]);
@@ -122,16 +135,17 @@ export default function DialogueBox() {
     const timeSinceOpen = Date.now() - openedAtRef.current;
 
     // Ignore advances within 300ms of opening (prevents accidental instant close)
-    if (timeSinceOpen < 300) return;
+    if (timeSinceOpen < 300 && !isTyping) return;
 
     skipOrAdvance();
-  }, [skipOrAdvance]);
+  }, [skipOrAdvance, isTyping]);
 
   const handleChoice = useCallback(
     (action: string) => {
       cancelSpeech();
       closeDialogue();
       unlockInteractions();
+      setDisplayedChars(0);
       setLineIndex(0);
       EventBridge.emit('dialogue-choice', { action });
     },
@@ -264,11 +278,12 @@ export default function DialogueBox() {
           {displayedText}
           {isTyping && <span className="dialogue-box__cursor">▌</span>}
         </p>
-        {hasChoices && currentLine?.choices && isFullyRevealed ? (
+        {showChoices && currentLine?.choices ? (
           <div className="dialogue-box__choices" role="group" aria-label="Choices">
             {currentLine.choices.map((choice, index) => (
               <button
                 key={choice.key}
+                ref={index === 0 ? firstChoice : undefined}
                 type="button"
                 className="dialogue-box__choice"
                 onClick={() => handleChoice(choice.action)}
@@ -292,9 +307,9 @@ export default function DialogueBox() {
             {hintText}
           </p>
         ) : null}
-        {!hasChoices ? (
+        {!showChoices ? (
           <button type="button" className="dialogue-box__advance" onClick={advance} data-autofocus>
-            {isTyping ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
+            {!isFullyRevealed ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
           </button>
         ) : null}
       </div>

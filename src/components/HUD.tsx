@@ -6,6 +6,7 @@ import { useGameStore } from '@/store/gameStore';
 import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
 import { dispatchGameInputAction } from '@/game/input/gameInput';
 import { getTotalFragments } from '@/utils/library';
+import { pendingVaultFragment, remainingFragments } from '@/game/expeditions/recovery';
 
 /**
  * Top-level HUD: current area name, fragment count.
@@ -15,7 +16,8 @@ import { getTotalFragments } from '@/utils/library';
 export default function HUD() {
   const fragmentCount = useGameStore((s) => s.library.length);
   const booksOnThisMap = useGameStore((s) => s.session.booksOnThisMap);
-  const booksRemainingOnThisMap = useGameStore((s) => s.session.booksRemainingOnThisMap);
+  const booksRemainingOnThisMap = useGameStore(remainingFragments);
+  const pending = useGameStore(pendingVaultFragment);
   const exploredTiles = useGameStore((s) => s.session.exploredTiles);
   const explorableTileCount = useGameStore((s) => s.session.explorableTileCount);
   const currentMapId = useGameStore((s) => s.player.currentMapId);
@@ -67,7 +69,9 @@ export default function HUD() {
         {!isOnShip && (
           <>
             {explorableTileCount > 0 && <span className="hud__discovery">{discoveryPercent}% explored</span>}
-            {booksOnThisMap > 0 && <span className="hud__local">{booksRemainingOnThisMap} left here</span>}
+            {(booksOnThisMap > 0 || pending !== null) && (
+              <span className="hud__local">{booksRemainingOnThisMap} left here</span>
+            )}
           </>
         )}
         <span className="hud__fragments">

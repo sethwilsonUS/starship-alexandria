@@ -31,10 +31,12 @@ import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
 import SettingsModal from './SettingsModal';
 import { getTotalFragments } from '@/utils/library';
+import { pendingVaultFragment, remainingFragments } from '@/game/expeditions/recovery';
 
 function handleHudSummaryAction(): void {
   const state = useGameStore.getState();
-  const { booksRemainingOnThisMap, exploredTiles, explorableTileCount } = state.session;
+  const { exploredTiles, explorableTileCount } = state.session;
+  const booksRemainingOnThisMap = remainingFragments(state);
   const fragmentCount = state.library.length;
 
   const discoveryPercent =
@@ -50,6 +52,13 @@ function handleHudSummaryAction(): void {
     parts.push(`${booksRemainingOnThisMap} book fragments remaining.`);
   }
 
+  if (pendingVaultFragment(state)) {
+    parts.push(
+      state.session.vaultOpened
+        ? 'A recovered fragment is waiting in the open vault.'
+        : 'One fragment is inside the vault.',
+    );
+  }
   const totalFragments = getTotalFragments();
   parts.push(`Collection progress: ${fragmentCount} of ${totalFragments} total.`);
   parts.push(`Area explored: ${discoveryPercent} percent.`);
@@ -193,19 +202,17 @@ export default function GameContainer() {
         } else if (type === 'transporter') {
           const state = useGameStore.getState();
           const newFragmentsThisTrip = state.library.length - state.session.fragmentsAtExpeditionStart;
-          const fragmentsRemaining = state.session.booksRemainingOnThisMap;
+          const fragmentsRemaining = remainingFragments(state);
 
           const lines = await getTransporterDialogueFromContent(newFragmentsThisTrip, fragmentsRemaining);
           useGameStore.getState().actions.openDialogue(lines);
         } else if (type === 'map' && id) {
           useGameStore.getState().actions.collectMap();
-          useGameStore
-            .getState()
-            .actions.openDialogue([
-              {
-                text: 'You picked up the map. Press M to open it. Choose a room or a discovery, then press Enter to walk there.',
-              },
-            ]);
+          useGameStore.getState().actions.openDialogue([
+            {
+              text: 'You picked up the map. Press M to open it. Choose a room or a discovery, then press Enter to walk there.',
+            },
+          ]);
           setTimeout(() => {
             EventBridge.emit('interactive-consumed', { type: 'map', id });
           }, 100);
@@ -222,11 +229,7 @@ export default function GameContainer() {
             unlockInteractions();
           } else if (vaultOpened) {
             const openedLines = vault.dialogue.opened.map((line) => ({ text: line.text }));
-            const pendingFragmentId =
-              vaultInfo.reward.kind === 'fragment' &&
-              !state.savedFragmentIds.includes(vaultInfo.reward.fragmentId)
-                ? vaultInfo.reward.fragmentId
-                : null;
+            const pendingFragmentId = pendingVaultFragment(state);
             if (pendingFragmentId) {
               const pendingFragment = await getFragmentById(pendingFragmentId);
               const pendingBook = pendingFragment
