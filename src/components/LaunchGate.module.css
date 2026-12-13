@@ -359,6 +359,12 @@
   height: 100%;
   display: block;
 }
+/* Keep the media clock running under the static illustration. WebKit
+   suspends muted video with visibility: hidden, freezing its captions. */
+.frame video[aria-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
 .captions {
   margin: 0;
   min-height: 2.6em;

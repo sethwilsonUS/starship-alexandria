@@ -18,15 +18,20 @@ test('@cross-browser opening is opt-in, captioned, still in reduced motion and k
   const video = film.locator('video');
   await expect(film.getByRole('button', { name: /Skip film/ })).toBeFocused();
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
-  await expect(video).toBeHidden();
+  await expect(video).toHaveAttribute('aria-hidden', 'true');
+  await expect(video).toHaveCSS('opacity', '0');
+  const still = await video.screenshot();
   await film.getByRole('button', { name: 'Pause film' }).press('Space');
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
   await video.evaluate((el: HTMLVideoElement) => {
     el.currentTime = 9.2;
   });
   await expect(film).toContainText('There are pages all over the floor.');
+  expect((await video.screenshot()).equals(still)).toBe(true);
   await film.getByRole('button', { name: 'Show motion' }).press('Enter');
   await expect(video).toBeVisible();
+  await expect(video).toHaveCSS('opacity', '1');
+  await expect(video).toHaveAttribute('aria-hidden', 'false');
   await expectAxeClean(page, 'opening film');
   // Interrupt a pending play, then resume before the first rejection arrives.
   await film.getByRole('button', { name: 'Resume film' }).evaluate((node: HTMLButtonElement) => {

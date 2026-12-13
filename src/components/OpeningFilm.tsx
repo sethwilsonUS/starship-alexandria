@@ -40,8 +40,11 @@ export default function OpeningFilm({ still, onClose }: { still: boolean; onClos
   useEffect(() => {
     const film = video.current;
     if (!film) return;
-    const supportsMp4 = film.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"');
-    film.src = supportsMp4 ? '/lamplight/film/opening.mp4' : '/lamplight/film/opening.webm';
+    // Some Linux WebKit decoders advertise H.264 but stall after a few frames.
+    // Choose a single stream, keeping MP4 for players without VP9 and Opus.
+    const webm = film.canPlayType('video/webm; codecs="vp9, opus"');
+    const mp4 = film.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"');
+    film.src = webm === 'probably' || !mp4 ? '/lamplight/film/opening.webm' : '/lamplight/film/opening.mp4';
     back.current?.focus({ preventScroll: true });
     film.closest('[role="dialog"]')?.scrollIntoView({ block: 'start' });
     // Keeping captions in a separate band gives them enough contrast in
@@ -87,7 +90,12 @@ export default function OpeningFilm({ still, onClose }: { still: boolean; onClos
           aria-label="Opening film"
           aria-describedby="opening-description"
           muted={process.env.NEXT_PUBLIC_E2E === '1'}
-          style={{ visibility: showMotion ? 'visible' : 'hidden' }}
+          aria-hidden={!showMotion}
+          onPlay={(e) => {
+            // After a seek WebKit can resume the clock without firing another
+            // playing event. Keep Pause available while it buffers.
+            if (!e.currentTarget.paused) setPhase((current) => (current === 'paused' ? 'playing' : current));
+          }}
           onPlaying={() => setPhase('playing')}
           onPause={(e) => {
             if (e.currentTarget.paused) setPhase((current) => (current === 'error' ? 'error' : 'paused'));
