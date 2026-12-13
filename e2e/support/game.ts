@@ -14,6 +14,7 @@ export interface E2ESnapshot {
   inputReady: boolean;
   motionEnabled: boolean;
   playerMidStep: boolean;
+  animatedStepsCompleted: number;
   seed: string;
   themeId: ThemeId;
   cells: Array<Array<{ walkable: boolean; surface: string; zoneId: string | null }>>;

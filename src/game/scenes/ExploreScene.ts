@@ -853,6 +853,9 @@ export default class ExploreScene extends Scene {
       get motionEnabled() {
         return shouldUseMotion(useGameStore.getState().settings.motionPreference);
       },
+      get animatedStepsCompleted() {
+        return movement.animatedStepsCompleted;
+      },
       get playerMidStep() {
         return isPlayerMidStep();
       },
@@ -960,6 +963,7 @@ declare global {
       readonly guiding: boolean;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;
+      readonly animatedStepsCompleted: number;
       seed: string;
       themeId: ThemeId;
       cells: Array<Array<{ walkable: boolean; surface: FootstepSurface; zoneId: string | null }>>;

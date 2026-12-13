@@ -34,6 +34,10 @@ export class GridMovement implements MovementController {
   private context: MovementContext | null = null;
   private isMoving = false;
   private nextRepeat = 0;
+  private completedTweens = 0;
+  get animatedStepsCompleted() {
+    return this.completedTweens;
+  }
   private boundHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
 
   private held: Direction | null = null;
@@ -100,6 +104,7 @@ export class GridMovement implements MovementController {
   }
 
   attach(scene: Scene, player: IControllablePlayer, context: MovementContext): void {
+    this.completedTweens = 0;
     this.scene = scene;
     this.player = player;
     this.context = context;
@@ -223,7 +228,10 @@ export class GridMovement implements MovementController {
         y: pixelTargetY,
         duration,
         ease: 'Linear',
-        onComplete: land,
+        onComplete: () => {
+          this.completedTweens += 1;
+          land();
+        },
       });
     }
     return true;

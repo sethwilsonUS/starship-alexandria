@@ -141,6 +141,16 @@ export default function BookDetail() {
         <div
           className={styles.pages}
           ref={pageRef}
+          onKeyDown={(event) => {
+            // At high zoom a nested scroll pane can lose native End to the
+            // viewport during reflow. Keep unmodified navigation on this page.
+            if (event.target !== event.currentTarget || event.altKey || event.metaKey ||
+                event.ctrlKey || event.shiftKey) return;
+            if (event.key !== 'Home' && event.key !== 'End') return;
+            event.preventDefault();
+            const page = event.currentTarget;
+            page.scrollTop = event.key === 'Home' ? 0 : page.scrollHeight;
+          }}
           tabIndex={0}
           role="region"
           aria-labelledby="fragment-label"

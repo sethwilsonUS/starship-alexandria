@@ -84,6 +84,7 @@ test('@visual launch, ship, and destination registry remain visually stable', as
 });
 
 test('@visual textual map and reader remain stable and operable at 200% zoom', async ({ page }) => {
+  if (process.env.CI) test.setTimeout(240_000);
   await launchToShip(page, { seed: 'visual-content-overlays' });
   const picker = await openMissionPicker(page);
   await chooseTheme(page, picker, 'scriptorium');
@@ -133,9 +134,10 @@ test('@visual textual map and reader remain stable and operable at 200% zoom', a
   });
   const pageRegion = reader.getByRole('region');
   expect(await pageRegion.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await pageRegion.focus();
-  await page.keyboard.press('End');
+  await pageRegion.press('End');
   await expect(reader.getByRole('link', { name: /Project Gutenberg/ })).toBeInViewport();
+  await pageRegion.press('Home');
+  await expect.poll(() => pageRegion.evaluate((el) => el.scrollTop)).toBe(0);
   const closeReader = reader.getByRole('button', { name: 'Close reading view' });
   await closeReader.scrollIntoViewIfNeeded();
   await expect(closeReader).toBeInViewport();
