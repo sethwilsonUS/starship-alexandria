@@ -18,16 +18,26 @@ for (let i = 0; i < 32; i++) {
     `<path transform="rotate(${i * 11.25} 82 93)" d="M82 49 V${i % 4 === 0 ? 57 : 53}" stroke="#ffc96a" stroke-width="${i % 4 === 0 ? 2.8 : 1.45}"/>`,
   );
 }
-const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="328" height="424" viewBox="0 0 164 212">
+// Lit edge, centre and shaded corner in the order used by deck.py's place_book.
+const leathers = [
+  ['#cb5942', '#97362c', '#441f2b'],
+  ['#28b6a3', '#146474', '#0d2947'],
+  ['#a75b76', '#5d3047', '#351f37'],
+  ['#c9974a', '#8a5a29', '#472f20'],
+  ['#438abb', '#20557a', '#142947'],
+  ['#50b7ac', '#287070', '#143642'],
+];
+const covers = await Promise.all(leathers.map(async ([edge, hide, shadow], i) => {
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="328" height="424" viewBox="0 0 164 212">
   <defs>
     <linearGradient id="brass" x1="0" y1="0" x2="0.48" y2="1">
       <stop stop-color="#fff4af"/><stop offset=".29" stop-color="#d3832c"/><stop offset=".52" stop-color="#ffec9c"/>
       <stop offset=".82" stop-color="#db8933"/><stop offset="1" stop-color="#ffe48b"/>
     </linearGradient>
     <linearGradient id="hide" x1=".1" y1="0" x2=".9" y2="1">
-      <stop stop-color="#28b6a3"/><stop offset=".47" stop-color="#146474"/><stop offset="1" stop-color="#0d2947"/>
+      <stop stop-color="${edge}"/><stop offset=".47" stop-color="${hide}"/><stop offset="1" stop-color="${shadow}"/>
     </linearGradient>
-    <linearGradient id="spine"><stop stop-color="#122237"/><stop offset=".45" stop-color="#228183"/><stop offset="1" stop-color="#0f3043"/></linearGradient>
+    <linearGradient id="spine"><stop stop-color="#122237"/><stop offset=".45" stop-color="${hide}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
     <linearGradient id="leaf"><stop stop-color="#f3be59"/><stop offset=".3" stop-color="#fff2b9"/><stop offset=".82" stop-color="#ffe5a2"/><stop offset="1" stop-color="#bc6b34"/></linearGradient>
   </defs>
   <path d="M6 23Q6 11 21 12H145Q151 12 151 22V165L157 184Q157 191 150 191H22Q6 191 6 176Z" fill="#0a1c32" stroke="#ffcd6e" stroke-width="2.5"/>
@@ -48,5 +58,11 @@ const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="328" height="424"
   <path d="M82 78L94 93L82 108L70 93Z" fill="#85f1dc"/>
   <path d="M82 78L94 93H70Z" fill="#ffffcc"/>
 </svg>`;
+  const input = await sharp(Buffer.from(markup)).resize(98, 126, { fit: 'fill' }).png().toBuffer();
+  return { input, top: 0, left: i * 98 };
+}));
 const output = fileURLToPath(new URL('../../public/lamplight/ship/binding.png', import.meta.url));
-await sharp(Buffer.from(markup)).resize(98, 126, { fit: 'fill' }).png().toFile(output);
+await sharp({ create: { width: 98 * covers.length, height: 126, channels: 4, background: '#0000' } })
+  .composite(covers)
+  .png()
+  .toFile(output);

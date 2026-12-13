@@ -75,10 +75,11 @@ export default class BootScene extends Scene {
 
   private getUnresolvedAssetFailures(): string[] {
     const imageKeys = new Set(IMAGE_ASSETS.map((asset) => asset.key));
-    const audioKeys = new Set(AUDIO_ASSETS.map((asset) => asset.key));
+    const audio = new Map(AUDIO_ASSETS.map((asset) => [asset.key, asset]));
     return [...new Set(this.assetFailures)].filter((key) => {
       if (imageKeys.has(key)) return !this.textures.exists(key);
-      if (audioKeys.has(key)) return !this.cache.audio.exists(key);
+      const clip = audio.get(key);
+      if (clip) return !clip.optional && !this.cache.audio.exists(key);
       return true;
     });
   }

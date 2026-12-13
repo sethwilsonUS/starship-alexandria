@@ -11,6 +11,28 @@ type E2EWindow = Window & { __STARSHIP_E2E__?: E2ESnapshot };
  * ExploreScene, and grid input must still unlock after the location card.
  */
 test.describe('animated transitions @motion', () => {
+  test('W and D share a single northeast step', async ({ page }) => {
+    await launchToShip(page, { seed: 'motion-animated-beam' });
+    const { player } = await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+    await page.waitForFunction(() => (window as E2EWindow).__STARSHIP_E2E__?.inputReady);
+    const controls = page.locator('#game-controls');
+    await controls.focus();
+    // Send a brief chord in one browser task so even a slow renderer sees
+    // both keys held together, with no opportunity for a north-only step.
+    await controls.evaluate((target) => {
+      for (const type of ['keydown', 'keyup']) {
+        for (const code of ['KeyW', 'KeyD']) {
+          target.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+        }
+      }
+    });
+    await page.waitForFunction(() => (window as E2EWindow).__STARSHIP_E2E__?.animatedStepsCompleted);
+    const after = await readSnapshot(page);
+    expect(after.player).toEqual({ x: player.x + 1, y: player.y - 1 });
+    expect(after.animatedStepsCompleted).toBe(1);
+    expect(after.playerMidStep).toBe(false);
+  });
+
   test('animated beam-down reaches the surface and unlocks input', async ({ page }) => {
     await launchToShip(page, { seed: 'motion-animated-beam' });
     const picker = await openMissionPicker(page);

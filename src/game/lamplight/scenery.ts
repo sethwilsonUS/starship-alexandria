@@ -9,10 +9,60 @@ export interface RuinLight {
   color: number;
 }
 
-export type Stamp = { name: string; x: number; y: number; scale: number; alpha: number; solid?: boolean };
-export type Wash = { name: string; x: number; y: number; w: number; h: number; alpha: number; tint: number };
+export type Stamp = {
+  name: string;
+  x: number;
+  y: number;
+  scale: number;
+  alpha: number;
+  solid?: boolean;
+};
+export type Wash = {
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  alpha: number;
+  tint: number;
+};
 export const STEP = 80;
 export const BRASS = 0xff983f;
+
+// Solid furniture occupies one tile. Fit the taller paintings so a character
+// just behind them can keep both hands clear of the canopy or desk. Large
+// decorative versions against walls retain their full scale.
+const fittings: Record<string, [maxScale: number, originY: number]> = {
+  desk: [0.54, 119],
+  lab: [0.62, 116],
+  telescope: [0.6, 123],
+  sphere: [0.52, 131],
+  orchard: [0.67, 104],
+  stand: [0.66, 106],
+  owl: [0.69, 90],
+  seedbank: [0.64, 88],
+  wardrobe: [0.58, 111],
+  harp: [0.95, 77],
+  chandelier: [0.51, 79],
+  lodge: [0.6, 112],
+  stall0: [0.58, 118],
+  stall1: [0.58, 118],
+  stall2: [0.58, 118],
+};
+
+// Damage radiates from the object that caused it. These are floor-level
+// marks, never a second obstacle. Keep the end of the spill short of the
+// next tile's center, where a journal or a person could be standing.
+const damage: Record<string, string> = {
+  press: 'inkspill',
+  bell: 'impact',
+  planetarium: 'astrolabe',
+  wheelbarrow: 'seedtrail',
+  school: 'washout',
+  piano: 'velvetspill',
+  chronometer: 'frost',
+  spices: 'kelim',
+};
 
 export function center(index: number): number {
   return STEP * (index + 0.5);
@@ -30,6 +80,7 @@ export abstract class Scenery {
   readonly lights: RuinLight[] = [];
   protected readonly rng: SeededRandom;
   protected readonly occupied = new Set<string>();
+  private readonly floorLightTiles = new Set<string>();
   protected readonly byId = new Map<string, Zone>();
 
   constructor(protected readonly world: GeneratedExpedition) {
@@ -54,6 +105,23 @@ export abstract class Scenery {
     return name + this.rng.int(0, n - 1);
   }
 
+  // Each broken bay has two distinct profiles. Along one continuous wall
+  // avoid echoing the last torn curtain or fallen beam, even past a pillar.
+  protected damagedBay(family: string, x: number, y: number): string {
+    const choice = this.variant(family, 2);
+    const other = this.walls.findLast(
+      (stamp) =>
+        stamp.name.startsWith(family) && Math.abs(stamp.y - y) < 8 && Math.abs(stamp.x - x) < 5 * STEP,
+    );
+    return choice === other?.name ? family + (choice.endsWith('0') ? 1 : 0) : choice;
+  }
+
+  protected nearby(list: Stamp[], prefix: string, x: number, y: number, tiles: number): boolean {
+    return list.some(
+      (stamp) => stamp.name.startsWith(prefix) && Math.hypot(stamp.x - x, stamp.y - y) < STEP * tiles,
+    );
+  }
+
   protected place(list: Stamp[], name: string, x: number, y: number, scale = 1, alpha = 1): void {
     list.push({ name, x, y, scale, alpha });
   }
@@ -74,11 +142,47 @@ export abstract class Scenery {
     }
   }
 
+  /** Check the actual base after any offsets from a wall or table. Reject the
+   * entire fitting, including its glow, before drawing anything. Don't reserve
+   * new gameplay cells or consume random numbers when a spot is unsuitable. */
+  protected floorLight(name: 'lamp' | 'candles0', x: number, y: number, scale: number): void {
+    const col = Math.floor(x / STEP);
+    const row = Math.floor(y / STEP);
+    const cell = this.world.cells[row]?.[col];
+    const tile = col + ',' + row;
+    if (!cell?.walkable || cell.surface === 'water' || this.occupied.has(tile) || this.floorLightTiles.has(tile))
+      return;
+    if (this.details.some((p) => Math.abs(p.x - x) < 26 && Math.abs(p.y - y) < 24)) return;
+    this.floorLightTiles.add(tile);
+    this.feature(name, x, y, scale);
+  }
+
   protected feature(name: string, x: number, y: number, scale = 1, solid = false): void {
+    if (solid && fittings[name]) {
+      const [limit, originY] = fittings[name];
+      scale = Math.min(scale, limit);
+      y += Math.max(0, originY * scale - 0.7 * STEP);
+    }
+    if (damage[name]) {
+      this.place(this.inlay, damage[name], x, y, 0.69, 0.94);
+    }
     const wide = ['desk', 'lab', 'pew', 'seedbank', 'sphere', 'telescope'].includes(name);
     this.shade(x + 3, y + 8, (wide ? 210 : 108) * scale, (wide ? 110 : 67) * scale, 0.81);
     this.details.push({ name, x, y, scale, alpha: 1, solid });
     switch (name) {
+      // The offsets here are the projected wick positions in aftermath.py.
+      case 'press':
+        this.fire(x + 32 * scale, y - 5 * scale, BRASS, 132, 0.61);
+        break;
+      case 'bell':
+        this.fire(x - 43 * scale, y + 3 * scale, BRASS, 117, 0.56);
+        break;
+      case 'school':
+        this.fire(x - 28 * scale, y - 40 * scale, BRASS, 126, 0.61);
+        break;
+      case 'piano':
+        this.fire(x + 37 * scale, y - 67 * scale, BRASS, 125, 0.57);
+        break;
       case 'broken':
         this.fire(x + 21 * scale, y - 28 * scale, BRASS, 112, 0.53);
         break;

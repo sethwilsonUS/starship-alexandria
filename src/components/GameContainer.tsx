@@ -299,6 +299,7 @@ export default function GameContainer() {
               state.actions.openDialogue([...opening, { text: vault.exhaustedReward.journalText }]);
             }
           } else {
+            EventBridge.emit('vault-locked', { vaultId: vaultInfo.vaultId });
             state.actions.openDialogue(vault.dialogue.locked.map((line) => ({ text: line.text })));
           }
         } else {

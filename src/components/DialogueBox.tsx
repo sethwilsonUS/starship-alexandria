@@ -321,7 +321,11 @@ export default function DialogueBox() {
           </p>
         )}
         <p id="dialogue-text" className="dialogue-box__text" aria-hidden={survivor ? true : undefined}>
-          {displayedText}
+          {/* Keep each four-digit combination together. Preserve the plain
+              hyphens for copying, spoken dialogue and the text log. */}
+          {displayedText.split(/(\b\d-\d-\d-\d\b[.,!?]?)/).map((part, i) =>
+            i % 2 ? <span key={i} className="dialogue-box__code">{part}</span> : part,
+          )}
           {isTyping && <span className="dialogue-box__cursor">▌</span>}
         </p>
         {showChoices && currentLine?.choices ? (

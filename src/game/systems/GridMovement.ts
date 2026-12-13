@@ -1,15 +1,12 @@
-import { Scene } from 'phaser';
-import { EventBridge } from '../EventBridge';
+import type { Scene } from 'phaser';
+import { EventBridge, type EventBridgeEvents } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
-import type { MovementController, MovementContext, Direction } from '@/types/game';
-import type { IControllablePlayer, Position } from '@/types/game';
+import type { IControllablePlayer, MovementController, MovementContext, Position } from '@/types/game';
 import { TILE_SIZE, PLAYER_MOVE_DURATION, PLAYER_MOVE_DURATION_SLOW } from '@/config/gameConfig';
-import type { GameInputAction } from '@/game/input/InputActionRouter';
-import { resolveDirectionalMove } from '@/game/player/playerContract';
+import { MovementKeys } from '../input/MovementKeys';
+import { resolveDirectionalMove, type StepDirection } from '@/game/player/playerContract';
 import { shouldUseMotion } from '@/game/motionPolicy';
-
 import { routesFrom } from '../player/routes';
-import { MOVE_KEYS } from '../input/InputActionRouter';
 
 function canMove() {
   const s = useGameStore.getState().session;
@@ -38,22 +35,25 @@ export class GridMovement implements MovementController {
   get animatedStepsCompleted() {
     return this.completedTweens;
   }
-  private boundHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
-
-  private held: Direction | null = null;
-  private queued: Direction | null = null;
+  private readonly keys = new MovementKeys();
+  private queued: StepDirection | null = null;
+  private queuedDuringVictory = false;
+  private blocked: StepDirection | null = null;
   private guide: { point: Position; label: string; path?: Position[] } | null = null;
   private cleanup: Array<() => void> = [];
   get guiding() {
     return this.guide !== null;
   }
   private release = (event: KeyboardEvent) => {
-    if (MOVE_KEYS[event.code] === 'move.' + this.held) this.held = null;
+    // A tap shorter than a frame still lands before the next tap or interaction.
+    if (this.keys.release(event) && this.queued) this.update();
   };
   private stop = () => {
     if (this.guide) EventBridge.emit('walk-status', { label: this.guide.label, remaining: 0, stopped: true });
     this.guide = null;
-    this.held = this.queued = null;
+    this.keys.clear();
+    this.queued = this.blocked = null;
+    this.queuedDuringVictory = false;
   };
   private onWalk = (target: { point: Position; label: string }) => {
     if (!canMove() || !useGameStore.getState().session.hasAreaMap) return;
@@ -74,11 +74,17 @@ export class GridMovement implements MovementController {
       this.stop();
       return;
     }
-    if (this.isMoving || (!this.queued && Date.now() < this.nextRepeat)) return;
-    const manual = this.queued ?? this.held;
+    if (this.isMoving || this.player.celebrating || Date.now() < this.nextRepeat) return;
+    // A victory can outlast several taps. Use the direction still held, or
+    // take just the most recent tap if the player has released everything.
+    const manual = this.queuedDuringVictory
+      ? this.keys.direction ?? this.queued
+      : this.queued ?? this.keys.direction;
     this.queued = null;
+    this.queuedDuringVictory = false;
     if (manual) {
-      if (!this.tryMove(manual)) this.stop();
+      // One bump per collision. Releasing either key can open up the other axis.
+      if (manual !== this.blocked) this.blocked = this.tryMove(manual) ? null : manual;
       return;
     }
     const walk = this.guide;
@@ -112,14 +118,13 @@ export class GridMovement implements MovementController {
     this.cleanup = [
       EventBridge.subscribe('walk-to', this.onWalk),
       EventBridge.subscribe('cancel-walk', this.stop),
+      EventBridge.subscribe('input-action', this.handleKeyDown),
       useGameStore.subscribe((state) => {
         if (state.session.activeUtility || state.session.gamePhase !== 'exploring') this.stop();
       }),
     ];
     window.addEventListener('keyup', this.release);
     window.addEventListener('blur', this.stop);
-    this.boundHandler = this.handleKeyDown.bind(this);
-    EventBridge.on('input-action', this.boundHandler);
     scene.events.once('shutdown', () => this.detach());
   }
 
@@ -128,40 +133,37 @@ export class GridMovement implements MovementController {
     window.removeEventListener('keyup', this.release);
     window.removeEventListener('blur', this.stop);
     this.stop();
-    if (this.boundHandler) {
-      EventBridge.off('input-action', this.boundHandler);
-    }
     // A shutdown can interrupt the movement tween before its onComplete runs;
     // don't let a stale mid-step flag leak into the next scene's snapshots.
     playerMidStep = false;
     this.scene = null;
     this.player = null;
     this.context = null;
-    this.boundHandler = null;
   }
 
-  private handleKeyDown({ action }: { action: GameInputAction }): void {
+  private handleKeyDown = ({ action, code }: EventBridgeEvents['input-action']) => {
     if (!this.player || !canMove()) return;
     if (action === 'interact') {
+      if (this.player.celebrating) return;
+      // A move and E can arrive in the same frame. Start the pending step
+      // before InteractionSystem checks the prompt on the departure tile.
+      if (this.queued) this.update();
       this.stop();
       return;
     }
     if (!action.startsWith('move.')) return;
-    const dir =
-      action === 'move.up'
-        ? 'up'
-        : action === 'move.down'
-          ? 'down'
-          : action === 'move.left'
-            ? 'left'
-            : 'right';
-    this.stop();
-    this.held = dir;
-    this.queued = dir;
-    this.update();
-  }
+    if (this.guide) this.stop();
+    // Combine keydowns before the next frame or landing. Only a fresh tap
+    // skips reduced-motion repeat, never a second binding for the same axis.
+    const fresh = !this.keys.direction;
+    if (!this.keys.press(action, code)) return;
+    if (fresh) this.nextRepeat = 0;
+    this.queued = this.keys.direction;
+    this.queuedDuringVictory = !!this.player.celebrating;
+    this.blocked = null;
+  };
 
-  private tryMove(direction: Direction): boolean {
+  private tryMove(direction: StepDirection): boolean {
     if (!this.scene || !this.player || !this.context) return false;
     if (this.isMoving) return false;
     if (!canMove()) return false;
@@ -193,12 +195,15 @@ export class GridMovement implements MovementController {
     }
 
     const { x: targetX, y: targetY } = result.to;
-    const duration = result.surface === 'water' ? PLAYER_MOVE_DURATION_SLOW : PLAYER_MOVE_DURATION;
+    const dx = targetX - pos.x;
+    const dy = targetY - pos.y;
+    const base = result.surface === 'water' ? PLAYER_MOVE_DURATION_SLOW : PLAYER_MOVE_DURATION;
+    const duration = base * Math.hypot(dx, dy);
 
     this.isMoving = true;
     playerMidStep = true;
     EventBridge.emit('player-moving');
-    this.player.setDirection(direction);
+    this.player.setDirection(dx ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
     const animate = shouldUseMotion(useGameStore.getState().settings.motionPreference);
     if (animate) {
       this.player.beginStep?.(duration);

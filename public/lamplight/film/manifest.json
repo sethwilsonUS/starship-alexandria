@@ -1,0 +1,66 @@
+{
+  "title": "Keep That Light On",
+  "recipe": "scripts/lamplight-film/README.md",
+  "voices": "ElevenLabs synthetic voices · George, Laura and Chris",
+  "durationSeconds": 22,
+  "frames": 660,
+  "sources": [
+    {
+      "file": "scripts/lamplight-film/reel.py",
+      "sha256": "7abcf3ddd80b649cbacbbf4e79b766d3fcf1eaf23bb8cf4005b0868a724395d9"
+    },
+    {
+      "file": "scripts/lamplight-film/stage.sh",
+      "sha256": "f3ca06581707ca26b5e30e37ca5bdd4aeab13e1269eb418b667eac5119e2cc86"
+    },
+    {
+      "file": "scripts/lamplight-film/transfer.mm",
+      "sha256": "835d3649b701aa9570d58fb88d55de3e6f308cc51d2e8302813e5db7b315be12"
+    },
+    {
+      "file": "scripts/lamplight-film/capture.mjs",
+      "sha256": "937720b930ac39f0c28586a24b2c553a86905d993231a06fa0f71c9cc345b3ce"
+    },
+    {
+      "file": "scripts/lamplight-film/edit.py",
+      "sha256": "4689e4a4d56576d959a5c59cc524b6e660d6ddd9cf3f95755b96ff32a4c74e30"
+    },
+    {
+      "file": "scripts/lamplight-film/interlude.py",
+      "sha256": "9b542ba5e60cf9177860b1e61f036056b378ed2643e980c6bdc421ea84355c42"
+    },
+    {
+      "file": "scripts/lamplight-film/radio.py",
+      "sha256": "a1db2c40cd19f242215ee220f7626e563fb12c2faaa85212698cefd3364d2c07"
+    },
+    {
+      "file": "scripts/lamplight-orbit/ship.h",
+      "sha256": "152977df2c707f900a0c9bb3df0f63b65e5087a22d5bac9076d66162524457d9"
+    },
+    {
+      "file": "scripts/lamplight-orbit/cinema.mm",
+      "sha256": "75a20bf0d78253f9b0ae9f6e56203661a28434af8174b65932ff8a5fe4d68e0e"
+    },
+    {
+      "file": "scripts/lamplight-orbit/vault.metal",
+      "sha256": "79d70dcf6fc09d62be2f1fce657467baafe024189b742327ba875d334def3ca8"
+    }
+  ],
+  "assets": [
+    {
+      "file": "opening.vtt",
+      "bytes": 773,
+      "sha256": "e963842d5866edb0907417f00c032bf562723d4185aefe270846da1cccca3fc3"
+    },
+    {
+      "file": "opening.mp4",
+      "bytes": 7578397,
+      "sha256": "7177e555335b31c8ac1b8dbd8d057c4a9e2a5bda769151d6bf15afe88686604b"
+    },
+    {
+      "file": "opening.webm",
+      "bytes": 7493265,
+      "sha256": "39efa60d69a98cd312a137f24e2b2e603e2ebfdcfa9437497641855e622a2d4c"
+    }
+  ]
+}

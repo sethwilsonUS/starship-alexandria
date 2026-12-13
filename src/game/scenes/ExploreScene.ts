@@ -1,5 +1,5 @@
-import { npcFrame, npcKey } from '../lamplight/cast';
-import { softSpot } from '../lamplight/bearer';
+import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
+import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { getBookCatalogSync } from '@/data/books';
@@ -39,6 +39,7 @@ import type { FootstepSurface } from '@/game/expeditions';
 import {
   playCue,
   playFootstep,
+  playVaultLatch,
   startAmbience,
   stopMusic,
 } from '@/game/audio/AudioDirector';
@@ -59,7 +60,7 @@ const STEP_DUST_COLORS: Record<FootstepSurface, number> = {
 
 /** Renders and operates one pure, deterministic expedition. */
 export default class ExploreScene extends Scene {
-  private survivors = new Map<string, Phaser.GameObjects.Sprite>();
+  private survivors = new Map<string, LitCharacter>();
   private ruins!: RuinLayer;
   private lamp?: Phaser.GameObjects.Light;
   private windows: Phaser.GameObjects.Light[] = [];
@@ -71,6 +72,7 @@ export default class ExploreScene extends Scene {
   private fx!: FxController;
   private fogRenderer!: FogRenderer;
   private camera!: Phaser.Cameras.Scene2D.Camera;
+  private preVictoryZoom: number | null = null;
   private expedition!: GeneratedExpedition;
   private theme!: ExpeditionTheme;
   private mapData!: RenderedExpeditionMap;
@@ -158,7 +160,7 @@ export default class ExploreScene extends Scene {
     const worldHeight = this.expedition.height * TILE_SIZE;
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.camera = this.cameras.main;
-    this.camera.setBounds(0, 0, worldWidth, worldHeight);
+    this.watchCameraBounds(worldWidth, worldHeight);
     this.camera.startFollow(this.player.getSprite(), false, 0.15, 0.15);
     this.createAtmosphere();
     this.publishE2ESnapshot();
@@ -184,6 +186,49 @@ export default class ExploreScene extends Scene {
       this.time.delayedCall(680, () => playCue(this, ASSET_KEYS.audio.cues.transporter, 0.34));
     } else ready();
     this.input.on('pointerdown', this.pointToWalk, this);
+  }
+
+  // Edge rooms can place a book one tile from the wall. Keep the raised
+  // page below the status bar and the archivist above a two-line prompt.
+  // Only the camera can travel into the surrounding fog.
+  private watchCameraBounds(width: number, height: number) {
+    const { camera } = this;
+    const canvas = this.game.canvas;
+    const world = canvas.closest('.game-world');
+    const hud = document.querySelector('.hud');
+    camera.setBackgroundColor('#060d1b');
+    let top = 0;
+    let bottom = 0;
+    let zoom = 0;
+    const fit = () => {
+      if (zoom === camera.zoom) return;
+      zoom = camera.zoom;
+      camera.setBounds(0, -top / zoom, width, height + (top + bottom) / zoom);
+    };
+    const measure = () => {
+      const view = canvas.getBoundingClientRect();
+      const shell = world?.getBoundingClientRect() ?? view;
+      const scale = camera.height / (view.height || camera.height);
+      // Account for the letterbox on narrow screens. The lifted icon can
+      // extend above the wall even when the HUD clears the canvas.
+      const covered = Math.max(0, (hud?.getBoundingClientRect().bottom ?? 0) - view.top);
+      top = Math.ceil(covered * scale) + 24;
+      // The boots clear 72 game pixels. A wrapped prompt sits 4% up the shell.
+      const promptTop = shell.bottom - shell.height * 0.04 - 76;
+      bottom = Math.max(0, Math.ceil((view.bottom - promptTop) * scale) - 72);
+      zoom = 0;
+      fit();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    if (world) observer.observe(world);
+    if (hud) observer.observe(hud);
+    this.events.on('postupdate', fit);
+    this.events.once('shutdown', () => {
+      this.events.off('postupdate', fit);
+      observer.disconnect();
+    });
   }
 
   private pointToWalk(pointer: Phaser.Input.Pointer) {
@@ -226,8 +271,23 @@ export default class ExploreScene extends Scene {
   }
 
   private animateCast(time: number, delta: number) {
-    const reduced = !this.shouldAnimate();
-    this.player.update(delta, reduced);
+    const { settings, session } = useGameStore.getState();
+    const reduced = !shouldUseMotion(settings.motionPreference);
+    // Phaser can replace slow frames with an earlier, faster delta. Use the
+    // actual interval for the gesture that gates input, keeping idle motion smooth.
+    const closeUpMs = this.player.update(
+      document.hidden ? 0 : delta,
+      reduced,
+      session,
+      document.hidden ? 0 : this.game.loop.rawDelta,
+    );
+    if (closeUpMs !== null) {
+      this.preVictoryZoom ??= this.camera.zoom;
+      this.camera.setZoom(this.preVictoryZoom * finalPageZoom(closeUpMs));
+    } else if (this.preVictoryZoom !== null) {
+      this.camera.setZoom(this.preVictoryZoom);
+      this.preVictoryZoom = null;
+    }
     this.ruins.update?.(time, reduced);
     // A desk can cover the boots one row behind it. Only raise its painted
     // face where it overlaps the player, leaving shadows and rugs on the floor.
@@ -240,9 +300,17 @@ export default class ExploreScene extends Scene {
       const depth = behind ? actor.depth + 0.25 : 0;
       if (item.depth !== depth) item.setDepth(depth);
     }
-    this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
+    // Follow the actual actor at each magnification. Phaser clamps the view
+    // to the map edges, where the archivist can start off-centre.
+    const follow = reduced || closeUpMs !== null ? 1 : 0.15;
+    this.camera.setLerp(follow, follow);
+    const { x: col, y: row } = this.player.getGridPosition();
+    const pad = this.expedition.extraction;
+    const ground = col === pad.x && row === pad.y ? 'transporter' : this.expedition.cells[row][col].surface;
+    this.player.bearer.illuminate(this.theme.id, ground, this.ruins.lights);
+    const lamp = this.player.bearer.lamp;
     if (this.lamp) {
-      const { x, y } = this.player.bearer.lamp;
+      const { x, y } = lamp;
       const p = this.charge;
       this.lamp.x = x;
       this.lamp.y = y;
@@ -254,18 +322,19 @@ export default class ExploreScene extends Scene {
         p * 1.33;
       this.lamp.setColor(p > 0.075 ? 0x61e8ff : 0xffb764);
     }
-    this.survivors.forEach((sprite, id) => {
+    this.survivors.forEach((survivor, id) => {
+      const { parent: group, sprite } = survivor;
       // On consecutive tiles, a foreground survivor's head overlaps the archivist's feet.
-      const group = sprite.parentContainer;
-      if (group?.visible) {
-        const depth =
-          group.y > this.player.container.y
-            ? this.player.container.depth + 0.5
-            : DISCOVERED_INTERACTIVE_DEPTH;
-        if (group.depth !== depth) group.setDepth(depth);
-      }
+      if (!group.visible) return;
+      const depth =
+        group.y > this.player.container.y
+          ? this.player.container.depth + 0.5
+          : DISCOVERED_INTERACTIVE_DEPTH;
+      if (group.depth !== depth) group.setDepth(depth);
       const frame = npcFrame(id, time, reduced);
       if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
+      const cell = this.expedition.cells[Math.floor(group.y / TILE_SIZE)][Math.floor(group.x / TILE_SIZE)];
+      survivor.illuminate(this.theme.id, cell.surface, this.ruins.lights, lamp);
     });
   }
 
@@ -333,7 +402,7 @@ export default class ExploreScene extends Scene {
           actions.setBooksRemainingOnThisMap(this.bookToRoomMap.size);
           actions.setRoomsWithBooksOnMap([...new Set(this.bookToRoomMap.values())]);
         }
-        if (this.shouldAnimate()) this.fx.playPickupBurst(this.player.getPixelPosition());
+        this.player.celebrate(areaComplete ? 'complete' : 'fragment');
         playRecoveryChime(areaComplete);
       }),
     );
@@ -346,9 +415,17 @@ export default class ExploreScene extends Scene {
     EventBridge.on('interactive-consumed', onInteractiveConsumed);
     this.events.once('shutdown', () => EventBridge.off('interactive-consumed', onInteractiveConsumed));
 
+    this.events.once(
+      'shutdown',
+      EventBridge.subscribe('vault-locked', ({ vaultId }) => {
+        if (vaultId === this.expedition.vault.id) playVaultLatch(this, 'locked');
+      }),
+    );
+
     const onVaultOpened = ({ vaultId }: { vaultId: string }) => {
       if (vaultId !== this.expedition.vault.id || !this.vaultContainer) return;
-      playCue(this, ASSET_KEYS.audio.cues.vaultOpen, 0.55);
+      this.player.celebrate('vault', this.expedition.vault.position);
+      playVaultLatch(this, 'open');
       const vault = this.vaultContainer.getByName('object') as Phaser.GameObjects.Sprite;
       vault.setTexture(objectKey('vault', this.expedition.themeId, true));
     };
@@ -581,12 +658,7 @@ export default class ExploreScene extends Scene {
     if (npcId) {
       const size = TILE_SIZE * 1.16;
       const feet = TILE_SIZE * 0.38;
-      const actor = this.add
-        .sprite(0, feet, texture, 0)
-        .setOrigin(0.5, 86 / 96)
-        .setDisplaySize(size, size);
-      this.survivors.set(npcId, actor);
-      container.add([softSpot(this, 0, feet, size * 0.9, size * 0.26, 0x030511, 0.94), actor]);
+      this.survivors.set(npcId, new LitCharacter(container, feet, size, texture));
       return container;
     }
     const pad = texture === objectKey('transporter', this.expedition.themeId);
@@ -736,8 +808,9 @@ export default class ExploreScene extends Scene {
       .setDisplaySize(width, height)
       .setDepth(110)
       .setScrollFactor(0);
+    const dustColor = this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91;
     const dust = this.add
-      .particles(0, 0, 'lamplight-falloff', {
+      .particles(0, 0, falloffTexture(this, dustColor), {
         x: { min: 0, max: width },
         y: { min: 0, max: height },
         scale: { start: 0.05, end: 0.015 },
@@ -746,7 +819,7 @@ export default class ExploreScene extends Scene {
         frequency: 132,
         speedX: { min: -7, max: 7 },
         speedY: { min: -19, max: -6 },
-        tint: this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91,
+        tint: dustColor,
         blendMode: BlendModes.ADD,
       })
       .setDepth(7)
@@ -821,12 +894,20 @@ export default class ExploreScene extends Scene {
   private publishE2ESnapshot(): void {
     if (process.env.NEXT_PUBLIC_E2E !== '1' || typeof window === 'undefined') return;
     const movement = this.gridMovement;
+    const player = this.player;
+    const camera = this.camera;
     window.__STARSHIP_E2E__ = Object.freeze({
       get guiding() {
         return movement.guiding;
       },
       get inputReady() {
-        return transitionGuard.canAcceptAction();
+        return transitionGuard.canAcceptAction() && !player.celebrating;
+      },
+      get cameraZoom() {
+        return camera.zoom;
+      },
+      get playerScreenY() {
+        return (player.container.y - camera.worldView.y) * camera.zoom;
       },
       get motionEnabled() {
         return shouldUseMotion(useGameStore.getState().settings.motionPreference);
@@ -863,6 +944,7 @@ export default class ExploreScene extends Scene {
   }
 
   private resetSceneCollections(): void {
+    this.preVictoryZoom = null;
     this.lastZoneId = null;
     this.revealedZoneIds.clear();
     this.bookContainers.clear();
@@ -937,6 +1019,8 @@ declare global {
   interface Window {
     __STARSHIP_E2E__?: Readonly<{
       readonly inputReady: boolean;
+      readonly cameraZoom: number;
+      readonly playerScreenY: number;
       readonly guiding: boolean;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;

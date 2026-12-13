@@ -2,19 +2,32 @@
   "copyright": "Copyright (c) 2025-2026 Seth Wilson",
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
-  "renderer": "Blender 5.3.0 Cycles, 32 samples for materials and 8 samples for raw world normals",
-  "recipe": [
-    "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/bake.py",
-    "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/journeys.py"
-  ],
+  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath at 2x, 256 for the orangery at 10x and 8 for raw world normals",
+  "recipe": "Follow scripts/lamplight-ruins/README.md to render the base and Colab layers and pack the masters",
   "sources": [
     {
       "file": "scripts/lamplight-ruins/bake.py",
-      "sha256": "0d3ee7b343876ec3cb196f949e8487aa6799dc64844c92ac8d4613dc78b47fd5"
+      "sha256": "41d576bbcaf28b2731ffc30460bee03c928e6b1fbcbcce7b6a197565a4b21290"
     },
     {
       "file": "scripts/lamplight-ruins/journeys.py",
       "sha256": "09cd158c6fc558fb41e1e8e51437d0dd50de62ae351fc98124513b7f2cd23961"
+    },
+    {
+      "file": "scripts/lamplight-ruins/aftermath.py",
+      "sha256": "f255509ff953a1959c74ce2c09e8963e5ae5f3f5bb52ab9d7a2af9a4f550a04e"
+    },
+    {
+      "file": "scripts/lamplight-ruins/conservatory.py",
+      "sha256": "ff1ca0a821b87fb44b960355b95e0131e9f074e5901ca6e0932601b58bb2acbc"
+    },
+    {
+      "file": "scripts/lamplight-ruins/orangery.py",
+      "sha256": "6cdb71200534e48f207ba315b30c0845e5de88c10ffd1dc9caf319b65b7044a5"
+    },
+    {
+      "file": "scripts/lamplight-ruins/pack.mjs",
+      "sha256": "d570f40f34f7970eeee4c4787b371d76418aa83283cf74dccebf98810359755d"
     }
   ],
   "assets": [
@@ -51,6 +64,29 @@
       "file": "public/lamplight/ruins/journeys.json",
       "sha256": "388bdf6026d88d1a73bd1fa50a77335271a5ff7e5c9cc661dfc0e62886103e4f",
       "frames": 95
+    },
+    {
+      "file": "public/lamplight/ruins/aftermath.png",
+      "sha256": "d4b1fd10bc710e3c01035bf4635133f928e0d8172eb68a9de3a2637f584596ee",
+      "width": 2048,
+      "height": 960
+    },
+    {
+      "file": "public/lamplight/ruins/aftermath-normal.png",
+      "sha256": "19f56438c0db817c910f74fc4ba4f37023e0e868e13936021f4dd34f0f9622eb",
+      "width": 2048,
+      "height": 960
+    },
+    {
+      "file": "public/lamplight/ruins/aftermath.json",
+      "sha256": "0c5687a332d2a10ac8abeca2d22cad2a59e86be058b494cbfd2bcd3e35db26da",
+      "frames": 53
+    },
+    {
+      "file": "public/lamplight/ruins/orangery.webp",
+      "sha256": "39593452af92760541b021591132a3a7ee74e1a4319cd20783ba589b1e1a83fe",
+      "width": 672,
+      "height": 378
     }
   ]
 }

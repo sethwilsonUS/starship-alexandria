@@ -18,7 +18,7 @@ export function getInputActionContext(now = Date.now()): InputActionContext {
   };
 }
 
-export function dispatchGameInputAction(action: GameInputAction): boolean {
+export function dispatchGameInputAction(action: GameInputAction, code?: string): boolean {
   if (action === 'openSettings') {
     useGameStore.getState().actions.openSettings();
     return true;
@@ -54,7 +54,7 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
     return true;
   }
 
-  EventBridge.emit('input-action', { action });
+  EventBridge.emit('input-action', { action, code });
   return true;
 }
 
@@ -75,5 +75,5 @@ export function handleKeyboardInput(event: KeyboardEvent): boolean {
   if (!action) return false;
 
   event.preventDefault();
-  return dispatchGameInputAction(action);
+  return dispatchGameInputAction(action, event.code);
 }

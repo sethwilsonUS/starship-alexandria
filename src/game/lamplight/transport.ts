@@ -1,5 +1,5 @@
 import { BlendModes, type Scene, type GameObjects } from 'phaser';
-import type { Bearer } from './bearer';
+import type { Archivist } from './bearer';
 import { softSpot } from './bearer';
 
 const tau = Math.PI * 2;
@@ -20,7 +20,7 @@ const key = 'lamplight-transporter';
 export function transport(
   scene: Scene,
   actor: GameObjects.Container,
-  bearer: Bearer,
+  bearer: Archivist,
   kind: 'depart' | 'arrive' | 'return',
   charge: (energy: number) => void,
   done: () => void,
@@ -72,8 +72,7 @@ export function transport(
     const fraction = arriving ? reveal : 1 - reveal;
     actor.setAlpha(ease(fraction / 0.29));
     const cut = Math.round((1 - fraction) * sprite.frame.height);
-    if (cut === 0) sprite.setCrop();
-    else sprite.setCrop(0, cut, sprite.frame.width, Math.max(1, sprite.frame.height - cut));
+    bearer.scan(cut);
     pool.setAlpha(0.38 * energy);
     haze.setAlpha(0.21 * energy);
     charge(energy);
@@ -164,7 +163,7 @@ export function transport(
     pool.destroy();
     haze.destroy();
     scene.textures.remove(key);
-    if (sprite.scene) sprite.setCrop();
+    if (sprite.scene) bearer.scan(0);
     if (actor.scene) actor.setAlpha(arriving ? 1 : 0);
     charge(0);
   }

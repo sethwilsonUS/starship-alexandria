@@ -83,6 +83,14 @@ input:focus-visible,
   background: #0b1020;
 }
 
+/* Leave space above and below the fitted canvas for the HUD and the shelf
+   controls when they wrap. Keep the same frame when switching scenes. */
+@media (max-width: 600px) {
+  .game-shell {
+    height: min(100svh, calc(60vw + 14rem));
+  }
+}
+
 .game-world {
   position: absolute;
   inset: 0;
@@ -665,12 +673,28 @@ kbd {
     gap: 0.3rem;
   }
   .hint-bar {
+    box-sizing: border-box;
+    max-width: calc(100% - 0.75rem);
     font-size: 0.92rem;
     bottom: 0.35rem;
     gap: 0.52rem;
   }
   .hint-bar__text {
     line-height: 1.24;
+  }
+}
+
+@media (max-width: 425px) {
+  .hud {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .hud__identity {
+    min-width: 0;
+  }
+  .hud__utilities {
+    flex: 1 0 auto;
+    justify-content: space-between;
   }
 }
 

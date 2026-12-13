@@ -65,6 +65,19 @@ export function playCue(scene: Phaser.Scene, key: string, baseVolume = 1): void 
   scene.sound.play(key, { volume });
 }
 
+/** The lock answers immediately, just before the dialogue starts speaking. */
+export function playVaultLatch(scene: Phaser.Scene, result: 'open' | 'locked'): void {
+  const { vaultOpen, vaultLocked } = ASSET_KEYS.audio.cues;
+  const key = result === 'open' ? vaultOpen : vaultLocked;
+  if (!scene.cache.audio.exists(key)) return;
+  const { narrationEnabled } = useGameStore.getState().settings;
+  try {
+    playCue(scene, key, narrationEnabled ? 0.48 : 0.6);
+  } catch {
+    // A lost audio backend must never interrupt the vault dialogue or reward.
+  }
+}
+
 interface StepBag {
   remaining: string[];
   last: string;

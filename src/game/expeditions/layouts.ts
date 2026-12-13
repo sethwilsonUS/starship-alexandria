@@ -838,6 +838,17 @@ function buildGardens(
     carvePath(layout, previous, centers[index], 2, DIRT_PATH, random.chance(0.5));
   }
 
+  // The keeper's rotunda has a solid footprint. Lay a continuous garden
+  // path around it so it cannot partition the cellular field or cut a route.
+  const house = zones[0].center;
+  for (let dx = -3; dx <= 3; dx++) {
+    for (let dy = -5; dy <= -1; dy++) {
+      const x = house.x + dx, y = house.y + dy;
+      if (Math.abs(dx) < 3 && dy > -5 && dy < -1) layout.cells[y][x] = wallCell();
+      else if (!layout.cells[y][x].walkable) carveCell(layout, x, y, GRASS_FLOOR, null);
+    }
+  }
+
   const floodedPavilion = zones[2];
   for (let y = floodedPavilion.bounds.y1; y <= floodedPavilion.bounds.y2; y += 1) {
     for (let x = floodedPavilion.bounds.x1; x <= floodedPavilion.bounds.x2; x += 1) {

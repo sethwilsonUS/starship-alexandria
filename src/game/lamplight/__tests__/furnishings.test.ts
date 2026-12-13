@@ -1,12 +1,69 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TILE } from '@/data/tilesets';
 import { EXPEDITION_THEME_IDS, expeditionToTilemap, generateExpedition } from '../../expeditions';
 import { resolveDirectionalMove } from '../../player/playerContract';
 import { coord, neighbors, routesFrom } from '../../player/routes';
+import { lanternOffsets } from '../cast';
 import { buildScenery } from '../ruins';
-import { STEP } from '../scenery';
+import { STEP, center } from '../scenery';
+
+const frames: Record<string, { w: number; h: number; ox: number; oy: number }> = Object.assign(
+  {},
+  ...['frames', 'journeys', 'aftermath'].map((name) =>
+    JSON.parse(readFileSync('public/lamplight/ruins/' + name + '.json', 'utf8')),
+  ),
+);
+
+// Player draws the 96px archivist at 1.26 tiles, feet 0.38 tiles below
+// center. Include the lantern's 13.5px halo even at the bottom of a swing.
+const lowestLamp = Math.max(...lanternOffsets.map(([, y]) => y + 13.5));
+const clearance = STEP - (0.38 * STEP + (lowestLamp * 1.26 * STEP) / 96);
+
+const relics = [
+  'press',
+  'bell',
+  'planetarium',
+  'wheelbarrow',
+  'school',
+  'piano',
+  'chronometer',
+  'spices',
+];
 
 describe('surface furniture', () => {
+  it.each(EXPEDITION_THEME_IDS)('keeps a single relic off the central aisles in %s', (themeId) => {
+    for (const seed of ['theme-' + themeId, 'lamplight-823', 'winter']) {
+      const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+      const pieces = world.entities.filter((e) => e.kind === 'prop' && relics.includes(e.propId));
+      expect(pieces, seed).toHaveLength(1);
+      const [{ position, blocksMovement }] = pieces;
+      expect(blocksMovement).toBe(true);
+      expect(position.x).not.toBe(world.spawn.x);
+      expect(position.y).not.toBe(world.spawn.y);
+      expect(world.cells[position.y][position.x].surface).not.toBe('water');
+    }
+  });
+
+  it.each(EXPEDITION_THEME_IDS)(
+    'keeps the archivist’s lantern visible behind %s fittings',
+    (themeId) => {
+      for (const seed of ['theme-' + themeId, 'lamplight-823', 'winter']) {
+        const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+        const art = buildScenery(world);
+        for (const { name, x, y, scale, solid } of art.details) {
+          if (!solid) continue;
+          const { w, h, ox, oy } = frames[name];
+          const dx = x - center(Math.floor(x / STEP));
+          const dy = y - center(Math.floor(y / STEP));
+          expect(oy * scale - dy, name).toBeLessThan(clearance);
+          expect((h - oy) * scale + dy, name).toBeLessThanOrEqual(0.5 * STEP);
+          expect(Math.max(ox * scale - dx, (w - ox) * scale + dx), name).toBeLessThanOrEqual(0.7 * STEP);
+        }
+      }
+    },
+  );
+
   it.each(EXPEDITION_THEME_IDS)('keeps the painted bases and routes aligned in %s', (themeId) => {
     const world = generateExpedition({ themeId, seed: 'lamplight-823', collectedFragmentIds: [] });
     const art = buildScenery(world);
@@ -19,6 +76,7 @@ describe('surface furniture', () => {
     // Look at actual stamps too, so a new desk painted outside the entity
     // pass cannot silently turn into a walkable part of the floor.
     const solidFrames = new Set([
+      ...relics,
       'desk',
       'cabinet',
       'lab',
@@ -91,7 +149,11 @@ describe('surface furniture', () => {
       if (propId === 'paper-debris')
         expect(result).toMatchObject({ type: 'movement.succeeded', to: target.position });
       else
-        expect(result).toMatchObject({ type: 'movement.blocked', reason: 'entity', entityIds: [target.id] });
+        expect(result).toMatchObject({
+          type: 'movement.blocked',
+          reason: 'entity',
+          entityIds: [target.id],
+        });
     }
   });
 });

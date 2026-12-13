@@ -1,4 +1,4 @@
-import { SHIP_BAY_SIZE } from '../src/game/lamplight/ship';
+import { SHIP_BAY_SIZE, SHIP_WALK } from '../src/game/lamplight/ship';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import YAML from 'yaml';
@@ -14,7 +14,7 @@ import {
 } from './support/game';
 
 // Exercise the real Canvas fallback with a fully populated ship. The
-// screenshot, motion and standard expedition projects still cover WebGL.
+// screenshot and motion projects still cover WebGL.
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
 interface BooksYaml {
@@ -25,12 +25,10 @@ const catalog = YAML.parse(
   readFileSync(resolve(process.cwd(), 'public/content/books.yaml'), 'utf8'),
 ) as BooksYaml;
 const allFragmentIds = catalog.books.flatMap((book) => book.fragments.map((fragment) => fragment.id));
+// A returning archivist found Chaucer last, after filling several bays.
+const oldShelf = allFragmentIds.filter((id) => id !== 'canterbury-millers-tale');
 
-test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
-  if (process.env.CI) test.setTimeout(300_000);
-  // A returning archivist found Chaucer last, after filling several bays.
-  const oldShelf = allFragmentIds.filter((id) => id !== 'canterbury-millers-tale');
-  const bay = Math.floor(oldShelf.length / SHIP_BAY_SIZE);
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(
     (fragmentIds) => {
       localStorage.setItem(
@@ -66,7 +64,32 @@ test('an exhausted catalog still allows expeditions and grants the vault lore re
     },
     [...oldShelf, 'canterbury-millers-tale'],
   );
+});
 
+test('the completed archive describes its galleries and keeps the walk clear at 200% zoom', async ({ page }) => {
+  // A 1024 × 768 desktop at double zoom has a 512 × 384 CSS viewport.
+  await page.setViewportSize({ width: 512, height: 384 });
+  await launchToShip(page, { returning: true });
+  const deck = page.getByRole('region', { name: 'Library Collection' });
+  await expect(deck.getByRole('tab', { name: 'Deck' })).toHaveAccessibleDescription(/Dome of the Index/);
+  await expect(deck.getByRole('button', { name: /Epilogue/ })).toBeVisible();
+  await expect(deck.getByRole('combobox', { name: 'Shelf on display' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // On a narrow screen the shelf picker and epilogue wrap onto a second row.
+  for (const viewport of [{ width: 512, height: 384 }, { width: 320, height: 560 }, { width: 390, height: 690 }]) {
+    await page.setViewportSize(viewport);
+    await expect.poll(async () => {
+      const canvas = await page.locator('#game-container canvas').boundingBox();
+      const dock = await deck.boundingBox();
+      if (!canvas || !dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
+      return dock.y - (canvas.y + canvas.height * SHIP_WALK.bottom / 864);
+    }).toBeGreaterThan(0);
+  }
+});
+
+test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
+  if (process.env.CI) test.setTimeout(300_000);
+  const bay = Math.floor(oldShelf.length / SHIP_BAY_SIZE);
   // A compact clue-to-vault route leaves room for the dialogue on software rendering.
   await launchToShip(page, { seed: 'lamplight-332', returning: true });
   await expect

@@ -3,27 +3,34 @@ import { EventBridge, type EventBridgeEvents } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import { transitionGuard } from '@/game/input/gameInput';
-import { MOVE_KEYS } from '../input/InputActionRouter';
+import { MovementKeys } from '../input/MovementKeys';
+import { STEP_DELTAS } from '../player/playerContract';
 import { ASSET_KEYS } from '@/game/assets/assetManifest';
 import type { SavedThemeId } from '@/store/saveMigration';
 import type { Direction, Position } from '@/types/game';
 import { playCue, playFootstep, startAmbience, startMusic } from '@/game/audio/AudioDirector';
 import { shouldUseMotion } from '@/game/motionPolicy';
-import { Bearer, softSpot } from '../lamplight/bearer';
-import { createShip, SHIP_PAD, SHIP_TERMINAL, SHIP_WALK, type ShipDeck } from '../lamplight/ship';
+import { Archivist } from '../lamplight/bearer';
+import { DECK_ARCHIVIST_KEY } from '../lamplight/cast';
+import { createShip, shipView, SHIP_PAD, SHIP_TERMINAL, SHIP_WALK, type ShipDeck } from '../lamplight/ship';
 import { transport } from '../lamplight/transport';
 
 type Station = EventBridgeEvents['deck-station']['station'];
 const STACKS = { x: 720, y: SHIP_WALK.top };
 const clamp = PMath.Clamp;
+const onPad = (p: Position) => Math.hypot(p.x - SHIP_PAD.x, (p.y - SHIP_PAD.y) * 1.5) < 138;
+const DECK_LIGHTS = [
+  { ...SHIP_PAD, color: 0x41dcd9, radius: 212, intensity: 0.86 },
+  { x: 374, y: 425, color: 0xffb244, radius: 307, intensity: 0.72 },
+];
 
 export default class ShipScene extends Scene {
   private deck!: ShipDeck;
   private actor!: Phaser.GameObjects.Container;
-  private light!: Phaser.GameObjects.Image;
-  private bearer!: Bearer;
+  private archivist!: Archivist;
+  private phase!: ReturnType<typeof shipView>['phase'];
   private facing: Direction = 'down';
-  private held = new Set<Direction>();
+  private readonly keys = new MovementKeys();
   private stride = 0;
   private destination: (Position & { station: Station }) | null = null;
   private departing = false;
@@ -46,25 +53,19 @@ export default class ShipScene extends Scene {
     this.stop();
     const start = data.returned ? SHIP_PAD : { x: 720, y: 631 };
     this.actor = this.add.container(start.x, start.y).setDepth(10);
-    this.light = softSpot(this, start.x, start.y, 246, 112, 0xffa640, 0.33, true).setDepth(6);
-    this.bearer = new Bearer(this.actor, 0, 134);
+    this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
+    this.phase = shipView(collected).phase;
     this.cameras.main.setBounds(0, 0, 1440, 864);
     const listen = [
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('beam-down-requested', ({ themeId }) => this.beamDown(themeId)),
       EventBridge.subscribe('launch-accepted', this.begin),
-      EventBridge.subscribe('input-action', ({ action }) => {
+      EventBridge.subscribe('input-action', ({ action, code }) => {
         if (!this.canWalk()) return;
         if (action.startsWith('move.')) {
           this.destination = null;
-          const dir = action.slice(5) as Direction;
-          this.held.add(dir);
-          this.facing = dir;
           // Even a press released before the next animation frame moves a little.
-          this.walk(
-            dir === 'left' ? -12 : dir === 'right' ? 12 : 0,
-            dir === 'up' ? -9 : dir === 'down' ? 9 : 0,
-          );
+          if (this.keys.press(action, code)) this.walkHeld(12);
         }
         if (action === 'interact') this.interact();
       }),
@@ -73,12 +74,12 @@ export default class ShipScene extends Scene {
       }),
     ];
     this.input.on('pointerdown', this.click, this);
-    window.addEventListener('keyup', this.release);
+    window.addEventListener('keyup', this.keys.release);
     window.addEventListener('blur', this.stop);
     this.events.once('shutdown', () => {
       listen.forEach((off) => off());
       this.input.off('pointerdown', this.click, this);
-      window.removeEventListener('keyup', this.release);
+      window.removeEventListener('keyup', this.keys.release);
       window.removeEventListener('blur', this.stop);
     });
     EventBridge.emit('area-entered', { areaName: 'Starship Alexandria - Library Deck' });
@@ -95,7 +96,7 @@ export default class ShipScene extends Scene {
     };
     if (data.returned && this.motion()) {
       this.cameras.main.fadeIn(300, 9, 39, 63);
-      transport(this, this.actor, this.bearer, 'return', this.deck.setCharge, ready);
+      transport(this, this.actor, this.archivist, 'return', this.deck.setCharge, ready);
     } else ready();
   }
 
@@ -117,12 +118,8 @@ export default class ShipScene extends Scene {
     return shouldUseMotion(useGameStore.getState().settings.motionPreference);
   }
   private stop = () => {
-    this.held.clear();
+    this.keys.clear();
     this.destination = null;
-  };
-  private release = (e: KeyboardEvent) => {
-    const action = MOVE_KEYS[e.code];
-    if (action) this.held.delete(action.slice(5) as Direction);
   };
   private click(pointer: Phaser.Input.Pointer) {
     if (!this.canWalk() || !pointer.leftButtonDown()) return;
@@ -143,11 +140,19 @@ export default class ShipScene extends Scene {
     if (this.station === 'pad') useGameStore.getState().actions.openMissionPicker();
     if (this.station === 'desk' || this.station === 'shelves') useGameStore.getState().actions.openArchive();
   }
+  private walkHeld(speed: number) {
+    if (!this.keys.direction) return this.walk(0, 0);
+    const { x, y } = STEP_DELTAS[this.keys.direction];
+    const k = speed / Math.hypot(x, y);
+    return this.walk(k * x, k * y * 0.72);
+  }
   private walk(dx: number, dy: number) {
     const { x, y } = this.actor;
     const { left, right, top, bottom } = SHIP_WALK;
     this.actor.setPosition(clamp(x + dx, left, right), clamp(y + dy, top, bottom));
-    const distance = Math.hypot(this.actor.x - x, this.actor.y - y);
+    dx = this.actor.x - x;
+    dy = this.actor.y - y;
+    const distance = Math.hypot(dx, dy);
     if (distance) {
       this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
       const prev = this.stride;
@@ -158,7 +163,7 @@ export default class ShipScene extends Scene {
       Math.hypot(this.actor.x - p.x, (this.actor.y - p.y) * 1.5) < range;
     const station = near(SHIP_TERMINAL, 143)
       ? 'desk'
-      : near(SHIP_PAD, 138)
+      : onPad(this.actor)
         ? 'pad'
         : near(STACKS, 93)
           ? 'shelves'
@@ -190,14 +195,11 @@ export default class ShipScene extends Scene {
           if (d.station) this.interact();
         }
       } else {
-        const dx = Number(this.held.has('right')) - Number(this.held.has('left'));
-        const dy = Number(this.held.has('down')) - Number(this.held.has('up'));
-        const k = speed / Math.max(1, Math.hypot(dx, dy));
-        moving = this.walk(k * dx, k * dy * 0.72);
+        moving = this.walkHeld(speed);
       }
-      this.bearer.pose(this.facing, dt, moving ? this.stride : null, !this.motion());
+      this.archivist.pose(this.facing, dt, moving ? this.stride : null, !this.motion());
     }
-    this.light.setPosition(this.bearer.lamp.x, this.actor.y).setAlpha(0.3 * this.actor.alpha);
+    this.archivist.illuminate(this.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
   }
   private beamDown(themeId: SavedThemeId) {
     if (this.departing || useGameStore.getState().session.gamePhase !== 'departing') return;
@@ -228,13 +230,13 @@ export default class ShipScene extends Scene {
       onUpdate: (t) => {
         const k = t.getValue() ?? 0;
         this.walk(x + dx * k - this.actor.x, y + dy * k - this.actor.y);
-        this.bearer.pose(this.facing, 0, this.stride, false);
+        this.archivist.pose(this.facing, 0, this.stride, false);
       },
       onComplete: () => {
         this.actor.setPosition(SHIP_PAD.x, SHIP_PAD.y);
-        this.bearer.pose('down', 0, null, true);
+        this.archivist.pose('down', 0, null, true);
         playCue(this, ASSET_KEYS.audio.cues.transporter, 0.58);
-        transport(this, this.actor, this.bearer, 'depart', this.deck.setCharge, finish);
+        transport(this, this.actor, this.archivist, 'depart', this.deck.setCharge, finish);
         this.time.delayedCall(1440, () => camera.fadeOut(345, 9, 39, 63));
       },
     });

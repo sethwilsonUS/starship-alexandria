@@ -86,6 +86,18 @@ describe('generated game assets', () => {
     }
   });
 
+  test('loads distinct locked and open mechanisms instead of the old leather cue', () => {
+    const clips = ['vault-locked', 'vault-open'].map((key) => AUDIO_ASSETS.find((asset) => asset.key === key));
+    expect(clips.map((clip) => clip?.paths)).toEqual([
+      ['/lamplight/locks/locked.ogg', '/lamplight/locks/locked.mp3'],
+      ['/lamplight/locks/open.ogg', '/lamplight/locks/open.mp3'],
+    ]);
+    for (const codec of [0, 1]) {
+      const files = clips.map((clip) => clip && fs.readFileSync(path.join(PUBLIC_ROOT, clip.paths[codec])));
+      expect(files[0]).not.toEqual(files[1]);
+    }
+  });
+
   test('ships local OGG/MP3 pairs and self-hosted fonts', () => {
     expect(new Set(AUDIO_ASSETS.map((asset) => asset.key)).size).toBe(AUDIO_ASSETS.length);
     for (const asset of AUDIO_ASSETS) {

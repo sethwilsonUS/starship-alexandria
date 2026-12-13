@@ -11,6 +11,14 @@ import {
   readSnapshot,
 } from './support/game';
 
+// Use Canvas for the long Chromium walk. SwiftShader can spend seconds
+// repainting each step. The motion and screenshot journeys still use WebGL.
+test.use({
+  launchOptions: async ({ browserName }, use) => {
+    await use(browserName === 'chromium' ? { args: ['--disable-webgl'] } : {});
+  },
+});
+
 test('@cross-browser completes a keyboard-only expedition using independently computed BFS paths', async ({
   page,
 }) => {
@@ -109,6 +117,10 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await expectInteractionPrompt(page, /catalog card/i);
   const clueDialogue = await interact(page);
   await expect(clueDialogue).toContainText(/figures|catalog/i);
+  const combination = clueDialogue.locator('.dialogue-box__code');
+  await expect(combination).toHaveText(/^\d-\d-\d-\d\.$/);
+  await expect(combination).toHaveCSS('white-space', 'nowrap');
+  const code = await combination.innerText();
   await clueDialogue.getByRole('button', { name: 'Close dialogue' }).click();
 
   const snapshot = await readSnapshot(page);
@@ -116,6 +128,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await expectInteractionPrompt(page, /Archive Safe/i);
   const vaultDialogue = await interact(page);
   await expect(vaultDialogue).toContainText(/archive|mechanism|dials/i);
+  await expect(vaultDialogue.locator('.dialogue-box__code')).toHaveText(code);
   await expectAxeClean(page, 'vault dialogue');
   await vaultDialogue.getByRole('button', { name: 'Close dialogue' }).click();
 

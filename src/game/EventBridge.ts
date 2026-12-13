@@ -40,11 +40,12 @@ export type EventBridgeEvents = {
   /** Show victory message when all fragments collected */
   'show-victory': void;
   /** Semantic gameplay input routed from browser/React to game systems */
-  'input-action': { action: GameInputAction };
+  'input-action': { action: GameInputAction; code?: string };
   /** Debug: despawn all books on current map */
   'debug-despawn-all-books': void;
   /** Vault interaction - player attempts to open vault */
   'vault-interaction': { vaultId: string; code: string; roomName: string };
+  'vault-locked': { vaultId: string };
   'vault-opened': { vaultId: string };
 };
 

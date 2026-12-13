@@ -3,11 +3,18 @@
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original Lamplight vector characters for Starship Alexandria",
   "renderer": "@resvg/resvg-js@2.6.2",
+  "sheetEncoder": {
+    "sharp": "0.35.3",
+    "libwebp": "1.6.0",
+    "lossless": true,
+    "effort": 6,
+    "quality": 100
+  },
   "recipe": "node scripts/lamplight-cast/build.cjs",
   "sources": [
     {
       "file": "scripts/lamplight-cast/archivist.mjs",
-      "sha256": "6922c9e0cd13c518c68fbb17cda3317f7db901561ce3f7388d12243c2c25ff83"
+      "sha256": "c838ff5dafc9d3b531d927b9c12abccdfb714526de1de0df30c91246a7a82ab7"
     },
     {
       "file": "scripts/lamplight-cast/survivors.mjs",
@@ -22,8 +29,12 @@
       "sha256": "cb8cf33694c3ad5d3e6aeff72807e70e2fe2aa25ac76d8cc51c5b805b10cac98"
     },
     {
+      "file": "scripts/lamplight-cast/pixels.mjs",
+      "sha256": "9120e0691d57b2e823aac8f1b501203f55967be06f73974b2f55b2c8ad73f56e"
+    },
+    {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "53dd1ee0b7f72e33a13d84e46188e94482da61e05b999c7bdd0eda78434ca746"
+      "sha256": "8758e3bbc1816cf30fb0034a5471b57c78f7ff4efbbdd4c71870f1a5a430632c"
     }
   ],
   "assets": [
@@ -37,13 +48,24 @@
       "sha256": "fea45cc44f32e94d00224dadb0933b35d4949fdb57a5771b6f6513bff249272b"
     },
     {
-      "file": "archivist-sheet.png",
+      "file": "archivist-sheet.webp",
+      "source": "scripts/lamplight-cast/archivist.mjs",
+      "width": 3072,
+      "height": 2688,
+      "frames": 224,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "640d46ef1888b67ebc16b021a1e865861d2873098d64f404bef09536608d7f58",
+      "rgbaSha256": "c6dddff8d8f2fde65cce05f3b408c588109e03465b19652c308c2412cbb9cf82"
+    },
+    {
+      "file": "deck-archivist.webp",
       "source": "scripts/lamplight-cast/archivist.mjs",
       "width": 3072,
       "height": 1536,
       "frames": 128,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "91be055761ebb68c6392fbb8ef36e6c97b32fcadb8d3eb0bedaea04969ef6142"
+      "sha256": "aeb8202a042b50d55a7b12f21b60c9e72413839380bdad1478fe3e186b256622",
+      "rgbaSha256": "d2342dc483e93649aa856158e3b23f96e80b6be2232d3e966d9c3431199cd7aa"
     },
     {
       "file": "martha.png",
@@ -55,13 +77,14 @@
       "sha256": "f5f5ab66be0c63c44915c463c2a6ddcb3ff37cb2e1bb04c3a7d3e6a8fb81d216"
     },
     {
-      "file": "martha-sheet.png",
+      "file": "martha-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "d6d524efc2a689f770aa3fc796d723ed90922b48b64f74a9c7c1092be25b8b9c"
+      "sha256": "051ca942a3e804adc253c547ee6b3c23b7c22304b2bdb06d85efa170fa8c64db",
+      "rgbaSha256": "54a9bf866f9ae813e8ecdf99c61669f9c673629494e2fa94adc02aeeccf4c7b2"
     },
     {
       "file": "eli.png",
@@ -73,13 +96,14 @@
       "sha256": "991692c6f86867223bc570bca9bb803cb51fdb6858ea0c046ce7345752061103"
     },
     {
-      "file": "eli-sheet.png",
+      "file": "eli-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "8f8372816d909bde1e88c1f4bfae955d0a2de635a5df15fbd7d64eb0ef76f5c5"
+      "sha256": "16b5de00830e1a613035575c931b8f1397f312364f2d52e78796691d2c360f46",
+      "rgbaSha256": "e085da596e0d5d9bf01bf7ab588dfe04fbdf352984e6714a3efab2cc399dbf04"
     },
     {
       "file": "imani.png",
@@ -91,13 +115,14 @@
       "sha256": "94e8d4299b8fabdb62b91faed1ffebdfaf6e9c39ec702c5a901cd5cad53b9673"
     },
     {
-      "file": "imani-sheet.png",
+      "file": "imani-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "6b29f389dde1b67e14503d470373c9ce84f4ef319f5840419231aa52b53bbd24"
+      "sha256": "a593a1f70191c941bfac8c875ba1d7123c9d05c4106f73241a8e8d4d1d864b6f",
+      "rgbaSha256": "312cab984545e8afe69599767d97486cee6127afa28a71d982a4e36c764e240d"
     },
     {
       "file": "anselm.png",
@@ -109,13 +134,14 @@
       "sha256": "239f25daf0439755af66efecf84a4b0b32a4e5df30101af9900d29668eabec4e"
     },
     {
-      "file": "anselm-sheet.png",
+      "file": "anselm-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "6d4871ebaa4c6ac16ec46dc0dd819bbc7448cff109bd76fbe3d3b8de4078ae9a"
+      "sha256": "7364f2b6c35e3a117831c08960615adfa0852ed43cb26c6a5bff01ee4f38ee9d",
+      "rgbaSha256": "3d81d526694828aa8e651b84ad2d4d410be5224fc06f9b004da9e54aa4b8b1fe"
     },
     {
       "file": "cora.png",
@@ -127,13 +153,14 @@
       "sha256": "d2b41c2194c4aa4e51b3a0efb2f53b79eeb058c04e283368793f0f56fcae8bc9"
     },
     {
-      "file": "cora-sheet.png",
+      "file": "cora-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "b4351dae9f53a9e459f2a67dd65a436c7a556bbb1283904b17265c306bee7efb"
+      "sha256": "dd566612fcda466f02027298334e624d28eb0ac44d7ca8befe3b9ae65dbf338a",
+      "rgbaSha256": "8e1228c1e38b1a8b6b9d8281a4e769d0f8e7cf9103781de73e992f057b2b3e39"
     },
     {
       "file": "rowan.png",
@@ -145,13 +172,14 @@
       "sha256": "33bea1b9370a6866703c1aed70e9c7be040ce365ea4798c70a9a179d8b9fac19"
     },
     {
-      "file": "rowan-sheet.png",
+      "file": "rowan-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "cabb36cfad30011f6faab145074305d63863156300af69a57cd2da7b53f0d6d8"
+      "sha256": "84e75ecba07826ce838930a2da6ad1ab3ceb33f7b0ad8c00b484771799ea1301",
+      "rgbaSha256": "158e01d9077d510e0fae7c1271dbb3bf8256a7dff93ea132d5c897593d1dfc66"
     },
     {
       "file": "noor.png",
@@ -163,13 +191,14 @@
       "sha256": "db85604967654d27b1a81010a5952003be0f7f1b4f55ccec0482e5b39245a109"
     },
     {
-      "file": "noor-sheet.png",
+      "file": "noor-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "c18a98ba1866c87d100b83e46734d86f272de1d5fca4b34a80a75e930e67acb8"
+      "sha256": "cec301599d75c628857a5321577527a41fbfa07ff4135db9cea8a3a44d687d63",
+      "rgbaSha256": "8f46f5143ba64cefd50a5d645e6bcbd58b61438ac84cb4b4adaf42077d65665d"
     },
     {
       "file": "theo.png",
@@ -181,13 +210,14 @@
       "sha256": "6bcc8a1e5d716c12784b2f150e5669454408498519547f48accc7bf0b18c14f3"
     },
     {
-      "file": "theo-sheet.png",
+      "file": "theo-sheet.webp",
       "source": "scripts/lamplight-cast/survivors.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "88040fa8ee550a489d0bec4ecf93195692ba2af9230ed8091b5290339eb223bb"
+      "sha256": "d87a9feefebf273df7e4cdf405c681f348021d3ae2c33f1bb4757a0a5e667687",
+      "rgbaSha256": "c6480870f1da37558091c8dcf38444ac5200de6119725d0dfbc354d159f93b3e"
     },
     {
       "file": "nell.png",
@@ -199,13 +229,14 @@
       "sha256": "33902db7fad3fed8cab2808a72f8e29b7e52c4fee44a6bd8e5d85c7999d29375"
     },
     {
-      "file": "nell-sheet.png",
+      "file": "nell-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "a01eb7728ed80cf1434486456a2db5c21a4e8743e959634639fc8a4a82091242"
+      "sha256": "cd58f60a6d88d19ea5b98276ad4bd3eab3b45c56faad2e2e9c0bbec5f0db56bc",
+      "rgbaSha256": "a7364dbb739bb4d6c45f3dcac207b7f2bd5634b76501e3f988ad9e8acaf98908"
     },
     {
       "file": "tomas.png",
@@ -217,13 +248,14 @@
       "sha256": "040e3f58215847fc78e5e4ed959f86b5a036f14aa119f4967528aa01066724a0"
     },
     {
-      "file": "tomas-sheet.png",
+      "file": "tomas-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "f03dfbdbb896c8a0d06fadd4c3dd1cfa7be6d49bc293e603c8b5d61f60f10f4f"
+      "sha256": "d549360aa3e2f743039d505f2a508e04b52286e3f211aa6561ab7d92afc6cf4f",
+      "rgbaSha256": "ca519462373d4ab2349533f7decc580c5e6497a5011e9520c7eb05971a722b44"
     },
     {
       "file": "bea.png",
@@ -235,13 +267,14 @@
       "sha256": "d061c622c2f362b68e0a4c2b489acaea2c938dc5cf23963d763b5bf8fd5e61ad"
     },
     {
-      "file": "bea-sheet.png",
+      "file": "bea-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "c5b3c6facbf495e6ca58aa271407606dec460b54bc37d3e195ccb7500d82e15c"
+      "sha256": "69a84a66243b81dc68ffeb12fa0049fd4b412656f9b0a62eebbaecfe4e8a20ab",
+      "rgbaSha256": "38b76b8c2732b56c06d1eb27c3ce484042002f091d4382f65c43f387c9c4d1fd"
     },
     {
       "file": "lucien.png",
@@ -253,13 +286,14 @@
       "sha256": "b13eb66b4bf54fda301bc5bf286039d8d3dae64de19e7aedb3eb47b02f179b05"
     },
     {
-      "file": "lucien-sheet.png",
+      "file": "lucien-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "031a1b54142dbad9e86ba7db03206bd8be9a8fa3ec0096ed64f79fcbefb85296"
+      "sha256": "cfb6c64ed8bc8f4d8b4ecf53854f6e6041613e1e90adf26158083c1638f69e1b",
+      "rgbaSha256": "40a6b07bd9a043a1bd0c1cc92c86393c10252dd3a2566bdd9a389b8faa2bafb9"
     },
     {
       "file": "yuna.png",
@@ -271,13 +305,14 @@
       "sha256": "30a08bc1746a5f273b1b6289a6248f20a08250012e6603fbca07dd65b5e921e8"
     },
     {
-      "file": "yuna-sheet.png",
+      "file": "yuna-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "0b9da945b7a9319fd95e16a3449acb944b063aad59af9c60cf708dc7b465662f"
+      "sha256": "19e46c3ef0711b5c8efe85b901bd9b18e1ce0065be08c92584249430c0d6a6a0",
+      "rgbaSha256": "e96f4a97a6c317947bcb8918d7095f5b0d5e83be2e1365de6cc8389b7015c49b"
     },
     {
       "file": "ivo.png",
@@ -289,13 +324,14 @@
       "sha256": "a84f19a22eca01809582f995eb86bb32dc695bbc6362f8f50bddd0124212a459"
     },
     {
-      "file": "ivo-sheet.png",
+      "file": "ivo-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "ee3ff5b0ecb3ea8bffde00d03b42213ed47f8ca88357d346b6739988786554e2"
+      "sha256": "66b39f3b12d96454d454554ed5af2146a87ff34e85fe20aea2716b110de613d4",
+      "rgbaSha256": "ce06a5ec2c683bb03e9ce064e539ddb65d6596b80875fab5cee8da2baaac82c3"
     },
     {
       "file": "zahra.png",
@@ -307,13 +343,14 @@
       "sha256": "75856b66b8f155cbc693317bab550269e579b06ee262a4e2918aa24e9116390c"
     },
     {
-      "file": "zahra-sheet.png",
+      "file": "zahra-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "167d0158a0bd2e152d8847ce84205ffd50e2a8b090d2456dda18ec1037913a2f"
+      "sha256": "09076358507184b553e483d7a31d45b962e399b24b73af1e09207f3275e3a4ef",
+      "rgbaSha256": "ebadf34d9c4aec77e5ec7aedcd30c15bf707fdb27793e51af5d2a09f46833b50"
     },
     {
       "file": "samir.png",
@@ -325,13 +362,14 @@
       "sha256": "394052f962bf8df71fd6f0c4a87a332dc2cbcd57ea3cd97e5979560442ad2151"
     },
     {
-      "file": "samir-sheet.png",
+      "file": "samir-sheet.webp",
       "source": "scripts/lamplight-cast/travelers.mjs",
       "width": 1152,
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "ba382a825b5807be9c8e2e39fa69d2e8b13013d36ad8ead9d275e5cf88bd63dd"
+      "sha256": "6e269ce4f0f02ca55ebac55eb4e2ba1d3b1a59689a299fd45acf7ddc49fd94c8",
+      "rgbaSha256": "4b7c18b57b6fbb8e73a1a7498d5873128099ede20e531778cffd0baf8c7e8d20"
     }
   ]
 }

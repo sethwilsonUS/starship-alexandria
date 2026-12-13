@@ -1,4 +1,4 @@
-import type { GeneratedExpedition, PlacedPropEntity, Point, Zone } from './types';
+import type { GeneratedExpedition, PlacedPropEntity, Point, ThemeId, Zone } from './types';
 
 // Small piles, loose paper and low lights stay underfoot. Everything else
 // takes a tile at its base, regardless of the height of the painted sprite.
@@ -32,6 +32,19 @@ function canWalkAround(point: Point, open: (p: Point) => boolean): boolean {
   return approaches.every((approach) => seen.has(key(approach)));
 }
 
+// One abandoned object for each arrival room. Size the projection to a single
+// furniture base so the lantern stays visible from the tile immediately north.
+const mementos: Record<ThemeId, [name: string, scale: number, side: number]> = {
+  scriptorium: ['press', 0.67, 1],
+  cathedral: ['bell', 0.8, -1],
+  university: ['planetarium', 0.68, 1],
+  gardens: ['wheelbarrow', 0.86, -1],
+  harbor: ['school', 0.86, 1],
+  theatre: ['piano', 0.66, -1],
+  observatory: ['chronometer', 0.7, -1],
+  caravan: ['spices', 0.75, 1],
+};
+
 type Furnish = (x: number, y: number, propId: string, scale?: number, rug?: string) => void;
 
 /** Commit the actual room fixtures alongside the seeded remnants. The
@@ -59,6 +72,7 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
     const { position, propId } = prop;
     const tile = key(position);
     if (occupied.has(tile) || keepClear.has(tile) || !open(position)) return;
+    if (propId === 'lamp' && cells[position.y][position.x].surface === 'water') return;
     const blocksMovement = !loose.has(propId);
     if (blocksMovement) {
       if (!canWalkAround(position, open)) return;
@@ -154,6 +168,34 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
       if (themeId === 'university') fit(x2 - 1, y2 - 1, instrument ? 'telescope' : 'sphere', 0.78);
       if (themeId === 'scriptorium') fit(x2 - 1, y2 - 1, 'books1', 0.98);
     }
+  }
+  // Use only the space left after the regular furniture and mission pieces.
+  // Keep a full aisle down each axis of the transporter.
+  const [name, scale, side] = mementos[themeId];
+  const arrival = cells[spawn.y][spawn.x].zoneId;
+  const count = props.length;
+  const candidates = [
+    [3, 1],
+    [3, -1],
+    [-3, 1],
+    [-3, -1],
+    [4, 2],
+    [-4, 2],
+    [2, -2],
+    [2, 2],
+    [-2, 2],
+    [-2, -2],
+  ]
+    .map(([dx, dy]) => ({ x: spawn.x + dx * side, y: spawn.y + dy }))
+    .filter(({ x, y }) => cells[y]?.[x]?.zoneId === arrival && cells[y][x].surface !== 'water');
+  // Leave visual breathing room around larger instruments where possible.
+  // A small Scriptorium may only have a single free spot against the wall.
+  const space = (point: Point) =>
+    neighbors(point).filter((p) => open(p) && !occupied.has(key(p))).length;
+  candidates.sort((a, b) => space(b) - space(a));
+  for (const { x, y } of candidates) {
+    fit(x, y, name, scale);
+    if (props.length !== count) break;
   }
   return { ...world, entities: [...entities, ...props] };
 }

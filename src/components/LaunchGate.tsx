@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { cancelSpeech, unlockAudioSystem } from '@/utils/speech';
+import OpeningFilm from './OpeningFilm';
+import { useReducedMotion } from './useReducedMotion';
 import HowToPlayContent from './HowToPlayContent';
 import { useModalFocus } from './useModalFocus';
 import styles from './LaunchGate.module.css';
@@ -17,17 +19,49 @@ export default function LaunchGate() {
   const collected = useGameStore((state) => state.library.length);
   const actions = useGameStore((state) => state.actions);
 
-  useModalFocus(open, dialogRef);
-  // Synchronization can finish after the initial, disabled Resume button
-  // received its one autofocus attempt. Leave deliberate focus changes alone.
+  const still = useReducedMotion();
+  const [watching, setWatching] = useState(false);
+  const watch = useRef<HTMLButtonElement>(null);
+  const restoreWatch = useRef(false);
+  const closeFilm = useCallback(() => {
+    restoreWatch.current = true;
+    setWatching(false);
+  }, []);
+
+  useModalFocus(open, dialogRef, watching ? closeFilm : undefined);
+  useEffect(() => {
+    if (watching || !restoreWatch.current) return;
+    restoreWatch.current = false;
+    watch.current?.focus();
+  }, [watching]);
+  // Keep keyboard focus in the dialog until Resume is enabled. Never take
+  // focus from someone already using Watch while the archive loads.
   useEffect(() => {
     const panel = dialogRef.current;
-    if (!open || !returning || (!ready && !error) || !panel) return;
+    if (!open || watching || !returning || !panel) return;
     if (document.activeElement === document.body || document.activeElement === panel) {
-      panel.querySelector<HTMLButtonElement>('[data-autofocus]')?.focus();
+      if (ready || error) panel.querySelector<HTMLButtonElement>('[data-autofocus]')?.focus();
+      else panel.focus();
     }
-  }, [open, returning, ready, error]);
+  }, [open, returning, ready, error, watching]);
   if (!open) return null;
+
+  if (watching) {
+    return (
+      <div className={styles.gate}>
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="opening-title"
+          aria-describedby="opening-description"
+          tabIndex={-1}
+        >
+          <OpeningFilm still={still} onClose={closeFilm} />
+        </div>
+      </div>
+    );
+  }
 
   const begin = () => {
     cancelSpeech();
@@ -73,7 +107,6 @@ export default function LaunchGate() {
             </div>
             <button
               type="button"
-              tabIndex={0}
               className={styles.begin}
               onClick={error ? () => window.location.reload() : begin}
               disabled={!ready && !error}
@@ -88,8 +121,20 @@ export default function LaunchGate() {
                 <path d="M1 10h25m-9-8 9 8-9 8" stroke="currentColor" strokeWidth="2" />
               </svg>
             </button>
-            <p className={styles.audio}>
-              {returning ? 'Audio starts when you resume.' : 'Audio starts when you press Play or begin.'}
+            <button
+              type="button"
+              ref={watch}
+              aria-describedby="film-audio"
+              className={styles.watch}
+              onClick={() => {
+                cancelSpeech();
+                setWatching(true);
+              }}
+            >
+              {still ? 'Play opening with still image' : 'Watch opening film'} · 22 s
+            </button>
+            <p id="film-audio" className={styles.audio}>
+              Film with AI voices. Audio starts on play or {returning ? 'resume' : 'launch'}.
             </p>
           </div>
         </div>

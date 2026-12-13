@@ -100,57 +100,6 @@ export class FxController {
     this.trackTween(tween);
   }
 
-  playPickupBurst(origin: FxOrigin): void {
-    this.scene.cameras.main.shake(200, 0.008);
-
-    const { width, height } = this.scene.cameras.main;
-    const flash = this.trackObject(this.scene.add.graphics());
-    flash.setDepth(200);
-    flash.setScrollFactor(0);
-
-    const burst = this.trackObject(this.scene.add.graphics());
-    burst.setDepth(201);
-
-    const particles = Array.from({ length: 12 }, (_, index) => {
-      const angle = (index / 12) * Math.PI * 2;
-      return {
-        x: origin.x,
-        y: origin.y,
-        vx: Math.cos(angle) * 80,
-        vy: Math.sin(angle) * 80,
-        size: 4 + Math.random() * 3,
-      };
-    });
-
-    const tween = this.scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: 400,
-      ease: 'Quad.easeOut',
-      onUpdate: (activeTween) => {
-        const t = activeTween.getValue() ?? 1;
-
-        flash.clear();
-        flash.fillStyle(0xd4af37, 0.3 * (1 - t));
-        flash.fillRect(0, 0, width, height);
-
-        burst.clear();
-        particles.forEach((particle) => {
-          const x = particle.x + particle.vx * t * 0.4;
-          const y = particle.y + particle.vy * t * 0.4;
-          burst.fillStyle(0xd4af37, 1 - t);
-          burst.fillCircle(x, y, particle.size * (1 - t * 0.5));
-        });
-      },
-      onComplete: () => {
-        this.activeTweens.delete(tween);
-        this.destroyObject(flash);
-        this.destroyObject(burst);
-      },
-    });
-    this.trackTween(tween);
-  }
-
   playBeamColumn(origin: FxOrigin, onFade: () => void, onComplete: () => void): void {
     const beam = this.trackObject(this.scene.add.graphics());
     beam.setDepth(100);

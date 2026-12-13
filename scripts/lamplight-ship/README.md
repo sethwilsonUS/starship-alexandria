@@ -1,44 +1,62 @@
 # The Meridian · Orbital reading room
 
-The library deck, the orbital vista and the illuminated transit cover are original artwork for Starship Alexandria. © 2025–2026 Seth Wilson, under the [project MIT license](../../LICENSE). All geometry, materials, lighting, illustrations and star positions are generated locally. The Earth is an artistic rendering with fictional cloud systems and coastlines.
+The walkable deck, domed galleries, orbital panorama and illuminated bindings are original artwork for Starship Alexandria. © 2025–2026 Seth Wilson, under the [project MIT license](../../LICENSE). The coastlines and weather on Earth are fictional.
 
-[Runtime code](../../src/game/lamplight/ship.ts) · [Asset inventory, SHA-256 and renderer versions](../../public/lamplight/ship/manifest.json)
+[Runtime code](../../src/game/lamplight/ship.ts) · [Inventory and SHA-256 hashes](../../public/lamplight/ship/manifest.json)
 
-## Run the checks
+## How the archive grows
 
-Use the repository's Node 22 environment after `npm ci`. The game and the verification tools use the committed textures directly.
+The three stations keep their original positions. The archivist walks to the reading desk on the left, the active shelf in the centre and the transporter on the right. The galleries beyond the observation glass are scenery. The Deck tab describes the current view to screen readers.
+
+| Recovered fragments | Change |
+| ---: | --- |
+| 7 | A restored manuscript under glass appears on the sill. |
+| 21 | The first full shelf opens the gallery on the left. |
+| 42 | Its counterpart appears on the right. |
+| 84 | A vaulted bridge joins the two galleries. |
+| 147 | The Dome of the Index rises at the centre of the bridge. |
+| 168–966 | Every two further full shelves light another reading lamp, up to twenty across both domes. |
+
+Each fragment fills one bracket. The latest occupied shelf is shown on arrival. The shelf selector can still display any previous bay via `deck.setBay(index)`. Only the active bay needs book sprites, even for a collection of thousands. Returning with new fragments sends the last binding from the pad into the next bracket. Reduced motion puts it there immediately.
+
+The orbital light advances every three fragments through sunrise, day, sunset and night. The same collection produces the same view after a reload. Browsing an earlier shelf leaves the architecture and lighting intact. No clock or new save fields are needed.
+
+## Verify the shipped artwork
+
+From the repository root with Node 22 and `npm ci` installed, run
 
 ```sh
 node --experimental-strip-types scripts/lamplight-ship/verify.mjs
-node scripts/lamplight-ship/playtest.mjs
+npm test -- src/game/lamplight/__tests__/ship.test.ts
+SHIP_PREVIEW=.asset-cache/meridian/views node scripts/lamplight-ship/playtest.mjs
+SHIP_CANVAS=1 node scripts/lamplight-ship/playtest.mjs
 ```
 
-The first command checks the local assets, their generation sources, preload names, frame bounds, transparent window, reachable stations and the occupancy of every bay at totals from zero through 1,000.
-
-The second launches the installed Playwright Chromium. Set `SHIP_BROWSER=chrome` to use an existing desktop Chrome installation instead. Set `SHIP_PREVIEW` to a directory to save inspection frames. The scene runs in a fresh browser context with local request interception and exercises the real Phaser rendering and update loop. It uses synthetic totals to check shelf growth past 21, the golden book's arrival, paging during flight, freezing motion mid-animation and cleanup across restarts. It never edits the game catalog or the player's save.
+The verifier checks file hashes, dimensions, preload names, transparent windows, walkable stations, distinct binding frames and shelf arithmetic through 1,000 fragments. The unit tests cover architectural milestones and paging past 10,000 fragments. The Playwright sessions load the real Phaser assets in isolated browser contexts. They test all four lighting states, both renderer paths, the golden book’s flight, paging mid-flight, freezing motion and cleanup across restarts. Set `SHIP_BROWSER=chrome` to use installed Chrome.
 
 ## Rebuild the artwork
 
-Use Blender 5.3.0 with Cycles and the repository's locked sharp dependency. From the repository root run
+[deck.py](deck.py) constructs the entire Blender scene from geometry. It uses one fixed perspective projection for the room and every additional collection. The lighting rig models cool bounce from Earth, raking light from an overhead reflector, suspended dust in the room, thin reflective glazing, lacquered timber and warm practical lamps. The exterior galleries use their own lights and sit between the parallax layer and the observation glass.
+
+A local layout preview with Blender 5.3.0 takes a few seconds per view. Add or remove pass names to inspect different collections. `--blend` saves all editable collections with the first pass visible. Toggle the eye and camera permissions of the other collections to inspect them.
 
 ```sh
-sh scripts/lamplight-ship/build.sh
+blender -b --factory-startup --python-exit-code 1 -P scripts/lamplight-ship/deck.py -- \
+  --out "$PWD/.asset-cache/meridian/preview" --scale 50 --samples 8 --blend \
+  --passes sunrise day sunset night
 ```
 
-The reference render uses 32 samples and Metal on an Apple M2 Max. Set `SHIP_CPU=1` to use CPU rendering. Different GPUs, denoisers and Blender releases may produce slightly different pixels. The build writes a fresh manifest with hashes of the delivered bytes. Inspect the output after rebaking.
-
-- [deck.py](deck.py) models the room, carves the compass rose, lights the desk and renders separate empty and full bookcase passes. Its camera projects the world at 1440 × 864. The window opening is transparent for parallax.
-- [folios.mjs](folios.mjs) extracts 21 separate volumes using the projected coordinates in the runtime module. If the camera or shelves change, compare the `Folio` coordinates in Blender's output with `SHIP_BINDINGS`.
-- [orbit.mjs](orbit.mjs) shades a spherical limb, atmospheric scatter, warped fractal cloud banks and a star field with room for motion at the edges.
-- [binding.mjs](binding.mjs) draws the enlarged hand-bound volume carried from the transporter to the library.
-- The Phaser scene renders the orbital drift, warm lamp bloom, glints, dust, counter-rotating pad lights, charge reflection and the arrival's golden sparks. Motion settings are read live.
-
-To save an editable Blender file as well as a still, use `SHIP_BLEND` with a full path.
+The shipped artwork used a Tesla T4 on Colab with the OptiX backend. The following one-shot job requests an L4 for a faster rerender and tears down its assignment at exit. For an existing warm session, replace `--gpu L4` with `--session NAME` and stop that session after the final batch.
 
 ```sh
-SHIP_BLEND=/tmp/Meridian.blend SHIP_OUT=/tmp/Meridian.png blender -b --factory-startup --python-exit-code 1 -P scripts/lamplight-ship/deck.py
+colab-force blender-run scripts/lamplight-ship/deck.py --target colab --gpu L4 \
+  --out .asset-cache/meridian/production --arg=--blend --wall-timeout 3600 --idle-timeout 1200
+colab-force usage
+sh scripts/lamplight-ship/build.sh .asset-cache/meridian/production
 ```
 
-## Shelf behavior
+`meridian.json` records the renderer, selected GPU backend, times, crop rectangles and shelf positions. The four 2880 × 1728 Cycles exposures use adaptive sampling up to 256 samples. The remaining five passes render only the bookcase, manuscript, wings, bridge and dome rectangles. Keep the PNG masters and `Meridian.blend` with the production job. Only the optimized textures enter the game.
 
-Each recovered fragment fills one bracket. A new bay starts after each 21st volume. The ship opens to the latest occupied bay, and earlier bays remain available through `deck.setBay(index)` with a zero-based index. Only the active bay needs book sprites. A return with fresh fragments plays the last binding's flight once. With motion reduced, the books are shelved immediately. An ordinary load also shows the books already shelved.
+[folios.mjs](folios.mjs) checks the projected anchors against `SHIP_BINDINGS`, downsamples every pass with a Lanczos filter, extracts 21 spines into a small PNG atlas and packs the lighting and gallery layers as WebP. [orbit.mjs](orbit.mjs) shades the same spherical Earth under four skies, including cloud shadows and folded curtains of aurora. [binding.mjs](binding.mjs) draws six illuminated transit covers. Each one shares the leather colour of its destination spine.
+
+Running `sh scripts/lamplight-ship/build.sh` without a render directory reproduces the complete batch with local Blender. Metal is used on macOS unless `SHIP_CPU=1` is set. Renderer and machine differences can affect the final bytes. Inspect the artwork after every rebake before committing the regenerated manifest.

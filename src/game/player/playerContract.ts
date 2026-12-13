@@ -3,6 +3,19 @@ import type { Direction, Interactive, InteractiveType, Position } from '@/types/
 
 export type MovementBlockReason = 'edge' | 'terrain' | 'entity';
 
+/** Movement has eight directions. The archivist's sprite still has four facings. */
+export type StepDirection = Direction | `${'up' | 'down'}-${'left' | 'right'}`;
+export const STEP_DELTAS: Record<StepDirection, Position> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+  'up-left': { x: -1, y: -1 },
+  'up-right': { x: 1, y: -1 },
+  'down-left': { x: -1, y: 1 },
+  'down-right': { x: 1, y: 1 },
+};
+
 export interface PlayerGridCell {
   walkable: boolean;
   surface: FootstepSurface;
@@ -19,14 +32,14 @@ export interface PlayerGrid {
 export type DirectionalMoveResult =
   | {
       type: 'movement.succeeded';
-      direction: Direction;
+      direction: StepDirection;
       from: Position;
       to: Position;
       surface: FootstepSurface;
     }
   | {
       type: 'movement.blocked';
-      direction: Direction;
+      direction: StepDirection;
       from: Position;
       attempted: Position;
       reason: MovementBlockReason;
@@ -46,11 +59,11 @@ export type InteractionTargetResult =
   | { type: 'interaction.unavailable' };
 
 export function resolveDirectionalMove(
-  command: { position: Position; direction: Direction },
+  command: { position: Position; direction: StepDirection },
   grid: PlayerGrid,
 ): DirectionalMoveResult {
   const { position: from, direction } = command;
-  const delta = directionDelta(direction);
+  const delta = STEP_DELTAS[direction];
   const attempted = { x: from.x + delta.x, y: from.y + delta.y };
   const blocked = (reason: MovementBlockReason, entityIds?: readonly string[]): DirectionalMoveResult => ({
     type: 'movement.blocked',
@@ -65,18 +78,29 @@ export function resolveDirectionalMove(
     return blocked('edge');
   }
 
-  const entityIds = grid.blockedEntityIdsAt(attempted);
-  if (entityIds.length > 0) return blocked('entity', [...entityIds]);
-
-  const cell = grid.cellAt(attempted);
-  if (!cell?.walkable) return blocked('terrain');
+  // Both adjoining tiles must be clear. Never clip a wall or pass through a
+  // desk, keeper or vault, even when the landing tile itself is open.
+  const inspect = (point: Position) => {
+    const entityIds = grid.blockedEntityIdsAt(point);
+    if (entityIds.length > 0) return blocked('entity', [...entityIds]);
+    const cell = grid.cellAt(point);
+    return cell?.walkable ? cell.surface : blocked('terrain');
+  };
+  if (delta.x && delta.y) {
+    for (const side of [{ x: from.x, y: attempted.y }, { x: attempted.x, y: from.y }]) {
+      const result = inspect(side);
+      if (typeof result !== 'string') return result;
+    }
+  }
+  const surface = inspect(attempted);
+  if (typeof surface !== 'string') return surface;
 
   return {
     type: 'movement.succeeded',
     direction,
     from: { ...from },
     to: attempted,
-    surface: cell.surface,
+    surface,
   };
 }
 
@@ -103,15 +127,6 @@ export function resolveInteractionTarget(
   return adjacent
     ? { type: 'interaction.available', target: adjacent }
     : { type: 'interaction.unavailable' };
-}
-
-function directionDelta(direction: Direction): Position {
-  switch (direction) {
-    case 'up': return { x: 0, y: -1 };
-    case 'down': return { x: 0, y: 1 };
-    case 'left': return { x: -1, y: 0 };
-    case 'right': return { x: 1, y: 0 };
-  }
 }
 
 function samePoint(a: Position, b: Position): boolean {

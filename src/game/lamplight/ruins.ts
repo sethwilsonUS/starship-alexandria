@@ -2,6 +2,8 @@ import type Phaser from 'phaser';
 import type { GeneratedExpedition, SemanticCell } from '@/game/expeditions/types';
 import { BRASS, STEP, Scenery, center, type RuinLight, type Stamp, type Wash } from './scenery';
 import { isJourney, JourneyScenery } from './journeys';
+import { skylight } from './skylight';
+import { scatterRemnants } from './afterRain';
 import { journeyWeather } from './journeyWeather';
 
 export type { RuinLight } from './scenery';
@@ -15,12 +17,16 @@ export interface RuinLayer {
 }
 
 const ATLAS = 'lamplight-ruins';
+const AFTERMATH = 'lamplight-aftermath';
 const JOURNEYS = 'lamplight-journeys';
+const ORANGERY = 'lamplight-orangery';
 
 export function preloadRuins(scene: Phaser.Scene): void {
+  if (!scene.textures.exists(ORANGERY)) scene.load.image(ORANGERY, '/lamplight/ruins/orangery.webp');
   for (const [key, texture, data] of [
     [ATLAS, 'archive', 'frames'],
     [JOURNEYS, 'journeys', 'journeys'],
+    [AFTERMATH, 'aftermath', 'aftermath'],
   ]) {
     if (scene.textures.exists(key)) continue;
     scene.load.image(key, [`/lamplight/ruins/${texture}.png`, `/lamplight/ruins/${texture}-normal.png`]);
@@ -104,7 +110,31 @@ function createWashes(scene: Phaser.Scene): void {
   texture.refresh();
 }
 
+// Canvas ignores sprite tints. Multiply each requested mask once, preserving
+// the blue gradient of the windowpanes as well as the alpha of the lamp glow.
+function canvasWash(scene: Phaser.Scene, name: string, tint: number): string {
+  if (tint === 0xffffff) return WASHES;
+  const key = WASHES + '-' + name + '-' + tint;
+  if (scene.textures.exists(key)) return key;
+  const texture = scene.textures.createCanvas(key, 224, 224)!;
+  texture.add(name, 0, 0, 0, 224, 224);
+  texture.drawFrame(WASHES, name);
+  const { data } = texture.imageData;
+  const red = (tint >> 16) / 255;
+  const green = ((tint >> 8) & 255) / 255;
+  const blue = (tint & 255) / 255;
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] *= red;
+    data[i + 1] *= green;
+    data[i + 2] *= blue;
+  }
+  texture.getContext().putImageData(texture.imageData, 0, 0);
+  return key;
+}
+
 class SetDressing extends Scenery {
+  private readonly steppingStones = new Set<number>();
+
   constructor(world: GeneratedExpedition) {
     super(world);
     for (let y = 0; y < world.height; y++) {
@@ -148,7 +178,14 @@ class SetDressing extends Scenery {
         [1, 0],
         [-1, 0],
       ].every(([i, j]) => this.world.cells[y + j]?.[x + i]?.surface === 'dirt');
-      name = inside && this.rng.chance(0.8) ? 'dirt' + this.rng.int(2, 3) : this.variant('dirt', 2);
+      const index = y * this.world.width + x;
+      const stones =
+        inside &&
+        this.rng.chance(0.52) &&
+        !this.steppingStones.has(index - 1) &&
+        !this.steppingStones.has(index - this.world.width);
+      if (stones) this.steppingStones.add(index);
+      name = stones ? 'dirt' + this.rng.int(2, 3) : this.variant('dirt', 2);
     } else if (cell.surface === 'wood') name = this.variant('plank', 6);
     else if (theme === 'cathedral') name = this.variant((x + y) % 2 === 0 ? 'lapis' : 'pearl', 4);
     else if (garden) name = this.variant('moss', 4);
@@ -241,12 +278,17 @@ class SetDressing extends Scenery {
                 ? ['shards', 'vines', 'leaves']
                 : ['shards', 'folio', 'leaves', 'vines'],
             )!;
-      this.place(this.details, this.variant(family), edgeX, edgeY, this.rng.int(52, 96) * 0.01);
+      const stamp = this.variant(family);
+      const scale = this.rng.int(52, 96) * 0.01;
+      if (family === 'folio' || family === 'shards') {
+        if (!this.nearby(this.details, stamp, u, v, 2.5))
+          this.place(this.details, stamp, u, v, Math.min(scale, 0.8));
+      } else this.place(this.details, stamp, edgeX, edgeY, scale);
     } else if (this.rng.chance(0.115)) {
       this.place(this.details, this.variant('leaves'), u, v, 0.7, 0.8);
     }
     if (!north && edge && this.rng.chance(0.066) && this.open(x - 1, y) && this.open(x + 1, y)) {
-      this.feature(theme === 'cathedral' ? 'candles0' : 'lamp', edgeX, edgeY, 0.8);
+      this.floorLight(theme === 'cathedral' ? 'candles0' : 'lamp', edgeX, edgeY, 0.8);
     }
   }
 
@@ -274,7 +316,7 @@ class SetDressing extends Scenery {
           for (const side of [-1, 1]) {
             const col = side < 0 ? x1 : x2;
             if (!this.occupied.has(col + ',' + y2) && !this.open(col, y2 + 1)) {
-              this.feature('candles0', center(col) - side * 9, center(y2) + 16, 0.91);
+              this.floorLight('candles0', center(col) - side * 9, center(y2) + 16, 0.91);
               this.place(
                 this.details,
                 this.variant('books'),
@@ -305,8 +347,8 @@ class SetDressing extends Scenery {
           if (sy === 1) this.place(this.inlay, 'rug1', px, py, 0.77);
           else this.place(this.inlay, 'sky', px, py, 0.53);
           this.place(this.details, this.variant('flowers'), px + sx * 17, py + sy * 83, 0.72);
-          if ((sx < 0 || sy > 0) && !this.occupied.has((x + sx) + ',' + y))
-            this.feature('lamp', px + sx * 82, py + 24, 0.91);
+          if ((sx < 0 || sy > 0) && !this.occupied.has(x + sx + ',' + y))
+            this.floorLight('lamp', px + sx * 82, py + 24, 0.91);
           this.place(this.details, this.variant('folio'), px + sx * 36, py + 62, 0.67);
         }
       for (const sx of [-1, 1]) {
@@ -323,10 +365,17 @@ class SetDressing extends Scenery {
           const x = spawn.x + 4 * side,
             y = spawn.y + n;
           if (this.open(x, y)) {
-            this.place(this.details, this.variant('shards'), center(x) - side * 67, center(y) + 28, 0.91);
+            this.place(
+              this.details,
+              this.variant('shards'),
+              center(x) - side * 67,
+              center(y) + 28,
+              0.91,
+            );
           }
         }
-        for (let k = 0; k <= 3; k++) this.place(this.inlay, 'border', u + side * (328 + k * 80), v + 239);
+        for (let k = 0; k <= 3; k++)
+          this.place(this.inlay, 'border', u + side * (328 + k * 80), v + 239);
       }
       const nave = zones.find((z) => z.kind === 'nave');
       if (nave) {
@@ -379,11 +428,25 @@ class SetDressing extends Scenery {
 
   private frameRooms(): void {
     const garden = this.world.themeId === 'gardens';
+    const { spawn } = this.world;
+    if (garden) {
+      const u = center(spawn.x);
+      const v = (spawn.y - 1) * STEP;
+      this.shade(u, v, 474, 108, 0.86);
+      this.fire(u, v - 47, BRASS, 170, 0.65);
+      this.fire(u - 102, v - 47, BRASS, 128, 0.54);
+      for (const side of [-1, 1]) {
+        this.place(this.walls, 'garden0', u + side * 169, v, 0.79);
+        this.place(this.walls, 'ferns', u + side * 160, v - 18, 0.85);
+      }
+      this.place(this.walls, 'orangery', u, v, 0.75);
+    }
     // Render the north edge of a room as runs of contiguous structural bays.
     // Every remaining exposed wall is cut low enough to see the floor behind it.
     for (let y = 0; y < this.world.height; y++) {
       for (let x = 0; x < this.world.width; x++) {
         if (this.open(x, y)) continue;
+        if (garden && y === spawn.y - 2 && Math.abs(x - spawn.x) <= 2) continue;
         if (this.open(x, y + 1)) {
           const start = x;
           while (x + 1 < this.world.width && !this.open(x + 1, y) && this.open(x + 1, y + 1)) x++;
@@ -419,7 +482,9 @@ class SetDressing extends Scenery {
           this.place(this.walls, wall, px, py);
           if (tall && !banner && this.rng.chance(0.34))
             this.place(this.walls, 'creeper', px, py + 2, 0.68);
-          if (rail && this.rng.chance(0.5)) this.place(this.walls, 'creeper', px, py + 2, 0.8);
+          // The low balustrade sits 44px inside its tile. Root the ivy
+          // behind the stone sill so it hangs through the gaps in the posts.
+          if (rail && this.rng.chance(0.5)) this.place(this.walls, 'creeper', px, py - 44, 0.8);
           if (!tall && this.rng.chance(0.52))
             this.place(this.walls, this.variant('fallen'), px, py - 28, 0.83);
           else if (this.rng.chance(0.34)) this.place(this.walls, this.variant('vines'), px, py - 18);
@@ -507,7 +572,8 @@ class SetDressing extends Scenery {
       const depth = chapel ? 4 : 3;
       const spot = candidates.find((x) => available(x, 3, depth));
       if (spot !== undefined) {
-        if (garden) arrange(spot, 3, 'glasshouse', 0.95);
+        if (garden && this.rng.chance(0.56)) arrange(spot, 2, this.variant('trellis', 2), 0.91);
+        else if (garden) arrange(spot, 3, 'glasshouse', 0.95);
         else if (count >= 4) arrange(spot, 3, 'wheel', 0.93);
       }
     }
@@ -546,14 +612,16 @@ class SetDressing extends Scenery {
               : this.rng.pick(['stack0', 'stack1', 'cabinet'])!;
         } else
           name = bay % 2 === 1 || this.rng.chance(0.64) ? this.rng.pick(['ruin', 'abbey'])! : 'cabinet';
-        // A breached bay carries the fracture down onto its own patch of paving.
-        if (bay > 0 && name !== 'lab' && this.rng.chance(.28)) name = 'ruin';
-        if(name==='ruin'){
-          this.place(this.walls,'creeper',px+38,bottom+3,.9);
-          this.place(this.details,this.variant('fallen'),px+77,bottom+8,.74);
-          this.place(this.details,this.variant('shards'),px+28,bottom+48,.93);
-        }
-        arrange(x, 2, name, name === 'college' ? 0.91 : 0.965);
+        // The damage belongs to a wall bay with clearance behind it.
+        if (name !== 'lab' && (name === 'ruin' || (bay % 3 === 1 && this.rng.chance(0.67)))) {
+          const family = chapel ? 'lancet' : collegiate ? 'portico' : 'buckled';
+          const bayCenter = px + STEP * 0.5;
+          name = this.damagedBay(family, bayCenter, bottom);
+          this.shade(bayCenter, bottom, 173, 69, 0.84);
+          if (name === 'buckled0') this.fire(bayCenter - 60, bottom - 99, BRASS, 143, 0.55);
+          if (chapel) this.fire(bayCenter + 6, bottom - 33, BRASS, 126, 0.47);
+          arrange(x, 2, name, 0.94);
+        } else arrange(x, 2, name, name === 'college' ? 0.91 : 0.965);
         if (name === 'lab') this.place(this.walls, 'college', px + 40, bottom - 51, 0.86);
         if (name.startsWith('stack') || name === 'cabinet') {
           this.feature(this.variant('books'), px + this.rng.int(-8, 46), bottom + 22, 0.69);
@@ -569,7 +637,7 @@ class SetDressing extends Scenery {
           px,
           bottom,
         );
-        if (this.rng.chance(0.32)) this.feature('candles0', px + 5, bottom + 38, 0.76);
+        if (this.rng.chance(0.32)) this.floorLight('candles0', px + 5, bottom + 38, 0.76);
       }
     }
   }
@@ -581,20 +649,27 @@ class SetDressing extends Scenery {
       const { x, y } = entity.position;
       const u = center(x),
         v = center(y);
-      const name = furniture[entity.propId] ?? entity.propId;
-      const scale =
-        entity.scale ?? (name === 'cabinet' ? 0.48 : ['desk', 'lab'].includes(name) ? 0.43 : 0.62);
+      const collapsed =
+        (entity.propId === 'broken' || entity.propId === 'fallen-column') &&
+        entity.blocksMovement &&
+        x < spawn.x === y < spawn.y;
+      const name = collapsed
+        ? 'drum' + (x < spawn.x ? 0 : 1)
+        : (furniture[entity.propId] ?? entity.propId);
+      const scale = collapsed
+        ? 0.58
+        : (entity.scale ?? (name === 'cabinet' ? 0.48 : ['desk', 'lab'].includes(name) ? 0.43 : 0.62));
       if (entity.rug) {
         this.place(this.inlay, entity.rug, u, v, 0.78);
         this.place(this.details, this.variant('folio'), u + 45, v + 34, 0.63);
       } else if (entity.scale && ['books1', 'telescope', 'sphere'].includes(name)) {
-        this.feature('candles0', u + 57, v - 14, 0.89);
+        this.floorLight('candles0', u + 57, v - 14, 0.89);
         this.place(this.details, this.variant('folio'), u - 54, v + 16, 0.82);
       }
       if (themeId === 'gardens' && entity.scale && y === spawn.y - 2 && Math.abs(x - spawn.x) === 3) {
         this.place(this.details, this.variant('flowers'), u + 41, v + 29, 0.97);
         this.place(this.details, 'ferns', u - 31, v + 40, 0.83);
-        if (x < spawn.x) this.feature('lamp', u - 62, v + 36, 0.82);
+        if (x < spawn.x) this.floorLight('lamp', u - 62, v + 36, 0.82);
       }
       this.feature(name, u, name === 'cabinet' ? v + 14 : v, scale, entity.blocksMovement);
     }
@@ -602,7 +677,7 @@ class SetDressing extends Scenery {
       for (const dir of [-1, 1]) {
         const x = spawn.x + dir * 2;
         if (this.open(x, spawn.y + 1) && !this.occupied.has(x + ',' + (spawn.y + 1)))
-          this.feature('lamp', center(spawn.x) + dir * 178, center(spawn.y) + 97, 1.03);
+          this.floorLight('lamp', center(spawn.x) + dir * 178, center(spawn.y) + 97, 1.03);
       }
     }
   }
@@ -610,7 +685,9 @@ class SetDressing extends Scenery {
 
 export function buildScenery(world: GeneratedExpedition): Scenery {
   const theme = world.themeId;
-  return isJourney(theme) ? new JourneyScenery(world, theme) : new SetDressing(world);
+  const art = isJourney(theme) ? new JourneyScenery(world, theme) : new SetDressing(world);
+  scatterRemnants(world, art);
+  return art;
 }
 
 function registerFrames(scene: Phaser.Scene, key: string): Rectangles {
@@ -635,16 +712,28 @@ export function createRuins(
   const ratio = tileSize / STEP;
   const webgl = 'gl' in scene.game.renderer;
   const theme = expedition.themeId;
+  const damage = registerFrames(scene, AFTERMATH);
   const frames = registerFrames(scene, ATLAS);
   const journeys = isJourney(theme) ? registerFrames(scene, JOURNEYS) : undefined;
   createWashes(scene);
   const art = buildScenery(expedition);
   const paint = (stamps: Stamp[]) => {
     for (const { name, x, y, scale, alpha, solid } of stamps) {
-      const frame = frames[name] ?? journeys?.[name];
+      // The rotunda already contains emissive glass, local mist and glossy
+      // water. Sample the complete radiance pass on both renderers.
+      if (name === 'orangery') {
+        images.push(
+          scene.add
+            .image(x * ratio, y * ratio, ORANGERY)
+            .setOrigin(0.5, 1)
+            .setDisplaySize(448 * scale * ratio, 252 * scale * ratio),
+        );
+        continue;
+      }
+      const frame = frames[name] ?? damage[name] ?? journeys?.[name];
       if (!frame) throw new Error(`Unknown ruins frame ${name}`);
       const image = scene.add
-        .image(x * ratio, y * ratio, frames[name] ? ATLAS : JOURNEYS, name)
+        .image(x * ratio, y * ratio, frames[name] ? ATLAS : damage[name] ? AFTERMATH : JOURNEYS, name)
         .setOrigin(frame.ox / frame.w, frame.oy / frame.h)
         .setScale(scale * ratio)
         .setAlpha(alpha);
@@ -655,8 +744,9 @@ export function createRuins(
   };
   const washes = (patches: Wash[], additive: boolean) => {
     for (const { name, x, y, w, h, alpha, tint } of patches) {
+      const texture = webgl ? WASHES : canvasWash(scene, name, tint);
       const image = scene.add
-        .image(x * ratio, y * ratio, WASHES, name)
+        .image(x * ratio, y * ratio, texture, name)
         .setDisplaySize(w * ratio, h * ratio)
         .setAlpha(alpha)
         .setTint(tint);
@@ -667,6 +757,8 @@ export function createRuins(
   paint(art.floors);
   paint(art.inlay);
   washes(art.shadow, false);
+  const sky = skylight(scene, expedition, ratio);
+  images.push(...sky.images);
   paint(art.details);
   paint(art.walls);
   washes(art.glow, true);
@@ -676,15 +768,16 @@ export function createRuins(
     y: light.y * ratio,
     radius: light.radius * ratio,
   }));
-  const weather = isJourney(theme) ? journeyWeather(scene, expedition, theme, ratio) : undefined;
+  const weather = journeyWeather(scene, expedition, theme, ratio);
   return {
-    update: weather?.update,
+    update: weather.update,
     images,
     furniture,
     lights,
     destroy() {
-      weather?.destroy();
+      weather.destroy();
       for (const image of images) if (image.scene) image.destroy();
+      sky.releaseTexture();
       images.length = 0;
       furniture.length = 0;
       lights.length = 0;

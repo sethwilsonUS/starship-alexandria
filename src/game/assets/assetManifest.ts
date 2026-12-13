@@ -34,6 +34,7 @@ export const ASSET_KEYS = {
       pageTurn: ['page-turn-1', 'page-turn-2'],
       bookOpen: 'book-open',
       vaultOpen: 'vault-open',
+      vaultLocked: 'vault-locked',
       uiConfirm: 'ui-confirm',
       uiSelect: 'ui-select',
       uiClose: 'ui-close',
@@ -70,6 +71,8 @@ export interface ImageAsset {
 export interface AudioAsset {
   key: string;
   paths: readonly [ogg: string, mp3: string];
+  /** Playback checks for the clip and can proceed silently if loading fails. */
+  optional?: boolean;
 }
 
 export interface FontAsset {
@@ -107,7 +110,16 @@ export const AUDIO_ASSETS: AudioAsset[] = [
   pairedAudio(ASSET_KEYS.audio.cues.pageTurn[0], 'cues', 'page-turn-1'),
   pairedAudio(ASSET_KEYS.audio.cues.pageTurn[1], 'cues', 'page-turn-2'),
   pairedAudio(ASSET_KEYS.audio.cues.bookOpen, 'cues', 'book-open'),
-  pairedAudio(ASSET_KEYS.audio.cues.vaultOpen, 'cues', 'vault-open'),
+  {
+    key: ASSET_KEYS.audio.cues.vaultOpen,
+    paths: ['/lamplight/locks/open.ogg', '/lamplight/locks/open.mp3'],
+    optional: true,
+  },
+  {
+    key: ASSET_KEYS.audio.cues.vaultLocked,
+    paths: ['/lamplight/locks/locked.ogg', '/lamplight/locks/locked.mp3'],
+    optional: true,
+  },
   pairedAudio(ASSET_KEYS.audio.cues.uiConfirm, 'cues', 'ui-confirm'),
   pairedAudio(ASSET_KEYS.audio.cues.uiSelect, 'cues', 'ui-select'),
   pairedAudio(ASSET_KEYS.audio.cues.uiClose, 'cues', 'ui-close'),

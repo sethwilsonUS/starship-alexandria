@@ -1,11 +1,11 @@
 import type Phaser from 'phaser';
 import type { GeneratedExpedition } from '@/game/expeditions/types';
 import { SeededRandom } from '@/game/expeditions/rng';
-import type { Journey } from './journeys';
 import { center } from './scenery';
+import { stageLeak } from './journeys';
 
-/** The light originates in the lantern glass or an unseen theatre rig. It
- * passes over the scenery behind the bearer and is clipped by the fog. */
+/** Beams start at the beacon glass or proscenium lamps and pass behind
+ * the bearer, below the fog. */
 function beam(scene: Phaser.Scene) {
   const key = 'lamplight-lightcone';
   if (!scene.textures.exists(key)) {
@@ -59,12 +59,37 @@ function aurora(scene: Phaser.Scene) {
   return scene.add.image(0, 0, key).setDepth(0.16).setBlendMode('ADD');
 }
 
+// Three folds in the wet velvet release drops at different intervals.
+// Offsets are relative to the wet patch directly below the broken rail.
+const drips = [
+  { x: -12, y: -6, interval: 1333, offset: 487 },
+  { x: 3, y: 5, interval: 873, offset: 0 },
+  { x: 22, y: 1, interval: 2017, offset: 212 },
+];
+
+function drawRunoff(particles: Phaser.GameObjects.Graphics, time: number) {
+  for (const { x, y, interval, offset } of drips) {
+    const age = (time + offset) % interval;
+    if (age < 285) {
+      const t = age / 285;
+      const tip = -72 + (72 + y) * t * t;
+      particles.lineStyle(2, 0xc1ebff, 0.72);
+      particles.lineBetween(x, tip - 3 - t * 8, x, tip);
+    } else if (age < 745) {
+      const t = (age - 285) / 460;
+      const width = 5 + 28 * t;
+      particles.lineStyle(1.6, 0xc1ebff, 0.78 * (1 - t));
+      particles.strokeEllipse(x, y, width, width * 0.42, 16);
+    }
+  }
+}
+
 /** Use a single immediate-mode pass for each sky. Sampling from scene time
  * avoids allocating tweens, event listeners or timers on a return visit. */
 export function journeyWeather(
   scene: Phaser.Scene,
   world: GeneratedExpedition,
-  theme: Journey,
+  theme: GeneratedExpedition['themeId'],
   ratio: number,
 ) {
   const x = center(world.spawn.x) * ratio;
@@ -80,10 +105,10 @@ export function journeyWeather(
     for (const side of [-1, 1]) {
       shafts.push(
         beam(scene)
-          .setPosition(x + side * 202 * ratio, y - 363 * ratio)
-          .setRotation(Math.atan2(327, -side * 189))
-          .setDisplaySize(602 * ratio, 234 * ratio)
-          .setAlpha(0.41),
+          .setPosition(x + side * 170 * ratio, y - 255 * ratio)
+          .setRotation(Math.atan2(240, -side * 170))
+          .setDisplaySize(486 * ratio, 201 * ratio)
+          .setAlpha(0.35),
       );
     }
   }
@@ -97,12 +122,15 @@ export function journeyWeather(
       veils.push({ image, x: px });
     }
   }
-  const particles = scene.add.graphics().setDepth(2.5).setScrollFactor(0);
+  const particles = scene.add.graphics().setDepth(2.5);
+  const leak = stageLeak(world);
+  if (leak) particles.setPosition(leak.x * ratio, leak.y * ratio).setScale(ratio);
+  else particles.setScrollFactor(0);
   const random = new SeededRandom(world.seed + '|' + theme + '|weather');
   const rain = theme === 'harbor',
     snow = theme === 'observatory',
     sand = theme === 'caravan';
-  const points = Array.from({ length: rain ? 148 : snow ? 113 : 52 }, () => ({
+  const points = Array.from({ length: rain ? 148 : snow ? 113 : theme === 'theatre' ? 0 : 52 }, () => ({
     u: random.next(),
     v: random.next(),
     rate: 0.52 + random.next() * 0.65,
@@ -111,7 +139,7 @@ export function journeyWeather(
   const wrap = (v: number, n: number) => v - n * Math.floor(v / n);
   let lastFrame = -1;
   function update(time: number, reduced: boolean) {
-    if (rain) {
+    if (theme === 'harbor') {
       const angle = reduced ? 0.27 : (time * 0.00033) % (Math.PI * 2);
       const bearing = Math.atan2(0.52 * Math.sin(angle), Math.cos(angle));
       shafts[0].setRotation(bearing).setAlpha(0.59 + 0.09 * Math.sin(angle));
@@ -126,10 +154,14 @@ export function journeyWeather(
       return;
     }
     // A slower cadence suffices for the snow and airborne dust.
-    const frame = Math.floor(time / (rain ? 22 : 33));
+    const frame = Math.floor(time / (rain || leak ? 22 : 33));
     if (frame === lastFrame) return;
     lastFrame = frame;
     particles.clear();
+    if (theme === 'theatre') {
+      if (leak) drawRunoff(particles, time);
+      return;
+    }
     const width = scene.cameras.main.width + 40,
       height = scene.cameras.main.height + 40;
     const seconds = time / 1000;
@@ -143,7 +175,10 @@ export function journeyWeather(
         particles.lineStyle(1.25 * rate, 0xc1ebff, 0.19 * rate);
         particles.lineBetween(sx, sy, sx - 7 * rate, sy + 17 * rate);
       } else {
-        particles.fillStyle(snow ? 0xebffff : 0xffe9ad, (snow ? 0.62 : 0.52) * rate * (0.77 + 0.23 * wave));
+        particles.fillStyle(
+          snow ? 0xebffff : 0xffe9ad,
+          (snow ? 0.62 : 0.52) * rate * (0.77 + 0.23 * wave),
+        );
         particles.fillCircle(sx, sy, (snow ? 2.7 : 1.7) * rate);
       }
     }
