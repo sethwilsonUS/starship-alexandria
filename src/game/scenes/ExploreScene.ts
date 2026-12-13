@@ -145,7 +145,8 @@ export default class ExploreScene extends Scene {
     state.actions.setMapLayoutData(
       this.mapData.rooms,
       this.mapData.walls,
-      { x: spawnX, y: spawnY },
+      this.expedition.extraction,
+      this.interactionSystem.getLandmarks(),
     );
     state.actions.clearExploredTiles();
     state.actions.setExplorableTileCount(this.mapData.reachableTiles.size);
@@ -542,6 +543,9 @@ export default class ExploreScene extends Scene {
     this.interactiveContainers.delete(id);
     if (this.highlightedInteractiveId === id) this.highlightedInteractiveId = null;
     this.interactionSystem.unregister(id);
+    useGameStore.getState().actions.setMapLayoutData(
+      this.mapData.rooms, this.mapData.walls, this.expedition.extraction, this.interactionSystem.getLandmarks(),
+    );
 
     if (type === 'book') {
       this.bookToRoomMap.delete(id);
@@ -802,6 +806,7 @@ export default class ExploreScene extends Scene {
   }
 
   update(): void {
+    this.gridMovement?.update();
     this.interactionSystem?.update();
   }
 }

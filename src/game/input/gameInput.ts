@@ -58,7 +58,11 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
 }
 
 export function handleKeyboardInput(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented) return false;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if(event.key==='Escape' && getInputActionContext().phase==='exploring' && !getInputActionContext().utilityOpen) {
+    EventBridge.emit('cancel-walk');
+    return true;
+  }
   if (isNativeInteractiveTarget(event.target)) return false;
   if (useGameStore.getState().session.launchGateOpen) return false;
 
