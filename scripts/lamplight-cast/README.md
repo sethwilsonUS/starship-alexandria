@@ -38,7 +38,7 @@ The art uses a 96-unit square. The transparent 480-pixel portraits use the neutr
 
 | Survivor | Distinguishing gesture |
 | --- | --- |
-| Martha Penrose | Tilts her red book as she reads |
+| Martha Penrose | Adjusts her gold-rimmed spectacles with a red book tucked under one arm |
 | Eli Ward | Offers a tin of peaches while his pack shifts |
 | Imani Vale | Beats time beside a hymnal |
 | Brother Anselm | Turns stained glass beneath a conservation brush |
