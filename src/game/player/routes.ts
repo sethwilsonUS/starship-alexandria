@@ -45,8 +45,10 @@ export function routesFrom(origin: Position, walls: number[][], landmarks: Inter
       const center = { x: room.centerX, y: room.centerY };
       // A zone center can fall on a wall, a vault or a survivor.
       let best: Position | undefined;
+      // Overlapping bounds (notably nave and transept) are not ownership.
+      const tiles = new Set(room.tiles.map(coord));
       for (const p of queue) {
-        if (p.x < room.x1 || p.y < room.y1 || p.x > room.x2 || p.y > room.y2) continue;
+        if (!tiles.has(coord(p))) continue;
         if (!best || distance(p, center) < distance(best, center)) best = p;
         if (distance(p, center) === 0) break;
       }

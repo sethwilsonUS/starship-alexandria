@@ -724,7 +724,9 @@ export default class ExploreScene extends Scene {
 
   private publishE2ESnapshot(): void {
     if (process.env.NEXT_PUBLIC_E2E !== '1' || typeof window === 'undefined') return;
+    const movement = this.gridMovement;
     window.__STARSHIP_E2E__ = Object.freeze({
+      get guiding() { return movement.guiding; },
       get inputReady() {
         return transitionGuard.canAcceptAction();
       },
@@ -828,6 +830,7 @@ declare global {
   interface Window {
     __STARSHIP_E2E__?: Readonly<{
       readonly inputReady: boolean;
+      readonly guiding: boolean;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;
       seed: string;

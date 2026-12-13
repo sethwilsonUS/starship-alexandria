@@ -74,17 +74,20 @@ function Chart() {
   });
   const stops = [
     ...points,
-    ...rooms.map((r) => ({
-      name: r.name,
-      point: { x: r.centerX, y: r.centerY },
-      path: routes.room(r),
-      detail:
-        r.id === currentZoneId
-          ? 'Current room'
-          : visitedRooms.includes(r.x1 + ',' + r.y1)
-            ? 'Visited'
-            : 'Unvisited',
-    })),
+    ...rooms.map((r) => {
+      const path = routes.room(r);
+      return {
+        name: r.name,
+        point: path?.at(-1) ?? (path ? player : { x: r.centerX, y: r.centerY }),
+        path,
+        detail:
+          r.id === currentZoneId
+            ? 'Current room'
+            : visitedRooms.includes(r.x1 + ',' + r.y1)
+              ? 'Visited'
+              : 'Unvisited',
+      };
+    }),
   ];
   const current = stops[selection] ?? stops[0];
   const floor = walls.flatMap((row, y) => row.flatMap((cell, x) => (cell === TILE.EMPTY ? [{ x, y }] : [])));
@@ -100,8 +103,7 @@ function Chart() {
     const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
     let best = center,
       cost = Infinity;
-    for (const p of floor) {
-      if (p.x < room.x1 || p.x > room.x2 || p.y < room.y1 || p.y > room.y2) continue;
+    for (const p of room.tiles) {
       const crowd = avoid.reduce((n, q) => n + Math.max(0, 2.6 - distance(p, q)), 0);
       const overlap = current?.path?.some((q) => distance(p, q) < 1.55);
       const weight = distance(p, center) + crowd * 12 + (overlap ? 3.5 : 0);
@@ -286,7 +288,13 @@ function Chart() {
                     data-stop={i}
                     aria-disabled={!s.path}
                     data-preview={s === current}
-                    onFocus={() => select(i)}
+                    onFocus={() => {
+                      select(i);
+                      const steps = s.path
+                        ? s.path.length + (s.path.length === 1 ? ' step away' : ' steps away')
+                        : 'No route';
+                      speak([s.name, s.detail, bearing(player, s.point), steps].join('. '));
+                    }}
                     onClick={() => walk(i)}
                   >
                     <span aria-hidden="true">{i < points.length ? '◆' : i + 1 - points.length}</span>

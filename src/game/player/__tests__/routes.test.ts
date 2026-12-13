@@ -1,3 +1,4 @@
+import { generateExpedition, expeditionToTilemap } from '@/game/expeditions';
 import { describe, it, expect } from 'vitest';
 import { routesFrom } from '../routes';
 import type { Interactive } from '@/types/game';
@@ -7,6 +8,17 @@ const f = TILE.EMPTY,
 const npc: Interactive = { id: 'eli', type: 'npc', gridX: 2, gridY: 0, interactionRange: 'adjacent' };
 const origin = { x: 0, y: 0 };
 describe('recovered field chart', () => {
+  it('finishes on a tile owned by the selected zone at the cathedral crossing', () => {
+    const map = generateExpedition({ themeId: 'cathedral', seed: 'crossing', collectedFragmentIds: [] });
+    const { rooms, walls } = expeditionToTilemap(map);
+    const index = routesFrom(map.spawn, walls, []);
+    for (const room of rooms) {
+      const path = index.room(room);
+      expect(path, room.id).not.toBeNull();
+      const end = path?.at(-1) ?? map.spawn;
+      expect(map.cells[end.y][end.x].zoneId).toBe(room.id);
+    }
+  });
   it('counts corners and safely distinguishes already here from unreachable', () => {
     const r = routesFrom(
       origin,
@@ -37,8 +49,21 @@ describe('recovered field chart', () => {
     );
     expect(r.to({ x: 3, y: 0 })).toHaveLength(5);
     expect(r.landmark(npc)?.at(-1)).toEqual({ x: 2, y: 1 });
-    expect(r.room({ name: 'Hall', id: 'hall', centerX: 2, centerY: 0, x1: 1, x2: 3, y1: 0, y2: 1 })).toEqual([
-      { x: 1, y: 0 },
-    ]);
+    expect(
+      r.room({
+        tiles: [
+          { x: 1, y: 0 },
+          { x: 2, y: 0 },
+        ],
+        name: 'Hall',
+        id: 'hall',
+        centerX: 2,
+        centerY: 0,
+        x1: 1,
+        x2: 3,
+        y1: 0,
+        y2: 1,
+      }),
+    ).toEqual([{ x: 1, y: 0 }]);
   });
 });

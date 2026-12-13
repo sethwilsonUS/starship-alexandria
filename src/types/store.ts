@@ -36,6 +36,7 @@ export interface MapRoom {
   y2: number;
   centerX: number;
   centerY: number;
+  tiles: Position[];
 }
 
 export interface SessionVaultInfo {

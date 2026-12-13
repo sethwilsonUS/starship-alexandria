@@ -10,6 +10,7 @@ export interface RenderedExpeditionRoom {
   y2: number;
   centerX: number;
   centerY: number;
+  tiles: { x: number; y: number }[];
 }
 
 export interface RenderedExpeditionMap {
@@ -31,12 +32,14 @@ export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedEx
   const ground = expedition.cells.map((row) => row.map(groundTile));
   const walls = expedition.cells.map((row) => row.map(wallTile));
   const decoration = expedition.cells.map((row) => row.map(decorationTile));
+  const zoneTiles = new Map(expedition.zones.map(zone => [zone.id, [] as {x:number; y:number}[]]));
   const floodedTiles = new Set<string>();
   const reachableTiles = new Set<string>();
 
   expedition.cells.forEach((row, y) => {
     row.forEach((cell, x) => {
       if (cell.walkable) reachableTiles.add(`${x},${y}`);
+      if (cell.walkable && cell.zoneId) zoneTiles.get(cell.zoneId)?.push({x,y});
       if (cell.walkable && cell.surface === 'water') floodedTiles.add(`${x},${y}`);
     });
   });
@@ -54,6 +57,7 @@ export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedEx
       y2: zone.bounds.y2,
       centerX: zone.center.x,
       centerY: zone.center.y,
+      tiles: zoneTiles.get(zone.id) ?? [],
     })),
     spawnX: expedition.spawn.x,
     spawnY: expedition.spawn.y,

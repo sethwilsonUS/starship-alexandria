@@ -39,6 +39,7 @@ export class GridMovement implements MovementController {
   private queued: Direction | null = null;
   private guide: { point: Position; label: string; path?: Position[] } | null = null;
   private cleanup: Array<() => void> = [];
+  get guiding() { return this.guide !== null; }
   private release = (event: KeyboardEvent) => {
     if (MOVE_KEYS[event.code] === 'move.' + this.held) this.held = null;
   };
