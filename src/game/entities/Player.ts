@@ -10,7 +10,11 @@ export class Player implements IControllablePlayer {
   private facing: Direction = 'down';
   private stepStart: Position | null = null;
   private steps = 0;
-  private victory: { kind: Victory; elapsed: number } | null = null;
+  private readonly victories: { kind: Victory; elapsed: number }[] = [];
+
+  get celebrating() {
+    return this.victories.length > 0;
+  }
 
   constructor(
     scene: Phaser.Scene,
@@ -36,8 +40,6 @@ export class Player implements IControllablePlayer {
     return this.facing;
   }
   setDirection(dir: Direction): void {
-    // Every accepted move sets a direction, even a reduced-motion step.
-    this.victory = null;
     this.facing = dir;
   }
   celebrate(kind: Victory, target?: Position) {
@@ -46,7 +48,8 @@ export class Player implements IControllablePlayer {
       const dx = target.x - this.gridX;
       this.facing = dx ? (dx > 0 ? 'right' : 'left') : target.y > this.gridY ? 'down' : 'up';
     }
-    this.victory = { kind, elapsed: 0 };
+    // Reading the reward immediately can put a page behind the vault gesture.
+    this.victories.push({ kind, elapsed: 0 });
   }
   getSprite() {
     return this.container;
@@ -72,16 +75,25 @@ export class Player implements IControllablePlayer {
       : null;
     // The page gesture waits until the reader closes. Lift the lantern on
     // the latch cue and keep it up until the dialogue clears, even at high zoom.
-    const pose = this.victory;
-    const openingVault = pose?.kind === 'vault' && session.gamePhase === 'dialogue';
+    const pose = this.victories[0];
+    const openingVault =
+      pose?.kind === 'vault' && pose.elapsed <= victoryPeakMs('vault') && session.gamePhase === 'dialogue';
+    const playing = !session.activeUtility && (session.gamePhase === 'exploring' || openingVault);
     let frame = null;
-    if (pose && !session.activeUtility && (session.gamePhase === 'exploring' || openingVault)) {
+    let closeUpMs = null;
+    if (pose && (playing || pose.elapsed > 0)) {
       frame = victoryFrame(pose.kind, this.facing, pose.elapsed, reduced);
-      if (frame === null) this.victory = null;
-      else if (openingVault && pose.elapsed <= victoryPeakMs('vault')) {
-        pose.elapsed = Math.min(pose.elapsed + delta, victoryPeakMs('vault'));
-      } else pose.elapsed += delta;
+      if (frame === null) this.victories.shift();
+      else {
+        if (!reduced && pose.kind === 'complete') closeUpMs = pose.elapsed;
+        // A resumed tab can report a very long frame. Never skip a whole gesture.
+        if (playing) {
+          const next = pose.elapsed + Math.min(delta, 100);
+          pose.elapsed = openingVault ? Math.min(next, victoryPeakMs('vault')) : next;
+        }
+      }
     }
     this.bearer.pose(this.facing, delta, stride, reduced, frame);
+    return closeUpMs;
   }
 }

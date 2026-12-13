@@ -72,13 +72,25 @@ export function victoryPeakMs(kind: Victory) {
   return 7 * VICTORIES[kind].beat;
 }
 
+function victoryDurationMs(kind: Victory) {
+  const { beat, hold } = VICTORIES[kind];
+  return 12 * beat + hold;
+}
+
+/** The camera arrives just after the leaf settles and eases back before the next step. */
+export function finalPageZoom(elapsedMs: number) {
+  const remaining = victoryDurationMs('complete') - elapsedMs;
+  const t = Math.max(0, Math.min(elapsedMs / 665, remaining / 610, 1));
+  return 1 + 0.42 * (1 - Math.cos(Math.PI * t));
+}
+
 /** Earth only. Rise through 0–6, settle at 7, then return through 5–1.
  * The overshoot in 6 belongs to the lift. Reduced motion holds just the peak. */
 export function victoryFrame(kind: Victory, facing: Direction, elapsedMs: number, reduced: boolean) {
   const { firstFrame, beat, hold } = VICTORIES[kind];
   const base = firstFrame + ROW[facing] * 8;
   const release = victoryPeakMs(kind) + hold;
-  if (elapsedMs >= release + 5 * beat) return null;
+  if (elapsedMs >= victoryDurationMs(kind)) return null;
   if (reduced) return base + 7;
   if (elapsedMs < release) return base + Math.min(7, Math.floor(elapsedMs / beat));
   return base + 5 - Math.floor((elapsedMs - release) / beat);

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PLAYER_MOVE_DURATION, PLAYER_MOVE_DURATION_SLOW, TILE_SIZE } from '@/config/gameConfig';
+import { TILE } from '@/data/tilesets';
 import { useGameStore } from '@/store/gameStore';
 import type { IControllablePlayer } from '@/types/game';
 import { EventBridge } from '../../EventBridge';
@@ -52,6 +53,100 @@ afterEach(() => {
   actions.resetGame();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+it('finishes the celebration before taking the latest tap, without replaying an interaction', () => {
+  const interaction = new InteractionSystem(() => true);
+  const triggered = vi.fn();
+  const prompt = vi.fn();
+  const unsubscribe = EventBridge.subscribe('interaction-triggered', triggered);
+  const clearPrompt = EventBridge.subscribe('interaction-available', prompt);
+  interaction.attach(scene, player);
+  try {
+    interaction.register({ id: 'vault', type: 'vault', gridX: 4, gridY: 5, interactionRange: 'adjacent' });
+    interaction.register({ id: 'pad', type: 'transporter', gridX: 5, gridY: 3 });
+    interaction.update();
+    Object.assign(player, { celebrating: true });
+    press('KeyE'); // Even in the frame before the old prompt clears.
+    interaction.update();
+    expect(prompt).toHaveBeenLastCalledWith({ type: '', label: undefined });
+    press('KeyA');
+    release('KeyA');
+    press('KeyW');
+    press('KeyD');
+    release('KeyD');
+    release('KeyW');
+    press('KeyE');
+    press('Space');
+    movement.update();
+    expect(moved).not.toHaveBeenCalled();
+    expect(facing).not.toHaveBeenCalled();
+    Object.assign(player, { celebrating: false });
+    movement.update();
+    vi.advanceTimersByTime(500);
+    movement.update();
+    expect(moved).toHaveBeenCalledExactlyOnceWith({ x: 5, y: 3, surface: 'stone' });
+    expect(triggered).not.toHaveBeenCalled();
+    press('KeyE');
+    expect(triggered).toHaveBeenCalledExactlyOnceWith({ type: 'transporter', id: 'pad' });
+  } finally {
+    interaction.detach();
+    unsubscribe();
+    clearPrompt();
+  }
+});
+
+it('resumes a held direction when a second axis was released during a victory', () => {
+  actions.setMotionPreference('full');
+  Object.assign(player, { celebrating: true });
+  press('KeyW');
+  press('KeyD');
+  release('KeyD');
+  movement.update();
+  expect(tween).not.toHaveBeenCalled();
+  Object.assign(player, { celebrating: false });
+  movement.update();
+  tween.mock.calls[0][0].onComplete();
+  movement.update();
+  release('KeyW');
+  tween.mock.calls[1][0].onComplete();
+  movement.update();
+  expect(tween).toHaveBeenCalledTimes(2);
+  expect(moved.mock.calls.map(([event]) => [event.x, event.y])).toEqual([[4, 3], [4, 2]]);
+});
+
+it.each(['map', 'pointer'])('holds a %s route until the celebration ends', source => {
+  Object.assign(player, { celebrating: true });
+  const point = { x: 3, y: 4 };
+  if (source === 'map') {
+    actions.collectMap();
+    const walls = Array.from({ length: 9 }, () => Array(9).fill(TILE.EMPTY));
+    actions.setMapLayoutData([], walls, player.getGridPosition());
+    actions.openMap();
+    actions.closeMap();
+    EventBridge.emit('walk-to', { point, label: 'desk' });
+  } else movement.walkInSight([point], 'desk');
+  movement.update();
+  expect(movement.guiding).toBe(true);
+  expect(moved).not.toHaveBeenCalled();
+  Object.assign(player, { celebrating: false });
+  movement.update();
+  expect(moved).toHaveBeenCalledExactlyOnceWith({ ...point, surface: 'stone' });
+});
+
+it.each(['escape', 'blur', 'settings'])('clears a victory buffer on %s', event => {
+  Object.assign(player, { celebrating: true });
+  press('KeyW');
+  if (event === 'escape') handleKeyboardInput({ key: 'Escape', code: 'Escape' } as KeyboardEvent);
+  if (event === 'blur') window.dispatchEvent(new Event('blur'));
+  if (event === 'settings') {
+    actions.openSettings();
+    actions.closeUtility();
+  }
+  Object.assign(player, { celebrating: false });
+  movement.update();
+  release('KeyW');
+  expect(moved).not.toHaveBeenCalled();
 });
 
 it.each([

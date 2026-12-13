@@ -42,6 +42,8 @@ export interface MovementContext {
 
 /** Minimal player API required by MovementController and InteractionSystem */
 export interface IControllablePlayer {
+  /** World actions wait for the actor to finish a recovery gesture. */
+  readonly celebrating?: boolean;
   getGridPosition(): Position;
   setGridPosition(x: number, y: number): void;
   getDirection(): Direction;

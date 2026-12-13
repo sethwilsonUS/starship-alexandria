@@ -37,6 +37,7 @@ export class GridMovement implements MovementController {
   }
   private readonly keys = new MovementKeys();
   private queued: StepDirection | null = null;
+  private queuedDuringVictory = false;
   private blocked: StepDirection | null = null;
   private guide: { point: Position; label: string; path?: Position[] } | null = null;
   private cleanup: Array<() => void> = [];
@@ -52,6 +53,7 @@ export class GridMovement implements MovementController {
     this.guide = null;
     this.keys.clear();
     this.queued = this.blocked = null;
+    this.queuedDuringVictory = false;
   };
   private onWalk = (target: { point: Position; label: string }) => {
     if (!canMove() || !useGameStore.getState().session.hasAreaMap) return;
@@ -72,9 +74,14 @@ export class GridMovement implements MovementController {
       this.stop();
       return;
     }
-    if (this.isMoving || Date.now() < this.nextRepeat) return;
-    const manual = this.queued ?? this.keys.direction;
+    if (this.isMoving || this.player.celebrating || Date.now() < this.nextRepeat) return;
+    // A victory can outlast several taps. Use the direction still held, or
+    // take just the most recent tap if the player has released everything.
+    const manual = this.queuedDuringVictory
+      ? this.keys.direction ?? this.queued
+      : this.queued ?? this.keys.direction;
     this.queued = null;
+    this.queuedDuringVictory = false;
     if (manual) {
       // One bump per collision. Releasing either key can open up the other axis.
       if (manual !== this.blocked) this.blocked = this.tryMove(manual) ? null : manual;
@@ -137,6 +144,7 @@ export class GridMovement implements MovementController {
   private handleKeyDown = ({ action, code }: EventBridgeEvents['input-action']) => {
     if (!this.player || !canMove()) return;
     if (action === 'interact') {
+      if (this.player.celebrating) return;
       // A move and E can arrive in the same frame. Start the pending step
       // before InteractionSystem checks the prompt on the departure tile.
       if (this.queued) this.update();
@@ -151,6 +159,7 @@ export class GridMovement implements MovementController {
     if (!this.keys.press(action, code)) return;
     if (fresh) this.nextRepeat = 0;
     this.queued = this.keys.direction;
+    this.queuedDuringVictory = !!this.player.celebrating;
     this.blocked = null;
   };
 

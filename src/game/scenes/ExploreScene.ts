@@ -1,4 +1,4 @@
-import { npcFrame, npcKey } from '../lamplight/cast';
+import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
 import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
@@ -72,6 +72,7 @@ export default class ExploreScene extends Scene {
   private fx!: FxController;
   private fogRenderer!: FogRenderer;
   private camera!: Phaser.Cameras.Scene2D.Camera;
+  private preVictoryZoom: number | null = null;
   private expedition!: GeneratedExpedition;
   private theme!: ExpeditionTheme;
   private mapData!: RenderedExpeditionMap;
@@ -229,7 +230,14 @@ export default class ExploreScene extends Scene {
   private animateCast(time: number, delta: number) {
     const { settings, session } = useGameStore.getState();
     const reduced = !shouldUseMotion(settings.motionPreference);
-    this.player.update(delta, reduced, session);
+    const closeUpMs = this.player.update(document.hidden ? 0 : delta, reduced, session);
+    if (closeUpMs !== null) {
+      this.preVictoryZoom ??= this.camera.zoom;
+      this.camera.setZoom(this.preVictoryZoom * finalPageZoom(closeUpMs));
+    } else if (this.preVictoryZoom !== null) {
+      this.camera.setZoom(this.preVictoryZoom);
+      this.preVictoryZoom = null;
+    }
     this.ruins.update?.(time, reduced);
     // A desk can cover the boots one row behind it. Only raise its painted
     // face where it overlaps the player, leaving shadows and rugs on the floor.
@@ -242,7 +250,10 @@ export default class ExploreScene extends Scene {
       const depth = behind ? actor.depth + 0.25 : 0;
       if (item.depth !== depth) item.setDepth(depth);
     }
-    this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
+    // Follow the actual actor at each magnification. Phaser clamps the view
+    // to the map edges, where the archivist can start off-centre.
+    const follow = reduced || closeUpMs !== null ? 1 : 0.15;
+    this.camera.setLerp(follow, follow);
     const { x: col, y: row } = this.player.getGridPosition();
     const pad = this.expedition.extraction;
     const ground = col === pad.x && row === pad.y ? 'transporter' : this.expedition.cells[row][col].surface;
@@ -833,12 +844,17 @@ export default class ExploreScene extends Scene {
   private publishE2ESnapshot(): void {
     if (process.env.NEXT_PUBLIC_E2E !== '1' || typeof window === 'undefined') return;
     const movement = this.gridMovement;
+    const player = this.player;
+    const camera = this.camera;
     window.__STARSHIP_E2E__ = Object.freeze({
       get guiding() {
         return movement.guiding;
       },
       get inputReady() {
-        return transitionGuard.canAcceptAction();
+        return transitionGuard.canAcceptAction() && !player.celebrating;
+      },
+      get cameraZoom() {
+        return camera.zoom;
       },
       get motionEnabled() {
         return shouldUseMotion(useGameStore.getState().settings.motionPreference);
@@ -875,6 +891,7 @@ export default class ExploreScene extends Scene {
   }
 
   private resetSceneCollections(): void {
+    this.preVictoryZoom = null;
     this.lastZoneId = null;
     this.revealedZoneIds.clear();
     this.bookContainers.clear();
@@ -949,6 +966,7 @@ declare global {
   interface Window {
     __STARSHIP_E2E__?: Readonly<{
       readonly inputReady: boolean;
+      readonly cameraZoom: number;
       readonly guiding: boolean;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;

@@ -73,7 +73,7 @@ export class InteractionSystem {
 
       const gamePhase = useGameStore.getState().session.gamePhase;
       if (INTERACTION_BLOCKED_PHASES.includes(gamePhase)) return;
-      if (this.interactionInFlight || this.isPlayerMoving) return;
+      if (this.interactionInFlight || this.isPlayerMoving || this.player?.celebrating) return;
 
       const target = this.currentInteractive;
       if (!target) return;
@@ -120,10 +120,10 @@ export class InteractionSystem {
   update(): void {
     if (!this.player) return;
 
-    if (this.isPlayerMoving) {
+    if (this.isPlayerMoving || this.player.celebrating) {
       // Movement clears the prompt before the new tile is evaluated. A return
       // to this tile is a fresh discovery cue, even after crossing empty floor.
-      this.lastAnnouncedId = null;
+      if (this.isPlayerMoving) this.lastAnnouncedId = null;
       if (this.currentInteractive) {
         this.currentInteractive = null;
         EventBridge.emit('interaction-available', { type: '', label: undefined });
