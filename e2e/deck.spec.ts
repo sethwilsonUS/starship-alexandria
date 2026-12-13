@@ -1,5 +1,12 @@
 import { expect, test } from './fixtures';
-import { launchToShip, expectAxeClean, chooseTheme, openMissionPicker } from './support/game';
+import {
+  launchToShip,
+  expectAxeClean,
+  expectInteractionPrompt,
+  moveToEntity,
+  chooseTheme,
+  openMissionPicker,
+} from './support/game';
 
 test('walk to the desk, browse the archive and walk to the transporter', async ({ page }) => {
   await launchToShip(page);
@@ -43,4 +50,18 @@ test('after an attempted map lookup the keyboard works and the transporter choic
   await page.keyboard.press('n');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('status', { name: /Transporter pad/i })).toBeVisible();
+});
+
+test('click the map itself after it floats above the archivist', async ({ page }) => {
+  await launchToShip(page, { seed: 'alexandria-25' });
+  await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+  await moveToEntity(page, 'map');
+  await expectInteractionPrompt(page, /area map/i);
+  const canvas = page.locator('#game-container canvas');
+  const bounds = await canvas.boundingBox();
+  if (!bounds) throw new Error('The surface canvas is missing');
+  // In this central room the camera follows the archivist. The page is lifted
+  // a little more than one tile, outside the occupied floor cell.
+  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height * (0.5 - 94 / 864) } });
+  await expect(page.getByRole('dialog')).toContainText('You picked up the map');
 });

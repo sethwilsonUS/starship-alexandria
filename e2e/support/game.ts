@@ -141,6 +141,8 @@ export async function moveToPoint(page: Page, target: Point, range: 'on' | 'adja
         return current?.x === x && current?.y === y;
       },
       step.to,
+      // Detect a stuck input promptly, even on a long software-rendered walk.
+      { timeout: 10_000 },
     );
   }
 }

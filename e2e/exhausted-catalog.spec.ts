@@ -22,6 +22,7 @@ const catalog = YAML.parse(
 const allFragmentIds = catalog.books.flatMap((book) => book.fragments.map((fragment) => fragment.id));
 
 test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
+  if (process.env.CI) test.setTimeout(180_000);
   expect(allFragmentIds).toHaveLength(21);
   await page.addInitScript((fragmentIds) => {
     localStorage.setItem('starship-alexandria-save', JSON.stringify({
@@ -53,7 +54,8 @@ test('an exhausted catalog still allows expeditions and grants the vault lore re
     }));
   }, allFragmentIds);
 
-  await launchToShip(page, { seed: 'exhausted-catalog', returning: true });
+  // A compact clue-to-vault route leaves room for the dialogue on software WebGL.
+  await launchToShip(page, { seed: 'lamplight-332', returning: true });
   const library = page.getByRole('region', { name: 'Library Collection' });
   await expect(library).toContainText('Mission Complete');
   const newExpedition = library.getByRole('button', { name: 'Begin another expedition to Earth' });
