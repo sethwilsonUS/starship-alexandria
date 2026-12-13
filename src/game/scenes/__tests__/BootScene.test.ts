@@ -33,6 +33,9 @@ function createBootHarness(
     destroy: vi.fn(),
   };
   const load = {
+    spritesheet: vi.fn((key: string) => {
+      if (failedAssetType !== 'image' || key !== failedAssetKey) loadedTextures.add(key);
+    }),
     image: vi.fn((key: string) => {
       if (failedAssetType !== 'image' || key !== failedAssetKey) loadedTextures.add(key);
     }),
@@ -69,6 +72,13 @@ describe('BootScene loading lifecycle', () => {
     await bootScene.create();
 
     expect(fetchMock).toHaveBeenCalled();
+  });
+
+  it('keeps a missing character sheet out of the playable world', async () => {
+    const { bootScene, sceneStart } = createBootHarness('lamplight-archivist');
+    await bootScene.create();
+    expect(sceneStart).not.toHaveBeenCalled();
+    expect(useGameStore.getState().session.contentError).toContain('lamplight-archivist');
   });
 
   it('keeps content loading blocked when a failed asset has no fallback', async () => {
