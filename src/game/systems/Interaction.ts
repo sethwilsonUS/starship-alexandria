@@ -172,7 +172,8 @@ export class InteractionSystem {
 
   private announceInteractive(interactive: Interactive): void {
     // Don't announce during startup (wait for room-announcements-complete event)
-    if (!this.announcementsReady) return;
+    const { session } = useGameStore.getState();
+    if (!this.announcementsReady || session.gamePhase !== 'exploring' || session.activeUtility) return;
     
     // Don't re-announce the same interactive
     if (interactive.id === this.lastAnnouncedId) return;

@@ -1,11 +1,7 @@
 import { useGameStore } from '@/store/gameStore';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { EventBridge } from '../EventBridge';
-import {
-  InputActionRouter,
-  type GameInputAction,
-  type InputActionContext,
-} from './InputActionRouter';
+import { InputActionRouter, type GameInputAction, type InputActionContext } from './InputActionRouter';
 import { TransitionGuard } from './TransitionGuard';
 
 export const transitionGuard = new TransitionGuard({ cooldownMs: 350 });
@@ -30,6 +26,11 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
 
   if (action === 'openHowToPlay') {
     useGameStore.getState().actions.openHowToPlay();
+    return true;
+  }
+
+  if (action === 'openArchive') {
+    useGameStore.getState().actions.openArchive();
     return true;
   }
 
@@ -59,7 +60,11 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
 
 export function handleKeyboardInput(event: KeyboardEvent): boolean {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return false;
-  if(event.key==='Escape' && getInputActionContext().phase==='exploring' && !getInputActionContext().utilityOpen) {
+  if (
+    event.key === 'Escape' &&
+    getInputActionContext().phase === 'exploring' &&
+    !getInputActionContext().utilityOpen
+  ) {
     EventBridge.emit('cancel-walk');
     return true;
   }

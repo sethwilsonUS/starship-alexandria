@@ -15,8 +15,11 @@ import { AnnouncementQueue, createSceneAnnouncementScheduler } from '../systems/
 import { FxController } from '../systems/FxController';
 import { FogRenderer } from '../systems/FogRenderer';
 import { summarizeRoomContent, type RoomContentSummary } from '../systems/PlacementSystem';
-import { createCpuTilemapLayer } from '../utils/tilemapLayers';
-import { ASSET_KEYS, THEME_TILESET_KEYS } from '@/game/assets/assetManifest';
+import { ASSET_KEYS } from '@/game/assets/assetManifest';
+import { createRuins, type RuinLayer } from '../lamplight/ruins';
+import { transport } from '../lamplight/transport';
+import { objectKey } from '../lamplight/objects';
+import { routesFrom } from '../player/routes';
 import { playBumpSound, speak } from '@/utils/speech';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { transitionGuard } from '@/game/input/gameInput';
@@ -41,8 +44,6 @@ import {
 } from '@/game/audio/AudioDirector';
 import { shouldUseMotion } from '@/game/motionPolicy';
 
-const BEAM_UP_INPUT_BLOCK_MS = 1100;
-
 /** Entities hide under the fog until first seen, then surface above it for good. */
 const UNDISCOVERED_INTERACTIVE_DEPTH = 3.5;
 const DISCOVERED_INTERACTIVE_DEPTH = 5;
@@ -59,10 +60,10 @@ const STEP_DUST_COLORS: Record<FootstepSurface, number> = {
 /** Renders and operates one pure, deterministic expedition. */
 export default class ExploreScene extends Scene {
   private survivors = new Map<string, Phaser.GameObjects.Sprite>();
-  private tilemap!: Phaser.Tilemaps.Tilemap;
-  private groundLayer!: Phaser.Tilemaps.TilemapLayer;
-  private wallLayer!: Phaser.Tilemaps.TilemapLayer;
-  private decorationLayer!: Phaser.Tilemaps.TilemapLayer;
+  private ruins!: RuinLayer;
+  private lamp?: Phaser.GameObjects.Light;
+  private windows: Phaser.GameObjects.Light[] = [];
+  private charge = 0;
   private player!: Player;
   private gridMovement!: GridMovement;
   private interactionSystem!: InteractionSystem;
@@ -75,7 +76,6 @@ export default class ExploreScene extends Scene {
   private mapData!: RenderedExpeditionMap;
   private lastZoneId: string | null = null;
   private revealedZoneIds = new Set<string>();
-  private vignetteOverlay!: Phaser.GameObjects.Graphics;
   private bookContainers = new Map<string, Phaser.GameObjects.Container>();
   private journalContainers = new Map<string, Phaser.GameObjects.Container>();
   private mapContainer: Phaser.GameObjects.Container | null = null;
@@ -109,7 +109,7 @@ export default class ExploreScene extends Scene {
     this.mapData = expeditionToTilemap(this.expedition);
 
     // Short, dark fade — the materialize beam carries the arrival moment.
-    if (this.shouldAnimate()) this.cameras.main.fadeIn(350, 8, 12, 24);
+    if (this.shouldAnimate()) this.cameras.main.fadeIn(415, 9, 39, 63);
     this.fx = new FxController(this);
     startAmbience(this, ASSET_KEYS.audio.ambience.byTheme[themeId]);
     // The ship pad stays home; surface soundscapes carry their own musicality.
@@ -128,7 +128,6 @@ export default class ExploreScene extends Scene {
 
     this.gridMovement = new GridMovement();
     this.gridMovement.attach(this, this.player, {
-      wallLayer: this.wallLayer,
       mapWidth: this.expedition.width,
       mapHeight: this.expedition.height,
       getBlockedTiles: () => this.blockedTiles,
@@ -160,21 +159,76 @@ export default class ExploreScene extends Scene {
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.camera = this.cameras.main;
     this.camera.setBounds(0, 0, worldWidth, worldHeight);
-    this.camera.setZoom(2);
-    this.camera.startFollow(this.player.getSprite(), true, 0.08, 0.08);
-    this.createAmbientGrade();
-    this.createVignetteOverlay();
-    if (this.shouldAnimate()) this.fx.playMaterialize(this.player.getPixelPosition());
-    this.showLocationCard();
+    this.camera.startFollow(this.player.getSprite(), false, 0.15, 0.15);
+    this.createAtmosphere();
     this.publishE2ESnapshot();
-    // The beam-down block is a ceiling for the animated transition; the scene
-    // is live now, so let input through immediately (materialize is decorative).
-    transitionGuard.release();
+    const ready = () => {
+      this.camera.setZoom(1);
+      transitionGuard.release();
+      EventBridge.emit('transport', { active: false });
+      EventBridge.emit('location-card', { title: this.theme.title, kicker: this.theme.kicker });
+    };
+    if (this.shouldAnimate()) {
+      this.camera.setZoom(1.94);
+      this.camera.zoomTo(1, 2320, 'Sine.easeInOut');
+      transport(
+        this,
+        this.player.container,
+        this.player.bearer,
+        'arrive',
+        (level) => {
+          this.charge = level;
+        },
+        ready,
+      );
+      this.time.delayedCall(680, () => playCue(this, ASSET_KEYS.audio.cues.transporter, 0.34));
+    } else ready();
+    this.input.on('pointerdown', this.pointToWalk, this);
+  }
+
+  private pointToWalk(pointer: Phaser.Input.Pointer) {
+    const { session } = useGameStore.getState();
+    if (
+      !pointer.leftButtonDown() ||
+      !transitionGuard.canAcceptAction() ||
+      session.gamePhase !== 'exploring' ||
+      session.activeUtility ||
+      isPlayerMidStep()
+    )
+      return;
+    const x = Math.floor(pointer.worldX / TILE_SIZE),
+      y = Math.floor(pointer.worldY / TILE_SIZE);
+    const landmark = session.landmarks.find(
+      (i) => i.gridX === x && i.gridY === y && this.interactiveContainers.get(i.id)?.visible,
+    );
+    if (!landmark && !session.exploredTiles.includes(x + ',' + y)) return;
+    const routes = routesFrom(this.player.getGridPosition(), session.mapWalls, session.landmarks);
+    const path = landmark ? routes.landmark(landmark) : routes.to({ x, y });
+    if (!path) return;
+    document.getElementById('game-controls')?.focus({ preventScroll: true });
+    if (!path.length && landmark?.id === this.highlightedInteractiveId && landmark) {
+      EventBridge.emit('input-action', { action: 'interact' });
+    } else if (path.length)
+      this.gridMovement.walkInSight(path, landmark?.label ?? this.zoneAt(x, y)?.name ?? 'passage');
   }
 
   private animateCast(time: number, delta: number) {
     const reduced = !this.shouldAnimate();
     this.player.update(delta, reduced);
+    this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
+    if (this.lamp) {
+      const { x, y } = this.player.bearer.lamp;
+      const p = this.charge;
+      this.lamp.x = x;
+      this.lamp.y = y;
+      this.lamp.radius = 233 + p * 93;
+      this.lamp.intensity =
+        (reduced ? 1.37 : 1.36 + Math.sin(time * 0.0031) * 0.05 + Math.cos(time * 0.00731) * 0.024) *
+          this.player.container.alpha *
+          (1 - p) +
+        p * 1.33;
+      this.lamp.setColor(p > 0.075 ? 0x61e8ff : 0xffb764);
+    }
     this.survivors.forEach((sprite, id) => {
       const frame = npcFrame(id, time, reduced);
       if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
@@ -182,34 +236,30 @@ export default class ExploreScene extends Scene {
   }
 
   private createTilemap(): void {
-    const atlasKey = THEME_TILESET_KEYS[this.expedition.themeId];
-    this.tilemap = this.make.tilemap({
-      data: this.mapData.ground,
-      tileWidth: TILE_SIZE,
-      tileHeight: TILE_SIZE,
-    });
-    const groundTileset = this.tilemap.addTilesetImage(atlasKey, atlasKey, TILE_SIZE, TILE_SIZE)!;
-    this.groundLayer = createCpuTilemapLayer(this.tilemap, 0, groundTileset, 0, 0);
-    this.groundLayer.setDepth(0);
+    const lit = 'gl' in this.game.renderer;
+    if (lit) this.lights.enable().setAmbientColor(0x91a5ce);
+    this.ruins = createRuins(this, this.expedition, TILE_SIZE);
+    if (lit) {
+      this.lamp = this.lights.addLight(0, 0, 233, 0xffb764, 1.36, 66);
+      this.windows = Array.from({ length: Math.min(this.ruins.lights.length, 7) }, () =>
+        this.lights.addLight(0, 0, 100, 0xffffff, 0, 58),
+      );
+    }
+  }
 
-    const wallMap = this.make.tilemap({
-      data: this.mapData.walls,
-      tileWidth: TILE_SIZE,
-      tileHeight: TILE_SIZE,
+  private relight(x: number, y: number) {
+    if (!this.lamp) return;
+    const d = (l: { x: number; y: number }) =>
+      (l.x - (x + 0.5) * TILE_SIZE) ** 2 + (l.y - (y + 0.5) * TILE_SIZE) ** 2;
+    const nearest = [...this.ruins.lights].sort((a, b) => d(a) - d(b));
+    this.windows.forEach((light, index) => {
+      const target = nearest[index];
+      light.x = target.x;
+      light.y = target.y;
+      light.radius = target.radius;
+      light.intensity = target.intensity;
+      light.setColor(target.color);
     });
-    const wallTileset = wallMap.addTilesetImage(atlasKey, atlasKey, TILE_SIZE, TILE_SIZE)!;
-    this.wallLayer = createCpuTilemapLayer(wallMap, 0, wallTileset, 0, 0);
-    this.wallLayer.setDepth(1);
-    this.wallLayer.setCollision([4, 5]);
-
-    const decorationMap = this.make.tilemap({
-      data: this.mapData.decoration,
-      tileWidth: TILE_SIZE,
-      tileHeight: TILE_SIZE,
-    });
-    const decorationTileset = decorationMap.addTilesetImage(atlasKey, atlasKey, TILE_SIZE, TILE_SIZE)!;
-    this.decorationLayer = createCpuTilemapLayer(decorationMap, 0, decorationTileset, 0, 0);
-    this.decorationLayer.setDepth(2);
   }
 
   private bindRuntimeEvents(): void {
@@ -218,7 +268,10 @@ export default class ExploreScene extends Scene {
       actions.movePlayer({ x, y });
       this.playFootstep(surface);
       if (this.shouldAnimate()) {
-        this.fx.playStepDust(this.player.getPixelPosition(), STEP_DUST_COLORS[surface] ?? STEP_DUST_COLORS.stone);
+        this.fx.playStepDust(
+          { x: this.player.container.x, y: this.player.container.y + this.player.bearer.feet - 10 },
+          STEP_DUST_COLORS[surface] ?? STEP_DUST_COLORS.stone,
+        );
       }
       this.checkRoomEntry(x, y);
       this.updateFOV(x, y);
@@ -239,7 +292,11 @@ export default class ExploreScene extends Scene {
 
     const onMovementBlocked = ({ reason }: { reason: string }) => {
       playBumpSound();
-      speak({ edge: 'Edge of the site', terrain: 'Blocked passage', entity: 'Someone or something is here' }[reason] ?? 'Blocked');
+      speak(
+        { edge: 'Edge of the site', terrain: 'Blocked passage', entity: 'Someone or something is here' }[
+          reason
+        ] ?? 'Blocked',
+      );
     };
     EventBridge.on('movement-blocked', onMovementBlocked);
     this.events.once('shutdown', () => EventBridge.off('movement-blocked', onMovementBlocked));
@@ -253,7 +310,8 @@ export default class ExploreScene extends Scene {
     const onVaultOpened = ({ vaultId }: { vaultId: string }) => {
       if (vaultId !== this.expedition.vault.id || !this.vaultContainer) return;
       playCue(this, ASSET_KEYS.audio.cues.vaultOpen, 0.55);
-      this.vaultContainer.setAlpha(0.62);
+      const vault = this.vaultContainer.getByName('object') as Phaser.GameObjects.Sprite;
+      vault.setTexture(objectKey('vault', this.expedition.themeId, true));
     };
     EventBridge.on('vault-opened', onVaultOpened);
     this.events.once('shutdown', () => EventBridge.off('vault-opened', onVaultOpened));
@@ -282,7 +340,11 @@ export default class ExploreScene extends Scene {
   private placeGeneratedInteractives(): void {
     this.placeTransporter();
     const bookCatalog = getBookCatalogSync();
-    const fragments = new Map(bookCatalog.flatMap((book) => book.fragments.map((fragment) => [fragment.id, { book, fragment }] as const)));
+    const fragments = new Map(
+      bookCatalog.flatMap((book) =>
+        book.fragments.map((fragment) => [fragment.id, { book, fragment }] as const),
+      ),
+    );
     const npcs = new Map(getNPCCatalogSync().map((npc) => [npc.id, npc]));
     const journals = new Map(getJournalCacheSync().map((journal) => [journal.id, journal]));
     const npcRooms: Record<string, string> = {};
@@ -296,7 +358,12 @@ export default class ExploreScene extends Scene {
         case 'fragment': {
           const content = fragments.get(entity.fragmentId);
           if (!content) break;
-          const container = this.addGroundedSprite(entity.position, ASSET_KEYS.sprites.book, 0xd4af37, 'float');
+          const container = this.addGroundedSprite(
+            entity.position,
+            objectKey('book', this.expedition.themeId),
+            0xd4af37,
+            'float',
+          );
           this.bookContainers.set(entity.fragmentId, container);
           this.interactiveContainers.set(entity.fragmentId, container);
           this.bookToRoomMap.set(entity.fragmentId, roomName);
@@ -313,7 +380,10 @@ export default class ExploreScene extends Scene {
         case 'npc': {
           const npc = npcs.get(entity.npcId);
           if (!npc) break;
-          this.interactiveContainers.set(npc.id, this.addGroundedSprite(entity.position, npcKey(npc.id), 0xe8a838, 'breathe', npc.id));
+          this.interactiveContainers.set(
+            npc.id,
+            this.addGroundedSprite(entity.position, npcKey(npc.id), 0xe8a838, 'breathe', npc.id),
+          );
           this.interactionSystem.register({
             id: npc.id,
             type: 'npc',
@@ -323,14 +393,25 @@ export default class ExploreScene extends Scene {
             interactionRange: 'adjacent',
           });
           npcRooms[npc.id] = roomName;
-          npcPositions.push({ id: npc.id, name: npc.name, x: entity.position.x, y: entity.position.y, roomName });
+          npcPositions.push({
+            id: npc.id,
+            name: npc.name,
+            x: entity.position.x,
+            y: entity.position.y,
+            roomName,
+          });
           summarizeRoomContent(this.roomContents, roomName, 'npc', npc.name);
           break;
         }
         case 'journal': {
           const journal = journals.get(entity.journalId);
           if (!journal) break;
-          const container = this.addGroundedSprite(entity.position, ASSET_KEYS.sprites.journal, 0xb8860b, 'float');
+          const container = this.addGroundedSprite(
+            entity.position,
+            objectKey('journal', this.expedition.themeId),
+            0xb8860b,
+            'float',
+          );
           this.journalContainers.set(entity.journalId, container);
           this.interactiveContainers.set(entity.journalId, container);
           this.interactionSystem.register({
@@ -344,7 +425,12 @@ export default class ExploreScene extends Scene {
           break;
         }
         case 'clue': {
-          const container = this.addGroundedSprite(entity.position, ASSET_KEYS.sprites.journal, 0x9cb3c9, 'float');
+          const container = this.addGroundedSprite(
+            entity.position,
+            objectKey('clue', this.expedition.themeId),
+            0x9cb3c9,
+            'float',
+          );
           this.journalContainers.set(entity.clueId, container);
           this.interactiveContainers.set(entity.clueId, container);
           this.interactionSystem.register({
@@ -358,7 +444,12 @@ export default class ExploreScene extends Scene {
           break;
         }
         case 'map': {
-          this.mapContainer = this.addGroundedSprite(entity.position, ASSET_KEYS.sprites.map, 0x00ced1, 'float');
+          this.mapContainer = this.addGroundedSprite(
+            entity.position,
+            objectKey('map', this.expedition.themeId),
+            0x00ced1,
+            'float',
+          );
           this.interactiveContainers.set(entity.id, this.mapContainer);
           this.interactionSystem.register({
             id: entity.id,
@@ -371,7 +462,7 @@ export default class ExploreScene extends Scene {
           break;
         }
         case 'prop':
-          this.placeProp(entity);
+          // The 3D terrain pass paints every semantic prop.
           break;
       }
     }
@@ -385,7 +476,12 @@ export default class ExploreScene extends Scene {
   }
 
   private placeTransporter(): void {
-    const container = this.addGroundedSprite(this.expedition.extraction, ASSET_KEYS.sprites.transporter, 0x5cb3ff, 'static');
+    const container = this.addGroundedSprite(
+      this.expedition.extraction,
+      objectKey('transporter', this.expedition.themeId),
+      0x5cb3ff,
+      'static',
+    );
     this.interactiveContainers.set(`transporter-${this.expedition.seed}`, container);
     this.interactionSystem.register({
       id: `transporter-${this.expedition.seed}`,
@@ -400,7 +496,12 @@ export default class ExploreScene extends Scene {
     const vault = this.expedition.vault;
     const roomName = this.zoneName(vault.zoneId);
     this.blockedTiles.add(pointKey(vault.position));
-    this.vaultContainer = this.addGroundedSprite(vault.position, ASSET_KEYS.sprites.vault, 0x9370db, 'static');
+    this.vaultContainer = this.addGroundedSprite(
+      vault.position,
+      objectKey('vault', this.expedition.themeId),
+      0x9370db,
+      'static',
+    );
     this.interactiveContainers.set(vault.id, this.vaultContainer);
     this.interactionSystem.register({
       id: vault.id,
@@ -422,25 +523,6 @@ export default class ExploreScene extends Scene {
     });
   }
 
-  private placeProp(entity: Extract<PlacedEntity, { kind: 'prop' }>): void {
-    const substantial = /shelf|desk|pew|column|locker|crate|console|stand|statue/i.test(entity.propId);
-    const texture = substantial ? ASSET_KEYS.sprites.bookshelfProp : ASSET_KEYS.sprites.paperDebrisProp;
-    const image = this.add.image(
-      entity.position.x * TILE_SIZE + TILE_SIZE / 2,
-      entity.position.y * TILE_SIZE + TILE_SIZE / 2,
-      texture,
-    );
-    image.setDepth(3.1);
-    image.setAlpha(0.84);
-    if (!substantial) image.setAngle(stableAngle(entity.id));
-  }
-
-  /**
-   * Entities sit in the world: accent glow on the ground, a cast shadow, and
-   * the sprite itself. Pickups float gently, NPCs breathe, fixtures hold still.
-   * Containers render below the fog so unexplored darkness hides them and the
-   * explored-memory dim applies naturally; the map overlay keeps badge markers.
-   */
   private addGroundedSprite(
     position: Point,
     texture: string,
@@ -452,7 +534,7 @@ export default class ExploreScene extends Scene {
       position.x * TILE_SIZE + TILE_SIZE / 2,
       position.y * TILE_SIZE + TILE_SIZE / 2,
     );
-    container.setDepth(UNDISCOVERED_INTERACTIVE_DEPTH);
+    container.setDepth(UNDISCOVERED_INTERACTIVE_DEPTH).setVisible(false);
     const tileContainers = this.containersByTile.get(pointKey(position)) ?? [];
     tileContainers.push(container);
     this.containersByTile.set(pointKey(position), tileContainers);
@@ -460,47 +542,24 @@ export default class ExploreScene extends Scene {
     if (npcId) {
       const size = TILE_SIZE * 1.16;
       const feet = TILE_SIZE * 0.38;
-      const actor = this.add.sprite(0, feet, texture, 0).setOrigin(0.5, 86/96).setDisplaySize(size, size);
+      const actor = this.add
+        .sprite(0, feet, texture, 0)
+        .setOrigin(0.5, 86 / 96)
+        .setDisplaySize(size, size);
       this.survivors.set(npcId, actor);
       container.add([softSpot(this, 0, feet, size * 0.9, size * 0.26, 0x030511, 0.94), actor]);
       return container;
     }
-    const glow = this.add.graphics();
-    glow.fillStyle(accentColor, 0.07);
-    glow.fillCircle(0, 2, 19);
-    glow.fillStyle(accentColor, 0.14);
-    glow.fillCircle(0, 2, 13);
-    container.add(glow);
-
-    const shadow = this.add.graphics();
-    shadow.fillStyle(0x05080f, 0.42);
-    shadow.fillEllipse(0, 11, 20, 7);
-    container.add(shadow);
-
-    const sprite = this.add.sprite(0, 0, texture);
-    container.add(sprite);
-
-    if (this.shouldAnimate()) {
-      if (style === 'float') {
-        this.tweens.add({
-          targets: sprite,
-          y: -2.5,
-          duration: 1200,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      } else {
-        this.tweens.add({
-          targets: glow,
-          alpha: 0.55,
-          duration: 1600,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      }
-    }
+    const pad = texture === objectKey('transporter', this.expedition.themeId);
+    const size = pad ? 142 : style === 'float' ? 68 : 88;
+    const glow = softSpot(this, 0, 6, size * 1.8, size * 1.2, accentColor, pad ? 0.36 : 0.41, true);
+    const sprite = this.add
+      .sprite(0, pad ? 14 : 0, texture)
+      .setDisplaySize(size, size)
+      .setName('object');
+    if (!pad) container.add(softSpot(this, 0, 24, size, size * 0.29, 0x030515, 0.94));
+    container.add([glow, sprite]);
+    if (style === 'float') container.setData('pickup', true);
     return container;
   }
 
@@ -511,6 +570,8 @@ export default class ExploreScene extends Scene {
       if (previous) {
         this.tweens.killTweensOf(previous);
         previous.setScale(1);
+        if (previous.getData('pickup'))
+          previous.setDepth(DISCOVERED_INTERACTIVE_DEPTH).setY(previous.getData('homeY'));
       }
     }
     this.highlightedInteractiveId = id ?? null;
@@ -518,6 +579,10 @@ export default class ExploreScene extends Scene {
 
     const container = this.interactiveContainers.get(id);
     if (!container) return;
+    if (container.getData('pickup')) {
+      if (!container.getData('homeY')) container.setData('homeY', container.y);
+      container.setDepth(11).setY(container.getData('homeY') - TILE_SIZE * 1.12);
+    }
     if (this.shouldAnimate()) {
       this.tweens.add({ targets: container, scale: 1.12, duration: 140, ease: 'Sine.easeOut' });
     } else {
@@ -527,11 +592,8 @@ export default class ExploreScene extends Scene {
 
   private removeConsumedInteractive(type: string, id?: string): void {
     if (!id) return;
-    const containers = type === 'book'
-      ? this.bookContainers
-      : type === 'journal'
-        ? this.journalContainers
-        : null;
+    const containers =
+      type === 'book' ? this.bookContainers : type === 'journal' ? this.journalContainers : null;
     const container = containers?.get(id);
     if (container) {
       container.destroy();
@@ -543,9 +605,14 @@ export default class ExploreScene extends Scene {
     this.interactiveContainers.delete(id);
     if (this.highlightedInteractiveId === id) this.highlightedInteractiveId = null;
     this.interactionSystem.unregister(id);
-    useGameStore.getState().actions.setMapLayoutData(
-      this.mapData.rooms, this.mapData.walls, this.expedition.extraction, this.interactionSystem.getLandmarks(),
-    );
+    useGameStore
+      .getState()
+      .actions.setMapLayoutData(
+        this.mapData.rooms,
+        this.mapData.walls,
+        this.expedition.extraction,
+        this.interactionSystem.getLandmarks(),
+      );
 
     if (type === 'book') {
       this.bookToRoomMap.delete(id);
@@ -575,36 +642,49 @@ export default class ExploreScene extends Scene {
     }
   }
 
+  private canAnnounce() {
+    const { session } = useGameStore.getState();
+    return !this.isBeamingUp && session.gamePhase === 'exploring' && !session.activeUtility;
+  }
+
   private announceRoomEntry(roomName: string, initialDelay: number): void {
     this.announcementQueue.play([
-      { delayMs: initialDelay, run: () => speak(roomName) },
+      {
+        delayMs: initialDelay,
+        run: () => {
+          if (this.canAnnounce()) speak(roomName);
+        },
+      },
       { delayMs: 900, run: () => this.announceRoomContents(roomName) },
       { delayMs: 1200, run: () => EventBridge.emit('room-announcements-complete') },
     ]);
   }
 
   private announceRoomContents(roomName: string): void {
+    if (!this.canAnnounce()) return;
     const contents = this.roomContents.get(roomName);
     if (!contents) return;
     const parts: string[] = [];
-    if (contents.books) parts.push(`${contents.books} book ${contents.books === 1 ? 'fragment' : 'fragments'}`);
-    if (contents.journals) parts.push(`${contents.journals} ${contents.journals === 1 ? 'journal or clue' : 'journals or clues'}`);
+    if (contents.books)
+      parts.push(`${contents.books} book ${contents.books === 1 ? 'fragment' : 'fragments'}`);
+    if (contents.journals)
+      parts.push(`${contents.journals} ${contents.journals === 1 ? 'journal or clue' : 'journals or clues'}`);
     if (contents.npcs.length) parts.push(contents.npcs.join(' and '));
     if (contents.maps) parts.push('area map');
     if (parts.length) speak(`Contains: ${parts.join(', ')}.`);
   }
 
   private updateFOV(originX: number, originY: number): void {
+    this.relight(originX, originY);
     const visible = computeVisibleTiles(originX, originY, {
       walls: this.mapData.walls,
     });
     const reachableVisible = [...visible].filter((coordinate) => this.mapData.reachableTiles.has(coordinate));
     useGameStore.getState().actions.addExploredTiles(reachableVisible);
-    this.fogRenderer.render(
-      visible,
-      new Set(useGameStore.getState().session.exploredTiles),
-      { x: originX, y: originY },
-    );
+    this.fogRenderer.render(visible, new Set(useGameStore.getState().session.exploredTiles), {
+      x: originX,
+      y: originY,
+    });
 
     for (const coordinate of visible) {
       // Once seen, markers surface above the fog for good so discovered
@@ -613,7 +693,7 @@ export default class ExploreScene extends Scene {
       const discovered = this.containersByTile.get(coordinate);
       if (discovered) {
         for (const container of discovered) {
-          if (container.active) container.setDepth(DISCOVERED_INTERACTIVE_DEPTH);
+          if (container.active) container.setVisible(true).setDepth(DISCOVERED_INTERACTIVE_DEPTH);
         }
         this.containersByTile.delete(coordinate);
       }
@@ -627,71 +707,54 @@ export default class ExploreScene extends Scene {
     }
   }
 
-  private showLocationCard(): void {
-    EventBridge.emit('location-card', { title: this.theme.title, kicker: this.theme.kicker });
-    const { width, height } = this.cameras.main;
-    const container = this.add.container(width / 2, height / 2 - 20).setDepth(500).setScrollFactor(0);
-    const background = this.add.graphics();
-    background.fillStyle(0x080f21, 0.92);
-    background.fillRoundedRect(-260, -52, 520, 104, 8);
-    background.lineStyle(2, Number.parseInt(this.theme.accentColor.slice(1), 16), 0.9);
-    background.strokeRoundedRect(-260, -52, 520, 104, 8);
-    container.add(background);
-    container.add(this.add.text(0, -12, this.theme.title, {
-      color: '#f5ecd5',
-      fontFamily: 'Atkinson Hyperlegible, sans-serif',
-      fontSize: '22px',
-      fontStyle: 'bold',
-      align: 'center',
-    }).setOrigin(0.5));
-    container.add(this.add.text(0, 22, this.theme.kicker, {
-      color: this.theme.accentColor,
-      fontFamily: 'Atkinson Hyperlegible, sans-serif',
-      fontSize: '13px',
-      align: 'center',
-    }).setOrigin(0.5));
-
-    if (!this.shouldAnimate()) {
-      this.time.delayedCall(1400, () => container.destroy());
-      return;
+  private createAtmosphere() {
+    const { width, height } = this.camera;
+    const key = 'lamplight-vignette';
+    if (!this.textures.exists(key)) {
+      const texture = this.textures.createCanvas(key, 512, 320)!;
+      const ctx = texture.getContext();
+      ctx.scale(1, 0.625);
+      const g = ctx.createRadialGradient(256, 256, 85, 256, 256, 362);
+      g.addColorStop(0, 'rgba(3,8,20,0)');
+      g.addColorStop(0.55, 'rgba(3,8,20,.07)');
+      g.addColorStop(1, 'rgba(3,8,20,.76)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+      texture.refresh();
     }
-    container.setAlpha(0);
-    this.tweens.add({
-      targets: container,
-      alpha: 1,
-      duration: 350,
-      onComplete: () => this.time.delayedCall(1500, () => {
-        this.tweens.add({ targets: container, alpha: 0, duration: 350, onComplete: () => container.destroy() });
-      }),
-    });
-  }
-
-  /**
-   * Per-destination color grade: a near-white tint multiplied over the scene
-   * (warm parchment in the scriptorium, cool moonlight in the cathedral, …).
-   * Sits above the world and fog, below the location card and vignette.
-   */
-  private createAmbientGrade(): void {
-    const { width, height } = this.cameras.main;
-    const tint = Number.parseInt(this.theme.ambientTint.slice(1), 16);
-    const grade = this.add.graphics().setDepth(450).setScrollFactor(0);
-    grade.fillStyle(tint, 1);
-    grade.fillRect(0, 0, width, height);
-    grade.setBlendMode(BlendModes.MULTIPLY);
-  }
-
-  private createVignetteOverlay(): void {
-    const { width, height } = this.cameras.main;
-    this.vignetteOverlay = this.add.graphics().setDepth(1000).setScrollFactor(0);
-    const edgeWidth = 64;
-    for (let offset = 0; offset < edgeWidth; offset += 1) {
-      const alpha = 0.22 * (1 - offset / edgeWidth);
-      this.vignetteOverlay.fillStyle(0x000000, alpha);
-      this.vignetteOverlay.fillRect(offset, 0, 1, height);
-      this.vignetteOverlay.fillRect(width - offset - 1, 0, 1, height);
-      this.vignetteOverlay.fillRect(0, offset, width, 1);
-      this.vignetteOverlay.fillRect(0, height - offset - 1, width, 1);
-    }
+    this.add
+      .image(width / 2, height / 2, key)
+      .setDisplaySize(width, height)
+      .setDepth(110)
+      .setScrollFactor(0);
+    const dust = this.add
+      .particles(0, 0, 'lamplight-falloff', {
+        x: { min: 0, max: width },
+        y: { min: 0, max: height },
+        scale: { start: 0.05, end: 0.015 },
+        alpha: { start: 0.62, end: 0 },
+        lifespan: 5100,
+        frequency: 132,
+        speedX: { min: -7, max: 7 },
+        speedY: { min: -19, max: -6 },
+        tint: this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91,
+        blendMode: BlendModes.ADD,
+      })
+      .setDepth(7)
+      .setScrollFactor(0);
+    const floaters = [...this.interactiveContainers.values()]
+      .filter((c) => c.getData('pickup'))
+      .map((c) => c.getByName('object') as Phaser.GameObjects.Sprite);
+    const drift = (time: number) => {
+      const animate = this.shouldAnimate();
+      dust.setVisible(animate);
+      dust.emitting = animate;
+      floaters.forEach((s, i) => {
+        if (s.active) s.y = animate ? -5 + Math.sin(time * 0.0026 + i) * 4 : -4;
+      });
+    };
+    this.events.on('update', drift);
+    this.events.once('shutdown', () => this.events.off('update', drift));
   }
 
   private playFootstep(surface: FootstepSurface): void {
@@ -700,7 +763,7 @@ export default class ExploreScene extends Scene {
 
   private zoneAt(x: number, y: number) {
     const id = this.expedition.cells[y]?.[x]?.zoneId;
-    return id ? this.expedition.zones.find((zone) => zone.id === id) ?? null : null;
+    return id ? (this.expedition.zones.find((zone) => zone.id === id) ?? null) : null;
   }
 
   private zoneName(zoneId: string): string {
@@ -718,32 +781,44 @@ export default class ExploreScene extends Scene {
   private playBeamUpAnimation(): void {
     if (this.isBeamingUp) return;
     this.isBeamingUp = true;
-    transitionGuard.beginTransition(Date.now(), BEAM_UP_INPUT_BLOCK_MS);
+    transitionGuard.beginTransition(Date.now(), Infinity);
+    EventBridge.emit('transport', { active: true });
     this.gridMovement.detach();
     this.interactionSystem.detach();
     EventBridge.emit('interaction-available', { type: '', label: undefined });
     const finish = () => {
-      useGameStore.getState().actions.beamToShip();
+      const state = useGameStore.getState();
+      const newlyReceived = Math.max(0, state.library.length - state.session.fragmentsAtExpeditionStart);
+      state.actions.beamToShip();
       useGameStore.getState().actions.saveToLocalStorage();
-      this.scene.start('ShipScene');
+      this.scene.start('ShipScene', { returned: true, newlyReceived });
     };
     playCue(this, ASSET_KEYS.audio.cues.transporter, 0.55);
     if (!this.shouldAnimate()) {
       finish();
       return;
     }
-    this.fx.playBeamColumn(
-      this.player.getPixelPosition(),
-      () => this.cameras.main.fadeOut(400, 200, 220, 255),
+    this.camera.zoomTo(1.74, 1660, 'Sine.easeInOut');
+    transport(
+      this,
+      this.player.container,
+      this.player.bearer,
+      'depart',
+      (level) => {
+        this.charge = level;
+      },
       finish,
     );
+    this.time.delayedCall(1440, () => this.camera.fadeOut(345, 9, 39, 63));
   }
 
   private publishE2ESnapshot(): void {
     if (process.env.NEXT_PUBLIC_E2E !== '1' || typeof window === 'undefined') return;
     const movement = this.gridMovement;
     window.__STARSHIP_E2E__ = Object.freeze({
-      get guiding() { return movement.guiding; },
+      get guiding() {
+        return movement.guiding;
+      },
       get inputReady() {
         return transitionGuard.canAcceptAction();
       },
@@ -755,11 +830,13 @@ export default class ExploreScene extends Scene {
       },
       seed: this.expedition.seed,
       themeId: this.expedition.themeId,
-      cells: this.expedition.cells.map((row) => row.map((cell) => ({
-        walkable: cell.walkable,
-        surface: cell.surface,
-        zoneId: cell.zoneId,
-      }))),
+      cells: this.expedition.cells.map((row) =>
+        row.map((cell) => ({
+          walkable: cell.walkable,
+          surface: cell.surface,
+          zoneId: cell.zoneId,
+        })),
+      ),
       player: { ...this.player.getGridPosition() },
       extraction: { ...this.expedition.extraction },
       entities: this.expedition.entities.map((entity) => ({
@@ -795,6 +872,10 @@ export default class ExploreScene extends Scene {
   }
 
   private cleanupOnShutdown(): void {
+    this.input.off('pointerdown', this.pointToWalk, this);
+    this.lamp = undefined;
+    this.windows = [];
+    this.ruins?.destroy();
     this.fx?.destroy();
     this.fogRenderer?.destroy();
     this.announcementQueue?.destroy();
@@ -819,28 +900,29 @@ function buildRuntimeContentCatalog(): ExpeditionContentCatalog {
   const journals = getJournalCacheSync();
   const themes = Object.keys(EXPEDITION_THEMES) as ThemeId[];
   return {
-    fragments: books.flatMap((book) => book.fragments.map((fragment) => ({
-      id: fragment.id,
-      themeIds: fragment.themeAffinities,
-    }))),
-    npcIdsByTheme: Object.fromEntries(themes.map((themeId) => [
-      themeId,
-      npcs.filter((npc) => npc.themeIds.includes(themeId)).map((npc) => npc.id),
-    ])),
-    journalIdsByTheme: Object.fromEntries(themes.map((themeId) => [
-      themeId,
-      journals.filter((journal) => journal.themeIds?.includes(themeId)).map((journal) => journal.id),
-    ])),
+    fragments: books.flatMap((book) =>
+      book.fragments.map((fragment) => ({
+        id: fragment.id,
+        themeIds: fragment.themeAffinities,
+      })),
+    ),
+    npcIdsByTheme: Object.fromEntries(
+      themes.map((themeId) => [
+        themeId,
+        npcs.filter((npc) => npc.themeIds.includes(themeId)).map((npc) => npc.id),
+      ]),
+    ),
+    journalIdsByTheme: Object.fromEntries(
+      themes.map((themeId) => [
+        themeId,
+        journals.filter((journal) => journal.themeIds?.includes(themeId)).map((journal) => journal.id),
+      ]),
+    ),
   };
 }
 
 function pointKey(point: Point): string {
   return `${point.x},${point.y}`;
-}
-
-function stableAngle(value: string): number {
-  const sum = [...value].reduce((total, character) => total + character.charCodeAt(0), 0);
-  return (sum % 25) - 12;
 }
 
 declare global {

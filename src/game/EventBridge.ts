@@ -9,6 +9,9 @@ import type { FootstepSurface } from './expeditions';
  * Add new events here as the game grows.
  */
 export type EventBridgeEvents = {
+  'ship-bay': {index: number};
+  'deck-station': {station:'desk'|'pad'|'shelves'|null};
+  'transport': {active: boolean};
   'walk-to': { point: Position; label: string };
   'walk-status': { label: string; remaining: number; stopped?: boolean };
   'cancel-walk': void;
@@ -54,6 +57,7 @@ type MessageUnion<Keys extends keyof EventBridgeEvents> = {
 }[Keys];
 
 export type GameCommand = MessageUnion<
+  | 'ship-bay'
   | 'walk-to'
   | 'cancel-walk'
   | 'input-action'

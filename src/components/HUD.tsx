@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
+import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
+import { dispatchGameInputAction } from '@/game/input/gameInput';
 import { getTotalFragments } from '@/utils/library';
 
 /**
@@ -23,17 +25,17 @@ export default function HUD() {
   const discoveredClueIds = useGameStore((s) => s.session.discoveredClueIds);
   const openHowToPlay = useGameStore((s) => s.actions.openHowToPlay);
   const openSettings = useGameStore((s) => s.actions.openSettings);
-  const [areaName, setAreaName] = useState('Starship Alexandria — Library Deck');
+  const [areaName, setAreaName] = useState('Starship Alexandria - Library Deck');
 
-  const isOnShip = currentMapId === 'ship';
-  const clueInHand = Boolean(
-    vaultInfo && !vaultOpened && discoveredClueIds.includes(vaultInfo.clueId),
-  );
+  const isOnShip = currentMapId === 'ship' || currentMapId === 'default';
+  const site = useGameStore((s) => s.session.activeThemeId);
+  const hasMap = useGameStore((s) => s.session.hasAreaMap);
+  const theme = site ? EXPEDITION_THEMES[site] : null;
+
+  const clueInHand = Boolean(vaultInfo && !vaultOpened && discoveredClueIds.includes(vaultInfo.clueId));
 
   const discoveryPercent =
-    explorableTileCount > 0
-      ? Math.round((exploredTiles.length / explorableTileCount) * 100)
-      : 0;
+    explorableTileCount > 0 ? Math.round((exploredTiles.length / explorableTileCount) * 100) : 0;
   const totalFragments = contentReady ? getTotalFragments() : null;
 
   useEffect(() => {
@@ -47,38 +49,62 @@ export default function HUD() {
   }, []);
 
   return (
-    <header
-      role="banner"
-      className="hud"
-      aria-label="Game status"
-    >
-      <h1 className="hud__title">Starship Alexandria</h1>
-      <div className="hud__status">
+    <header role="banner" className="hud" aria-label="Game status">
+      <div className="hud__identity">
+        <span className="hud__emblem" aria-hidden="true" />
+        <h1 className="hud__title">{isOnShip ? 'Starship Alexandria' : theme?.title}</h1>
         <span className="hud__area" aria-label="Current area">
-          {areaName}
+          {isOnShip ? (
+            <>
+              <span className="accessible-log">Starship Alexandria - </span>Library Deck
+            </>
+          ) : (
+            areaName
+          )}
         </span>
+      </div>
+      <div className="hud__status">
         {!isOnShip && (
           <>
-            {explorableTileCount > 0 && (
-              <span className="hud__discovery" aria-label="Discovery progress">
-                🗺 {discoveryPercent}% explored
-              </span>
-            )}
+            {explorableTileCount > 0 && <span className="hud__discovery">{discoveryPercent}% explored</span>}
+            {booksOnThisMap > 0 && <span className="hud__local">{booksRemainingOnThisMap} left here</span>}
           </>
         )}
-        <span className="hud__fragments" aria-label="Fragments on this map and total recovered">
-          {!isOnShip && booksOnThisMap > 0 && (
-            <>📖 {booksRemainingOnThisMap} left here · </>
-          )}
-          📚 {fragmentCount}/{totalFragments ?? '...'} total
+        <span className="hud__fragments">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            aria-hidden="true"
+          >
+            <path d="M3 2h13v20H3zM7 2v20M16 4l4-1 3 17-4 1zM3 7h13M3 17h13" />
+          </svg>
+          <strong>
+            {fragmentCount} / {totalFragments ?? '…'}
+          </strong>{' '}
+          <span>collected</span>
         </span>
         {!isOnShip && clueInHand && vaultInfo && (
-          <span className="hud__objective" aria-label="Current objective">
-            🧭 Clue in hand — seek the {vaultInfo.label.toLowerCase()} in {vaultInfo.roomName}
-          </span>
+          <span className="hud__objective">Clue in hand · {vaultInfo.roomName}</span>
         )}
       </div>
       <nav className="hud__utilities" aria-label="Game utilities">
+        {!isOnShip && (
+          <button
+            type="button"
+            className="hud__map"
+            data-found={hasMap}
+            onClick={() => {
+              document.getElementById('game-controls')?.focus({ preventScroll: true });
+              dispatchGameInputAction('openMap');
+            }}
+          >
+            {hasMap ? 'Area map' : 'Find map'} <kbd aria-hidden="true">M</kbd>
+          </button>
+        )}
         <button type="button" onClick={openHowToPlay}>
           How to Play <kbd aria-hidden="true">?</kbd>
         </button>

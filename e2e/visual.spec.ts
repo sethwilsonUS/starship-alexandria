@@ -31,6 +31,16 @@ test('@visual launch, ship, and destination registry remain visually stable', as
   await page.setViewportSize(desktopViewport);
 
   await beginMission.click();
+  // Phaser fits the canvas on its next scale update after restoring the desktop viewport.
+  await expect
+    .poll(() =>
+      page.locator('#game-container canvas').evaluate((canvas) => {
+        const parent = canvas.parentElement!.getBoundingClientRect();
+        const { width, height } = canvas.getBoundingClientRect();
+        return Math.max(Math.abs(parent.width - width), Math.abs(parent.height - height));
+      }),
+    )
+    .toBeLessThan(3);
   await expect(page).toHaveScreenshot('ship.png', { fullPage: true });
 
   await page.getByRole('button', { name: 'Options' }).click();
@@ -56,6 +66,8 @@ test('@visual launch, ship, and destination registry remain visually stable', as
   await expect(missionButtons).toHaveCount(4);
   for (const button of await missionButtons.all()) {
     await expect(button).toBeInViewport({ ratio: 1 });
+    // A separate field-notes target must never cover the departure label.
+    await button.click({ trial: true });
   }
   await expect(picker.locator('.mission-picker__footer')).toBeInViewport({ ratio: 1 });
   await expect(page).toHaveScreenshot('mission-picker.png', { fullPage: true });
@@ -80,14 +92,18 @@ test('@visual textual map and reader remain stable and operable at 200% zoom', a
   const map = page.getByRole('dialog', { name: 'Area Map' });
   await expect(map).toBeVisible();
   await expect(page).toHaveScreenshot('textual-map.png', { fullPage: true });
-  await page.evaluate(() => { document.documentElement.style.zoom = '2'; });
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = '2';
+  });
   const textMap = map.getByRole('region', { name: 'Text map' });
   await textMap.focus();
   await expect(textMap).toBeFocused();
   const closeMap = map.getByRole('button', { name: 'Close area map' });
   await closeMap.scrollIntoViewIfNeeded();
   await expect(closeMap).toBeInViewport();
-  await page.evaluate(() => { document.documentElement.style.zoom = '1'; });
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = '1';
+  });
   await closeMap.click();
 
   await moveToEntity(page, 'fragment');
@@ -96,7 +112,9 @@ test('@visual textual map and reader remain stable and operable at 200% zoom', a
   const reader = page.getByRole('dialog').filter({ has: page.getByRole('heading', { level: 2 }) });
   await expect(reader).toBeVisible();
   await expect(page).toHaveScreenshot('reader.png', { fullPage: true });
-  await page.evaluate(() => { document.documentElement.style.zoom = '2'; });
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = '2';
+  });
   const closeReader = reader.getByRole('button', { name: 'Close reading view' });
   await closeReader.scrollIntoViewIfNeeded();
   await expect(closeReader).toBeInViewport();

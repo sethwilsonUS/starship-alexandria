@@ -1,0 +1,32 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
+  "renderer": "Blender 5.3.0 Cycles, 32 samples for materials and 8 samples for raw world normals",
+  "recipe": "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/bake.py",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ruins/bake.py",
+      "sha256": "d4e7d0759b3d0ff8998edb0671854e69cbbbcadb5320f965fec01ae68ce63816"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/ruins/archive.png",
+      "sha256": "d2a5ba1b7f9fa828d014aedefa08c522e25cdbc8a87603012e4a981d12ecbd7c",
+      "width": 2048,
+      "height": 1600
+    },
+    {
+      "file": "public/lamplight/ruins/archive-normal.png",
+      "sha256": "3e954bbe141c2d0402fdc78250ad3c368c9d55fbbd0c0167f205f4e654effb70",
+      "width": 2048,
+      "height": 1600
+    },
+    {
+      "file": "public/lamplight/ruins/frames.json",
+      "sha256": "023f763f180bc60813681871db6d895ecfdb99a677722d05edc5dc7c5b18df3b",
+      "frames": 119
+    }
+  ]
+}

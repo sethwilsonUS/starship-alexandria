@@ -8,6 +8,7 @@ export type GameInputAction =
   | 'openMap'
   | 'closeMap'
   | 'advanceDialogue'
+  | 'openArchive'
   | 'beamDown'
   | 'hudSummary'
   | 'openHowToPlay'
@@ -66,7 +67,7 @@ export class InputActionRouter {
 
     const moveAction = MOVE_KEYS[event.code];
     if (moveAction) {
-      return context.phase === 'exploring' ? moveAction : null;
+      return (context.phase === 'ship' || context.phase === 'exploring') ? moveAction : null;
     }
 
     if (context.phase === 'dialogue') {
@@ -87,6 +88,8 @@ export class InputActionRouter {
     }
 
     if (context.phase === 'ship') {
+      if (isKeyboardMatch(event, 'KeyL', 'l')) return 'openArchive';
+      if (isKeyboardMatch(event, 'KeyE', 'e')) return 'interact';
       if (
         isKeyboardMatch(event, 'Space', ' ') || isKeyboardMatch(event, 'Enter', 'enter')
       ) {
@@ -96,7 +99,7 @@ export class InputActionRouter {
     }
 
     if (context.phase === 'exploring') {
-      if (isKeyboardMatch(event, 'Space', ' ') || isKeyboardMatch(event, 'KeyE', 'e', 'keye')) {
+      if (isKeyboardMatch(event, 'Space', ' ') || isKeyboardMatch(event, 'KeyE', 'e', 'keye') || isKeyboardMatch(event, 'Enter', 'enter')) {
         return 'interact';
       }
       // openMap is an intent request; the dispatcher handles the "map not found" dialogue.

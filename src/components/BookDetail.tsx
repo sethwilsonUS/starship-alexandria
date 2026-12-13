@@ -81,6 +81,7 @@ export default function BookDetail() {
     book = undefined;
   }
 
+  const position=book?.fragments.findIndex(f=>f.id===currentBookFragment.id)??-1;
   return (
     <article
       ref={dialogRef}
@@ -96,6 +97,9 @@ export default function BookDetail() {
           <span aria-hidden="true">×</span>
         </button>
         <header className="book-detail__header">
+          <div className="folio">
+            {position>=0?'Fragment '+(position+1)+' of '+book?.fragments.length:'Recovered fragment'}
+          </div>
           <h2 id="book-detail-title" className="book-detail__title">{book?.title ?? 'Unknown'}</h2>
           <p id="book-detail-meta" className="book-detail__meta">
             {book?.author} — {currentBookFragment.label}
@@ -114,12 +118,12 @@ export default function BookDetail() {
         </div>
         {book?.source ? (
           <p className="book-detail__provenance">
-            Source: <a href={book.source.url} target="_blank" rel="noreferrer">Project Gutenberg eBook #{book.source.ebookNumber}</a>
+            <a href={book.source.url} target="_blank" rel="noreferrer">Project Gutenberg eBook #{book.source.ebookNumber}</a>
             {' · '}{book.source.edition}{' · '}{book.source.publicDomainNote}
           </p>
         ) : null}
         <p className="book-detail__hint" aria-hidden="true">
-          Press Space, Enter, or Escape to close
+          Press Escape to return
         </p>
       </div>
     </article>

@@ -11,7 +11,9 @@ import {
   readSnapshot,
 } from './support/game';
 
-test('@cross-browser completes a keyboard-only expedition using independently computed BFS paths', async ({ page }) => {
+test('@cross-browser completes a keyboard-only expedition using independently computed BFS paths', async ({
+  page,
+}) => {
   // This journey waits for every real 150 ms movement tween. GitHub's slower
   // Chromium runners have historically needed about 106 seconds, so keep its
   // headroom local to this intentionally long test instead of relaxing the suite.
@@ -81,16 +83,24 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await sourceLink.evaluate((element) => {
     const testWindow = window as Window & { __SOURCE_LINK_ACTIVATED__?: boolean };
     testWindow.__SOURCE_LINK_ACTIVATED__ = false;
-    element.addEventListener('click', (event) => {
-      event.preventDefault();
-      testWindow.__SOURCE_LINK_ACTIVATED__ = true;
-    }, { once: true });
+    element.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault();
+        testWindow.__SOURCE_LINK_ACTIVATED__ = true;
+      },
+      { once: true },
+    );
   });
   await sourceLink.focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(
-    () => (window as Window & { __SOURCE_LINK_ACTIVATED__?: boolean }).__SOURCE_LINK_ACTIVATED__,
-  )).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as Window & { __SOURCE_LINK_ACTIVATED__?: boolean }).__SOURCE_LINK_ACTIVATED__,
+      ),
+    )
+    .toBe(true);
   await expect(reader).toBeVisible();
   const closeReader = reader.getByRole('button', { name: 'Close reading view' });
   await closeReader.focus();
@@ -120,4 +130,21 @@ test('@cross-browser completes a keyboard-only expedition using independently co
 
   await expect(page.getByRole('region', { name: 'Library Collection' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => '__STARSHIP_E2E__' in window)).toBe(false);
+  await page.locator('#game-controls').focus();
+  await page.keyboard.press('KeyL');
+  const curiosities = page.getByRole('tab', { name: /Curiosities 1\/8/ });
+  await expect(curiosities).toBeVisible();
+  await curiosities.focus();
+  await page.keyboard.press('Enter');
+  const treasure = page
+    .getByRole('tabpanel', { name: /Curiosities/ })
+    .getByRole('heading')
+    .first();
+  await expect(treasure).toBeVisible();
+  const name = await treasure.innerText();
+  await launchToShip(page, { returning: true });
+  await page.keyboard.press('KeyL');
+  await curiosities.focus();
+  await page.keyboard.press('Enter');
+  await expect(treasure).toHaveText(name);
 });

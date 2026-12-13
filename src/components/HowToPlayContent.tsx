@@ -6,24 +6,25 @@ interface HowToPlayContentProps {
   titleLevel: 1 | 2;
 }
 
-export default function HowToPlayContent({
-  titleId,
-  titleLevel,
-}: HowToPlayContentProps) {
+export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayContentProps) {
   const Title = titleLevel === 1 ? 'h1' : 'h2';
   const SectionTitle = titleLevel === 1 ? 'h2' : 'h3';
 
   return (
     <div className="how-to-guide">
       <p className="how-to-guide__eyebrow">{HOW_TO_PLAY.eyebrow}</p>
-      <Title
-        id={titleId}
-        className="how-to-guide__title"
-        tabIndex={-1}
-        data-autofocus
-      >
+      <Title id={titleId} className="how-to-guide__title" tabIndex={-1} data-autofocus>
         {HOW_TO_PLAY.title}
       </Title>
+      {titleLevel === 1 && (
+        <div className="transmission">
+          <p>Most of us made it to the colony. Our libraries were still on Earth.</p>
+          <blockquote>
+            “Alexandria, this is the reading room. We’ve moved the books upstairs. The water’s still rising.”
+          </blockquote>
+          <p>“Reading room, we copy. Keep a light on.”</p>
+        </div>
+      )}
       <p id={`${titleId}-intro`} className="how-to-guide__intro">
         {HOW_TO_PLAY.intro}
       </p>
@@ -34,11 +35,25 @@ export default function HowToPlayContent({
           <SectionTitle id={`${titleId}-${section.id}`}>{section.heading}</SectionTitle>
           {section.kind === 'ordered' ? (
             <ol>
-              {section.items.map((item) => <li key={item}>{item}</li>)}
+              {section.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ol>
           ) : null}
           {section.kind === 'controls' ? (
             <dl className="how-to-guide__controls">
+              <div>
+                <dt>
+                  <kbd>L</kbd>
+                </dt>
+                <dd>Browse the archive aboard ship. Walk to the desk or the pad and press E to use it.</dd>
+              </div>
+              <div>
+                <dt>
+                  <kbd>Click</kbd>
+                </dt>
+                <dd>Walk to a visible object or explored floor. Click the action prompt to interact.</dd>
+              </div>
               {section.items.map((item) => (
                 <div key={item.description}>
                   <dt>
@@ -47,7 +62,8 @@ export default function HowToPlayContent({
                         {groupIndex > 0 ? ` ${item.keyGroupJoiner} ` : null}
                         {group.map((key, keyIndex) => (
                           <span key={key}>
-                            {keyIndex > 0 ? '+' : null}<kbd>{key}</kbd>
+                            {keyIndex > 0 ? '+' : null}
+                            <kbd>{key}</kbd>
                           </span>
                         ))}
                       </span>

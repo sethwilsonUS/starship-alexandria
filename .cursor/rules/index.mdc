@@ -10,10 +10,10 @@ Starship Alexandria is a cozy, keyboard-first roguelike about recovering public-
 ## Current stack
 
 - Next.js 16 App Router and React 19 provide the application shell and accessible HTML UI.
-- Phaser 4.1 renders the 1024×768 spatial world with `FIT` scaling.
+- Phaser 4.1 centers an antialiased 1440×864 canvas with `FIT` scaling. Surface tiles are 80 logical pixels wide.
 - Zustand 5 owns progression, settings, and modal/game-phase state.
 - rot.js supports selected deterministic topology builders.
-- `public/content/` is the sole narrative-content source.
+- `public/content/` holds the narrative catalogs and excerpts.
 - Runtime art, fonts, narration, and audio are committed under `public/`; gameplay never downloads remote media.
 
 The authoritative design references are `README.md`, `docs/ARCHITECTURE.md`, `docs/CONTENT_AUTHORING.md`, and `docs/THEME_AUTHORING.md`.
@@ -36,7 +36,7 @@ Zustand is the source of truth for progression, preferences, and modal/game-phas
 
 `src/game/EventBridge.ts` is the only React ↔ Phaser event bus. Add or change a channel in its typed contract and update producers, consumers, and tests together; do not maintain an informal fixed event list elsewhere. React subscriptions must remove the exact listener and remain safe under Strict Mode remounts.
 
-Browser keyboard input is translated to semantic actions by `InputActionRouter`. Native HTML controls are excluded from global game input. Ignore repeated keydown events before routing any action, including movement, so one physical press means one turn.
+Browser keyboard input is translated to semantic actions by `InputActionRouter`. Native HTML controls are excluded from global game input. Ignore browser auto-repeat. `ShipScene` owns continuous deck movement. `GridMovement` turns a surface tap into one step and a held direction into successive steps. Clear held input on release, blur and overlay entry.
 
 ## Expedition domain
 
@@ -63,7 +63,9 @@ Fragments, NPCs, and journals may not overlap or sit cardinally adjacent to one 
 
 Walkable pickups use on-tile interaction. NPCs and vaults intentionally block their occupied cell and therefore use an adjacent interaction target; keep prompts, collision, BFS tests, and accessible instructions aligned with that representation. The clue is discovered through ordinary interaction and the vault never requires typed code entry.
 
-`GameContainer` handles an interaction before emitting `interactive-consumed`; `ExploreScene` removes consumables only after that success event. This ordering prevents an object disappearing before its React dialogue/progression update succeeds.
+The recovered area map previews routes and starts guided walks. Clicks on visible landmarks or explored ground can also start walks. Both routes use ordinary movement, collision, vision and footstep checks. Keep interaction explicit on arrival.
+
+`GameContainer` handles an interaction before emitting `interactive-consumed`. `ExploreScene` removes consumables only after that success event. This ordering prevents an object disappearing before its React dialogue/progression update succeeds.
 
 ## Accessibility and presentation
 
@@ -71,7 +73,8 @@ Walkable pickups use on-tile interaction. NPCs and vaults intentionally block th
 - UI follows WCAG 2.2 AA contrast. The game world prioritizes strong floor/wall separation and high-contrast player/interactable silhouettes.
 - Retain the player highlight ring. Discovered collectible markers render above the fog at full brightness so found items stay locatable; undiscovered entities stay hidden beneath unexplored fog.
 - Wall edges use the shared light outline (`0xe8e4dc`, 4px) without per-tile grid borders.
-- ExploreScene depth order is ground 0, wall 1, decoration 2, wall shadow 2.6, wall outline 2.7, props 3.1, undiscovered interactives 3.5, fog 4, discovered interactives 5, player 10, prompt 100; screen-space overlays are ambient grade 450, location card 500, vignette 1000.
+- `createRuins` draws floors, inlays, shadows, details, walls and glow in order at depth 0. `ExploreScene` layers wall outlines at 2.7, hidden interactives at 3.5, fog at 4, discovered interactives at 5, dust at 7, the player at 10, raised pickups at 11, the beam at 31 and vignette at 110. The action prompt is HTML.
+- Keep the lantern aligned to `Bearer` frame offsets. WebGL has a budget of eight lights including the lantern. Preserve the Canvas lighting fallback.
 - Iterate raw semantic/map arrays for outlines and fog; avoid cross-tilemap `forEachTile`/`getTileAt` calls.
 - The textual map reports current location, discovered rooms, approximate directions/distances, and known contents.
 - `system | reduce | full` motion settings apply to both CSS and Phaser; reduced-motion paths communicate the same state.
@@ -79,7 +82,9 @@ Walkable pickups use on-tile interaction. NPCs and vaults intentionally block th
 
 ## Content and assets
 
-- Edit only `public/content/`; a root `content/` tree is forbidden.
+- Edit catalogs and excerpts in `public/content/`. A root `content/` tree is forbidden.
+- Preserve artifact IDs in the save. Site assignments live in `src/game/lamplight/keepsakes.ts`. A vault can award one new keepsake per visit.
+- Keep Lamplight artwork in `public/lamplight/`. Follow the matching recipe in `ASSET_CREDITS.md` when rebuilding an inventory.
 - Preserve the stated Project Gutenberg edition wording and punctuation, strip Gutenberg boilerplate, and retain source/territory metadata.
 - Keep runtime media local and provenance-complete. Asset refresh recipes pin source hashes, transformations, licenses, and encoding toolchain requirements.
 - Runtime audio requires exactly one OGG and one MP3 per logical sound.

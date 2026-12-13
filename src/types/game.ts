@@ -27,7 +27,7 @@ export interface Interactive {
 
 /** Context needed for movement collision checks */
 export interface MovementContext {
-  wallLayer: Phaser.Tilemaps.TilemapLayer;
+  wallLayer?: Phaser.Tilemaps.TilemapLayer;
   mapWidth: number;
   mapHeight: number;
   /** Optional: tiles blocked by entities (e.g. NPCs). Returns coord strings "x,y". */

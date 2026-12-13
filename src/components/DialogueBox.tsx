@@ -38,11 +38,12 @@ export default function DialogueBox() {
   const isOpen = lines.length > 0;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const hasRecordedNarration = Boolean(currentLine?.voiceLineId && !hasChoices);
-  
+
   const survivor = currentLine?.survivor;
-  const fullText = currentLine?.speaker && !survivor
-    ? `${currentLine.speaker}: ${currentLine.text}`
-    : (currentLine?.text ?? '');
+  const fullText =
+    currentLine?.speaker && !survivor
+      ? `${currentLine.speaker}: ${currentLine.text}`
+      : (currentLine?.text ?? '');
   const displayedText = fullText.slice(0, displayedChars);
   const isFullyRevealed = displayedChars >= fullText.length;
 
@@ -79,7 +80,7 @@ export default function DialogueBox() {
       setIsTyping(true);
 
       typewriterRef.current = setInterval(() => {
-        setDisplayedChars(prev => {
+        setDisplayedChars((prev) => {
           const next = prev + 1;
           if (next >= fullText.length) {
             clearTypewriter();
@@ -119,20 +120,23 @@ export default function DialogueBox() {
 
   const advance = useCallback(() => {
     const timeSinceOpen = Date.now() - openedAtRef.current;
-    
+
     // Ignore advances within 300ms of opening (prevents accidental instant close)
     if (timeSinceOpen < 300) return;
-    
+
     skipOrAdvance();
   }, [skipOrAdvance]);
 
-  const handleChoice = useCallback((action: string) => {
-    cancelSpeech();
-    closeDialogue();
-    unlockInteractions();
-    setLineIndex(0);
-    EventBridge.emit('dialogue-choice', { action });
-  }, [closeDialogue]);
+  const handleChoice = useCallback(
+    (action: string) => {
+      cancelSpeech();
+      closeDialogue();
+      unlockInteractions();
+      setLineIndex(0);
+      EventBridge.emit('dialogue-choice', { action });
+    },
+    [closeDialogue],
+  );
 
   const playRecordedNarration = useCallback(() => {
     if (!currentLine?.voiceLineId) return;
@@ -187,21 +191,19 @@ export default function DialogueBox() {
       event.stopImmediatePropagation();
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      if (isNativeInteractiveTarget(e.target)) return;
-      
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+
       // Handle choice selection
       if (hasChoices && currentLine?.choices) {
-        const choice = currentLine.choices.find(
-          (c) => c.key.toLowerCase() === e.key.toLowerCase()
-        );
+        const choice = currentLine.choices.find((c) => c.key.toLowerCase() === e.key.toLowerCase());
         if (choice) {
           consumeDialogKey(e);
           handleChoice(choice.action);
           return;
         }
       }
-      
+
+      if (isNativeInteractiveTarget(e.target)) return;
       if (e.code === 'Space' || e.code === 'Enter') {
         consumeDialogKey(e);
         advance();
@@ -238,14 +240,24 @@ export default function DialogueBox() {
       tabIndex={-1}
     >
       <div className="dialogue-box__inner">
-        <button type="button" className="modal-close dialogue-box__close" onClick={close} aria-label="Close dialogue">
+        <button
+          type="button"
+          className="modal-close dialogue-box__close"
+          onClick={close}
+          aria-label="Close dialogue"
+        >
           <span aria-hidden="true">×</span>
         </button>
         {survivor && (
           <div className="speaker">
             <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id)} />
-            <div><strong>{survivor.name}</strong><span>{survivor.role}</span></div>
-            <span>{lineIndex+1} / {lines.length}</span>
+            <div>
+              <strong>{survivor.name}</strong>
+              <span>{survivor.role}</span>
+            </div>
+            <span>
+              {lineIndex + 1} / {lines.length}
+            </span>
           </div>
         )}
         <p id="dialogue-text" className="dialogue-box__text">
@@ -269,16 +281,10 @@ export default function DialogueBox() {
         ) : null}
         {hasRecordedNarration && ttsEnabled ? (
           <div className="dialogue-box__voice-controls">
-            <button
-              type="button"
-              className="dialogue-box__voice-btn"
-              onClick={playRecordedNarration}
-            >
+            <button type="button" className="dialogue-box__voice-btn" onClick={playRecordedNarration}>
               Play narration
             </button>
-            <span className="dialogue-box__voice-note">
-              AI-generated voice clip
-            </span>
+            <span className="dialogue-box__voice-note">AI-generated voice clip</span>
           </div>
         ) : null}
         {hintText ? (

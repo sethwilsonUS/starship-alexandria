@@ -1,0 +1,60 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "origin": "Original 3D geometry, orbital panorama and illuminated transit binding for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.3",
+  "recipe": "sh scripts/lamplight-ship/build.sh",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "23039a99671bac0817b24130c97065518fabc85da0b56e27272b3a7eea157579"
+    },
+    {
+      "file": "scripts/lamplight-ship/orbit.mjs",
+      "sha256": "6a0ac4c9cf274998f701cecc4fb94967f1dabfd9ed09ed444867a2b1a53a86b5"
+    },
+    {
+      "file": "scripts/lamplight-ship/folios.mjs",
+      "sha256": "9f907fe3a8d246e607ebd94fed7f2dc453ec4b545b0901ae62c3a41f42a35de0"
+    },
+    {
+      "file": "scripts/lamplight-ship/binding.mjs",
+      "sha256": "4d7c9d91b02f698fd02f30dd83ed97b5cca0a1e82c603af5107904cfc4bbcde7"
+    },
+    {
+      "file": "scripts/lamplight-ship/build.sh",
+      "sha256": "924b98985613a1f2fd48706793fc370f4263250396394a70504dac14ea883223"
+    }
+  ],
+  "anchorsSha256": "50e82240f79a3c742b67b76b9214de7d04942f518bfd32b7840fcd22ba2539d2",
+  "assets": [
+    {
+      "file": "deck.png",
+      "width": 1440,
+      "height": 864,
+      "sha256": "20c300b2b04ab869c7d5cdc581d5b89c60cce91ea8308f7bc90a01fda68381f4",
+      "description": "Perspective deck, 32 samples, transparent fanlights"
+    },
+    {
+      "file": "orbit.png",
+      "width": 1680,
+      "height": 466,
+      "sha256": "08fafdef05723c9ae7a3fd1c695c17c842ebf44e4b067c7ab1b377c0c1840976",
+      "description": "Procedurally shaded planet limb in a star field with parallax margins"
+    },
+    {
+      "file": "binding.png",
+      "width": 98,
+      "height": 126,
+      "sha256": "ea831fea881b2d53b5cbda13dd1065b6a8b891976c2ef992b15a221a7f134185",
+      "description": "Four-point transit emblem on a gilded teal binding"
+    },
+    {
+      "file": "folios.png",
+      "width": 196,
+      "height": 108,
+      "sha256": "24e404b3dcbb2d3d797eb9874cf4f73205c6aa5bb470b5e4bebed07ffb793ff1",
+      "description": "Twenty-one projected 28 by 36 book spines in seven columns and three rows"
+    }
+  ]
+}
