@@ -11,7 +11,7 @@
     },
     {
       "file": "scripts/lamplight-cast/survivors.mjs",
-      "sha256": "3b5086ac4faa399ad318aeb5f102f4d6d13f716035558c065d5421de0c9a7f74"
+      "sha256": "28e921803ef611b6cdff277d2b2f8d1d1af5bd931752874e29392c6ba9613b20"
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
@@ -44,7 +44,7 @@
       "height": 480,
       "frames": 1,
       "transform": "Neutral pose rasterized at 5x",
-      "sha256": "088fad798ebf60100336eabb5ba6191e9d5df8e6787fef28ccf38326627d94e6"
+      "sha256": "f5f5ab66be0c63c44915c463c2a6ddcb3ff37cb2e1bb04c3a7d3e6a8fb81d216"
     },
     {
       "file": "martha-sheet.png",
@@ -53,7 +53,7 @@
       "height": 768,
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "613996e9df4007697b6fafc7aa829deff5bc69b5c762ac0c72e4199245c54dd3"
+      "sha256": "d6d524efc2a689f770aa3fc796d723ed90922b48b64f74a9c7c1092be25b8b9c"
     },
     {
       "file": "eli.png",
