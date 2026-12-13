@@ -70,8 +70,15 @@ test('@cross-browser a film delivery error leaves both the transcript and missio
     await route.fulfill({ status: 200, body: 'invalid video', contentType: 'video/mp4' });
   });
   try {
+    // The first focus on the guide heading must leave both choices in view
+    // when the title and the instructions stack at 200% browser zoom.
+    await page.setViewportSize({ width: 512, height: 384 });
     await page.goto('/?seed=third-light');
-    await page.getByRole('button', { name: /Play opening with still image/ }).click();
+    await expect(page.getByRole('heading', { name: 'How to Play', level: 1 })).toBeFocused();
+    const watch = page.getByRole('button', { name: /Play opening with still image/ });
+    await expect(page.getByRole('button', { name: 'Begin recovery mission' })).toBeInViewport({ ratio: 1 });
+    await expect(watch).toBeInViewport({ ratio: 1 });
+    await watch.click();
     await page.getByRole('button', { name: /Show motion/ }).focus();
   } finally {
     deliver();

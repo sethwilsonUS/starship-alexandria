@@ -290,6 +290,11 @@
   .launch {
     margin: 0 1rem;
   }
+  /* The heading takes initial focus. Leave both launch choices in view
+     when the instructions stack below the poster. */
+  .guide h1 {
+    scroll-margin-block-start: min(15rem, 74svh);
+  }
   .guide,
   .welcome {
     overflow: visible;
