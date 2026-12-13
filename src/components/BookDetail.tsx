@@ -6,24 +6,11 @@ import styles from './BookDetail.module.css';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book } from '@/types/books';
+import { bookplate } from '@/game/lamplight/bookplates';
 import { speak, cancelSpeech, playUiCue } from '@/utils/speech';
 import { unlockInteractions } from '@/game/systems/Interaction';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { useModalFocus } from './useModalFocus';
-
-// Unillustrated titles in later catalogs use the ship's emblem.
-const illustrated = new Set([
-  'dickinson',
-  'tempest',
-  'inferno',
-  'frankenstein',
-  'canterbury',
-  'bible-kjv',
-  'paradise-lost',
-  'vindication',
-  'douglass-narrative',
-  'faerie-queene',
-]);
 
 /**
  * Reading a found book fragment. WCAG contrast for text.
@@ -63,7 +50,8 @@ export default function BookDetail() {
   useEffect(() => {
     if (!isOpen || !currentBookFragment) return;
     const intro = `Reading ${currentBookFragment.label}.`;
-    speak(intro + ' ' + currentBookFragment.text);
+    const setup = currentBookFragment.editorialContext;
+    speak([intro, setup, currentBookFragment.text].filter(Boolean).join(' '));
     return () => cancelSpeech();
   }, [isOpen, currentBookFragment]);
 
@@ -101,8 +89,7 @@ export default function BookDetail() {
 
   const position = book?.fragments.findIndex((f) => f.id === currentBookFragment.id) ?? -1;
   const byline = book?.author && !book.title.includes(book.author) ? book.author : undefined;
-  const plate =
-    book && illustrated.has(book.id) ? '/lamplight/plates/' + book.id + '.svg' : '/lamplight/emblem.svg';
+  const plate = bookplate(book?.id);
   return (
     <article
       ref={dialogRef}

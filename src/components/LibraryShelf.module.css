@@ -37,6 +37,11 @@
 .dock[hidden] {
   display: none;
 }
+.dock:has(select),
+.dock:has(.hint button) {
+  flex-wrap: wrap;
+  justify-content: center;
+}
 .dock button,
 .dialog button,
 .dock select,
@@ -105,8 +110,7 @@
   text-align: center;
   color: #e1eaf0;
 }
-.hint strong {
-  display: block;
+.dock .hint button {
   color: var(--gold);
 }
 .hint .optional {
@@ -151,7 +155,7 @@
   place-items: center;
 }
 .dialog {
-  width: min(100%, 71rem);
+  width: min(100%, 74rem);
   height: min(100%, 50rem);
   min-height: 0;
   min-width: 0;
@@ -161,13 +165,29 @@
   border-radius: 1.1em;
   padding: 1.25em 1.5em 1.5em;
   gap: 0.8em;
-  background:
-    radial-gradient(ellipse at 15% 0, #193f54, transparent 58%), linear-gradient(130deg, #0d2038, #081428);
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 10% 0, #183e50, transparent 55%), #0c1e31;
   box-shadow:
     0 20px 70px #000b,
     inset 0 0 0 4px #142942,
     inset 0 0 0 5px #d5b86d40;
   overflow: auto;
+}
+.dialog::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  right: 5px;
+  top: 5px;
+  border-radius: 0 0.8em 0 0;
+  width: min(49%, 24em);
+  height: 8em;
+  background:
+    linear-gradient(180deg, transparent 65%, #0c1e31 100%),
+    url('/lamplight/dawn.webp') center 43% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
 }
 .dialog header,
 .filters {
@@ -177,7 +197,9 @@
   gap: 1em;
 }
 .dialog header button {
-  border: 1px solid #93b5bb90;
+  border: 1px solid #f3d18c;
+  background: #091827ed;
+  flex: none;
   border-radius: 50%;
 }
 .dialog h2,
@@ -189,11 +211,20 @@
   padding: 0;
 }
 .dialog h2 {
-  font: 600 clamp(1.4rem, 2.6vw, 2rem)/1.2 var(--font-reading);
+  display: flex;
+  align-items: center;
+  gap: 0.44em;
+  text-shadow: 0 2px 4px #090f19;
+  font: 600 clamp(1.4rem, 2.6vw, 2.08rem)/1.2 var(--font-reading);
   color: var(--gold);
 }
+.dialog h2 img {
+  width: 1.85em;
+  height: auto;
+  flex: none;
+}
 .sections {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #c29d62a6;
   gap: 1em;
 }
 .sections button {
@@ -201,8 +232,8 @@
   border-bottom: 3px solid transparent;
 }
 .sections button[aria-selected='true'] {
-  background: #28546b75;
-  border-bottom-color: var(--ice);
+  background: #173f51;
+  border-bottom-color: var(--gold);
   color: var(--ice);
 }
 .catalog {
@@ -270,18 +301,20 @@
 }
 .works button {
   display: grid;
-  grid-template-columns: 1em 1fr auto;
+  grid-template-columns: 2.32em minmax(0, 1fr) auto;
   text-align: left;
   justify-items: start;
   gap: 0.76em;
-  padding: 0.76em 0.6em;
+  padding: 0.54em 0.65em;
   width: 100%;
-  background: #0b1a2c85;
-  margin-bottom: 0.36em;
+  background: linear-gradient(90deg, #132d42, #0b1b2e);
+  margin-bottom: 0.28em;
+  border-bottom-color: #43536a;
 }
 .works button[aria-pressed='true'] {
-  background: linear-gradient(120deg, #265765, #193749);
-  border-color: #8be5d7;
+  background: linear-gradient(120deg, #245c67, #193749);
+  border-color: #96eadb;
+  box-shadow: inset 0.24em 0 #ffdb85;
 }
 .works b {
   color: var(--gold);
@@ -295,44 +328,128 @@
   color: #c6d8e3;
   margin-top: 0.16em;
 }
-.binding {
-  height: 2.6em;
-  width: 1em;
-  border-radius: 0.18em;
-  border: 1px dashed #819ba9;
-}
-.binding[data-bound='true'] {
-  --cloth: #ae5540;
+/* Different cloth colours, with the same gilt tooling as the shelf bindings. */
+.binding,
+.volume {
+  --cloth: #72323a;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.74;
   background:
-    linear-gradient(to right, #13092524, #ffffff35 26%, transparent 65%, #05101d50),
-    linear-gradient(
-      transparent 10%,
-      #ffd37f 10% 15%,
-      transparent 15% 21%,
-      #ffce7b 21% 25%,
-      transparent 25% 80%,
-      #ffd37f 80% 85%,
-      transparent 85%
-    ),
+    linear-gradient(90deg, #010a1991, #fff1b72e 4%, #06081b73 8%, transparent 12%, #fff4bf12 80%, #0002),
     var(--cloth);
-  border: 1px solid #d7ac6380;
-  box-shadow: 2px 3px 3px #02081082;
+  border: 1px solid #e1bc76;
+  border-radius: 8% 4% 4% 8%;
+  box-shadow: 1px 2px 3px #0107138f;
 }
-.binding[data-bound='true'][data-color='1'] {
-  --cloth: #008e91;
+.dialog [data-color='1'] {
+  --cloth: #0a4e53;
 }
-.binding[data-bound='true'][data-color='2'] {
-  --cloth: #4266a5;
+.dialog [data-color='2'] {
+  --cloth: #304278;
 }
-.binding[data-bound='true'][data-color='3'] {
-  --cloth: #ab4663;
+.dialog [data-color='3'] {
+  --cloth: #703651;
 }
-.binding[data-bound='true'][data-color='4'] {
-  --cloth: #7558a4;
+.dialog [data-color='4'] {
+  --cloth: #123c49;
+}
+.binding img,
+.volume img {
+  display: block;
+  width: 86%;
+  height: auto;
+  margin-left: 7%;
+}
+.binding[data-bound='false'] {
+  filter: saturate(0.35);
+  border-color: #92aeb4;
+  opacity: 0.7;
+}
+.volume {
+  isolation: isolate;
+  transform: perspective(34em) rotateY(13deg) rotate(-5deg);
+  transform-origin: 55% 70%;
+  border-radius: 7% 2.6% 2.6% 6%;
+  box-shadow:
+    inset 0 0 0.4em #0213219c,
+    1px 2px #734828,
+    2px 4px #fff0cc,
+    3px 5px #d4a568,
+    4px 7px #fff0cc,
+    4px 9px var(--cloth),
+    0.3em 0.8em 0.55em #46270b54,
+    0.2em 0.6em 1.5em #4c2d145e;
+}
+.volume::before {
+  content: '';
+  position: absolute;
+  inset: 4% 5% 4% 13%;
+  border: 1px solid #dcbd75;
+  outline: 1px solid #d0af63;
+  outline-offset: 3px;
+  border-radius: 5%;
+  background:
+    radial-gradient(circle at 50% 50%, #fff1a2c7 0.12em, transparent 0.14em) 0 0 / 8% 6% no-repeat,
+    radial-gradient(circle at 50% 50%, #fff1a2c7 0.12em, transparent 0.14em) 100% 0 / 8% 6% no-repeat,
+    radial-gradient(circle at 50% 50%, #fff1a2c7 0.12em, transparent 0.14em) 0 100% / 8% 6% no-repeat,
+    radial-gradient(circle at 50% 50%, #fff1a2c7 0.12em, transparent 0.14em) 100% 100% / 8% 6% no-repeat;
+}
+.volume::after {
+  content: '';
+  position: absolute;
+  inset: 0 91.5% 0 0;
+  background:
+    linear-gradient(to right, #16091661, #fff5b52b 45%, #0e0b20aa),
+    linear-gradient(
+      transparent 7%,
+      #e9bd6c 7% 9%,
+      transparent 9% 12%,
+      #e9bd6c 12% 13%,
+      transparent 13% 86%,
+      #e9bd6c 86% 87%,
+      transparent 87% 90%,
+      #e9bd6c 90% 92%,
+      transparent 92%
+    );
+  border-radius: 0.4em;
+}
+.volume[data-bound='false'] {
+  filter: sepia(0.75) saturate(0.7);
+}
+.frontispiece {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 34% minmax(0, 1fr);
+  gap: 1.55em;
+  margin: 0.35em 0.25em 2em;
+}
+.imprint {
+  text-align: center;
+}
+.imprint h4 {
+  margin-top: 1.1em;
+  font-size: 0.94em;
+}
+.progress {
+  height: 0.39em;
+  border: 1px solid #81643e;
+  border-radius: 0.18em;
+  width: 78%;
+  margin: 0.7em auto 0;
+  overflow: hidden;
+  background: #e5cfa9;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: #19645d;
 }
 .page {
   min-width: 0;
-  padding: 1.4em 1.8em;
+  padding: 1.85em 2em;
   color: #252035;
   border-radius: 0.38em 0.75em 0.75em 0.38em;
   border: 1px solid #ffeaac;
@@ -350,7 +467,9 @@
   outline-offset: 3px;
 }
 .page h3 {
-  font: 600 clamp(1.45rem, 2.3vw, 2.1rem)/1.2 var(--font-reading);
+  font: 600 clamp(1.42rem, 2.13vw, 2.1rem)/1.22 var(--font-reading);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 .rule {
@@ -423,10 +542,12 @@
 }
 .page aside {
   border-top: 1px solid #b89b6d;
+  background: linear-gradient(to bottom, #b07d2712, transparent);
   margin-top: 1.5em;
 }
 .page aside h4 {
-  margin-top: 1em;
+  margin-top: 0;
+  padding-top: 1em;
 }
 .page aside p,
 .page .message {
@@ -484,11 +605,6 @@
     padding: 0.36em;
     gap: 0.33em;
   }
-  .dock:has(select),
-  .dock:has(.hint button) {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
   .dock button {
     padding: 0.44em 0.52em;
     min-height: 2.36em;
@@ -518,6 +634,9 @@
   .catalog {
     gap: 0.8em;
   }
+  .dialog::before {
+    height: 6.9em;
+  }
   .page {
     padding: 1.15em 1.2em;
   }
@@ -532,7 +651,7 @@
   .dock .hint span:not(.optional) {
     display: none;
   }
-  .dock .hint:has(strong),
+  .dock .hint:has(button),
   .dock .hint:has(.station),
   .dock .hint .station:not(.optional) {
     display: block;
@@ -572,6 +691,16 @@
   }
   .works button span {
     overflow-wrap: anywhere;
+  }
+  .frontispiece {
+    gap: 1em;
+    margin-bottom: 1.3em;
+  }
+  .dialog::before {
+    display: none;
+  }
+  .dialog h2 img {
+    width: 1.48em;
   }
   .page {
     padding: 0.95em;
@@ -639,5 +768,23 @@
   .curiosities {
     overflow: visible;
     flex: none;
+  }
+}
+
+@media (max-width: 750px) {
+  .dialog h2 img,
+  .volume::before {
+    display: none;
+  }
+  .dialog {
+    background: #0d2038;
+  }
+  .frontispiece {
+    display: flex;
+    flex-direction: column;
+  }
+  .volume {
+    width: min(48%, 6rem);
+    margin-bottom: 0.55em;
   }
 }

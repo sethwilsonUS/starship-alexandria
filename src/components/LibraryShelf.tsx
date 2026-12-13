@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { bookplate } from '@/game/lamplight/bookplates';
 import { cabinetFor } from '@/game/lamplight/keepsakes';
 import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -226,17 +227,32 @@ function CatalogPage({
   const { book, count } = work;
   return (
     <article className={styles.page} aria-labelledby="archive-work-title" id="archive-work" tabIndex={0}>
-      <div className={styles.rule}>
-        <Icon name="star" />
+      <div className={styles.frontispiece}>
+        <span className={styles.volume} aria-hidden="true" data-color={work.order % 5} data-bound={count > 0}>
+          <Image unoptimized alt="" width={320} height={400} src={bookplate(book.id)} />
+        </span>
+        <div className={styles.imprint}>
+          <div className={styles.rule} aria-hidden="true">
+            <Icon name="star" />
+          </div>
+          <h3 id="archive-work-title">{book.title}</h3>
+          {!book.title.includes(book.author) && <p className={styles.author}>{book.author}</p>}
+          <h4>
+            {book.fragments.length === 1
+              ? count
+                ? '1 fragment recovered'
+                : '1 fragment missing'
+              : `${count} of ${book.fragments.length} fragments recovered`}
+          </h4>
+          <div className={styles.progress} aria-hidden="true">
+            <span style={{ width: `${(100 * count) / Math.max(1, book.fragments.length)}%` }} />
+          </div>
+        </div>
       </div>
-      <h3 id="archive-work-title">{book.title}</h3>
-      <p className={styles.author}>{book.author}</p>
-      <h4>
-        {count} of {book.fragments.length} {book.fragments.length === 1 ? 'fragment' : 'fragments'} recovered
-      </h4>
       <ul role="list">
         {book.fragments.map((page) => {
           const match = recovered.get(page.id);
+          const locationId = recovered.size > SHIP_BAY_SIZE ? 'shelf-' + page.id : undefined;
           return (
             <li key={page.id}>
               {match ? (
@@ -244,13 +260,14 @@ function CatalogPage({
                   type="button"
                   onClick={() => onRead(match.fragment)}
                   aria-label={'Read ' + page.label}
+                  aria-describedby={locationId}
                   data-autofocus={lastRead === page.id || undefined}
                 >
                   <Icon name="book" />
                   <span>
                     {page.label}
-                    {recovered.size > SHIP_BAY_SIZE && (
-                      <small>
+                    {locationId && (
+                      <small id={locationId}>
                         Shelf {Math.floor(match.index / SHIP_BAY_SIZE) + 1} · Volume{' '}
                         {(match.index % SHIP_BAY_SIZE) + 1}
                       </small>
@@ -373,7 +390,9 @@ function Catalog({ archive }: { archive: Archive }) {
                     className={styles.binding}
                     data-color={order % 5}
                     data-bound={count > 0}
-                  />
+                  >
+                    <Image unoptimized alt="" width={40} height={50} src={bookplate(book.id)} />
+                  </span>
                   <span>
                     {book.title}
                     <small>{book.author}</small>
@@ -427,7 +446,10 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
         tabIndex={-1}
       >
         <header>
-          <h2 id="archive-title">The Alexandria Archives</h2>
+          <h2 id="archive-title">
+            <Image unoptimized alt="" width={64} height={64} src="/lamplight/emblem.svg" />
+            The Alexandria Archives
+          </h2>
           <button type="button" aria-label="Close archives" onClick={close}>
             <Icon name="close" />
           </button>
