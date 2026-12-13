@@ -35,7 +35,7 @@ vaults:
         - text: "The stone reliquary remains sealed. Four brass numerals sit beneath a worn choir emblem."
         - text: "The inscription repeats a fragment of a processional hymn, but its memorial reference is missing."
       opening:
-        - text: "You follow the hymnal’s memorial numerals—{code}—without needing to enter them by hand."
+        - text: "You trace the memorial number from the hymnal, {code}, on the brass plate."
         - text: "Hidden counterweights stir. The reliquary opens on a breath of cool, incense-scented air."
       opened:
         - text: "The reliquary remains open beneath the broken rose window."
@@ -79,7 +79,7 @@ vaults:
         - text: "The seed-bank cache is sealed against floodwater and time. Four numbered specimen slots ring the latch."
         - text: "The labels are intact, but their intended order belongs in the missing greenhouse log."
       opening:
-        - text: "You match the greenhouse log’s sequence—{code}—to the specimen slots."
+        - text: "You fit the tags into their slots in the order given in the greenhouse log, {code}."
         - text: "The gasket releases. Damp soil, old paper, and a trace of green life scent the air."
       opened:
         - text: "The seed-bank cache rests open among roots that have begun to explore it."

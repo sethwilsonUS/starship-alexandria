@@ -21,7 +21,7 @@ npcs:
         text: "Paper remembers every indignity, but it remembers kindness longer. Shelve gently, wherever you are."
     returnWithClue:
       - speaker: Martha
-        text: "That is my catalog card—the shelf mark that never existed. I filed the safe's figures where only a librarian would think to look."
+        text: "That’s my catalog card! I made up the shelf mark. Where else would a librarian hide the combination to a safe?"
       - speaker: Martha
         text: "The archive safe sits in the sealed archives. Speak the numbers gently; that lock has opinions about being rushed."
     postVault:
@@ -130,7 +130,7 @@ npcs:
         text: "Special Collections used a separate lockbox. The registrar’s office kept the access memo because bureaucracy survives everything."
     return:
       - speaker: Cora
-        text: "Still at it. I admire that—and resent how much it resembles thesis research."
+        text: "Still at it? I admire your persistence. It’s giving me unpleasant memories of my thesis."
       - speaker: Cora
         text: "Try the lecture hall before the laboratory. The faculty hid answers in the place students were least likely to look: the syllabus."
       - speaker: Cora
@@ -139,7 +139,7 @@ npcs:
       - speaker: Cora
         text: "The registrar's memo! I filed three requests for that clearance and got two rejections and a parking fine."
       - speaker: Cora
-        text: "Special Collections is off the quadrangle. The lockbox takes the accession mark exactly—bureaucracy's one virtue is precision."
+        text: "Special Collections is off the quadrangle. Use the accession mark exactly as it’s written. Even now, they’re sticklers for paperwork."
     postVault:
       - speaker: Cora
         text: "You cracked Special Collections. Somewhere, a registrar has felt a disturbance in the paperwork."
@@ -171,7 +171,7 @@ npcs:
         text: "Enter the sequence and take the books. If the terminal offers commentary, decline it."
     postVault:
       - speaker: Rowan
-        text: "The lockbox is open. Good. Let the Alexandria keep the books—and let the failed proposals stay buried."
+        text: "The lockbox is open. Good. Take the books. If you find my grant proposals, do me a favor and leave them buried."
       - speaker: Rowan
         text: "Knowledge is not absolution, but honest records are a beginning."
 
@@ -195,7 +195,7 @@ npcs:
         text: "Something new germinated by the pavilion. I haven't told it about the world yet; let it settle in first."
     returnWithClue:
       - speaker: Noor
-        text: "The greenhouse log—my own handwriting from the last week. The specimen tags it cites still hang in the seed bank."
+        text: "The greenhouse log! I wrote that last entry myself. The specimen tags should still be hanging in the seed bank."
       - speaker: Noor
         text: "Count the figures twice before you try the cache. Seeds forgive nearly everything; that lock forgives nothing."
     postVault:

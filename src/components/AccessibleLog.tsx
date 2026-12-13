@@ -47,7 +47,7 @@ export default function AccessibleLog() {
       if (id && id !== lastFacingId) {
         lastFacingId = id;
         addEntry(
-          label ? `${label} nearby — press E to interact` : `${type} nearby`
+          label ? `${label} nearby. Press E to interact.` : `${type} nearby`
         );
       } else if (!id) {
         lastFacingId = null;
