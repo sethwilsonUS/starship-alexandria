@@ -37,7 +37,7 @@
     {
       "lineId": "npc.anselm.first-meet.0",
       "textHash": "e7bba1be0c85a44b",
-      "generationHash": "6af3a30477fb9321",
+      "generationHash": "20a8351f261616ec",
       "path": "/audio/voices/npc/npc.anselm.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -70,7 +70,7 @@
     {
       "lineId": "npc.anselm.first-meet.1",
       "textHash": "fc623d4f5c4bc85f",
-      "generationHash": "792d6dc2c59a44e5",
+      "generationHash": "d4e461727073615c",
       "path": "/audio/voices/npc/npc.anselm.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -103,7 +103,7 @@
     {
       "lineId": "npc.anselm.first-meet.2",
       "textHash": "fdadf633f96865e7",
-      "generationHash": "2919df190c28db02",
+      "generationHash": "d70e9416518739a2",
       "path": "/audio/voices/npc/npc.anselm.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -136,7 +136,7 @@
     {
       "lineId": "npc.anselm.post-vault.0",
       "textHash": "63bda9424f8008cd",
-      "generationHash": "383498dd7dad7589",
+      "generationHash": "3c3f4c7884621911",
       "path": "/audio/voices/npc/npc.anselm.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -169,7 +169,7 @@
     {
       "lineId": "npc.anselm.post-vault.1",
       "textHash": "b790fd406af2d503",
-      "generationHash": "c82c7caf2210a684",
+      "generationHash": "72b6a2e04636ce4a",
       "path": "/audio/voices/npc/npc.anselm.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -202,7 +202,7 @@
     {
       "lineId": "npc.anselm.return-with-clue.0",
       "textHash": "ab43eca960989761",
-      "generationHash": "d9d40990d611d3c4",
+      "generationHash": "eb0ef53c692caaa8",
       "path": "/audio/voices/npc/npc.anselm.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -235,7 +235,7 @@
     {
       "lineId": "npc.anselm.return-with-clue.1",
       "textHash": "a38d8e55725cbb21",
-      "generationHash": "44b797457e304cef",
+      "generationHash": "caedbcc2f4f5f9b4",
       "path": "/audio/voices/npc/npc.anselm.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -268,7 +268,7 @@
     {
       "lineId": "npc.anselm.return.0",
       "textHash": "fc233215560b98fd",
-      "generationHash": "f599991482d16879",
+      "generationHash": "7c21ba27ae35549d",
       "path": "/audio/voices/npc/npc.anselm.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -301,7 +301,7 @@
     {
       "lineId": "npc.anselm.return.1",
       "textHash": "498ce7576909e58b",
-      "generationHash": "ce8138549261e4c5",
+      "generationHash": "594e83c577523144",
       "path": "/audio/voices/npc/npc.anselm.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -334,7 +334,7 @@
     {
       "lineId": "npc.anselm.return.2",
       "textHash": "6691679df55d4946",
-      "generationHash": "d8945ce484637893",
+      "generationHash": "fc03fc2ff721936a",
       "path": "/audio/voices/npc/npc.anselm.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Bill",
@@ -367,7 +367,7 @@
     {
       "lineId": "npc.bea.first-meet.0",
       "textHash": "5828ccd16c76138a",
-      "generationHash": "e252a76d1b0bcc73",
+      "generationHash": "78705e05b83be811",
       "path": "/audio/voices/npc/npc.bea.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -400,7 +400,7 @@
     {
       "lineId": "npc.bea.first-meet.1",
       "textHash": "8665408da23d6cce",
-      "generationHash": "b3f02d86158e5ed0",
+      "generationHash": "33c385cf17d97d9c",
       "path": "/audio/voices/npc/npc.bea.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -433,7 +433,7 @@
     {
       "lineId": "npc.bea.first-meet.2",
       "textHash": "724d62738a33b9e6",
-      "generationHash": "fdc1b52573192664",
+      "generationHash": "bd559f90af2ab71d",
       "path": "/audio/voices/npc/npc.bea.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -466,7 +466,7 @@
     {
       "lineId": "npc.bea.post-vault.0",
       "textHash": "6fe0684a3bbee306",
-      "generationHash": "10e2a9064d461d26",
+      "generationHash": "83454c298c3da5da",
       "path": "/audio/voices/npc/npc.bea.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -499,7 +499,7 @@
     {
       "lineId": "npc.bea.post-vault.1",
       "textHash": "971760def076ccf7",
-      "generationHash": "654f85a166662f71",
+      "generationHash": "75cdf53809c12270",
       "path": "/audio/voices/npc/npc.bea.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -532,7 +532,7 @@
     {
       "lineId": "npc.bea.return-with-clue.0",
       "textHash": "2a4cbc6f1b91bd99",
-      "generationHash": "6edcf887f0509a8f",
+      "generationHash": "1dd33f632a50c7d2",
       "path": "/audio/voices/npc/npc.bea.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -565,7 +565,7 @@
     {
       "lineId": "npc.bea.return-with-clue.1",
       "textHash": "be9ea326ea565421",
-      "generationHash": "3c37322c331be88a",
+      "generationHash": "cb961355a174fbe5",
       "path": "/audio/voices/npc/npc.bea.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -598,7 +598,7 @@
     {
       "lineId": "npc.bea.return.0",
       "textHash": "63413b33c8fd792d",
-      "generationHash": "1fb04037ace1687c",
+      "generationHash": "81f828894f3a35c0",
       "path": "/audio/voices/npc/npc.bea.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -631,7 +631,7 @@
     {
       "lineId": "npc.bea.return.1",
       "textHash": "e6da6b682b5a7eed",
-      "generationHash": "d2cc71fad22aff02",
+      "generationHash": "5f19255fb9a0b00d",
       "path": "/audio/voices/npc/npc.bea.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Alice",
@@ -664,7 +664,7 @@
     {
       "lineId": "npc.cora.first-meet.0",
       "textHash": "f13774a495d72863",
-      "generationHash": "0b75ff60649a0a8c",
+      "generationHash": "0885b17e1f557f52",
       "path": "/audio/voices/npc/npc.cora.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -697,7 +697,7 @@
     {
       "lineId": "npc.cora.first-meet.1",
       "textHash": "18e4e1594b232656",
-      "generationHash": "7c1eb3d00a3ed3b1",
+      "generationHash": "309f6c55a7d23063",
       "path": "/audio/voices/npc/npc.cora.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -730,7 +730,7 @@
     {
       "lineId": "npc.cora.first-meet.2",
       "textHash": "55de78b19c80fe6f",
-      "generationHash": "04ad097cf4601d86",
+      "generationHash": "6ad1638342126209",
       "path": "/audio/voices/npc/npc.cora.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -763,7 +763,7 @@
     {
       "lineId": "npc.cora.post-vault.0",
       "textHash": "50cd7d08af8f860c",
-      "generationHash": "d02793f6355da2e1",
+      "generationHash": "cf043b0489e40943",
       "path": "/audio/voices/npc/npc.cora.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -796,7 +796,7 @@
     {
       "lineId": "npc.cora.post-vault.1",
       "textHash": "33b838b0ff4e6462",
-      "generationHash": "27627f2bf2b8ab33",
+      "generationHash": "b06a5063abfb2cd4",
       "path": "/audio/voices/npc/npc.cora.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -829,7 +829,7 @@
     {
       "lineId": "npc.cora.return-with-clue.0",
       "textHash": "dcb98e15603c1dff",
-      "generationHash": "2107bc460c1b5550",
+      "generationHash": "97077fb096d2c380",
       "path": "/audio/voices/npc/npc.cora.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -862,7 +862,7 @@
     {
       "lineId": "npc.cora.return-with-clue.1",
       "textHash": "691e3e7684092ad9",
-      "generationHash": "a7a44cbf05e474c8",
+      "generationHash": "cef02a75ede9f3a1",
       "path": "/audio/voices/npc/npc.cora.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -895,7 +895,7 @@
     {
       "lineId": "npc.cora.return.0",
       "textHash": "d7427f04af5504c8",
-      "generationHash": "ce3a602857be44aa",
+      "generationHash": "503f3f53438227d7",
       "path": "/audio/voices/npc/npc.cora.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -928,7 +928,7 @@
     {
       "lineId": "npc.cora.return.1",
       "textHash": "38f70aef046400a6",
-      "generationHash": "ee29b49eb974e5b8",
+      "generationHash": "df7ecc99b180a1c5",
       "path": "/audio/voices/npc/npc.cora.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -961,7 +961,7 @@
     {
       "lineId": "npc.cora.return.2",
       "textHash": "fe64db5b98babd77",
-      "generationHash": "ced5ff534501722f",
+      "generationHash": "c6015402f29f560a",
       "path": "/audio/voices/npc/npc.cora.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Jessica",
@@ -994,7 +994,7 @@
     {
       "lineId": "npc.eli.first-meet.0",
       "textHash": "b8ff6ab0b44aabce",
-      "generationHash": "b449c859dbe6961b",
+      "generationHash": "2d991d43241d0231",
       "path": "/audio/voices/npc/npc.eli.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1027,7 +1027,7 @@
     {
       "lineId": "npc.eli.first-meet.1",
       "textHash": "d8966a7aaac6c07a",
-      "generationHash": "6a76f00e29279e4b",
+      "generationHash": "459d025d105a28ca",
       "path": "/audio/voices/npc/npc.eli.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1060,7 +1060,7 @@
     {
       "lineId": "npc.eli.first-meet.2",
       "textHash": "9b8f2733c1fe2eef",
-      "generationHash": "da947725fca229e0",
+      "generationHash": "6ba141ed34056599",
       "path": "/audio/voices/npc/npc.eli.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1093,7 +1093,7 @@
     {
       "lineId": "npc.eli.post-vault.0",
       "textHash": "886578adc9e6070a",
-      "generationHash": "32933f859f07e7cd",
+      "generationHash": "c0c2d237f2e9ea40",
       "path": "/audio/voices/npc/npc.eli.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1126,7 +1126,7 @@
     {
       "lineId": "npc.eli.post-vault.1",
       "textHash": "9d1839afe91a61e1",
-      "generationHash": "04c8b92f93f08fb0",
+      "generationHash": "57e32a2fdcf6c39c",
       "path": "/audio/voices/npc/npc.eli.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1159,7 +1159,7 @@
     {
       "lineId": "npc.eli.return-with-clue.0",
       "textHash": "62f5fc77f6d4b8f6",
-      "generationHash": "b34b908d3d4a55d7",
+      "generationHash": "f16637d8b6f8923d",
       "path": "/audio/voices/npc/npc.eli.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1192,7 +1192,7 @@
     {
       "lineId": "npc.eli.return-with-clue.1",
       "textHash": "da2ed94157cfcbaa",
-      "generationHash": "febd468ae3ede1e6",
+      "generationHash": "3727c9baa209bb32",
       "path": "/audio/voices/npc/npc.eli.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1225,7 +1225,7 @@
     {
       "lineId": "npc.eli.return.0",
       "textHash": "5edff1b0f495227c",
-      "generationHash": "391b9998febe55b5",
+      "generationHash": "1c25914063df2c82",
       "path": "/audio/voices/npc/npc.eli.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1258,7 +1258,7 @@
     {
       "lineId": "npc.eli.return.1",
       "textHash": "91fa96b4931ee4fd",
-      "generationHash": "7d3c5dd02cc9643a",
+      "generationHash": "f990864136058758",
       "path": "/audio/voices/npc/npc.eli.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1291,7 +1291,7 @@
     {
       "lineId": "npc.eli.return.2",
       "textHash": "295b5953ec5a64d8",
-      "generationHash": "bc2ae9c5a7a1ad8e",
+      "generationHash": "22cd35a2943559f9",
       "path": "/audio/voices/npc/npc.eli.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Charlie",
@@ -1324,7 +1324,7 @@
     {
       "lineId": "npc.imani.first-meet.0",
       "textHash": "5f2ce710bcf5a466",
-      "generationHash": "85773a6aaa80b13e",
+      "generationHash": "c9205d08889e807b",
       "path": "/audio/voices/npc/npc.imani.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1357,7 +1357,7 @@
     {
       "lineId": "npc.imani.first-meet.1",
       "textHash": "f231f4c19d53bc21",
-      "generationHash": "793979ca68982373",
+      "generationHash": "aa1b641e6dde0724",
       "path": "/audio/voices/npc/npc.imani.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1390,7 +1390,7 @@
     {
       "lineId": "npc.imani.first-meet.2",
       "textHash": "c609b92cf26c075f",
-      "generationHash": "1839a4c17cbc6601",
+      "generationHash": "5852fc2d7f762bc1",
       "path": "/audio/voices/npc/npc.imani.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1423,7 +1423,7 @@
     {
       "lineId": "npc.imani.post-vault.0",
       "textHash": "227d64b91c8fd59a",
-      "generationHash": "df1526a8c3e7f266",
+      "generationHash": "e3207154e6ee335a",
       "path": "/audio/voices/npc/npc.imani.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1456,7 +1456,7 @@
     {
       "lineId": "npc.imani.post-vault.1",
       "textHash": "32f6ec36c343724e",
-      "generationHash": "63c999a4fe61fccd",
+      "generationHash": "869ace952572b7cd",
       "path": "/audio/voices/npc/npc.imani.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1489,7 +1489,7 @@
     {
       "lineId": "npc.imani.return-with-clue.0",
       "textHash": "10e677c5edb0e721",
-      "generationHash": "d1bc44f693a2be61",
+      "generationHash": "c230c85034aa08a2",
       "path": "/audio/voices/npc/npc.imani.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1522,7 +1522,7 @@
     {
       "lineId": "npc.imani.return-with-clue.1",
       "textHash": "0f9aea6891ea51e2",
-      "generationHash": "1862f208b680615c",
+      "generationHash": "8076c2afedcc3721",
       "path": "/audio/voices/npc/npc.imani.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1555,7 +1555,7 @@
     {
       "lineId": "npc.imani.return.0",
       "textHash": "82c2d8572a404af7",
-      "generationHash": "04012b5e6923c6be",
+      "generationHash": "fa335966158b6c01",
       "path": "/audio/voices/npc/npc.imani.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1588,7 +1588,7 @@
     {
       "lineId": "npc.imani.return.1",
       "textHash": "7c2a4c1f60c2279a",
-      "generationHash": "ee01de24d5a35375",
+      "generationHash": "e130b8c0165af92b",
       "path": "/audio/voices/npc/npc.imani.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1621,7 +1621,7 @@
     {
       "lineId": "npc.imani.return.2",
       "textHash": "177f72999c41fe10",
-      "generationHash": "7a7d98750098cb63",
+      "generationHash": "b2ec1e61aa617996",
       "path": "/audio/voices/npc/npc.imani.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Sarah",
@@ -1654,7 +1654,7 @@
     {
       "lineId": "npc.ivo.first-meet.0",
       "textHash": "ebdf5b7e8bd71d8b",
-      "generationHash": "94a540ffb0057fe9",
+      "generationHash": "19f92d4b0546e0a2",
       "path": "/audio/voices/npc/npc.ivo.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1687,7 +1687,7 @@
     {
       "lineId": "npc.ivo.first-meet.1",
       "textHash": "2cdbe1e14d90ed76",
-      "generationHash": "db9a2481618eac8a",
+      "generationHash": "036a9dbebabee01f",
       "path": "/audio/voices/npc/npc.ivo.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1720,7 +1720,7 @@
     {
       "lineId": "npc.ivo.first-meet.2",
       "textHash": "36ca4dde1d8d959c",
-      "generationHash": "d95edcbbe88e381e",
+      "generationHash": "d62c000def69d80a",
       "path": "/audio/voices/npc/npc.ivo.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1753,7 +1753,7 @@
     {
       "lineId": "npc.ivo.post-vault.0",
       "textHash": "512668bb5223bf9c",
-      "generationHash": "80ceeae21e387604",
+      "generationHash": "db4d0d0a4cafae15",
       "path": "/audio/voices/npc/npc.ivo.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1786,7 +1786,7 @@
     {
       "lineId": "npc.ivo.post-vault.1",
       "textHash": "9f2d51f292c8d3af",
-      "generationHash": "2c4ddf63b0d2de57",
+      "generationHash": "f46e3a172e1641fd",
       "path": "/audio/voices/npc/npc.ivo.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1819,7 +1819,7 @@
     {
       "lineId": "npc.ivo.return-with-clue.0",
       "textHash": "0f6974f05d8a8474",
-      "generationHash": "8e47667cf4a90385",
+      "generationHash": "348889204a9fc82e",
       "path": "/audio/voices/npc/npc.ivo.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1852,7 +1852,7 @@
     {
       "lineId": "npc.ivo.return-with-clue.1",
       "textHash": "ecd9076c0795680c",
-      "generationHash": "689526ecf0f94937",
+      "generationHash": "043aecebf05840af",
       "path": "/audio/voices/npc/npc.ivo.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1885,7 +1885,7 @@
     {
       "lineId": "npc.ivo.return.0",
       "textHash": "9eed5f3a585d031b",
-      "generationHash": "fcf0dfb2ed749761",
+      "generationHash": "2b42f9e8f49f5135",
       "path": "/audio/voices/npc/npc.ivo.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1918,7 +1918,7 @@
     {
       "lineId": "npc.ivo.return.1",
       "textHash": "f36e0847b3b21387",
-      "generationHash": "15c7864cbfb3ee46",
+      "generationHash": "da9c26ee0ade90e7",
       "path": "/audio/voices/npc/npc.ivo.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Callum",
@@ -1951,7 +1951,7 @@
     {
       "lineId": "npc.lucien.first-meet.0",
       "textHash": "21d5f595a166d0ad",
-      "generationHash": "fd24ffb9630e8113",
+      "generationHash": "a77d9fcc98b53654",
       "path": "/audio/voices/npc/npc.lucien.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -1984,7 +1984,7 @@
     {
       "lineId": "npc.lucien.first-meet.1",
       "textHash": "63a9c74d7d923caa",
-      "generationHash": "9a962076e21515e8",
+      "generationHash": "80ee53108248a001",
       "path": "/audio/voices/npc/npc.lucien.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2017,7 +2017,7 @@
     {
       "lineId": "npc.lucien.first-meet.2",
       "textHash": "7eb3703b501a19c8",
-      "generationHash": "564207f05eca9d74",
+      "generationHash": "662086f0d83a1088",
       "path": "/audio/voices/npc/npc.lucien.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2050,7 +2050,7 @@
     {
       "lineId": "npc.lucien.post-vault.0",
       "textHash": "3a38d759ba17db73",
-      "generationHash": "6de7e459109f16d8",
+      "generationHash": "4a1b0983006fd94f",
       "path": "/audio/voices/npc/npc.lucien.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2083,7 +2083,7 @@
     {
       "lineId": "npc.lucien.post-vault.1",
       "textHash": "a67fa47c9b1c0bf9",
-      "generationHash": "40f80af40b15852b",
+      "generationHash": "d0ba0404a095612a",
       "path": "/audio/voices/npc/npc.lucien.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2116,7 +2116,7 @@
     {
       "lineId": "npc.lucien.return-with-clue.0",
       "textHash": "e1ec923f5373c087",
-      "generationHash": "3a58f1a5e2ab7128",
+      "generationHash": "6f443011dcbd40b3",
       "path": "/audio/voices/npc/npc.lucien.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2149,7 +2149,7 @@
     {
       "lineId": "npc.lucien.return-with-clue.1",
       "textHash": "1bc946f4a4f9d574",
-      "generationHash": "265b3a4c53c6f00a",
+      "generationHash": "cac0fab2c7ed9e38",
       "path": "/audio/voices/npc/npc.lucien.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2182,7 +2182,7 @@
     {
       "lineId": "npc.lucien.return.0",
       "textHash": "8fc4917a5501bfc3",
-      "generationHash": "ef8a01c5f1d90a55",
+      "generationHash": "0ace45b9a41191bb",
       "path": "/audio/voices/npc/npc.lucien.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2215,7 +2215,7 @@
     {
       "lineId": "npc.lucien.return.1",
       "textHash": "ae2e32d24c839505",
-      "generationHash": "ce0017487adf9f5b",
+      "generationHash": "dab487c7d5840077",
       "path": "/audio/voices/npc/npc.lucien.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Will",
@@ -2281,7 +2281,7 @@
     {
       "lineId": "npc.martha.first-meet.1",
       "textHash": "8c8d78c6208e39ae",
-      "generationHash": "0063ff11adf5718c",
+      "generationHash": "9578cf173e59444b",
       "path": "/audio/voices/npc/npc.martha.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2314,7 +2314,7 @@
     {
       "lineId": "npc.martha.first-meet.2",
       "textHash": "391f5ceaf16bdcbd",
-      "generationHash": "d2597f8d43a41705",
+      "generationHash": "02d8169c2f366db6",
       "path": "/audio/voices/npc/npc.martha.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2347,7 +2347,7 @@
     {
       "lineId": "npc.martha.first-meet.3",
       "textHash": "0bbde0a49e159ad5",
-      "generationHash": "d91ca454aee27ba6",
+      "generationHash": "194de190a7ea84ed",
       "path": "/audio/voices/npc/npc.martha.first-meet.3.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2380,7 +2380,7 @@
     {
       "lineId": "npc.martha.hint.fallback",
       "textHash": "830552a8d07bbe0b",
-      "generationHash": "4588e336460e1c6a",
+      "generationHash": "ed039e9567e4fdab",
       "path": "/audio/voices/npc/npc.martha.hint.fallback.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2413,7 +2413,7 @@
     {
       "lineId": "npc.martha.hint.intro",
       "textHash": "35dcfc078f168bb3",
-      "generationHash": "ffc3857cd136f3cd",
+      "generationHash": "29e9de1f5fdeab12",
       "path": "/audio/voices/npc/npc.martha.hint.intro.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2446,7 +2446,7 @@
     {
       "lineId": "npc.martha.hint.room.0",
       "textHash": "ea4dcdd70d7236ab",
-      "generationHash": "4a3d24931cb35ac0",
+      "generationHash": "ee1d45e49da3ca77",
       "path": "/audio/voices/npc/npc.martha.hint.room.0.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2479,7 +2479,7 @@
     {
       "lineId": "npc.martha.hint.room.1",
       "textHash": "c8f98d8099cad864",
-      "generationHash": "96db049db81ab98d",
+      "generationHash": "ce1ecf9df17ecbe5",
       "path": "/audio/voices/npc/npc.martha.hint.room.1.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2512,7 +2512,7 @@
     {
       "lineId": "npc.martha.hint.room.2",
       "textHash": "91f644dfe15d6722",
-      "generationHash": "0bfae11037878dea",
+      "generationHash": "c8258ec33a6851b8",
       "path": "/audio/voices/npc/npc.martha.hint.room.2.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2545,7 +2545,7 @@
     {
       "lineId": "npc.martha.hint.room.3",
       "textHash": "3e88091af1bba4f5",
-      "generationHash": "1f5d5b91c96d169c",
+      "generationHash": "6e19992236fee4cd",
       "path": "/audio/voices/npc/npc.martha.hint.room.3.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2578,7 +2578,7 @@
     {
       "lineId": "npc.martha.hint.room.4",
       "textHash": "9a1b2cb91d19de1f",
-      "generationHash": "8c482d353998c366",
+      "generationHash": "03d689651b87409e",
       "path": "/audio/voices/npc/npc.martha.hint.room.4.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2611,7 +2611,7 @@
     {
       "lineId": "npc.martha.hint.room.5",
       "textHash": "e9f5e8ec43bfc706",
-      "generationHash": "307f99172c1bf191",
+      "generationHash": "6c9820792432e98b",
       "path": "/audio/voices/npc/npc.martha.hint.room.5.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2644,7 +2644,7 @@
     {
       "lineId": "npc.martha.hint.room.6",
       "textHash": "73599eeb08f457c5",
-      "generationHash": "0f35c12cd86e77f2",
+      "generationHash": "fd0bb05a2f90e0ba",
       "path": "/audio/voices/npc/npc.martha.hint.room.6.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2677,7 +2677,7 @@
     {
       "lineId": "npc.martha.hint.room.7",
       "textHash": "587992616dc6e54b",
-      "generationHash": "eb7750c7484df5c2",
+      "generationHash": "fafd9f97c59ba11a",
       "path": "/audio/voices/npc/npc.martha.hint.room.7.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2710,7 +2710,7 @@
     {
       "lineId": "npc.martha.hint.room.8",
       "textHash": "cd377ae150f1545d",
-      "generationHash": "f850dbb6ec003773",
+      "generationHash": "10408d905b5fc2b5",
       "path": "/audio/voices/npc/npc.martha.hint.room.8.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2743,7 +2743,7 @@
     {
       "lineId": "npc.martha.post-vault.0",
       "textHash": "5f9dde3fdf828e75",
-      "generationHash": "d56ce5401273e122",
+      "generationHash": "7328435c3303c9ce",
       "path": "/audio/voices/npc/npc.martha.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2776,7 +2776,7 @@
     {
       "lineId": "npc.martha.post-vault.1",
       "textHash": "3fceed52ca3724d3",
-      "generationHash": "778f97763ad85075",
+      "generationHash": "32282c2e03fd829d",
       "path": "/audio/voices/npc/npc.martha.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2809,7 +2809,7 @@
     {
       "lineId": "npc.martha.return-with-clue.0",
       "textHash": "00d40ae9be78fc9c",
-      "generationHash": "6a3ced49fb60f56a",
+      "generationHash": "673da64fa7f3602a",
       "path": "/audio/voices/npc/npc.martha.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2842,7 +2842,7 @@
     {
       "lineId": "npc.martha.return-with-clue.1",
       "textHash": "3da4014da90b67da",
-      "generationHash": "00417d0721d7c6dc",
+      "generationHash": "f3b3601adee9e032",
       "path": "/audio/voices/npc/npc.martha.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2875,7 +2875,7 @@
     {
       "lineId": "npc.martha.return.0",
       "textHash": "62085ed7f115792f",
-      "generationHash": "56a53f5a090cad50",
+      "generationHash": "f2b0123a5188ce29",
       "path": "/audio/voices/npc/npc.martha.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2908,7 +2908,7 @@
     {
       "lineId": "npc.martha.return.1",
       "textHash": "57c0c2bf98473151",
-      "generationHash": "5902700fced1416d",
+      "generationHash": "8f2cb0351675b683",
       "path": "/audio/voices/npc/npc.martha.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2941,7 +2941,7 @@
     {
       "lineId": "npc.martha.return.2",
       "textHash": "4e3d864ff9554068",
-      "generationHash": "2877cf9dbdb81e41",
+      "generationHash": "5cb9f3b161727f8e",
       "path": "/audio/voices/npc/npc.martha.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Lily",
@@ -2974,7 +2974,7 @@
     {
       "lineId": "npc.nell.first-meet.0",
       "textHash": "81301ddceb3716a4",
-      "generationHash": "5f9f87d184b5941a",
+      "generationHash": "7796775b4a30f773",
       "path": "/audio/voices/npc/npc.nell.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3007,7 +3007,7 @@
     {
       "lineId": "npc.nell.first-meet.1",
       "textHash": "c2c8c07df8e391fa",
-      "generationHash": "076c56e645abed25",
+      "generationHash": "5b6ec7aa947847a1",
       "path": "/audio/voices/npc/npc.nell.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3040,7 +3040,7 @@
     {
       "lineId": "npc.nell.first-meet.2",
       "textHash": "335862603465119c",
-      "generationHash": "0f3305bbc2769708",
+      "generationHash": "20d9be074b8be3ef",
       "path": "/audio/voices/npc/npc.nell.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3073,7 +3073,7 @@
     {
       "lineId": "npc.nell.first-meet.3",
       "textHash": "0df48332be0726ae",
-      "generationHash": "433cf595de7e7a08",
+      "generationHash": "c3369ba81fd252f1",
       "path": "/audio/voices/npc/npc.nell.first-meet.3.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3106,7 +3106,7 @@
     {
       "lineId": "npc.nell.post-vault.0",
       "textHash": "e81f5bf507e09b6c",
-      "generationHash": "a33ee482a9825958",
+      "generationHash": "60f959199a5f6b68",
       "path": "/audio/voices/npc/npc.nell.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3139,7 +3139,7 @@
     {
       "lineId": "npc.nell.post-vault.1",
       "textHash": "545f38490efe802d",
-      "generationHash": "78900f80333e0450",
+      "generationHash": "2dd7eb74e37aa3a8",
       "path": "/audio/voices/npc/npc.nell.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3172,7 +3172,7 @@
     {
       "lineId": "npc.nell.return-with-clue.0",
       "textHash": "b6a496676ececfa8",
-      "generationHash": "42e6bfa1dd3d5e0d",
+      "generationHash": "70bb78f9eed4bb40",
       "path": "/audio/voices/npc/npc.nell.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3205,7 +3205,7 @@
     {
       "lineId": "npc.nell.return-with-clue.1",
       "textHash": "c0c28ba870fbf533",
-      "generationHash": "0808abdbc88b4d19",
+      "generationHash": "04a885c72a9a91b4",
       "path": "/audio/voices/npc/npc.nell.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3238,7 +3238,7 @@
     {
       "lineId": "npc.nell.return.0",
       "textHash": "30a1a9cd29a15ab8",
-      "generationHash": "bccae69a1079e643",
+      "generationHash": "518755a6c51bf18a",
       "path": "/audio/voices/npc/npc.nell.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3271,7 +3271,7 @@
     {
       "lineId": "npc.nell.return.1",
       "textHash": "fd558c28ac467681",
-      "generationHash": "e75451799fbfe6c9",
+      "generationHash": "390d6ebd36e535c0",
       "path": "/audio/voices/npc/npc.nell.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Laura",
@@ -3304,7 +3304,7 @@
     {
       "lineId": "npc.noor.first-meet.0",
       "textHash": "a12951a97f641c3b",
-      "generationHash": "7845737c2bdb282e",
+      "generationHash": "7e5464bf3044dbd0",
       "path": "/audio/voices/npc/npc.noor.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3337,7 +3337,7 @@
     {
       "lineId": "npc.noor.first-meet.1",
       "textHash": "e6debba2ac4b18fb",
-      "generationHash": "3a68a6f0e4ca83f1",
+      "generationHash": "b8dc472dad49b828",
       "path": "/audio/voices/npc/npc.noor.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3370,7 +3370,7 @@
     {
       "lineId": "npc.noor.first-meet.2",
       "textHash": "4da57222706e2e69",
-      "generationHash": "f14a0628df5b6b4d",
+      "generationHash": "583b1617cc6eadd1",
       "path": "/audio/voices/npc/npc.noor.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3403,7 +3403,7 @@
     {
       "lineId": "npc.noor.post-vault.0",
       "textHash": "2d7b1b8a00f1df1a",
-      "generationHash": "093c581a7143668b",
+      "generationHash": "d5a1e0a30ca02bad",
       "path": "/audio/voices/npc/npc.noor.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3436,7 +3436,7 @@
     {
       "lineId": "npc.noor.post-vault.1",
       "textHash": "da34037c8375e189",
-      "generationHash": "932273b3860e5e9a",
+      "generationHash": "0f4cfe9200a73026",
       "path": "/audio/voices/npc/npc.noor.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3469,7 +3469,7 @@
     {
       "lineId": "npc.noor.return-with-clue.0",
       "textHash": "682301bbbd7271b1",
-      "generationHash": "080ca9c7be8e058d",
+      "generationHash": "50af32afde02f8e9",
       "path": "/audio/voices/npc/npc.noor.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3502,7 +3502,7 @@
     {
       "lineId": "npc.noor.return-with-clue.1",
       "textHash": "9ae0a6b50ed26bc5",
-      "generationHash": "b5778418349c1975",
+      "generationHash": "597dbecf8e338788",
       "path": "/audio/voices/npc/npc.noor.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3535,7 +3535,7 @@
     {
       "lineId": "npc.noor.return.0",
       "textHash": "3d1c66844ec6a3a7",
-      "generationHash": "f4d8c3997853fa5c",
+      "generationHash": "44671b3ec9a45127",
       "path": "/audio/voices/npc/npc.noor.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3568,7 +3568,7 @@
     {
       "lineId": "npc.noor.return.1",
       "textHash": "ba5eaa40e86dcfcb",
-      "generationHash": "fdf3f6eca5011792",
+      "generationHash": "0945f95ffbdac855",
       "path": "/audio/voices/npc/npc.noor.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3601,7 +3601,7 @@
     {
       "lineId": "npc.noor.return.2",
       "textHash": "4f923e0212245698",
-      "generationHash": "b1ee1a7e3f600df7",
+      "generationHash": "8f0d1bfa991a6f6e",
       "path": "/audio/voices/npc/npc.noor.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Matilda",
@@ -3634,7 +3634,7 @@
     {
       "lineId": "npc.rowan.first-meet.0",
       "textHash": "42b659e859cfb091",
-      "generationHash": "e171b9190a99691d",
+      "generationHash": "1d0676aa3dd371ef",
       "path": "/audio/voices/npc/npc.rowan.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3667,7 +3667,7 @@
     {
       "lineId": "npc.rowan.first-meet.1",
       "textHash": "80b5c91de584d453",
-      "generationHash": "e0e8064cc512eb6c",
+      "generationHash": "06a74c32ce58de7f",
       "path": "/audio/voices/npc/npc.rowan.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3700,7 +3700,7 @@
     {
       "lineId": "npc.rowan.first-meet.2",
       "textHash": "2c04ca6ca12fc937",
-      "generationHash": "73503f8127566f4a",
+      "generationHash": "6a5d2d4a9acd9a17",
       "path": "/audio/voices/npc/npc.rowan.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3733,7 +3733,7 @@
     {
       "lineId": "npc.rowan.post-vault.0",
       "textHash": "0c1aaf30cecfbaf7",
-      "generationHash": "40be25ec3425932c",
+      "generationHash": "40ee5e06cde9deeb",
       "path": "/audio/voices/npc/npc.rowan.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3766,7 +3766,7 @@
     {
       "lineId": "npc.rowan.post-vault.1",
       "textHash": "d8e6d9df97c9ac92",
-      "generationHash": "f26ff665b45781e2",
+      "generationHash": "d14a8463866aea24",
       "path": "/audio/voices/npc/npc.rowan.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3799,7 +3799,7 @@
     {
       "lineId": "npc.rowan.return-with-clue.0",
       "textHash": "f0b8ae7da9595c97",
-      "generationHash": "231fea7019d29688",
+      "generationHash": "92ca1b17ba44b7f6",
       "path": "/audio/voices/npc/npc.rowan.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3832,7 +3832,7 @@
     {
       "lineId": "npc.rowan.return-with-clue.1",
       "textHash": "9b9b3487d6669368",
-      "generationHash": "ae42f897afbc0be9",
+      "generationHash": "a0dae8b0e8ef3d61",
       "path": "/audio/voices/npc/npc.rowan.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3865,7 +3865,7 @@
     {
       "lineId": "npc.rowan.return.0",
       "textHash": "c6a2687fab8fe4b9",
-      "generationHash": "bb3b69e7a8db28cb",
+      "generationHash": "929c685e6b5b0ee0",
       "path": "/audio/voices/npc/npc.rowan.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3898,7 +3898,7 @@
     {
       "lineId": "npc.rowan.return.1",
       "textHash": "776dde469ef8e413",
-      "generationHash": "d228f16f7ea4c91a",
+      "generationHash": "5f1d38f3b19f6742",
       "path": "/audio/voices/npc/npc.rowan.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3931,7 +3931,7 @@
     {
       "lineId": "npc.rowan.return.2",
       "textHash": "7da1e5b584665b03",
-      "generationHash": "cba619780fa12485",
+      "generationHash": "fe00ca101a238489",
       "path": "/audio/voices/npc/npc.rowan.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Daniel",
@@ -3964,7 +3964,7 @@
     {
       "lineId": "npc.samir.first-meet.0",
       "textHash": "abbd86685ed1b1ee",
-      "generationHash": "51e8902136465106",
+      "generationHash": "4d9958f3b364b9a5",
       "path": "/audio/voices/npc/npc.samir.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -3997,7 +3997,7 @@
     {
       "lineId": "npc.samir.first-meet.1",
       "textHash": "fde208436e1f45a0",
-      "generationHash": "f14301b4aaf4a451",
+      "generationHash": "82d3016987721875",
       "path": "/audio/voices/npc/npc.samir.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4030,7 +4030,7 @@
     {
       "lineId": "npc.samir.first-meet.2",
       "textHash": "6f842cc16e333fd8",
-      "generationHash": "e4de0e33cb8ff418",
+      "generationHash": "0164de4b70800c0b",
       "path": "/audio/voices/npc/npc.samir.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4063,7 +4063,7 @@
     {
       "lineId": "npc.samir.post-vault.0",
       "textHash": "7c2dbca02393064a",
-      "generationHash": "c174a9a469253575",
+      "generationHash": "439f2c8130beac98",
       "path": "/audio/voices/npc/npc.samir.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4096,7 +4096,7 @@
     {
       "lineId": "npc.samir.post-vault.1",
       "textHash": "5844bc5177bbcc08",
-      "generationHash": "7331de10cc1f0cca",
+      "generationHash": "8cd9a0a5a191ab83",
       "path": "/audio/voices/npc/npc.samir.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4129,7 +4129,7 @@
     {
       "lineId": "npc.samir.return-with-clue.0",
       "textHash": "bf88b6e3adc087e4",
-      "generationHash": "74efabdebd72a4de",
+      "generationHash": "0364ec81d19f41ae",
       "path": "/audio/voices/npc/npc.samir.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4162,7 +4162,7 @@
     {
       "lineId": "npc.samir.return-with-clue.1",
       "textHash": "0968f1aeee985395",
-      "generationHash": "da1f505c6396d08c",
+      "generationHash": "f179922dea49179b",
       "path": "/audio/voices/npc/npc.samir.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4195,7 +4195,7 @@
     {
       "lineId": "npc.samir.return.0",
       "textHash": "ca922b964263f47b",
-      "generationHash": "6c36c1e3d2a70664",
+      "generationHash": "ab1d7ee3fb9ab334",
       "path": "/audio/voices/npc/npc.samir.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4228,7 +4228,7 @@
     {
       "lineId": "npc.samir.return.1",
       "textHash": "5f2acd2db040e3e4",
-      "generationHash": "eed071ed00f13aa1",
+      "generationHash": "ffee70a68cac6851",
       "path": "/audio/voices/npc/npc.samir.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Eric",
@@ -4261,7 +4261,7 @@
     {
       "lineId": "npc.theo.first-meet.0",
       "textHash": "c48b070309115816",
-      "generationHash": "34e6481f55e24b54",
+      "generationHash": "277171f90978fa70",
       "path": "/audio/voices/npc/npc.theo.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4294,7 +4294,7 @@
     {
       "lineId": "npc.theo.first-meet.1",
       "textHash": "e85d3f1bfb251500",
-      "generationHash": "5d7a66a32e0b3af2",
+      "generationHash": "68ff78efc68f9d17",
       "path": "/audio/voices/npc/npc.theo.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4327,7 +4327,7 @@
     {
       "lineId": "npc.theo.first-meet.2",
       "textHash": "9029c922f4da8361",
-      "generationHash": "f4b7d82172bdf18b",
+      "generationHash": "2997427d1ddd2284",
       "path": "/audio/voices/npc/npc.theo.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4360,7 +4360,7 @@
     {
       "lineId": "npc.theo.post-vault.0",
       "textHash": "a21278556991e187",
-      "generationHash": "e35ec13f53fdaae4",
+      "generationHash": "84f33e475b42c8d6",
       "path": "/audio/voices/npc/npc.theo.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4393,7 +4393,7 @@
     {
       "lineId": "npc.theo.post-vault.1",
       "textHash": "1a16434262933177",
-      "generationHash": "1ba86313f99a35fa",
+      "generationHash": "069f361c6de48c26",
       "path": "/audio/voices/npc/npc.theo.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4426,7 +4426,7 @@
     {
       "lineId": "npc.theo.return-with-clue.0",
       "textHash": "3823ce500faf4f55",
-      "generationHash": "930b771e7d03f0b9",
+      "generationHash": "18143c9b10f6f7ed",
       "path": "/audio/voices/npc/npc.theo.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4459,7 +4459,7 @@
     {
       "lineId": "npc.theo.return-with-clue.1",
       "textHash": "299e8493c7b37bc9",
-      "generationHash": "39be5d2f51b8433c",
+      "generationHash": "8e1fc4f630062e1a",
       "path": "/audio/voices/npc/npc.theo.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4492,7 +4492,7 @@
     {
       "lineId": "npc.theo.return.0",
       "textHash": "a50ce1778ab3a9a7",
-      "generationHash": "7e2b998e22ff5854",
+      "generationHash": "2b146473bf8ccbf6",
       "path": "/audio/voices/npc/npc.theo.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4525,7 +4525,7 @@
     {
       "lineId": "npc.theo.return.1",
       "textHash": "ca82392893b65f4e",
-      "generationHash": "52265cc6e131c17b",
+      "generationHash": "e1b097d2d5cc6343",
       "path": "/audio/voices/npc/npc.theo.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4558,7 +4558,7 @@
     {
       "lineId": "npc.theo.return.2",
       "textHash": "f5040ef3014a6896",
-      "generationHash": "935ce7d876299e59",
+      "generationHash": "1c46614c331a4764",
       "path": "/audio/voices/npc/npc.theo.return.2.mp3",
       "model": "eleven_v3",
       "voice": "Roger",
@@ -4591,7 +4591,7 @@
     {
       "lineId": "npc.tomas.first-meet.0",
       "textHash": "0411fec4acf15075",
-      "generationHash": "4509e2390d5bac65",
+      "generationHash": "eae3d42a13e5f0ca",
       "path": "/audio/voices/npc/npc.tomas.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4624,7 +4624,7 @@
     {
       "lineId": "npc.tomas.first-meet.1",
       "textHash": "bd98fdcaf289a2aa",
-      "generationHash": "5d4408d3a7d71a12",
+      "generationHash": "19330418b9cd3140",
       "path": "/audio/voices/npc/npc.tomas.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4657,7 +4657,7 @@
     {
       "lineId": "npc.tomas.first-meet.2",
       "textHash": "3d074bb5dadd7933",
-      "generationHash": "94f859b7e2a6545c",
+      "generationHash": "416a04f8da395f0e",
       "path": "/audio/voices/npc/npc.tomas.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4690,7 +4690,7 @@
     {
       "lineId": "npc.tomas.post-vault.0",
       "textHash": "a891810e98dcbb59",
-      "generationHash": "3279db613f01722e",
+      "generationHash": "aadfbbea8b86c7ba",
       "path": "/audio/voices/npc/npc.tomas.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4723,7 +4723,7 @@
     {
       "lineId": "npc.tomas.post-vault.1",
       "textHash": "5ba0929dafde1f8c",
-      "generationHash": "6af0d32b0fac9c0b",
+      "generationHash": "512818013c983197",
       "path": "/audio/voices/npc/npc.tomas.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4756,7 +4756,7 @@
     {
       "lineId": "npc.tomas.return-with-clue.0",
       "textHash": "bf6c27636c61492f",
-      "generationHash": "4adefa7d6e908b78",
+      "generationHash": "0f101529a9c555e2",
       "path": "/audio/voices/npc/npc.tomas.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4789,7 +4789,7 @@
     {
       "lineId": "npc.tomas.return-with-clue.1",
       "textHash": "0658a3dad798798f",
-      "generationHash": "11b74f7230c5d8d5",
+      "generationHash": "146a6d109fa6b96e",
       "path": "/audio/voices/npc/npc.tomas.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4822,7 +4822,7 @@
     {
       "lineId": "npc.tomas.return.0",
       "textHash": "0479ca044dd9819f",
-      "generationHash": "ccfe715c823eea51",
+      "generationHash": "f71c5e017987ee9d",
       "path": "/audio/voices/npc/npc.tomas.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4855,7 +4855,7 @@
     {
       "lineId": "npc.tomas.return.1",
       "textHash": "60d506228f3ab30d",
-      "generationHash": "491f64fdb5aca917",
+      "generationHash": "47cd1b5d6597472e",
       "path": "/audio/voices/npc/npc.tomas.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
@@ -4888,7 +4888,7 @@
     {
       "lineId": "npc.yuna.first-meet.0",
       "textHash": "4f9e1043bcd65ca9",
-      "generationHash": "dc396499af44fe43",
+      "generationHash": "bf68c7287e6dd026",
       "path": "/audio/voices/npc/npc.yuna.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -4921,7 +4921,7 @@
     {
       "lineId": "npc.yuna.first-meet.1",
       "textHash": "6f73c4a6cadb5f33",
-      "generationHash": "99ff2bce1678e19c",
+      "generationHash": "4b236251fb05af79",
       "path": "/audio/voices/npc/npc.yuna.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -4954,7 +4954,7 @@
     {
       "lineId": "npc.yuna.first-meet.2",
       "textHash": "96d9e20ca5cca861",
-      "generationHash": "a6c19c0abb0cb390",
+      "generationHash": "4105eb167c817543",
       "path": "/audio/voices/npc/npc.yuna.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -4987,7 +4987,7 @@
     {
       "lineId": "npc.yuna.post-vault.0",
       "textHash": "635e6e82e7fd1dbb",
-      "generationHash": "928d9a09782738ed",
+      "generationHash": "c882bb13fbb318b4",
       "path": "/audio/voices/npc/npc.yuna.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -5020,7 +5020,7 @@
     {
       "lineId": "npc.yuna.post-vault.1",
       "textHash": "d9f1071fc5e3cffa",
-      "generationHash": "b4e12472072a25fb",
+      "generationHash": "b54a9273eb73845f",
       "path": "/audio/voices/npc/npc.yuna.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -5053,7 +5053,7 @@
     {
       "lineId": "npc.yuna.return-with-clue.0",
       "textHash": "97d785531fe6340c",
-      "generationHash": "04aafbeee89002d2",
+      "generationHash": "5a605433a04f23ba",
       "path": "/audio/voices/npc/npc.yuna.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -5086,7 +5086,7 @@
     {
       "lineId": "npc.yuna.return-with-clue.1",
       "textHash": "893f72cb5cebf3df",
-      "generationHash": "065b41c1151d04d3",
+      "generationHash": "4820591d8352bf24",
       "path": "/audio/voices/npc/npc.yuna.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -5119,7 +5119,7 @@
     {
       "lineId": "npc.yuna.return.0",
       "textHash": "4aa56952f0b8a72d",
-      "generationHash": "e4f2a5db48ddb429",
+      "generationHash": "a4dde686079c83ac",
       "path": "/audio/voices/npc/npc.yuna.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -5152,7 +5152,7 @@
     {
       "lineId": "npc.yuna.return.1",
       "textHash": "a6b2d310b02c0ee5",
-      "generationHash": "e11c3ac469cc54d2",
+      "generationHash": "e85520cb51bb1789",
       "path": "/audio/voices/npc/npc.yuna.return.1.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
@@ -5185,7 +5185,7 @@
     {
       "lineId": "npc.zahra.first-meet.0",
       "textHash": "4ad3bf15c95827a9",
-      "generationHash": "b32b6662997afc9a",
+      "generationHash": "09d0fa0326471c54",
       "path": "/audio/voices/npc/npc.zahra.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5218,7 +5218,7 @@
     {
       "lineId": "npc.zahra.first-meet.1",
       "textHash": "ab5082697517269d",
-      "generationHash": "cf654d4309f1575e",
+      "generationHash": "113daafcb5bcf3ee",
       "path": "/audio/voices/npc/npc.zahra.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5251,7 +5251,7 @@
     {
       "lineId": "npc.zahra.first-meet.2",
       "textHash": "3cee166823802224",
-      "generationHash": "ee335c6edf07eccd",
+      "generationHash": "c4f7d3eb473645a2",
       "path": "/audio/voices/npc/npc.zahra.first-meet.2.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5284,7 +5284,7 @@
     {
       "lineId": "npc.zahra.post-vault.0",
       "textHash": "bb7b62c08e2c1767",
-      "generationHash": "df9fc1fa05734e8d",
+      "generationHash": "f54751fd7ed69912",
       "path": "/audio/voices/npc/npc.zahra.post-vault.0.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5317,7 +5317,7 @@
     {
       "lineId": "npc.zahra.post-vault.1",
       "textHash": "2592dc0172bd101e",
-      "generationHash": "fd9749bba26d65c1",
+      "generationHash": "b455d6b11c617560",
       "path": "/audio/voices/npc/npc.zahra.post-vault.1.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5350,7 +5350,7 @@
     {
       "lineId": "npc.zahra.return-with-clue.0",
       "textHash": "f143485658987983",
-      "generationHash": "292a77111f2b5725",
+      "generationHash": "72b31cf1d6c03544",
       "path": "/audio/voices/npc/npc.zahra.return-with-clue.0.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5383,7 +5383,7 @@
     {
       "lineId": "npc.zahra.return-with-clue.1",
       "textHash": "fd17da50acac38dd",
-      "generationHash": "4d95ae9305839ae1",
+      "generationHash": "01a8175667b7e57e",
       "path": "/audio/voices/npc/npc.zahra.return-with-clue.1.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5416,7 +5416,7 @@
     {
       "lineId": "npc.zahra.return.0",
       "textHash": "b74404088a376c7c",
-      "generationHash": "b4a577e8673f4ce4",
+      "generationHash": "e00e546770d2cc34",
       "path": "/audio/voices/npc/npc.zahra.return.0.mp3",
       "model": "eleven_v3",
       "voice": "River",
@@ -5449,7 +5449,7 @@
     {
       "lineId": "npc.zahra.return.1",
       "textHash": "a53e985f083dd106",
-      "generationHash": "2052c262fa69bfc8",
+      "generationHash": "83e44e1957de7f06",
       "path": "/audio/voices/npc/npc.zahra.return.1.mp3",
       "model": "eleven_v3",
       "voice": "River",

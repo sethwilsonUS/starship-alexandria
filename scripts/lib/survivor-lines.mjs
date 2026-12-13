@@ -15,6 +15,15 @@ const stages = {
 };
 export const model = 'eleven_v3';
 
+// Hash the exact request we send. A change to the delivery settings must
+// invalidate both published recordings and still-unpublished cached takes.
+export function recordingRequest(voiceId, input) {
+  return {
+    endpoint: 'text-to-speech/' + encodeURIComponent(voiceId) + '/with-timestamps?output_format=mp3_44100_128',
+    body: { text: input, model_id: model, language_code: 'en', voice_settings: { stability: 0.5 } },
+  };
+}
+
 /** Build both the generation plan and the independent list of required recordings. */
 export function survivorLines() {
   const lines = [];
@@ -29,7 +38,9 @@ export function survivorLines() {
     const sentences = text.split(/(?<=[.!?]) /);
     if (tags.length > sentences.length) throw new Error('Check acting directions for ' + lineId);
     const input = sentences.map((sentence, i) => [tags[i], sentence].filter(Boolean).join(' ')).join(' ');
-    const generationHash = shortHash([model, voiceId, input].join('\n'));
+    const generationHash = original
+      ? shortHash([model, voiceId, input].join('\n'))
+      : shortHash(JSON.stringify(recordingRequest(voiceId, input)));
     lines.push({ lineId, voice, voiceId, text, input, textHash: shortHash(text), generationHash, original });
   }
   for (const npc of load('npcs').npcs) {

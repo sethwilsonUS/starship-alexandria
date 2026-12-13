@@ -3,7 +3,7 @@
 // cache. --publish packs reviewed takes without an API key or network calls.
 import fs from 'node:fs';
 import path from 'node:path';
-import { model, survivorLines } from './lib/survivor-lines.mjs';
+import { recordingRequest, survivorLines } from './lib/survivor-lines.mjs';
 
 const args = process.argv.slice(2);
 const manifestFile = 'public/audio/voices/manifest.json';
@@ -73,18 +73,8 @@ if (args.includes('--record') && queue.length) {
   const reserve = (n) => Math.ceil(n * 1.25) + 500;
   await checkBalance(reserve(characters));
   const record = async (line) => {
-    const response = await request(
-      'text-to-speech/' + encodeURIComponent(line.voiceId) + '/with-timestamps?output_format=mp3_44100_128',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          text: line.input,
-          model_id: model,
-          language_code: 'en',
-          voice_settings: { stability: 0.5 },
-        }),
-      },
-    );
+    const { endpoint, body } = recordingRequest(line.voiceId, line.input);
+    const response = await request(endpoint, { method: 'POST', body: JSON.stringify(body) });
     const { audio_base64, alignment } = await response.json();
     const audio = Buffer.from(audio_base64, 'base64');
     if (!audio.length) throw new Error('Empty recording for ' + line.lineId);
