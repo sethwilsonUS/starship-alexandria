@@ -14,6 +14,7 @@ export interface DialogueChoice {
 }
 
 export interface DialogueLine {
+  survivor?: { id: string; name: string; role: string };
   speaker?: string;
   text: string;
   voiceLineId?: string;

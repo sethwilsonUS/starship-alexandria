@@ -1,5 +1,8 @@
 'use client';
 
+import Image from 'next/image';
+import { npcPortrait } from '@/game/lamplight/cast';
+import '@/styles/conversation.css';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { EventBridge } from '@/game/EventBridge';
@@ -36,7 +39,8 @@ export default function DialogueBox() {
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const hasRecordedNarration = Boolean(currentLine?.voiceLineId && !hasChoices);
   
-  const fullText = currentLine?.speaker
+  const survivor = currentLine?.survivor;
+  const fullText = currentLine?.speaker && !survivor
     ? `${currentLine.speaker}: ${currentLine.text}`
     : (currentLine?.text ?? '');
   const displayedText = fullText.slice(0, displayedChars);
@@ -157,7 +161,8 @@ export default function DialogueBox() {
         .map((c) => `Press ${c.key.toUpperCase()} for ${c.label}`)
         .join('. ');
       text += `. ${choiceText}`;
-    } else if (currentLine.voiceLineId && text === currentLine.text) {
+    } else if (currentLine.voiceLineId && (survivor || text === currentLine.text)) {
+      text = currentLine.text;
       voiceLineId = currentLine.voiceLineId;
     } else {
       // Add continuation/close hint after a pause (... creates a pause in TTS)
@@ -169,7 +174,7 @@ export default function DialogueBox() {
     }
     speak(text, { voiceLineId });
     return () => cancelSpeech();
-  }, [isOpen, lineIndex, currentLine, lines.length]);
+  }, [isOpen, lineIndex, currentLine, lines.length, survivor]);
 
   useEffect(() => {
     if (!isOpen) cancelSpeech();
@@ -229,12 +234,20 @@ export default function DialogueBox() {
       aria-label="Dialogue"
       aria-describedby="dialogue-text"
       className="dialogue-box"
+      data-survivor={survivor?.id}
       tabIndex={-1}
     >
       <div className="dialogue-box__inner">
         <button type="button" className="modal-close dialogue-box__close" onClick={close} aria-label="Close dialogue">
           <span aria-hidden="true">×</span>
         </button>
+        {survivor && (
+          <div className="speaker">
+            <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id)} />
+            <div><strong>{survivor.name}</strong><span>{survivor.role}</span></div>
+            <span>{lineIndex+1} / {lines.length}</span>
+          </div>
+        )}
         <p id="dialogue-text" className="dialogue-box__text">
           {displayedText}
           {isTyping && <span className="dialogue-box__cursor">▌</span>}

@@ -150,7 +150,8 @@ export default function GameContainer() {
           // Substitute dynamic templates (e.g., {{martha_room}})
           lines = substituteDialogueTemplates(lines, npcRooms);
           useGameStore.getState().actions.discoverNPC(id);
-          useGameStore.getState().actions.openDialogue(lines);
+          const survivor = { id: npc.id, name: npc.name, role: npc.role };
+          useGameStore.getState().actions.openDialogue(lines.map(line => ({ ...line, survivor })));
         } else {
           unlockInteractions();
         }

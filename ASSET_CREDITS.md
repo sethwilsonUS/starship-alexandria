@@ -91,3 +91,7 @@ Run `npm run import-external-assets` with pinned local Kenney and Beowulf source
 collections, then `node scripts/validate-assets.mjs`. The importer stops rather
 than accepting an unexpected input hash. Review visual diffs intentionally and
 commit the regenerated outputs together with `manifest.json`.
+
+## Lamplight cast
+
+[Original vector art and reproduction steps](scripts/lamplight-cast/README.md) · [Sprite and portrait inventory](public/lamplight/cast/manifest.json). The game uses the four-direction archivist sheet and eight individual survivor sheets. Their high-resolution portraits appear in conversation. No images or audio are fetched from third-party services.
