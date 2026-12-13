@@ -75,10 +75,16 @@ test('the completed archive describes its galleries and keeps the walk clear at 
   await expect(deck.getByRole('button', { name: /Epilogue/ })).toBeVisible();
   await expect(deck.getByRole('combobox', { name: 'Shelf on display' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  const canvas = await page.locator('#game-container canvas').boundingBox();
-  const dock = await deck.boundingBox();
-  if (!canvas || !dock) throw new Error('The ship and dock must both be visible');
-  expect(dock.y).toBeGreaterThan(canvas.y + canvas.height * SHIP_WALK.bottom / 864);
+  // On a narrow screen the shelf picker and epilogue wrap onto a second row.
+  for (const viewport of [{ width: 512, height: 384 }, { width: 320, height: 560 }, { width: 390, height: 690 }]) {
+    await page.setViewportSize(viewport);
+    await expect.poll(async () => {
+      const canvas = await page.locator('#game-container canvas').boundingBox();
+      const dock = await deck.boundingBox();
+      if (!canvas || !dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
+      return dock.y - (canvas.y + canvas.height * SHIP_WALK.bottom / 864);
+    }).toBeGreaterThan(0);
+  }
 });
 
 test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
