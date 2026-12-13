@@ -15,7 +15,10 @@ export interface RenderedExpeditionRoom {
 
 export interface RenderedExpeditionMap {
   ground: number[][];
+  /** Opaque terrain used by lighting and fog. */
   walls: number[][];
+  /** Impassable terrain and solid furniture used by the chart and its routes. */
+  navigation: number[][];
   decoration: number[][];
   rooms: RenderedExpeditionRoom[];
   spawnX: number;
@@ -31,6 +34,12 @@ export interface RenderedExpeditionMap {
 export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedExpeditionMap {
   const ground = expedition.cells.map((row) => row.map(groundTile));
   const walls = expedition.cells.map((row) => row.map(wallTile));
+  const navigation = walls.map((row) => [...row]);
+  for (const entity of expedition.entities) {
+    if (entity.kind === 'prop' && entity.blocksMovement) {
+      navigation[entity.position.y][entity.position.x] = TILE.WALL;
+    }
+  }
   const decoration = expedition.cells.map((row) => row.map(decorationTile));
   const zoneTiles = new Map(expedition.zones.map(zone => [zone.id, [] as {x:number; y:number}[]]));
   const floodedTiles = new Set<string>();
@@ -47,6 +56,7 @@ export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedEx
   return {
     ground,
     walls,
+    navigation,
     decoration,
     rooms: expedition.zones.map((zone) => ({
       id: zone.id,

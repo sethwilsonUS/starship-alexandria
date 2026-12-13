@@ -37,8 +37,6 @@ export type EventBridgeEvents = {
   'launch-accepted': void;
   /** Dialogue choice selection */
   'dialogue-choice': { action: string };
-  /** Room announcement TTS completed */
-  'room-announcements-complete': void;
   /** Show victory message when all fragments collected */
   'show-victory': void;
   /** Semantic gameplay input routed from browser/React to game systems */

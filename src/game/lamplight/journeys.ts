@@ -49,8 +49,14 @@ export class JourneyScenery extends Scenery {
     for (const entity of world.entities) {
       if (entity.kind !== 'prop') continue;
       const { x, y } = entity.position;
-      const name = props[entity.propId] ?? 'folio0';
-      this.fitting(name, center(x) - 14, center(y) - 12, name === 'telescope' ? 0.36 : 0.69);
+      const name = props[entity.propId] ?? entity.propId;
+      const u = center(x), v = center(y);
+      if (entity.rug) this.place(this.inlay, entity.rug, u, v, 0.71);
+      this.fitting(name, u, v, entity.scale ?? (name === 'telescope' ? 0.36 : 0.69));
+      if (entity.scale && ['desk', 'score', 'harp', 'bookBox', 'stove', 'telescope', 'sphere', 'glassRack'].includes(name)) {
+        const side = x < (this.byId.get(entity.zoneId)?.center.x ?? x) ? -1 : 1;
+        this.place(this.details, this.variant('vellum', 2), u - side * 33, v + 23, 0.59);
+      }
     }
     this.sortByDepth();
   }
@@ -331,125 +337,50 @@ export class JourneyScenery extends Scenery {
     }
   }
 
-  /** Cluster the scattered items into workplaces. Tall fittings sit against
-   * the boundary and the table sets keep clear of the interactive anchors. */
   private interior(zone: Zone) {
-    const { x1, x2, y1, y2 } = zone.bounds;
+    const { y1, y2 } = zone.bounds;
     const { x, y } = zone.center;
-    const used = new Set<string>();
-    const clear = (col: number, row: number) => {
-      const key = col + ',' + row;
-      return (
-        this.open(col, row) &&
-        !this.occupied.has(key) &&
-        !used.has(key) &&
-        Math.hypot(this.world.spawn.x - col, this.world.spawn.y - row) > 1.75 &&
-        this.world.cells[row][col].zoneId === zone.id
-      );
-    };
-    const furnish = (col: number, row: number, name: string, scale = 0.84, rug?: string) => {
-      if (!clear(col, row)) return;
-      const side = col < x ? -1 : 1;
-      const u = center(col) + side * this.rng.int(8, 21),
-        v = center(row) + this.rng.int(-18, 4);
-      if (rug) this.place(this.inlay, rug, u, v, 0.71);
-      this.fitting(name, u, v, scale);
-      used.add(col + ',' + row);
-      if (['desk', 'score', 'harp', 'bookBox', 'stove', 'telescope', 'sphere', 'glassRack'].includes(name)) {
-        this.place(this.details, this.variant('vellum', 2), u - side * 33, v + 23, 0.59);
-      }
-    };
-    const l = x1 + 1,
-      r = x2 - 1,
-      t = y1 + 1,
-      b = y2 - 1;
     const px = center(x),
       py = center(y);
     switch (this.theme) {
       case 'harbor':
         if (zone.kind === 'warehouse') {
-          furnish(l, t, 'desk', 0.69, 'rug0');
-          furnish(r, t, 'bookBox');
-          furnish(l, b, 'crate');
-          furnish(r, b, 'lamp');
-          furnish(r - 1, b, 'net');
-          furnish(x1, y, 'bookBox', 0.89);
-          furnish(x1, y + 1, 'crate', 0.75);
-          furnish(x2, y - 1, 'books1', 1.1);
           this.place(this.inlay, 'flotsam0', px + 143, py + 99, 0.81);
         } else if (zone.kind === 'lighthouse') {
           this.place(this.inlay, 'sky', px, py, 0.72);
-          furnish(x - 3, y, 'telescope', 0.78);
-          furnish(x + 3, y, 'lamp');
-          furnish(x + 1, y - 3, 'desk', 0.67, 'rug0');
-          furnish(x + 2, y + 3, 'sphere', 0.68);
-          furnish(x - 2, y + 3, 'glassRack');
-          furnish(x, y2, 'books2');
           this.halo(px, py, 434, 354, 0x57bbff, 0.21);
         } else {
-          furnish(l, t, 'net');
-          furnish(r, t, 'bookBox');
-          furnish(r, b, 'crate');
-          furnish(l, b, 'bookBox');
-          furnish(x - 2, b, 'net', 0.88);
-          furnish(x2, y + 1, 'lamp');
           this.place(this.inlay, 'flotsam1', px - 162, py + 93, 0.91);
           this.place(this.inlay, 'flotsam0', px + 152, py - 65, 0.76);
-          if (zone.id !== this.world.zones[0].id) {
-            furnish(x - 1, y1, 'books1');
-            furnish(x + 1, y1, 'bookBox');
-            furnish(x1, y - 1, 'desk', 0.62, 'rug0');
-          }
         }
         break;
       case 'theatre':
         if (zone.kind === 'backstage') {
-          furnish(l, t, 'desk', 0.72, 'rug2');
-          furnish(r, t, 'seat');
-          furnish(l, b, 'books1');
-          furnish(r, b, 'score');
-          furnish(x1, y + 1, 'wardrobe', 0.61);
-          furnish(x1, y + 2, 'bookBox', 0.79);
-          furnish(x2, y, 'harp', 0.98, 'rug2');
-          furnish(x2, y - 1, 'seat');
-          furnish(x + 1, y2, 'lamp', 0.93);
           this.place(this.inlay, 'petals', px - 78, py + 103, 1.1);
           this.place(this.inlay, 'vellum0', px + 75, py - 104, 0.95);
         } else if (zone.kind === 'stage') {
           for (const side of [-1, 1]) {
-            furnish(x + side * 4, t, side < 0 ? 'harp' : 'score', 1.02, 'rug2');
-            furnish(x + side * 5, b, side < 0 ? 'chandelier' : 'seat', 0.83);
-            furnish(x + side * 5, t, side < 0 ? 'seat' : 'books1', 0.8);
-            furnish(x + side * 4, b, side < 0 ? 'petals' : 'score');
-            furnish(x + side * 7, y, 'wardrobe', 0.68);
-            furnish(x + side * 7, y - 1, 'seat', 1);
             this.place(this.inlay, 'petals', px + side * 183, py - 142, 0.8);
             this.place(this.inlay, 'petals', px + side * 380, py + 69, 1.03);
             this.shade(px + side * 427, py + 113, 510, 410, 0.38);
           }
           this.place(this.inlay, 'vellum1', px + 183, py + 131, 0.8);
         } else if (y2 - y1 < 5) {
-          for (const side of [-1, 1]) {
-            furnish(x + side * 3, y1, 'score');
-            furnish(x + side * 4, y1, 'seat');
-            furnish(x + side * 2, y2, 'books1');
-            furnish(x + side * 6, y2, 'harp', 0.87);
-          }
           this.place(this.inlay, 'petals', px - 77, py - 33, 0.91);
         } else {
-          for (let row = t; row < b; row += 3) {
-            for (const side of [-1, 1])
-              furnish(x + side * 9, row, this.rng.chance(0.5) ? 'lamp' : 'books2', 0.85);
+          for (let row = y1 + 1; row < y2 - 1; row += 3) {
+            for (const side of [-1, 1]) {
+              const col = x + side * 9;
+              if (this.open(col, row) && !this.occupied.has(col + ',' + row) && this.world.cells[row][col].zoneId === zone.id)
+                this.fitting(this.rng.chance(0.5) ? 'lamp' : 'books2', center(col), center(row), 0.85);
+            }
             this.place(this.inlay, 'petals', px + (row % 2 ? 1 : -1) * 81, center(row), 0.71);
           }
-          furnish(x - 3, b, 'chandelier', 0.81);
         }
         break;
       case 'observatory':
         if (zone.kind === 'bridge') {
           for (const side of [-1, 1]) {
-            furnish(x + side * 4, y1, 'glassRack', 0.68);
-            furnish(x + side * 6, y2, 'lamp', 0.84);
             this.place(this.inlay, this.variant('powder'), px + side * 110, center(y1) - 22, 1.11);
             this.place(this.inlay, this.variant('powder'), px + side * 245, center(y2) + 27, 0.97);
           }
@@ -459,66 +390,19 @@ export class JourneyScenery extends Scenery {
         if (zone.id !== this.world.zones[0].id) {
           this.place(this.inlay, zone.kind === 'dome' ? 'sky' : 'rug1', px, py, 0.77);
         }
-        if (zone.kind === 'dome') {
-          furnish(x - 3, y - 1, 'telescope', 0.69);
-          furnish(x + 3, y - 1, 'stove', 0.87);
-          furnish(x + 3, y + 2, 'glassRack');
-          furnish(x - 3, y + 2, 'books2');
-          furnish(x - 1, y + 4, 'sphere', 0.64);
-        } else {
-          const lodge = zone.kind === 'lodge';
-          const archive = zone.kind === 'archives';
-          for (const side of [-1, 1]) {
-            furnish(x + side * 3, y - 2, archive ? 'bookBox' : lodge ? 'stove' : 'glassRack', 0.82);
-            furnish(x + side * 4, y + 1, archive ? 'books1' : lodge ? 'seat' : 'telescope', 0.7);
-            furnish(x + side * 3, y + 2, side > 0 ? 'desk' : 'books0', 0.66, 'rug0');
-          }
-          furnish(x, y - 3, archive ? 'lodge' : lodge ? 'desk' : 'sphere', 0.63);
-          furnish(x, y + 3, archive ? 'desk' : lodge ? 'bookBox' : 'glassRack', 0.68);
+        if (zone.kind !== 'dome') {
           this.place(this.inlay, 'vellum1', px + 73, py - 166, 0.87);
         }
         break;
       case 'caravan':
-        if (zone.kind === 'workshop') {
-          for (const side of [-1, 1]) {
-            furnish(x + side * 3, t, 'dyeVat');
-            furnish(x + side * 3, b, 'kelims');
-            furnish(x + side * 2, t, 'waterJar');
-            furnish(x + side * 2, b, 'dyeVat', 0.79, 'rug0');
-          }
-          furnish(x1, y - 1, 'stall2', 0.62);
-          furnish(x1, y + 1, 'dyeVat');
-          furnish(x2, y + 2, 'books0');
-        } else if (zone.kind === 'market') {
+        if (zone.kind === 'workshop') break;
+        if (zone.kind === 'market') {
           this.place(this.inlay, 'rug2', px, py, 0.9);
-          for (const side of [-1, 1]) {
-            furnish(x + side * 3, t, side > 0 ? 'kelims' : 'bookBox');
-            furnish(x + side * 4, t, 'waterJar');
-            furnish(x + side * 4, b, 'dyeVat');
-            furnish(x + side * 3, b, 'stall0', 0.69);
-            furnish(x + side * 2, b, 'books1');
-            furnish(x + side * 4, y + 1, 'lamp', 0.96);
-            furnish(x + side * 4, y - 1, 'kelims', 0.89, 'rug0');
-          }
         } else {
-          furnish(l, t, 'waterJar');
-          furnish(r, t, 'kelims');
-          furnish(l, b, 'desk', 0.7, 'rug2');
-          furnish(r, b, 'lamp');
-          furnish(l + 1, b, 'books1');
-          furnish(r - 1, b, 'bookBox');
           if (zone.kind === 'fountain') {
-            furnish(x1, y, 'dyeVat', 0.89, 'rug0');
-            furnish(x2, y, 'waterJar', 1.02);
-            furnish(l + 1, t, 'bookBox');
             this.place(this.inlay, 'rug2', px + 184, py + 164, 0.68);
             this.place(this.inlay, 'rug0', px - 305, py + 145, 0.78);
           } else {
-            furnish(x + 2, t, 'bookBox');
-            furnish(x - 2, t, 'sundial');
-            furnish(x2, y, 'stall0', 0.67);
-            furnish(x1, y, 'stall1', 0.66);
-            furnish(x1, y + 1, 'waterJar');
             this.place(this.inlay, 'rug2', px - 89, py - 52, 0.75);
           }
         }

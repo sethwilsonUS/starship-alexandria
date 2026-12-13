@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
+import { bakeFootsteps } from './lib/footstep-mixes.mjs';
 import {
   assertFfmpegVersion,
   PINNED_FFMPEG_VERSION,
@@ -695,6 +696,7 @@ async function main() {
     ...(await writeThemeAtlases(sources)),
     ...(await writeSprites(sources)),
     ...(await copyPinnedAudio()),
+    ...bakeFootsteps(PUBLIC_ROOT, FFMPEG_COMMAND, BEOWULF_FILES),
     ...(await transcodeKenneyAudio()),
     ...(await copyFonts()),
   ]);

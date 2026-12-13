@@ -1,6 +1,6 @@
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import type { IControllablePlayer } from '@/types/game';
-import { speak } from '@/utils/speech';
+import { playDiscoveryChime, speak } from '@/utils/speech';
 import { EventBridge } from '../../EventBridge';
 import { InteractionSystem, unlockInteractions } from '../Interaction';
 
@@ -9,17 +9,20 @@ vi.mock('@/store/gameStore', () => ({
 }));
 vi.mock('@/utils/speech', () => ({ speak: vi.fn(), playDiscoveryChime: vi.fn() }));
 
+beforeEach(() => { vi.clearAllMocks(); });
+
 it('announces the pad again after crossing empty floor but stays quiet while standing still', () => {
   const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
   const position = { x: 3, y: 5 };
   const player = { getGridPosition: () => position } as IControllablePlayer;
-  const interaction = new InteractionSystem();
+  let roomPending = true;
+  const interaction = new InteractionSystem(() => roomPending);
   interaction.attach(scene, player);
   try {
     interaction.register({ id: 'pad', type: 'transporter', gridX: 3, gridY: 5 });
     interaction.update();
     expect(speak).not.toHaveBeenCalled();
-    EventBridge.emit('room-announcements-complete');
+    roomPending = false;
     interaction.update();
     expect(speak).toHaveBeenCalledTimes(1);
 
@@ -36,11 +39,43 @@ it('announces the pad again after crossing empty floor but stays quiet while sta
   }
 });
 
+it('defers only prompt speech in later rooms and announces just the current target once', () => {
+  const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
+  const position = { x: 3, y: 5 };
+  const player = { getGridPosition: () => position } as IControllablePlayer;
+  let roomPending = false;
+  const interaction = new InteractionSystem(() => roomPending);
+  interaction.attach(scene, player);
+  try {
+    interaction.register({ id: 'pad', type: 'transporter', gridX: 3, gridY: 5 });
+    interaction.register({ id: 'book', type: 'book', label: 'Book', gridX: 4, gridY: 5 });
+    interaction.register({ id: 'clue', type: 'journal', label: 'Clue', gridX: 5, gridY: 5 });
+    interaction.update();
+    expect(speak).toHaveBeenCalledTimes(1);
+    roomPending = true;
+    for (const x of [4, 5]) {
+      EventBridge.emit('player-moving');
+      position.x = x;
+      EventBridge.emit('player-moved', { ...position, surface: 'stone' });
+      interaction.update();
+    }
+    expect(playDiscoveryChime).toHaveBeenCalledTimes(2);
+    expect(speak).toHaveBeenCalledTimes(1);
+    roomPending = false;
+    interaction.update();
+    interaction.update();
+    expect(speak).toHaveBeenCalledTimes(2);
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Clue'));
+  } finally {
+    interaction.detach();
+  }
+});
+
 it('accepts the next prompt immediately while suppressing duplicate pickups', () => {
   const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
   const position = { x: 3, y: 5 };
   const player = { getGridPosition: () => position } as IControllablePlayer;
-  const interaction = new InteractionSystem();
+  const interaction = new InteractionSystem(() => true);
   const triggered = vi.fn();
   const press = () => EventBridge.emit('input-action', { action: 'interact' });
   const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);

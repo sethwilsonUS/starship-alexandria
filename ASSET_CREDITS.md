@@ -120,6 +120,12 @@ OGG/MP3 library:
   [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves)
   — the garden ambience, looped with Beowulf's 600 ms end-to-start crossfade.
 
+The [footstep mixer](scripts/lib/footstep-mixes.mjs) trims and layers the
+pinned stone, sand, gravel, leaf, leather and shallow-water recordings above.
+It adds a synthesized board resonance for wood. The importer builds four
+variations each for stone, wood, dirt, grass, sand and water. The original
+recordings remain available for the mix and the trailer.
+
 Each game sound cue ships as an OGG/MP3 pair. The Kenney MP3 fallbacks are
 deterministically transcoded from pinned OGG inputs with metadata removed.
 

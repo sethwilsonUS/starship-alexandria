@@ -513,6 +513,650 @@
       "sha256": "bebee4f6d812500a78fb3f43fcccc1e48f97e6c354866a43cb9a3e45b35d383b"
     },
     {
+      "path": "game-assets/audio/footsteps/footstep-dirt-1.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-1",
+      "transformation": "Contact-aligned mix of dirt-1 + gear-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2861,
+      "sha256": "05e318c55fb029e67e8e6ae7b9b30d42b5e5e09f8536f0812c87104c056199ef"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-1.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-1",
+      "transformation": "Contact-aligned mix of dirt-1 + gear-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5270,
+      "sha256": "91664c3af24c59c3cb84fce29ad9341b7fe56128960a411de486441677d2fb40"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-2.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-2",
+      "transformation": "Contact-aligned mix of dirt-1 + dirt-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3383,
+      "sha256": "35db3dac056334d8e7e530e06248612db7ec1c2b0128c5e37050909d6a8c4a16"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-2.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-2",
+      "transformation": "Contact-aligned mix of dirt-1 + dirt-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5387,
+      "sha256": "3262c55848668a980bf4bcdff5a9a64d9e575b62270e42d39bf4f0e42ead3338"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-3.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-3",
+      "transformation": "Contact-aligned mix of dirt-2 + dirt-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3331,
+      "sha256": "e42afe74dd4518559abd710c488e2420a76ddb06487909c3901432598a4603f0"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-3.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-3",
+      "transformation": "Contact-aligned mix of dirt-2 + dirt-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5657,
+      "sha256": "9e4070be73329a5e675a1907166fe4951c49efa3d3c4241125d75d5e28ac33bd"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-4.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-4",
+      "transformation": "Contact-aligned mix of dirt-1 + gear-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2627,
+      "sha256": "200cfd39113c2e96a0612587821c8da1738dd952299e6467fac78eabcf1439e9"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-dirt-4.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-dirt-4",
+      "transformation": "Contact-aligned mix of dirt-1 + gear-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5130,
+      "sha256": "f9b678398aa86197cf40e5bd5defb6b4e4bb5a50334a5eb18c59bf5102ca2770"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-1.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-grass-1",
+      "transformation": "Contact-aligned mix of dirt-2 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2862,
+      "sha256": "b34105f2e34838a6fa0e5d6b3f2b8e018612060cab7ede65289ebeb287b7d7b8"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-1.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-grass-1",
+      "transformation": "Contact-aligned mix of dirt-2 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5313,
+      "sha256": "0444b74bfef3ab3c189643bf35c395493ce42796ca926af81ddf401075efd634"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-2.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-grass-2",
+      "transformation": "Contact-aligned mix of dirt-2 + gear-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3097,
+      "sha256": "b32bee2d52f6cee9ecd265880a7b6225c6255eb68d2e211368e0683e20a9f2b8"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-2.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-grass-2",
+      "transformation": "Contact-aligned mix of dirt-2 + gear-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5408,
+      "sha256": "95a1c578c4571d220125ee815cf62c6f5990075dee4ebaca2483f33c95687d70"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-3.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-grass-3",
+      "transformation": "Contact-aligned mix of dirt-2 + sand-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2756,
+      "sha256": "33d6215cfcb257ac5b19eaa4e85e39db1308c241cc5f06eb515c1dd52505d3f5"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-3.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "tinyWorldsFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-grass-3",
+      "transformation": "Contact-aligned mix of dirt-2 + sand-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5352,
+      "sha256": "7d47aee469b1c695bd294c11912afcc961dc4087468e08a5a03abcbda4dfe050"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-4.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "tinyWorldsFootsteps"
+      ],
+      "logicalName": "footstep-grass-4",
+      "transformation": "Contact-aligned mix of gear-2 + dirt-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3018,
+      "sha256": "71694e386257c6d2ae48d76c27e83ef4baa2ec31cd05a26396d2d87e10e48737"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-grass-4.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "tinyWorldsFootsteps"
+      ],
+      "logicalName": "footstep-grass-4",
+      "transformation": "Contact-aligned mix of gear-2 + dirt-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5541,
+      "sha256": "3380f56299e23538836f5e07a38bdc45746ed533429b81639bcb6c04341dd71a"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-1.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-1",
+      "transformation": "Contact-aligned mix of sand-1 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2939,
+      "sha256": "ba87c20fc2f4792065ac9cdb799e5cb993cd59b4622300780ac0002ca17daf89"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-1.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-1",
+      "transformation": "Contact-aligned mix of sand-1 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5348,
+      "sha256": "382b633a64d9d791df02dcb016ba88bc36fc829a131a8a46247391bdb42b6970"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-2.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-2",
+      "transformation": "Contact-aligned mix of sand-2 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2757,
+      "sha256": "8cf3767e9f677e791483595af33b5f3217415ca14bc6fa8c084342c3a1ddf5fc"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-2.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-2",
+      "transformation": "Contact-aligned mix of sand-2 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5465,
+      "sha256": "ed9bfad89c0949397812be1e8dcceff85f252ad66e090693e8cb2119ec9ba919"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-3.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-3",
+      "transformation": "Contact-aligned mix of sand-1 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2757,
+      "sha256": "893335d5f64e44e274a7d39f1c1bcd75545d632e9d7553ec8d2c1479ae3fcf5c"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-3.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-3",
+      "transformation": "Contact-aligned mix of sand-1 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5348,
+      "sha256": "68991f0176f2d0843c1c97b6ec382ff7a62c72805df6237d63ebde2afe58acb9"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-4.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-4",
+      "transformation": "Contact-aligned mix of sand-2 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2783,
+      "sha256": "47b0fbad6b5d49c4c277096d8c7210ef69ba1a222b8d2e57b99352dbfa4a2173"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-sand-4.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-sand-4",
+      "transformation": "Contact-aligned mix of sand-2 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5206,
+      "sha256": "05a2593d89b4819813c60475c25e8b9fa32cb3e45272372526bec5ae0490488a"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-1.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-1",
+      "transformation": "Contact-aligned mix of stone-1 + gear-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2626,
+      "sha256": "b48525b7f93c2d3079cf2c6b4198cecddb600255e0757a7a50e45586f35d37dc"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-1.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-1",
+      "transformation": "Contact-aligned mix of stone-1 + gear-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5104,
+      "sha256": "15de8d233dedd1badc30d357876847381349e71fa730eb674d194fad8137c62f"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-2.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-2",
+      "transformation": "Contact-aligned mix of stone-2 + gear-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2601,
+      "sha256": "bf807597c47148dde41a2005d3cd299b8a77455fc1e985da8afbab33beacf581"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-2.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-2",
+      "transformation": "Contact-aligned mix of stone-2 + gear-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5126,
+      "sha256": "1073cbd6eb28fc9e42e5b2868ae0bd44b8f0ca9dc3190f6185ca56855043fb22"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-3.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-3",
+      "transformation": "Contact-aligned mix of stone-2 + stone-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2678,
+      "sha256": "b08e8a92d56997044b2c3504f886618ddefe898d2339db020301949bd4a91ce9"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-3.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-3",
+      "transformation": "Contact-aligned mix of stone-2 + stone-1 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5137,
+      "sha256": "b06ca607d264bb5f83beba8f225b6925b422703f5e3b9242c1b64063ebd74bab"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-4.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-4",
+      "transformation": "Contact-aligned mix of stone-1 + stone-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2549,
+      "sha256": "f7c101571acb3516ad1fc98a6c7229ecde9ffdee138722b22b606633e55f9930"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-stone-4.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-stone-4",
+      "transformation": "Contact-aligned mix of stone-1 + stone-2 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5133,
+      "sha256": "6e8371e11e1998f8d799e4bf1084d5ede8c33b73579d51b40351c69ced41dcf0"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-1.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-1",
+      "transformation": "Contact-aligned mix of water-1 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3045,
+      "sha256": "2ff98ed7d98119bf8287e51fb0c8b30363727bb056a41cf1a670b09f1d3da49d"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-1.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-1",
+      "transformation": "Contact-aligned mix of water-1 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5655,
+      "sha256": "de98209d1bc36aa2eac52c4f239e8ead9489f88774e52f1acacba969eef6d662"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-2.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-2",
+      "transformation": "Contact-aligned mix of water-2 + water-1 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3149,
+      "sha256": "55573ef463324db5c32348b21a414b169fe9c5b5fb4f2d8ba4d4c7f55008d0e8"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-2.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-2",
+      "transformation": "Contact-aligned mix of water-2 + water-1 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5938,
+      "sha256": "85f2baaedbe6531ceb87a6a142583e04f38a96531461d10d23c638cbe1b63df4"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-3.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-3",
+      "transformation": "Contact-aligned mix of water-1 + water-2 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3253,
+      "sha256": "02510cb3e662a13285659ebd2e6a8fec91352ab44d2a2b0a77d3627bfb6bf435"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-3.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-3",
+      "transformation": "Contact-aligned mix of water-1 + water-2 + sand-2 + gear-1 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5728,
+      "sha256": "3ef1fcf7db765247117a29aaf383bade5678c57a299df1a62c3d936cf559e85d"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-4.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-4",
+      "transformation": "Contact-aligned mix of water-1 + water-2 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 3095,
+      "sha256": "20352d6cb5ff6fb1f9bbc0ac42e44b676ae9ed3021c1d6ca18b3d6fb1942c24f"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-water-4.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "peludoFootsteps",
+        "fantozziFootsteps",
+        "haelDbFootsteps"
+      ],
+      "logicalName": "footstep-water-4",
+      "transformation": "Contact-aligned mix of water-1 + water-2 + sand-1 + gear-2 (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5861,
+      "sha256": "4bd1a6a1f4021ca55f48cc688928b192bae622d32661b210ab7585cae6c55a8d"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-1.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-1",
+      "transformation": "Contact-aligned mix of gear-1 + stone-2 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2470,
+      "sha256": "4d29981abc171f66203814e12a98829e16053eac7b67f2b9badd202b85fd32a6"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-1.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-1",
+      "transformation": "Contact-aligned mix of gear-1 + stone-2 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5196,
+      "sha256": "6da8370854715f0143c1c115344285b2bfebf5ba943abb916b42d93c014e30c2"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-2.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-2",
+      "transformation": "Contact-aligned mix of gear-2 + stone-1 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2470,
+      "sha256": "cbb805bc0098179a2144a82823191defb4f123571bac61f2bcfd0eb356e1a3d6"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-2.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-2",
+      "transformation": "Contact-aligned mix of gear-2 + stone-1 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5223,
+      "sha256": "1cde35af7d084d5f6e899f7d851b944570cf5d6f3120f232854cd62e4638bbc1"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-3.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-3",
+      "transformation": "Contact-aligned mix of gear-1 + stone-1 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2470,
+      "sha256": "407137c25097218a7bb621cc5b0cc2b1769be6254e3f997cf8f94312a837e39b"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-3.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-3",
+      "transformation": "Contact-aligned mix of gear-1 + stone-1 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5111,
+      "sha256": "835254a71e6076c027b43e7cf18e6749476d179310614a1a0642aaaa645d73cc"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-4.mp3",
+      "kind": "audio",
+      "mediaType": "audio/mpeg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-4",
+      "transformation": "Contact-aligned mix of gear-2 + stone-2 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 2549,
+      "sha256": "e80869baf2dbd48d0c0c7b62b49a064d57be12973d7c60c7aa3a84980ddd9441"
+    },
+    {
+      "path": "game-assets/audio/footsteps/footstep-wood-4.ogg",
+      "kind": "audio",
+      "mediaType": "audio/ogg",
+      "sourceIds": [
+        "haelDbFootsteps",
+        "fantozziFootsteps",
+        "project"
+      ],
+      "logicalName": "footstep-wood-4",
+      "transformation": "Contact-aligned mix of gear-2 + stone-2 with synthesized board resonance (scripts/lib/footstep-mixes.mjs)",
+      "bytes": 5083,
+      "sha256": "13b70e78f126554cd40e26780449b0a55620be673efc4c685407ce77c9c1c116"
+    },
+    {
       "path": "game-assets/audio/footsteps/gear-1.mp3",
       "kind": "audio",
       "mediaType": "audio/mpeg",

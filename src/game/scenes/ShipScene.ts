@@ -25,7 +25,6 @@ export default class ShipScene extends Scene {
   private facing: Direction = 'down';
   private held = new Set<Direction>();
   private stride = 0;
-  private step = 0;
   private destination: (Position & { station: Station }) | null = null;
   private departing = false;
   private endingPending = false;
@@ -153,7 +152,7 @@ export default class ShipScene extends Scene {
       this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
       const prev = this.stride;
       this.stride += distance / 63;
-      if (Math.floor(prev) !== Math.floor(this.stride)) this.step = playFootstep(this, 'wood', this.step);
+      if (Math.floor(prev) !== Math.floor(this.stride)) playFootstep(this, 'wood');
     }
     const near = (p: Position, range: number) =>
       Math.hypot(this.actor.x - p.x, (this.actor.y - p.y) * 1.5) < range;

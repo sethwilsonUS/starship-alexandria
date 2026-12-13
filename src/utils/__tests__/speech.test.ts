@@ -472,6 +472,10 @@ describe('sound effects', () => {
     setMasterVolumeGlobal(0.5);
 
     playBumpSound();
+    playBumpSound();
+    expect(createOscillator).toHaveBeenCalledTimes(1);
+    expect(gainParams[0].setValueAtTime).toHaveBeenCalledWith(0, 12);
+    expect(gainParams[0].linearRampToValueAtTime).toHaveBeenNthCalledWith(1, 0.05, 12.003);
     playDiscoveryChime();
 
     expect(gainParams[0].cancelScheduledValues).toHaveBeenCalledWith(12);

@@ -34,7 +34,7 @@ const ICE = 0x88d8ff;
 const PINK = 0xff7cda;
 
 const furniture: Record<string, string> = {
-  bookshelf: 'books0',
+  bookshelf: 'cabinet',
   'writing-desk': 'desk',
   'paper-debris': 'folio0',
   'broken-pew': 'pew',
@@ -301,13 +301,11 @@ class SetDressing extends Scenery {
             y = spawn.y + sy * 3;
           const px = center(x),
             py = center(y);
-          const prop = sx === -1 ? (sy === 1 ? 'lab' : 'sphere') : sy === 1 ? 'telescope' : 'desk';
           if (sy === 1) this.place(this.inlay, 'rug1', px, py, 0.77);
           else this.place(this.inlay, 'sky', px, py, 0.53);
-          this.feature('orchard', px + sx * 90, py + sy * 77, 0.77);
           this.place(this.details, this.variant('flowers'), px + sx * 17, py + sy * 83, 0.72);
-          if (!this.occupied.has(x + ',' + y)) this.feature(prop, px, py, 0.76);
-          if (prop !== 'desk') this.feature('lamp', px + sx * 82, py + 24, 0.91);
+          if ((sx < 0 || sy > 0) && !this.occupied.has((x + sx) + ',' + y))
+            this.feature('lamp', px + sx * 82, py + 24, 0.91);
           this.place(this.details, this.variant('folio'), px + sx * 36, py + 62, 0.67);
         }
       for (const sx of [-1, 1]) {
@@ -323,14 +321,11 @@ class SetDressing extends Scenery {
         for (const n of [-3, 3]) {
           const x = spawn.x + 4 * side,
             y = spawn.y + n;
-          if (!this.occupied.has(x + ',' + y) && this.open(x, y)) {
-            this.feature('broken', center(x), center(y), 0.85);
+          if (this.open(x, y)) {
             this.place(this.details, this.variant('shards'), center(x) - side * 67, center(y) + 28, 0.91);
           }
         }
         for (let k = 0; k <= 3; k++) this.place(this.inlay, 'border', u + side * (328 + k * 80), v + 239);
-        const x = spawn.x + side * 5;
-        if (!this.occupied.has(x + ',' + spawn.y)) this.feature('pew', center(x), v, 0.8);
       }
       const nave = zones.find((z) => z.kind === 'nave');
       if (nave) {
@@ -341,18 +336,6 @@ class SetDressing extends Scenery {
           y++
         ) {
           if (this.open(x, y)) this.place(this.inlay, 'runner', center(x), center(y));
-          if ((spawn.y - y) % 6 === 0)
-            for (const side of [-1, 1]) {
-              const col = x + side * 2;
-              if (this.open(col, y) && !this.occupied.has(col + ',' + y))
-                this.feature('pew', center(col), center(y), 0.71);
-            }
-          if ((spawn.y - y) % 5 === 3)
-            for (const side of [-1, 1]) {
-              const col = x + side * 2;
-              if (this.open(col, y) && !this.occupied.has(col + ',' + y))
-                this.feature('stand', center(col) + side * 21, center(y), 0.72);
-            }
         }
       }
     }
@@ -389,11 +372,6 @@ class SetDressing extends Scenery {
       if (kind === 'clearing' && this.open(x, y)) {
         const i = zones.indexOf(zone);
         if (i === 1 || i === 4) this.place(this.inlay, 'sky', px, py, 0.74);
-        for (const s of [-1, 1]) {
-          const offset = x + s * 3;
-          if (this.open(offset, y) && !this.occupied.has(offset + ',' + y))
-            this.feature(i === 1 ? 'owl' : i === 3 ? 'crate' : 'urn', center(offset), py, 0.74);
-        }
       }
     }
   }
@@ -548,7 +526,7 @@ class SetDressing extends Scenery {
         if (high && this.rng.chance(0.56))
           this.place(this.walls, this.variant('canopy', 2), px, bottom - 31, 0.94);
         else this.place(this.walls, this.variant('flowers'), px, bottom - 7, 0.9);
-        if (this.open(x, y + 1) && this.rng.chance(0.31)) this.feature('urn', px, bottom + 29, 0.62);
+        if (this.open(x, y + 1) && this.rng.chance(0.31)) this.feature('urn', px, bottom - 12, 0.62);
         continue;
       }
       const pair = available(x, 2, 2) && !(x === start && count >= 5 && count % 2 !== 0);
@@ -597,106 +575,39 @@ class SetDressing extends Scenery {
 
   private props(): void {
     const { themeId, spawn } = this.world;
-    // The generator defines six walk-through remnants. Their scale and offset
-    // keep the tile centers walkable. The full-size counterparts sit in walls.
     for (const entity of this.world.entities) {
       if (entity.kind !== 'prop') continue;
       const { x, y } = entity.position;
-      const name = furniture[entity.propId] ?? 'shards0';
-      const width = ['desk', 'lab'].includes(name) ? 0.37 : 0.62;
-      this.feature(name, center(x) - 15, center(y) - 14, width);
-    }
-    const px = center(spawn.x),
-      py = center(spawn.y);
-    for (const dir of [-1, 1]) {
-      const x = spawn.x + dir * 2;
-      if (
-        themeId !== 'university' &&
-        this.open(x, spawn.y + 1) &&
-        !this.occupied.has(x + ',' + (spawn.y + 1))
-      ) {
-        this.feature(
-          themeId === 'cathedral' ? 'stand' : 'lamp',
-          px + dir * 178,
-          py + 97,
-          themeId === 'cathedral' ? 0.78 : 1.03,
-        );
+      const u = center(x), v = center(y);
+      const name = furniture[entity.propId] ?? entity.propId;
+      const scale = entity.scale ?? (name === 'cabinet' ? 0.48 : ['desk', 'lab'].includes(name) ? 0.43 : 0.62);
+      if (entity.rug) {
+        this.place(this.inlay, entity.rug, u, v, 0.78);
+        this.place(this.details, this.variant('folio'), u + 45, v + 34, 0.63);
+      } else if (entity.scale && ['books1', 'telescope', 'sphere'].includes(name)) {
+        this.feature('candles0', u + 57, v - 14, 0.89);
+        this.place(this.details, this.variant('folio'), u - 54, v + 16, 0.82);
       }
+      if (themeId === 'gardens' && entity.scale && y === spawn.y - 2 && Math.abs(x - spawn.x) === 3) {
+        this.place(this.details, this.variant('flowers'), u + 41, v + 29, 0.97);
+        this.place(this.details, 'ferns', u - 31, v + 40, 0.83);
+        if (x < spawn.x) this.feature('lamp', u - 62, v + 36, 0.82);
+      }
+      this.feature(name, u, name === 'cabinet' ? v + 14 : v, scale);
     }
-    if (themeId === 'gardens') {
-      // A freestanding conservatory can survive even where the cellular field
-      // opens into a continuous meadow. Keep a three-tile central avenue.
+    if (themeId === 'gardens' || themeId === 'scriptorium') {
       for (const dir of [-1, 1]) {
-        const x = spawn.x + dir * 3,
-          y = spawn.y - 2;
-        if (this.open(x, y) && !this.occupied.has(x + ',' + y)) {
-          this.feature(dir < 0 ? 'owl' : 'seedbank', center(x), center(y), 0.8);
-          this.place(this.details, this.variant('flowers'), center(x) + 41, center(y) + 29, 0.97);
-          this.place(this.details, 'ferns', center(x) - 31, center(y) + 40, 0.83);
-          if (dir < 0) this.feature('lamp', center(x) - 62, center(y) + 36, 0.82);
-        }
-      }
-    }
-    for (const z of this.world.zones) {
-      if (
-        ![
-          'scriptorium',
-          'reading-room',
-          'workshop',
-          'lecture-hall',
-          'laboratory',
-          'observatory',
-          'refectory',
-          'special-collections',
-          'narthex',
-          'transept',
-          'chapel',
-          'choir',
-        ].includes(z.kind)
-      )
-        continue;
-      const x = z.bounds.x1 + 1,
-        y = z.bounds.y1 + 1;
-      const cx = center(x),
-        cy = center(y);
-      if (!this.open(x, y) || this.occupied.has(x + ',' + y) || Math.hypot(cx - px, cy - py) < 159)
-        continue;
-      if (z.kind === 'narthex') continue;
-      const key =
-        themeId === 'cathedral'
-          ? 'pew'
-          : z.kind === 'laboratory'
-            ? 'lab'
-            : z.kind === 'observatory'
-              ? 'sphere'
-              : 'desk';
-      this.place(
-        this.inlay,
-        themeId === 'cathedral' ? 'rug2' : themeId === 'university' ? 'rug1' : 'rug0',
-        cx,
-        cy,
-        0.78,
-      );
-      this.feature(key, cx, cy - 8, 0.64);
-      this.place(this.details, this.variant('folio'), cx + 45, cy + 34, 0.63);
-      if (themeId === 'university' || themeId === 'scriptorium') {
-        const xx = z.bounds.x2 - 1,
-          yy = z.bounds.y2 - 1;
-        if (
-          this.open(xx, yy) &&
-          Math.hypot(center(xx) - px, center(yy) - py) > 214 &&
-          !this.occupied.has(xx + ',' + yy)
-        ) {
-          if (z.kind === 'laboratory' || z.kind === 'observatory')
-            this.feature('telescope', center(xx), center(yy), 0.8);
-          else if (themeId === 'university') this.feature('sphere', center(xx), center(yy), 0.78);
-          else this.feature(this.variant('books'), center(xx), center(yy), 0.98);
-          this.feature('candles0', center(xx) + 57, center(yy) - 14, 0.89);
-          this.place(this.details, this.variant('folio'), center(xx) - 54, center(yy) + 16, 0.82);
-        }
+        const x = spawn.x + dir * 2;
+        if (this.open(x, spawn.y + 1) && !this.occupied.has(x + ',' + (spawn.y + 1)))
+          this.feature('lamp', center(spawn.x) + dir * 178, center(spawn.y) + 97, 1.03);
       }
     }
   }
+}
+
+export function buildScenery(world: GeneratedExpedition): Scenery {
+  const theme = world.themeId;
+  return isJourney(theme) ? new JourneyScenery(world, theme) : new SetDressing(world);
 }
 
 function registerFrames(scene: Phaser.Scene, key: string): Rectangles {
@@ -723,7 +634,7 @@ export function createRuins(
   const frames = registerFrames(scene, ATLAS);
   const journeys = isJourney(theme) ? registerFrames(scene, JOURNEYS) : undefined;
   createWashes(scene);
-  const art = isJourney(theme) ? new JourneyScenery(expedition, theme) : new SetDressing(expedition);
+  const art = buildScenery(expedition);
   const paint = (stamps: Stamp[]) => {
     for (const { name, x, y, scale, alpha } of stamps) {
       const frame = frames[name] ?? journeys?.[name];

@@ -4,6 +4,7 @@ import {
   EXPEDITION_THEMES,
 } from './themes';
 import { decorateLayout, buildFallbackLayout, buildLayout, type LayoutCandidate } from './layouts';
+import { furnishExpedition } from './furnishings';
 import { hashSeed, SeededRandom } from './rng';
 import type {
   ExpeditionContentCatalog,
@@ -338,7 +339,7 @@ function populateExpedition(options: {
     });
   }
 
-  return {
+  return furnishExpedition({
     seed: input.seed,
     themeId: theme.id,
     topology: theme.topology,
@@ -351,7 +352,7 @@ function populateExpedition(options: {
     entities,
     vault,
     generation: { attempts, usedFallback },
-  };
+  });
 }
 
 function orderFragmentPool(

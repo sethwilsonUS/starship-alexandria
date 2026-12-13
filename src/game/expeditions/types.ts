@@ -157,6 +157,9 @@ export interface PlacedClueEntity extends PlacedEntityBase {
 export interface PlacedPropEntity extends PlacedEntityBase {
   kind: 'prop';
   propId: string;
+  /** Room furnishings override the scale of scattered remnants. */
+  scale?: number;
+  rug?: string;
 }
 
 export type PlacedEntity =
