@@ -302,6 +302,7 @@ void render(int shot, int num, bool first) {
     exit(2);
   }
 }
+#ifndef ALEXANDRIA_METAL_LIBRARY
 static int argument(const char *value) {
   char *end = nullptr;
   errno = 0;
@@ -339,3 +340,4 @@ int main(int argc, char **argv) {
     }
   }
 }
+#endif
