@@ -228,7 +228,6 @@ export default function GameContainer() {
           if (!vaultInfo || !vault || vaultInfo.vaultId !== id || vault.id !== vaultInfo.contentId) {
             unlockInteractions();
           } else if (vaultOpened) {
-            const openedLines = vault.dialogue.opened.map((line) => ({ text: line.text }));
             const pendingFragmentId = pendingVaultFragment(state);
             if (pendingFragmentId) {
               const pendingFragment = await getFragmentById(pendingFragmentId);
@@ -236,9 +235,10 @@ export default function GameContainer() {
                 ? getBookCatalogSync().find((item) => item.id === pendingFragment.bookId)
                 : undefined;
               state.actions.openDialogue([
-                ...openedLines,
                 {
-                  text: `The recovered ${pendingBook?.title ?? 'excerpt'} is still waiting inside.`,
+                  text: pendingBook
+                    ? `Your excerpt from ${pendingBook.title} is still waiting inside.`
+                    : 'Your excerpt is still waiting inside.',
                   choices: [
                     {
                       label: 'Read recovered excerpt',
@@ -249,7 +249,7 @@ export default function GameContainer() {
                 },
               ]);
             } else {
-              state.actions.openDialogue(openedLines);
+              state.actions.openDialogue(vault.dialogue.opened.map((line) => ({ text: line.text })));
             }
           } else if (hasReadHint) {
             const formattedCode = vaultInfo.code.split('').join('-');

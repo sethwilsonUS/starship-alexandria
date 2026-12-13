@@ -178,7 +178,7 @@ export default function DialogueBox() {
       const choiceText = currentLine.choices
         .map((c) => `Press ${c.key.toUpperCase()} for ${c.label}`)
         .join('. ');
-      text += `. ${choiceText}`;
+      text += /[.!?…]$/.test(text) ? ` ${choiceText}` : `. ${choiceText}`;
     } else if (currentLine.voiceLineId && (survivor || text === currentLine.text)) {
       text = currentLine.text;
       voiceLineId = currentLine.voiceLineId;

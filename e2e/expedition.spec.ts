@@ -119,6 +119,14 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await expectAxeClean(page, 'vault dialogue');
   await vaultDialogue.getByRole('button', { name: 'Close dialogue' }).click();
 
+  // Reopening a vault with an unread fragment must offer it immediately.
+  await expectInteractionPrompt(page, /Archive Safe/i);
+  const pending = await interact(page);
+  await expect(pending).toContainText(/your excerpt from/i);
+  await expect(pending).not.toContainText(/empty shelves/i);
+  await expect(pending.getByRole('button', { name: /Read recovered excerpt/i })).toBeVisible();
+  await pending.getByRole('button', { name: 'Close dialogue' }).click();
+
   await moveToPoint(page, snapshot.extraction);
   await expectInteractionPrompt(page, /Transporter pad/i);
   const transporter = await interact(page);
