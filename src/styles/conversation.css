@@ -61,6 +61,12 @@
   padding-right: 0;
   min-height: 3.5em;
 }
+.dialogue-box__code {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--archive-gold, #ffda91);
+  font-weight: 700;
+}
 .dialogue-box .dialogue-box__hint,
 .dialogue-box .dialogue-box__voice-note {
   color: #c4d6eb;
