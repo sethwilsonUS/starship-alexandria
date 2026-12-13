@@ -10,7 +10,14 @@ interface HowToPlayContentProps {
 
 export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayContentProps) {
   const ready = useGameStore((state) => state.session.contentReady);
-  const prologue = titleLevel === 1 && ready ? getGameloopCacheSync().prologue : null;
+  const prologue = ready ? getGameloopCacheSync().prologue : null;
+  const transcript = prologue && (
+    <div className="transmission">
+      <p>{prologue.narrator}</p>
+      <blockquote>{prologue.readingRoom}</blockquote>
+      <p>{prologue.alexandria}</p>
+    </div>
+  );
   const Title = titleLevel === 1 ? 'h1' : 'h2';
   const SectionTitle = titleLevel === 1 ? 'h2' : 'h3';
 
@@ -20,17 +27,19 @@ export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayConte
       <Title id={titleId} className="how-to-guide__title" tabIndex={-1} data-autofocus>
         {HOW_TO_PLAY.title}
       </Title>
-      {prologue && (
-        <div className="transmission">
-          <p>{prologue.narrator}</p>
-          <blockquote>{prologue.readingRoom}</blockquote>
-          <p>{prologue.alexandria}</p>
-        </div>
-      )}
+      {titleLevel === 1 && transcript}
       <p id={`${titleId}-intro`} className="how-to-guide__intro">
         {HOW_TO_PLAY.intro}
       </p>
-      <HowToPlayNarration />
+      <HowToPlayNarration
+        transmission={prologue ? [prologue.narrator, prologue.readingRoom, prologue.alexandria].join(' ') : undefined}
+      />
+      {titleLevel === 2 && transcript && (
+        <details>
+          <summary>Radio call transcript</summary>
+          {transcript}
+        </details>
+      )}
 
       {HOW_TO_PLAY.sections.map((section) => (
         <section key={section.id} aria-labelledby={`${titleId}-${section.id}`}>

@@ -12,10 +12,11 @@ import {
 
 test('@cross-browser @smoke onboarding and persistent utilities remain accessible across reload and New Game', async ({ page }) => {
   const guideVoiceRequests: string[] = [];
+  const radioRequests: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/audio/voices/how-to-play/')) {
-      guideVoiceRequests.push(request.url());
-    }
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/audio/voices/how-to-play/')) guideVoiceRequests.push(path);
+    if (path.includes('/audio/voices/') && path.includes('prologue')) radioRequests.push(path);
   });
   await page.goto('/?seed=launch-accessibility');
   const guide = page.getByRole('dialog', { name: 'How to Play' });
@@ -25,16 +26,30 @@ test('@cross-browser @smoke onboarding and persistent utilities remain accessibl
   await expect(guide).toContainText('There is no combat, death, or timer');
   await expect(guide.getByRole('status')).toContainText('Archive synchronized');
   await expect(guide.getByRole('button', { name: 'Play narrated guide' })).toBeVisible();
+  const openingCall = await guide.locator('blockquote').innerText();
+  const playRadio = guide.getByRole('button', { name: 'Play radio call' });
+  await expect(playRadio).toBeVisible();
   expect(guideVoiceRequests).toEqual([]);
+  expect(radioRequests).toEqual([]);
   await expectAxeClean(page, 'first-run How to Play guide');
 
   await page.keyboard.press('Escape');
   await expect(guide).toBeVisible();
 
+  await playRadio.focus();
+  await page.keyboard.press('Enter');
+  await expect(guide.getByText('Playing radio call.')).toBeVisible();
+  await expect(guide.getByRole('button', { name: 'Stop radio call' })).toBeFocused();
+  expect(radioRequests.length).toBeGreaterThan(0);
+  expect(guideVoiceRequests).toEqual([]);
+
+  // Starting the guide replaces the call without waiting for the clip to end.
   const playGuide = guide.getByRole('button', { name: 'Play narrated guide' });
   await playGuide.focus();
   await page.keyboard.press('Enter');
   await expect(guide.getByRole('button', { name: 'Stop narrated guide' })).toBeVisible();
+  await expect(guide.getByText('Playing narrated guide.')).toBeVisible();
+  await expect(playRadio).toBeVisible();
   await expect.poll(() => guideVoiceRequests.length).toBeGreaterThan(0);
   await guide.getByRole('button', { name: 'Stop narrated guide' }).click();
   await expect(guide.getByRole('button', { name: 'Play narrated guide' })).toBeVisible();
@@ -94,6 +109,14 @@ test('@cross-browser @smoke onboarding and persistent utilities remain accessibl
   await expect(refresher).toContainText('Prerecorded guide narration is off in Options');
   await expect(refresher.getByRole('button', { name: /narrated guide/ })).toHaveCount(0);
   await expectAxeClean(page, 'How to Play refresher');
+  await refresher.getByText('Radio call transcript').click();
+  await expect(refresher.locator('blockquote')).toBeVisible();
+  await expect(refresher.locator('blockquote')).toHaveText(openingCall);
+  await refresher.getByRole('button', { name: 'Play radio call' }).click();
+  await expect(refresher.getByRole('button', { name: 'Stop radio call' })).toBeVisible();
+  await expect(refresher.getByText(/Playing radio call/)).toBeVisible();
+  await refresher.getByRole('button', { name: 'Stop radio call' }).click();
+  await expect(refresher.getByRole('button', { name: 'Play radio call' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(refresher).toBeHidden();
   await expect(page.locator('#game-controls')).toBeFocused();

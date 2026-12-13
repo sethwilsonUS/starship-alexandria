@@ -309,6 +309,13 @@ function assertExpeditionContract(expedition: GeneratedExpedition, themeId: Them
   const fragments = expedition.entities.filter((entity) => entity.kind === 'fragment');
   expect(fragments.length).toBeGreaterThanOrEqual(2);
   expect(fragments.length).toBeLessThanOrEqual(4);
+  if (themeId === 'scriptorium') {
+    // Every possible loose page location needs a spoken room name for Martha.
+    for (const fragment of fragments) {
+      const zone = expedition.zones.find((zone) => zone.id === fragment.zoneId);
+      expect(EXPEDITION_THEMES.scriptorium.roomNames).toContain(zone?.name);
+    }
+  }
   for (const npc of npcs) {
     const room = EXPEDITION_THEMES[themeId].workplaces?.[npc.npcId];
     if (room) {

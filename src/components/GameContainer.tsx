@@ -7,7 +7,8 @@ import { handleKeyboardInput } from '@/game/input/gameInput';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { useGameStore } from '@/store/gameStore';
 import { getFragmentById, getBookCatalogSync } from '@/data/books';
-import { getNPCById, getMarthaBookHint } from '@/data/npcs';
+import { getNPCById, marthaBookHint } from '@/data/npcs';
+import type { DialogueLine } from '@/types/store';
 import { getAllArtifacts } from '@/data/artifacts';
 import { nextKeepsake } from '@/game/lamplight/keepsakes';
 import { getJournalById } from '@/data/journalEntries';
@@ -19,6 +20,7 @@ import LibraryShelf, { ArchiveModal } from './LibraryShelf';
 import MapOverlay from './MapOverlay';
 import {
   getTransporterDialogue as getTransporterDialogueFromContent,
+  loadDialogue,
   getVaultByThemeSync,
 } from '@/utils/contentLoader';
 import DialogueBox from './DialogueBox';
@@ -126,35 +128,28 @@ export default function GameContainer() {
           const npc = await getNPCById(id);
           if (npc) {
             const discovered = useGameStore.getState().exploration.discoveredNPCs.includes(id);
-            const roomNames = useGameStore.getState().session.roomsWithBooksOnMap;
-            const npcRooms = useGameStore.getState().session.npcRoomsOnMap;
             const session = useGameStore.getState().session;
             const clueInHand = Boolean(
               session.vaultInfo &&
               !session.vaultOpened &&
               session.discoveredClueIds.includes(session.vaultInfo.clueId),
             );
-            let lines: { speaker?: string; text: string; voiceLineId?: string }[];
+            let lines: DialogueLine[];
             if (session.vaultOpened) {
               // Meeting the keeper at an already-open vault should still
               // introduce them, without sending us back to look for its clue.
               lines = discovered ? npc.postVault : [...npc.firstMeet.slice(0, 1), ...npc.postVault];
-            } else if (!discovered) {
-              // Introductions come first, even with a clue in hand.
-              lines =
-                npc.id === 'martha'
-                  ? [...npc.firstMeet, { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }]
-                  : npc.firstMeet;
-            } else if (clueInHand && npc.returnWithClue.length > 0) {
+            } else if (discovered && clueInHand && npc.returnWithClue.length > 0) {
               lines = npc.returnWithClue;
-              // Martha: contextual hint based on actual rooms with books this map
-            } else if (npc.id === 'martha') {
-              lines = [npc.return[0], { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }];
             } else {
-              lines = npc.return;
+              // Introductions come first, even with a clue in hand.
+              lines = discovered ? npc.return : npc.firstMeet;
+              if (npc.id === 'martha') {
+                const { marthaHint } = await loadDialogue();
+                lines = [...lines, marthaBookHint(session.roomsWithBooksOnMap, marthaHint)];
+              }
             }
-            // Substitute dynamic templates (e.g., {{martha_room}})
-            lines = substituteDialogueTemplates(lines, npcRooms);
+            lines = substituteDialogueTemplates(lines, session.npcRoomsOnMap);
             useGameStore.getState().actions.discoverNPC(id);
             const survivor = { id: npc.id, name: npc.name, role: npc.role };
             useGameStore.getState().actions.openDialogue(lines.map((line) => ({ ...line, survivor })));
@@ -406,9 +401,9 @@ function getDialogueForInteraction(type: string, _id?: string): { text: string }
  * Falls back to generic text if NPC not on this map.
  */
 function substituteDialogueTemplates(
-  lines: { speaker?: string; text: string }[],
+  lines: DialogueLine[],
   npcRooms: Record<string, string>,
-): { speaker?: string; text: string }[] {
+): DialogueLine[] {
   return lines.map((line) => {
     let text = line.text;
     // Replace {{npcname_room}} with actual room name

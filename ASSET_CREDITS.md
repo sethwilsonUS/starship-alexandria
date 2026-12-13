@@ -73,10 +73,20 @@ disclosure.
 
 ## Audio
 
-The game ships local AI narration for the guide and first meetings with the eight survivors at sites 1–4. Sites 5–8 use browser speech synthesis when available and enabled.
-The [voice manifest](public/audio/voices/manifest.json) records the OpenAI
-model, voice, text hash and disclosure for each clip. The [music generator](scripts/generate-music.mjs)
-creates the ship’s ambient score.
+The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. The opening also features the original score *The Call*. The How to Play guide uses OpenAI’s `marin` voice.
+
+| Recovery site | First survivor | Second survivor |
+| --- | --- | --- |
+| Ruined Scriptorium | Martha Penrose · Lily | Eli Ward · Charlie |
+| Cathedral of the Last Canticle | Imani Vale · Sarah | Brother Anselm · Bill |
+| Shattered Collegium | Cora Bell · Jessica | Dr. Rowan Reyes · Daniel |
+| Overgrown Athenaeum | Noor Sen · Matilda | Theo Moss · Roger |
+| Drowned Quay | Nell Byrne · Laura | Tomás Flores · Brian |
+| Last Opera House | Beatrice Okafor · Alice | Lucien Tran · Will |
+| Aurora Observatory | Dr. Yuna Park · Bella | Ivo Kovač · Callum |
+| House of Caravans | Zahra Haddad · River | Samir Darzi · Eric |
+
+The [voice manifest](public/audio/voices/manifest.json) records the model, voice, text hash and file provenance. The [music generator](scripts/generate-music.mjs) creates the ship’s ambient score.
 
 The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes four original 24-second loops. Listen for a buoy bell, a resonating string in the orchestra pit, mountain wind and brass chimes in the guest hall. To rebuild the [OGG and MP3 pairs](public/lamplight/ambience/), run `python3 scripts/lamplight-ambience/bake.py` with NumPy and FFmpeg on the path. The reference build used NumPy 2.5.5 and FFmpeg 9.0.2 with `libvorbis` and `libmp3lame`.
 

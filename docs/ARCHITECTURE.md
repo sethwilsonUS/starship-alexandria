@@ -167,7 +167,7 @@ Vault clues are scoped to the active expedition and vault ID. They are never mig
 Every page load begins behind an HTML launch gate. New players receive How to Play. Returning players see a Resume button and their collection progress. Begin and Resume stay disabled until content and core assets are ready. Activating either button unlocks game audio. New players may listen to the prerecorded guide before unlocking the rest of the audio.
 
 - Phaser plays local sound effects, footsteps and ambience.
-- React plays recorded voices and can use browser speech synthesis for runtime text.
+- React plays local audio for survivor dialogue and the radio exchange. Martha’s room list plays as one cancellable sequence. Automatic narration and deliberate replay share one speech channel, so a new line or closing a dialog cancels the previous recording. Browser speech covers dynamic text and unavailable recordings.
 - Both systems respect the player's settings and the global audio lock.
 - Footsteps occur after a successful move and use the destination cell’s surface.
 - Hidden pages pause ambience.

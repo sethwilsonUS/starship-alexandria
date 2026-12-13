@@ -60,7 +60,10 @@ export default function SettingsModal() {
                   checked={settings.narrationEnabled}
                   onChange={(event) => actions.setNarrationEnabled(event.target.checked)}
                 />
-                <span><strong>Narration</strong><small>Play recorded guides and read game text aloud</small></span>
+                <span>
+                  <strong>Narration</strong>
+                  <small>Read aloud automatically. You can still play a character’s voice when this is off.</small>
+                </span>
               </label>
               <label className="launch-toggle">
                 <input

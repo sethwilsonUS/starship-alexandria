@@ -19,6 +19,7 @@ let speechRequestId = 0;
 const e2eAudioMuted = process.env.NEXT_PUBLIC_E2E === '1';
 
 export function setTTSEnabledGlobal(enabled: boolean): void {
+  if (ttsEnabled && !enabled) cancelSpeech();
   ttsEnabled = enabled;
 }
 
@@ -58,7 +59,9 @@ export function setBrowserTtsFallbackEnabled(enabled: boolean): void {
 }
 
 export interface SpeakOptions {
-  voiceLineId?: string;
+  voiceLineId?: string | readonly string[];
+  /** Only set by an explicit Play button, never by an automatic announcement. */
+  manualPlayback?: boolean;
   allowBrowserFallback?: boolean;
   onStart?: () => void;
   onEnd?: () => void;
@@ -91,103 +94,128 @@ function getSynth(): SpeechSynthesis | null {
 }
 
 export function speak(text: string, options: SpeakOptions = {}): void {
-  if (!audioUnlocked || !ttsEnabled) return;
+  // Playing a line on request must not change the saved automatic narration setting.
+  if (!audioUnlocked || (!ttsEnabled && !options.manualPlayback)) return;
   const trimmedText = text.trim();
   if (!trimmedText) return;
 
-  const requestId = beginSpeechRequest();
-
-  if (options.voiceLineId) {
-    const allowFallback = options.allowBrowserFallback === true || browserTtsFallbackEnabled;
-    void speakLocalVoiceLine(
-      options.voiceLineId,
-      trimmedText,
-      allowFallback,
-      requestId,
-      options
-    );
-    return;
-  }
-
-  speakWithBrowserTts(trimmedText);
-}
-
-function beginSpeechRequest(): number {
-  speechRequestId += 1;
+  const requestId = ++speechRequestId;
   cancelCurrentPlayback();
-  return speechRequestId;
+  if (options.voiceLineId) {
+    const ids = typeof options.voiceLineId === 'string' ? [options.voiceLineId] : options.voiceLineId;
+    void speakLocalVoiceLine(ids, trimmedText, requestId, options);
+  } else {
+    speakWithBrowserTts(trimmedText, requestId, options);
+  }
 }
 
 async function speakLocalVoiceLine(
-  lineId: string,
+  ids: readonly string[],
   fallbackText: string,
-  allowBrowserFallback: boolean,
   requestId: number,
-  lifecycle: Pick<SpeakOptions, 'onStart' | 'onEnd' | 'onError'>
+  options: SpeakOptions,
 ): Promise<void> {
   const manifest = await loadVoiceManifest();
-  if (!audioUnlocked || !ttsEnabled || requestId !== speechRequestId) return;
+  if (requestId !== speechRequestId) return;
 
-  const clip = manifest ? findVoiceClip(manifest, lineId) : null;
-  if (!clip) {
-    if (allowBrowserFallback) {
-      speakWithBrowserTts(fallbackText);
+  const fallback = () => {
+    setNarrationActive(false);
+    if (options.allowBrowserFallback || browserTtsFallbackEnabled) {
+      speakWithBrowserTts(fallbackText, requestId, options);
     } else {
-      lifecycle.onError?.();
+      options.onError?.();
     }
-    return;
+  };
+
+  // Check the whole sequence before starting. A hint must never point to only
+  // some of the rooms because one recording was omitted from the manifest.
+  const paths: string[] = [];
+  if (!manifest || !ids.length) return fallback();
+  for (const id of ids) {
+    const clip = findVoiceClip(manifest, id);
+    if (!clip) return fallback();
+    paths.push(clip.path);
   }
 
-  try {
-    const audio = new Audio(clip.path);
+  // One request owns the entire line. Stale end/error events after skipping a
+  // line must neither start the next clip nor unduck music under a new voice.
+  const play = async (index: number) => {
+    if (requestId !== speechRequestId) return;
+    let audio: HTMLAudioElement;
+    try {
+      audio = new Audio(paths[index]);
+    } catch {
+      return fallback();
+    }
     audio.volume = masterVolume;
-    // Browser journeys verify loading and playback state without broadcasting
-    // narration through the developer's speakers.
     audio.muted = e2eAudioMuted;
     activeVoiceAudio = audio;
+    const current = () => requestId === speechRequestId && activeVoiceAudio === audio;
+    const failed = () => {
+      if (!current()) return;
+      activeVoiceAudio = null;
+      audio.pause();
+      fallback();
+    };
+    audio.addEventListener('error', failed, { once: true });
     audio.addEventListener(
       'ended',
       () => {
-        if (activeVoiceAudio === audio) {
-          activeVoiceAudio = null;
+        if (!current()) return;
+        activeVoiceAudio = null;
+        if (index + 1 < paths.length) {
+          void play(index + 1);
+        } else {
           setNarrationActive(false);
-          lifecycle.onEnd?.();
+          options.onEnd?.();
         }
       },
-      { once: true }
+      { once: true },
     );
-    await audio.play();
-    if (requestId !== speechRequestId) {
+    try {
+      await audio.play();
+    } catch {
+      failed();
+      return;
+    }
+    if (!current()) {
       audio.pause();
       return;
     }
-    setNarrationActive(true);
-    lifecycle.onStart?.();
-  } catch (error) {
-    if (requestId !== speechRequestId) return;
-    activeVoiceAudio = null;
-    console.warn(`Voice clip failed for ${lineId}:`, error);
-    if (allowBrowserFallback) {
-      speakWithBrowserTts(fallbackText);
-    } else {
-      lifecycle.onError?.();
+    if (index === 0) {
+      setNarrationActive(true);
+      options.onStart?.();
     }
-  }
+  };
+
+  await play(0);
 }
 
-function speakWithBrowserTts(text: string): void {
-  if (e2eAudioMuted || !audioUnlocked || !ttsEnabled) return;
+function speakWithBrowserTts(text: string, requestId: number, options: SpeakOptions): void {
   const synth = getSynth();
-  if (!synth || !text.trim()) return;
-
-  synth.cancel();
-  const utterance = new SpeechSynthesisUtterance(text.trim());
+  if (!synth || e2eAudioMuted || typeof SpeechSynthesisUtterance === 'undefined') {
+    options.onError?.();
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
   utterance.rate = 0.95;
   utterance.pitch = 1;
   utterance.volume = masterVolume;
-  utterance.onstart = () => setNarrationActive(true);
-  utterance.onend = () => setNarrationActive(false);
-  utterance.onerror = () => setNarrationActive(false);
+  utterance.onstart = () => {
+    if (requestId !== speechRequestId) return;
+    setNarrationActive(true);
+    options.onStart?.();
+  };
+  utterance.onend = () => {
+    if (requestId !== speechRequestId) return;
+    setNarrationActive(false);
+    options.onEnd?.();
+  };
+  utterance.onerror = () => {
+    if (requestId !== speechRequestId) return;
+    setNarrationActive(false);
+    options.onError?.();
+  };
   synth.speak(utterance);
 }
 
