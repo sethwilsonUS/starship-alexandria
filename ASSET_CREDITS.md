@@ -22,6 +22,8 @@ illustrations and rendering code. The game uses the finished files in
 | Destination paintings, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 
 Oxford’s Radcliffe Camera inspired the ribbed dome of the Overgrown Athenaeum.
+The ten original [bookplates](public/lamplight/plates/) are SVG illustrations keyed by the work IDs in [books.yaml](public/content/books.yaml). The text, editorial notes and edition links remain in the HTML reading view.
+
 The [keepsakes](public/lamplight/keepsakes/) and [ship emblem](public/lamplight/emblem.svg)
 are original SVGs. The [artifact catalog](public/content/artifacts.yaml) supplies
 the keepsakes’ names, descriptions and inscriptions.

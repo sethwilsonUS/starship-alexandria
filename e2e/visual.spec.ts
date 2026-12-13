@@ -112,9 +112,17 @@ test('@visual textual map and reader remain stable and operable at 200% zoom', a
   const reader = page.getByRole('dialog').filter({ has: page.getByRole('heading', { level: 2 }) });
   await expect(reader).toBeVisible();
   await expect(page).toHaveScreenshot('reader.png', { fullPage: true });
+  const increase = reader.getByRole('button', { name: 'Increase reading text size' });
+  await increase.click();
+  await expect(reader.getByText('125%')).toBeVisible();
   await page.evaluate(() => {
     document.documentElement.style.zoom = '2';
   });
+  const pageRegion = reader.getByRole('region');
+  expect(await pageRegion.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await pageRegion.focus();
+  await page.keyboard.press('End');
+  await expect(reader.getByRole('link', { name: /Project Gutenberg/ })).toBeInViewport();
   const closeReader = reader.getByRole('button', { name: 'Close reading view' });
   await closeReader.scrollIntoViewIfNeeded();
   await expect(closeReader).toBeInViewport();
