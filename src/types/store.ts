@@ -17,7 +17,8 @@ export interface DialogueLine {
   survivor?: { id: string; name: string; role: string };
   speaker?: string;
   text: string;
-  voiceLineId?: string;
+  /** A recorded line or an ordered sequence for hints with changing room names. */
+  voiceLineId?: string | readonly string[];
   choices?: DialogueChoice[];
 }
 

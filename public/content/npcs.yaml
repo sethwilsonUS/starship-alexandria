@@ -3,7 +3,6 @@ npcs:
     name: Martha Penrose
     role: Head librarian
     themeIds: [scriptorium]
-    recordedGreeting: true
     firstMeet:
       - speaker: Martha
         text: "Oh! A visitor. I didn’t think anyone would find this place."
@@ -35,7 +34,6 @@ npcs:
     name: Eli Ward
     role: Scavenger and book runner
     themeIds: [scriptorium]
-    recordedGreeting: true
     firstMeet:
       - speaker: Eli
         text: "You with the Alexandria? Saw the beam. Hard entrance to miss."
@@ -54,7 +52,7 @@ npcs:
       - speaker: Eli
         text: "You found the four-figure card! Told you paperwork opens doors around here."
       - speaker: Eli
-        text: "Safe's in the sealed archives, past the west stacks. If it opens, I owe Martha half a peach. Worth it."
+        text: "Safe's in the sealed archives, past the west stacks. If it opens, Martha owes me half a peach. I’m counting on you."
     postVault:
       - speaker: Eli
         text: "So the old safe finally opened. Martha owes me half a peach; I said someone stubborn would manage it."
@@ -65,7 +63,6 @@ npcs:
     name: Imani Vale
     role: Choral historian
     themeIds: [cathedral]
-    recordedGreeting: true
     firstMeet:
       - speaker: Imani
         text: "Careful on the nave stones. The rain has been rehearsing here longer than the choir ever did."
@@ -95,7 +92,6 @@ npcs:
     name: Brother Anselm
     role: Stone-and-manuscript conservator
     themeIds: [cathedral]
-    recordedGreeting: true
     firstMeet:
       - speaker: Anselm
         text: "Welcome, Librarian. Forgive the dust; the west window has become enthusiastic about ventilation."
@@ -125,7 +121,6 @@ npcs:
     name: Cora Bell
     role: Former student guide
     themeIds: [university]
-    recordedGreeting: true
     firstMeet:
       - speaker: Cora
         text: "You’re not campus security. Better posture, less clipboard."
@@ -155,7 +150,6 @@ npcs:
     name: Dr. Rowan Reyes
     role: Former lecturer in experimental cognition
     themeIds: [university]
-    recordedGreeting: true
     firstMeet:
       - speaker: Rowan
         text: "The laboratory is closed. That statement is twenty years late, but I find it comforting."
@@ -185,7 +179,6 @@ npcs:
     name: Noor Sen
     role: Botanical archivist
     themeIds: [gardens]
-    recordedGreeting: true
     firstMeet:
       - speaker: Noor
         text: "Stay on the pale stones unless you enjoy negotiating with nettles."
@@ -215,7 +208,6 @@ npcs:
     name: Theo Moss
     role: Ecological groundskeeper
     themeIds: [gardens]
-    recordedGreeting: true
     firstMeet:
       - speaker: Theo
         text: "Mind that vine. It has annexed three benches and is considering a fourth."
@@ -246,6 +238,8 @@ npcs:
     role: Lighthouse keeper
     themeIds: [harbor]
     firstMeet:
+      - speaker: Nell
+        text: "You kept your word. I’m Nell, the lighthouse keeper. That was me on the radio, in the ferry’s reading room. I kept the light on."
       - speaker: Nell
         text: "Cover that lamp a moment, love. I’m counting the lights across the water."
       - speaker: Nell

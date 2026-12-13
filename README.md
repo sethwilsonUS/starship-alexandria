@@ -103,6 +103,7 @@ Open [http://localhost:8080](http://localhost:8080).
 | `npm run test:e2e` | Run the Playwright browser suite |
 | `npm run test:e2e:update` | Intentionally refresh Playwright visual baselines |
 | `npm run generate:social-preview` | Rebuild the 1200×630 social card from the original concept art |
+| `npm run generate-voices:npcs` | List stale survivor lines and estimate recording length without contacting ElevenLabs |
 | `npm run generate-voices:how-to-play` | Regenerate the committed How to Play narration with OpenAI TTS |
 | `npm run smoke` | Run the representative browser smoke journey |
 | `npm run lint` | Check source files with ESLint |
@@ -175,4 +176,8 @@ The [MIT License](LICENSE) covers project code. Each bundled literary work has i
 
 The game loads art and sound locally. [Asset credits](ASSET_CREDITS.md) cover the original Lamplight artwork and the CC0 assets from Kenney and OpenGameArt contributors. Atkinson Hyperlegible and Literata are self-hosted under the SIL Open Font License. The license files ship beside the fonts.
 
-How to Play includes an OpenAI-generated `marin` recording of the core guide. The opening radio exchange and extra library and mouse tips appear as text. The eight survivors at sites 1–4 have prerecorded OpenAI greetings. With narration enabled, the eight at sites 5–8 use browser speech synthesis where available. The visible AI disclosure and model, voice, and text hash for every recording live with the local files in [`public/audio/voices/manifest.json`](public/audio/voices/manifest.json). Dynamic room, status, templated dialogue, and reading narration may still use browser speech synthesis because those combinations are generated at runtime. Essential information always remains available as visible text. The ship's ambient score comes from [`scripts/generate-music.mjs`](scripts/generate-music.mjs). The [game assets manifest](public/game-assets/manifest.json) records its provenance.
+Each of the 16 survivors has a distinct ElevenLabs voice. The same actor performs the first meeting, repeat visits, directions, and conversations after you open the vault. Nell at the lighthouse is the voice from the ferry’s reading room. Use **Play radio call** to hear the opening transmission again in How to Play. The core guide retains its OpenAI `marin` recording. See the [cast and credits](ASSET_CREDITS.md#audio).
+
+Turn off automatic narration in Options to read at your own pace. Each survivor still has a manual replay button. The game serves the [recordings](public/audio/voices/manifest.json) locally. Browser speech handles readings and other runtime text when enabled. Every spoken line has visible text.
+
+The ship's ambient score comes from [`scripts/generate-music.mjs`](scripts/generate-music.mjs). The [game assets manifest](public/game-assets/manifest.json) records its provenance.

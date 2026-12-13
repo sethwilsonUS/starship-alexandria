@@ -122,9 +122,6 @@ function validateNPCs() {
     const prefix = `npcs[${index}]`;
 
     if (!isNonEmptyString(npc.id)) addError('npcs.yaml', `${prefix}: Missing required field "id"`);
-    if (npc.recordedGreeting !== undefined && typeof npc.recordedGreeting !== 'boolean') {
-      addError('npcs.yaml', `${prefix}: recordedGreeting must be boolean`);
-    }
     if (!isNonEmptyString(npc.name)) addError('npcs.yaml', `${prefix}: Missing required field "name"`);
     if (!isNonEmptyString(npc.role)) addError('npcs.yaml', `${prefix}: Missing required field "role"`);
 
@@ -382,8 +379,9 @@ function validateDialogue() {
   if (!data.marthaHint) {
     addError('dialogue.yaml', 'Missing "marthaHint" section');
   } else {
-    if (!data.marthaHint.template) {
-      addError('dialogue.yaml', 'marthaHint: Missing required field "template"');
+    if (!isNonEmptyString(data.marthaHint.template) ||
+        !/^[^{}]*\S\s+\{rooms\}$/.test(data.marthaHint.template)) {
+      addError('dialogue.yaml', 'marthaHint.template must end with a single {rooms} after the spoken introduction');
     }
     if (!data.marthaHint.fallback) {
       addError('dialogue.yaml', 'marthaHint: Missing required field "fallback"');

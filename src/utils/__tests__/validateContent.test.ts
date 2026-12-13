@@ -187,7 +187,7 @@ transporter:
         key: "l"
         action: "beam-up"
 marthaHint:
-  template: "Try {rooms}."
+  template: "Try these rooms. {rooms}"
   fallback: "Keep looking."
 `
   );

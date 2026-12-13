@@ -89,7 +89,7 @@ export default function LaunchGate() {
               </svg>
             </button>
             <p className={styles.audio}>
-              {returning ? 'Audio starts when you resume.' : 'Audio starts when you play the guide or begin.'}
+              {returning ? 'Audio starts when you resume.' : 'Audio starts when you press Play or begin.'}
             </p>
           </div>
         </div>

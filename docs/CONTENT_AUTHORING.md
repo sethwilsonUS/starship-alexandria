@@ -110,7 +110,7 @@ npcs:
 ```
 
 - `firstMeet` is used before this NPC has been discovered.
-- Leave `recordedGreeting` unset for browser narration, as at sites 5–8. Use `recordedGreeting: true` only for an NPC with matching local clips for every `firstMeet` line. After editing a recorded greeting, update its clips and manifest before running `npm run validate-assets`.
+- Every named, static survivor line gets a local recording. Unnamed stage directions and custom lines with live room substitutions use browser speech.
 - `return` is used for later conversations before the current expedition's vault opens.
 - `returnWithClue` is used instead of `return` once the vault clue has been discovered and the vault is still sealed; it should acknowledge the clue and point toward the vault. Required.
 - `postVault` is used after the current vault opens.
@@ -175,6 +175,18 @@ victory:
   lines:
     - text: The final fragment has been recovered.
 ```
+
+## Recording the cast
+
+Every survivor has a unique premade ElevenLabs voice in [the cast list](../scripts/lib/survivor-cast.json). Edit the spoken words in `public/content/npcs.yaml`. Keep performance tags in [the direction file](../scripts/lib/survivor-directions.json). A single tag sets the opening delivery. An array assigns one tag per sentence, with an empty string for natural delivery. The tags stay out of the player’s transcript.
+
+IDs use the NPC key, conversation stage and zero-based line index. Check the directions after reordering lines. Martha’s hint uses the short introduction before `{rooms}` in `dialogue.yaml` followed by the names of rooms that still contain pages. A separate clip covers the empty list. Keep the names in the same order as the Scriptorium entry in `sites.yaml`.
+
+1. Run `npm run generate-voices:npcs` to see the number of changed recordings and input characters. This is local. Add `-- npc.bea.return.1` to select a specific line.
+2. To spend included credits, set `ELEVENLABS_API_KEY` in the editor’s environment and run `npm run generate-voices:npcs -- --record`. The generator checks the plan balance and leaves a reserve. It keeps the raw takes in `.asset-cache/voices` or `VOICE_CACHE_DIR`. Keep this cache and the key out of Git. Unchanged takes are reused.
+3. Review the files against the script. To try a different delivery, adjust the direction and repeat the recording step. The opening transmission and Martha’s first line are film takes. If either text changes, supply the revised master at the path printed by the planning command.
+4. Use FFmpeg 8.1 with libmp3lame, libvorbis and ffprobe on the path. Run `npm run generate-voices:npcs -- --publish` to measure loudness and pack the reviewed performances in both formats. This step runs offline. To remix a reviewed cached take, use `--publish --replace` with its line ID.
+5. Run `npm run validate-assets` and `npm test`. Commit the direction and cast edits, changed audio pairs and manifest together. If you retire a line, remove its two audio files, direction and manifest entry as well.
 
 ## How to Play narration
 

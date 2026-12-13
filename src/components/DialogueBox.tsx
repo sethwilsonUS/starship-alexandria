@@ -14,6 +14,56 @@ import { useReducedMotion } from './useReducedMotion';
 
 const TYPEWRITER_SPEED = 30; // ms per character
 
+/** A line owns its playback. Advancing, dismissing or stopping cancels the entire cue. */
+function LineNarration({
+  text,
+  voiceLineId,
+  automatic,
+}: {
+  text: string;
+  voiceLineId: string | readonly string[];
+  automatic: boolean;
+}) {
+  const [state, setState] = useState<'idle' | 'playing' | 'error'>(automatic ? 'playing' : 'idle');
+  const play = useCallback(
+    (manualPlayback: boolean) => {
+      speak(text, {
+        voiceLineId,
+        manualPlayback,
+        allowBrowserFallback: true,
+        onEnd: () => setState('idle'),
+        onError: () => setState('error'),
+      });
+    },
+    [text, voiceLineId],
+  );
+  useEffect(() => {
+    if (automatic) play(false);
+    return cancelSpeech;
+  }, [automatic, play]);
+
+  const toggle = () => {
+    if (state === 'playing') {
+      cancelSpeech();
+      setState('idle');
+    } else {
+      setState('playing');
+      play(true);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" className="dialogue-box__voice-btn" onClick={toggle}>
+        {state === 'playing' ? 'Stop narration' : 'Play narration'}
+      </button>
+      <span className="dialogue-box__voice-note" role={state === 'error' ? 'status' : undefined}>
+        {state === 'error' ? 'Audio unavailable' : 'AI voice'}
+      </span>
+    </>
+  );
+}
+
 /**
  * Dialogue overlay. Renders lines one at a time with typewriter effect.
  * Advance with Space/Enter; close when dialogue ends.
@@ -38,9 +88,8 @@ export default function DialogueBox() {
   const currentLine = lines[lineIndex];
   const isOpen = lines.length > 0;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
-  const hasRecordedNarration = Boolean(currentLine?.voiceLineId && !hasChoices);
-
   const survivor = currentLine?.survivor;
+  const recording = !hasChoices && (survivor || !currentLine?.speaker) ? currentLine?.voiceLineId : undefined;
   const fullText =
     currentLine?.speaker && !survivor
       ? `${currentLine.speaker}: ${currentLine.text}`
@@ -152,12 +201,6 @@ export default function DialogueBox() {
     [closeDialogue],
   );
 
-  const playRecordedNarration = useCallback(() => {
-    if (!currentLine?.voiceLineId) return;
-
-    speak(currentLine.text, { voiceLineId: currentLine.voiceLineId });
-  }, [currentLine]);
-
   useEffect(() => {
     if (!isOpen) return;
     openedAtRef.current = Date.now();
@@ -165,23 +208,16 @@ export default function DialogueBox() {
     return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  // TTS: speak current line when it changes (include choices and continuation hint)
+  // Recorded lines have their own player. Browser speech includes choice and continuation hints.
   useEffect(() => {
-    if (!isOpen || !currentLine) return;
-    const authoredText = currentLine.speaker
-      ? `${currentLine.speaker}: ${currentLine.text}`
-      : currentLine.text;
-    let text = authoredText;
-    let voiceLineId: string | undefined;
+    if (!isOpen || !currentLine || recording) return;
+    let text = currentLine.speaker ? `${currentLine.speaker}: ${currentLine.text}` : currentLine.text;
 
     if (currentLine.choices && currentLine.choices.length > 0) {
       const choiceText = currentLine.choices
         .map((c) => `Press ${c.key.toUpperCase()} for ${c.label}`)
         .join('. ');
       text += /[.!?…]$/.test(text) ? ` ${choiceText}` : `. ${choiceText}`;
-    } else if (currentLine.voiceLineId && (survivor || text === currentLine.text)) {
-      text = currentLine.text;
-      voiceLineId = currentLine.voiceLineId;
     } else {
       // Add continuation/close hint after a pause (... creates a pause in TTS)
       if (lineIndex < lines.length - 1) {
@@ -190,9 +226,9 @@ export default function DialogueBox() {
         text += ' ... Press space to close.';
       }
     }
-    speak(text, { voiceLineId });
+    speak(text);
     return () => cancelSpeech();
-  }, [isOpen, lineIndex, currentLine, lines.length, survivor]);
+  }, [isOpen, lineIndex, currentLine, lines.length, recording]);
 
   useEffect(() => {
     if (!isOpen) cancelSpeech();
@@ -248,7 +284,7 @@ export default function DialogueBox() {
       role="dialog"
       aria-modal="true"
       aria-label="Dialogue"
-      aria-describedby="dialogue-text"
+      aria-describedby={survivor ? 'dialogue-summary' : 'dialogue-text'}
       className="dialogue-box"
       data-survivor={survivor?.id}
       tabIndex={-1}
@@ -274,7 +310,17 @@ export default function DialogueBox() {
             </span>
           </div>
         )}
-        <p id="dialogue-text" className="dialogue-box__text">
+        {survivor && (
+          <p
+            id="dialogue-summary"
+            className="accessible-log"
+            aria-live={ttsEnabled ? 'off' : 'polite'}
+            aria-atomic="true"
+          >
+            {survivor.name}, {survivor.role}. {fullText}
+          </p>
+        )}
+        <p id="dialogue-text" className="dialogue-box__text" aria-hidden={survivor ? true : undefined}>
           {displayedText}
           {isTyping && <span className="dialogue-box__cursor">▌</span>}
         </p>
@@ -294,23 +340,25 @@ export default function DialogueBox() {
             ))}
           </div>
         ) : null}
-        {hasRecordedNarration && ttsEnabled ? (
-          <div className="dialogue-box__voice-controls">
-            <button type="button" className="dialogue-box__voice-btn" onClick={playRecordedNarration}>
-              Play narration
-            </button>
-            <span className="dialogue-box__voice-note">AI-generated voice clip</span>
-          </div>
-        ) : null}
         {hintText ? (
           <p className="dialogue-box__hint" aria-hidden="true">
             {hintText}
           </p>
         ) : null}
         {!showChoices ? (
-          <button type="button" className="dialogue-box__advance" onClick={advance} data-autofocus>
-            {!isFullyRevealed ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
-          </button>
+          <div className="dialogue-box__actions">
+            <button type="button" className="dialogue-box__advance" onClick={advance} data-autofocus>
+              {!isFullyRevealed ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
+            </button>
+            {recording && (
+              <LineNarration
+                key={lineIndex}
+                text={currentLine.text}
+                voiceLineId={recording}
+                automatic={ttsEnabled}
+              />
+            )}
+          </div>
         ) : null}
       </div>
     </div>

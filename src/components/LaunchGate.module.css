@@ -210,7 +210,7 @@
   color: #aefffa;
   background: #0b3546;
   border-radius: 0.45rem;
-  padding: 0.6rem 0.85rem;
+  padding: 0.6rem 0.52rem;
   font: 700 1rem/1.4 var(--font-ui);
 }
 .guide button::before {
@@ -219,7 +219,7 @@
   height: 0;
   border-block: 0.38rem solid transparent;
   border-left: 0.6rem solid currentColor;
-  margin-right: 0.65rem;
+  margin-right: 0.5rem;
 }
 .guide button[aria-pressed='true']::before {
   border: none;

@@ -21,8 +21,6 @@ export interface NPCYaml {
   name: string;
   role: string;
   themeIds: ContentThemeId[];
-  /** Opt into committed first-meet recordings. Other lines use browser narration. */
-  recordedGreeting?: boolean;
   firstMeet: DialogueLineYaml[];
   return: DialogueLineYaml[];
   /** Spoken while the vault clue is in hand and the vault is still sealed. */
@@ -373,23 +371,6 @@ export async function getTransporterDialogue(
 
   const d = dialogue.transporter.allCollected;
   return [{ text: d.text, voiceLineId: d.voiceLineId, choices: d.choices }];
-}
-
-export async function getMarthaBookHint(roomNames: string[]): Promise<string> {
-  const dialogue = await loadDialogue();
-  
-  if (roomNames.length === 0) {
-    return dialogue.marthaHint.fallback;
-  }
-  
-  const formatted =
-    roomNames.length === 1
-      ? `the ${roomNames[0]}`
-      : roomNames.length === 2
-        ? `the ${roomNames[0]} and the ${roomNames[1]}`
-        : roomNames.slice(0, -1).map((r) => `the ${r}`).join(", ") + ", and the " + roomNames[roomNames.length - 1];
-  
-  return dialogue.marthaHint.template.replace('{rooms}', formatted);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
