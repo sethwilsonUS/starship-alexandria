@@ -12,6 +12,7 @@ import {
   SHIP_WALK,
   shipBayCount,
   shipBayFill,
+  shipFolio,
   preloadShip,
 } from '../../src/game/lamplight/ship.ts';
 
@@ -50,7 +51,7 @@ const inputs = [
   ['wings.webp', 1440, 320, 'Port and starboard galleries, revealed separately'],
   ['bridge.webp', 864, 180, 'Vaulted bridge between the two wings'],
   ['crown.webp', 144, 176, 'Dome of the Index'],
-  ['binding.png', 98, 126, 'Four-point transit emblem on a gilded teal binding'],
+  ['binding.png', 588, 126, 'Six gilded transit covers matching the six leathers in the shelf render'],
   ['folios.png', 196, 108, 'Twenty-one projected 28 by 36 book spines in seven columns and three rows'],
 ];
 const queued = new Map();
@@ -59,7 +60,9 @@ const loader = {
   load: {
     image: (key, url) => queued.set(key, url),
     spritesheet: (key, url, config) => {
-      assert.deepEqual(config, { frameWidth: 28, frameHeight: 36 });
+      assert.deepEqual(config, url.endsWith('/binding.png')
+        ? { frameWidth: 98, frameHeight: 126 }
+        : { frameWidth: 28, frameHeight: 36 });
       queued.set(key, url);
     },
   },
@@ -112,6 +115,15 @@ for (let i = 0; i < SHIP_BAY_SIZE; i++) {
   signatures.add(hash(a));
 }
 assert.equal(signatures.size, SHIP_BAY_SIZE);
+assert.deepEqual(shipFolio(0, 0), { spine: 1, cover: 1 });
+for (let bay = 0; bay < shipBayCount(1000); bay++) {
+  const folios = SHIP_BINDINGS.map((_, slot) => shipFolio(slot, bay));
+  assert.equal(new Set(folios.map(({ spine }) => spine)).size, SHIP_BAY_SIZE);
+  for (const { spine, cover } of folios) {
+    assert(spine >= 0 && spine < SHIP_BAY_SIZE);
+    assert.equal(cover, spine % 6);
+  }
+}
 for (let collected = 0; collected <= 1000; collected++) {
   const count = shipBayCount(collected);
   assert.equal(count, Math.max(1, Math.ceil(collected / 21)));

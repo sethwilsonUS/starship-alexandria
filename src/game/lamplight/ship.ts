@@ -44,6 +44,15 @@ export const SHIP_BINDINGS = [
 
 export const SHIP_BAY_SIZE = SHIP_BINDINGS.length;
 
+// Rotate within each tier. The first volume matches the teal transit cover
+// and its circular seal. Keep the spine and cover in sync on every shelf.
+export function shipFolio(slot: number, bay: number) {
+  const first = slot < 8 ? 0 : slot < 15 ? 8 : 15;
+  const span = slot < 8 ? 8 : slot < 15 ? 7 : 6;
+  const spine = first + ((slot - first + bay * 5 + 1) % span);
+  return { spine, cover: spine % 6 };
+}
+
 // Centres of the visible windows in the port drum and the vaulted reading
 // gallery. Mirror these across the room, leaving the roof and ribs dark.
 const READING_WINDOWS = [
@@ -122,7 +131,9 @@ export function preloadShip(scene: Scene): void {
   webp(BRIDGE, 'bridge');
   webp(CROWN, 'crown');
   webp(CASE, 'case');
-  if (!scene.textures.exists(BINDING)) scene.load.image(BINDING, BASE + 'binding.png');
+  if (!scene.textures.exists(BINDING)) {
+    scene.load.spritesheet(BINDING, BASE + 'binding.png', { frameWidth: 98, frameHeight: 126 });
+  }
   if (!scene.textures.exists(FOLIOS)) {
     scene.load.spritesheet(FOLIOS, BASE + 'folios.png', { frameWidth: 28, frameHeight: 36 });
   }
@@ -227,9 +238,12 @@ export function createShip(
     plate.lineStyle(2, 0xc28e48, 1).strokeRoundedRect(650, 310, 140, 38, 10);
     for (const x of [665, 775]) plate.fillStyle(0x7fdedd).fillCircle(x, 329, 2.5);
   }
-  const arrived = volumes[shipBayFill(collected, bay) - 1];
+  const arrivalSlot = shipBayFill(collected, bay) - 1;
+  const arrived = volumes[arrivalSlot];
   let inTransit = Boolean(arrived && count(newlyReceived) > 0 && shouldAnimate());
-  const illuminated = inTransit ? keep(scene.add.image(0, 0, BINDING).setDepth(-2).setAlpha(0)) : null;
+  const illuminated = inTransit
+    ? keep(scene.add.image(0, 0, BINDING, shipFolio(arrivalSlot, bay).cover).setDepth(-2).setAlpha(0))
+    : null;
   const seal = inTransit ? glow(0, 0, 168, 171, 0xffc443, 0, -3) : null;
   const trail = Array.from({ length: inTransit ? 34 : 0 }, (_, i) =>
     glow(0, 0, 8 + (i % 6), 8 + (i % 6), i % 3 === 0 ? 0xffe3a0 : 0xffb728, 0, -2),
@@ -238,11 +252,7 @@ export function createShip(
   function labelShelf() {
     const filled = shipBayFill(collected, bay);
     for (let i = 0; i < volumes.length; i++) {
-      // Rotate within each tier so even two full adjacent bays differ.
-      const first = i < 8 ? 0 : i < 15 ? 8 : 15;
-      const span = i < 8 ? 8 : i < 15 ? 7 : 6;
-      const frame = first + ((i - first + bay * 5) % span);
-      volumes[i].setFrame(frame).setVisible(i < filled);
+      volumes[i].setFrame(shipFolio(i, bay).spine).setVisible(i < filled);
     }
     if (counter) counter.setText('BAY ' + String(bay + 1).padStart(2, '0'));
   }

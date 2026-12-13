@@ -19,7 +19,7 @@
     },
     {
       "file": "scripts/lamplight-ship/binding.mjs",
-      "sha256": "4d7c9d91b02f698fd02f30dd83ed97b5cca0a1e82c603af5107904cfc4bbcde7"
+      "sha256": "fd2aa5da08f6aaa32c52a846831c8d4707a888e30f1550b960bed072a5dd66a5"
     },
     {
       "file": "scripts/lamplight-ship/build.sh",
@@ -114,10 +114,10 @@
     },
     {
       "file": "binding.png",
-      "width": 98,
+      "width": 588,
       "height": 126,
-      "sha256": "ea831fea881b2d53b5cbda13dd1065b6a8b891976c2ef992b15a221a7f134185",
-      "description": "Four-point transit emblem on a gilded teal binding"
+      "sha256": "7182fa6133dad6f805c624a3ddee9b07c55667cf6dd3c86a944c12728880326b",
+      "description": "Six gilded transit covers matching the six leathers in the shelf render"
     },
     {
       "file": "folios.png",
