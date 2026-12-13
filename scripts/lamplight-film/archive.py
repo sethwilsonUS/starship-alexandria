@@ -151,7 +151,7 @@ def archive(work, project):
             with path.open("rb") as stream:
                 for block in iter(lambda: stream.read(1 << 20), b""):
                     sha.update(block)
-            print(sha.hexdigest(), " ", path.name, sep="", file=sums)
+            print(sha.hexdigest(), path.name, sep="  ", file=sums)
     print(f"{destination}  {destination.stat().st_size / 1e6:.2f} MB")
 
 

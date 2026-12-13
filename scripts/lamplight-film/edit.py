@@ -687,7 +687,7 @@ def edit():
         for path in sorted(dest.glob("Alexandria-*")):
             if path.suffix == ".zip":
                 continue
-            print(hashlib.sha256(path.read_bytes()).hexdigest(), " ", path.name, sep="", file=file)
+            print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name, sep="  ", file=file)
 
 
 if __name__ == "__main__":
