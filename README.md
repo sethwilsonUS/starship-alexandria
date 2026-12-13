@@ -13,6 +13,8 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 
 [Play the live demo](https://starship-alexandria.vercel.app)
 
+Choose **Watch opening film** on the title screen to hear the call from Earth. The 22-second opening has captions and a still-image option, which is the default with reduced motion. Press `Esc` to return to the title screen. You can also start playing without watching the film. [Read the scene descriptions and dialogue](scripts/lamplight-film/Transcript.md).
+
 ![Sunrise touches the hull of Alexandria above a blue Earth. Light spills from the library ship’s twin domes.](public/lamplight/dawn.webp)
 
 *The [orbital renderer](scripts/lamplight-orbit/README.md) builds this view from the ship’s 3D model and a procedural Earth.*
@@ -25,13 +27,15 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 
 ## What is in the game
 
-- Eight illustrated destinations with distinct layouts, architecture, soundscapes and vault stories. A cel-shaded archivist carries a swaying lantern through the ruins.
+- Eight destinations with distinct layouts, architecture, soundscapes and vault stories. Look for the proofs scattered around a broken press, the candles beside a fallen bell and the lantern reflected in a flooded conservatory.
+- On Earth, the archivist holds a recovered page close, raises his lantern at a vault and lifts the last page of an expedition in salute. Each gesture plays through. The camera moves in briefly on the final salute. Reduced motion keeps the camera still and holds one drawing.
 - 155 excerpts from 32 works in the US public domain, including *The Canterbury Tales*, *Frankenstein*, *The Odyssey*, *Gitanjali*, *The Souls of Black Folk* and *The Wind in the Willows*. Each passage has an edition and a source link.
 - Each work has an illustrated bookplate. In the reader, use A− and A+ to set the text size from 100% to 200%. At high browser zoom the illustration moves above the text.
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
 - The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
+- The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. Watch a manuscript appear under glass and two reading galleries grow beyond the windows. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
 - Sixteen survivors remember your visits and respond to what you find. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
 - A reusable How to Play guide with deterministic prerecorded narration, plus sound-effects, ambience, music, volume, and motion preferences available from both ship and surface. Audio never starts without the player's gesture.
@@ -164,6 +168,8 @@ docs/                        # Architecture and authoring guides
 - [Architecture](docs/ARCHITECTURE.md)
 - [Content authoring](docs/CONTENT_AUTHORING.md)
 - [Destination theme authoring](docs/THEME_AUTHORING.md)
+- [Opening and trailer production](scripts/lamplight-film/README.md)
+- [Colab render ledger and benchmark](docs/RENDER_LEDGER.md)
 - [Contributing](CONTRIBUTING.md)
 - [Asset credits and licenses](ASSET_CREDITS.md)
 - [Runtime asset provenance](public/game-assets/README.md)

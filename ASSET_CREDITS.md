@@ -20,6 +20,9 @@ illustrations and rendering code. The game uses the finished files in
 | Walkable library deck, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
+| *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |
+
+The [production ledger](docs/RENDER_LEDGER.md) records the Cycles benchmark, GPU passes, discarded renders and compute use. The game downloads the opening only when requested. The [descriptive transcript](scripts/lamplight-film/Transcript.md) also covers the longer trailer.
 
 Oxford’s Radcliffe Camera inspired the ribbed dome of the Overgrown Athenaeum.
 Each of the 32 [bookplates](public/lamplight/plates/) is an original SVG keyed by the work ID in [books.yaml](public/content/books.yaml). Run `node scripts/lamplight-books/bookplates.mjs` from the repository root to regenerate the 22 additional illustrations. The ten earlier drawings remain in place. The reading view keeps the passage, editorial notes and edition links in HTML.
@@ -93,7 +96,9 @@ The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes four or
 Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [Sci-fi Sounds](https://www.kenney.nl/assets/sci-fi-sounds), and
 [RPG Audio](https://www.kenney.nl/assets/rpg-audio) provide interface,
-transporter, ship-engine, book, and vault cues.
+transporter, ship-engine and book cues. The legacy vault sample remains in the imported library.
+
+The [vault Foley](scripts/lamplight-locks/foley.py) uses original synthesized metal impacts, filtered noise and damped resonances. A locked handle stops with a thud. Four clicks and a sliding bolt accompany a successful combination, following the Scriptorium dialogue. Both the game and trailer use these cues. Run `python3 scripts/lamplight-locks/foley.py` with NumPy 2.5.5 and FFmpeg 9.0.2 including libvorbis and libmp3lame. Set `FFMPEG` for a non-default binary. After listening, update the [vault inventory](public/lamplight/locks/manifest.json) with `node --experimental-strip-types scripts/lamplight-locks/verify.mjs --write`.
 
 The following CC0 OpenGameArt works are imported from Beowulf's normalized
 OGG/MP3 library:

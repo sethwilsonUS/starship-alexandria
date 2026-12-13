@@ -47,7 +47,9 @@ Phaser centers an antialiased 1440×864 canvas with `FIT` scaling. Its three sce
 - `ShipScene` lets the archivist walk freely within the deck bounds. The reading desk and shelves open the archive. The pad opens the mission picker. A click on a station walks to it and uses it. `L` opens the library directly and `Enter` or `Space` opens the picker.
 - `ExploreScene` renders the expedition on an 80-pixel grid. It coordinates field of view, movement, interactions, footsteps and scene effects.
 
-`Bearer` anchors the archivist’s shadow to the feet and the lantern glow to a hand position recorded for each animation frame. Stride follows distance traveled. `createRuins` places the floor, inlays, shadows, furnishings, walls and pools of light using the generated layout and a separate decoration seed. WebGL adds normal-mapped lighting with one moving lantern and up to seven nearby lights. Canvas retains the painted lighting and contact shadows.
+`Archivist` uses the deck drawings aboard ship. On Earth, `Bearer` adds lantern light at the hand position recorded for each frame. Stride follows distance traveled. The pre-save recovery event chooses the regular or final-page gesture and chime together, including a page reserved in the vault. Reading pauses the page gesture. All three gestures play through before movement resumes. The final salute moves the camera to 1.84× magnification and back over 1.83 seconds. The camera restores its previous zoom before movement resumes. Reduced motion keeps the camera still and holds one drawing.
+
+`createRuins` places the floor, inlays, shadows, furnishings, walls and pools of light using the generated layout and a separate decoration seed. WebGL adds normal-mapped lighting with one moving lantern and up to seven nearby lights. Canvas retains the painted lighting and contact shadows. It caches colored masks for ambient light, since sprite tints only work in WebGL. Both renderers use the same prelit Athenaeum painting. The [render ledger](RENDER_LEDGER.md) records how the baked art was produced and inspected.
 
 `transport` runs in both scenes. It crops the archivist against a moving scan line and computes the paths of 205 sparks from elapsed scene time, including a damped bounce. Reduced motion bypasses this sequence. The [asset credits](../ASSET_CREDITS.md) link to the source and reproduction steps for each environment.
 
@@ -61,7 +63,9 @@ The store deliberately contains both durable and expedition-scoped data. The per
 
 ### Event bridge and input
 
-`src/game/EventBridge.ts` is the typed boundary for named React ↔ Phaser events. `InputActionRouter` converts each initial key press into an action, which the dispatcher sends to React state or to the game scene. Native controls retain browser keyboard behavior. The router ignores browser auto-repeat. `ShipScene` and `GridMovement` track held directions until release, blur or an overlay interrupts them. On Earth, each step finishes before the next begins. In reduced motion, a tap moves immediately while held directions and guided walks keep the normal surface cadence.
+`src/game/EventBridge.ts` is the typed boundary for named React ↔ Phaser events. `InputActionRouter` converts each initial key press into an action, which the dispatcher sends to React state or to the game scene. Native controls retain browser keyboard behavior. The router ignores browser auto-repeat. `MovementKeys` tracks physical keys for both scenes until release, blur or an overlay. Opposite directions cancel on each axis independently.
+
+Holding two perpendicular keys moves diagonally at the same travel speed. On Earth both side tiles and the landing tile must be clear. Each step finishes before the next begins. A diagonal takes √2 times the landing surface’s step duration. With reduced motion a tap moves immediately while held directions and guided walks keep the normal surface cadence. The textual map still counts steps along the cardinal route it will actually walk.
 
 Subscribers must remove the exact listener they registered. This is important in development, where React Strict Mode mounts effects twice to reveal unsafe subscriptions.
 
@@ -171,6 +175,7 @@ Every page load begins behind an HTML launch gate. New players receive How to Pl
 - Phaser plays local sound effects, footsteps and ambience.
 - React plays local audio for survivor dialogue and the radio exchange. Martha’s room list plays as one cancellable sequence. Automatic narration and deliberate replay share one speech channel, so a new line or closing a dialog cancels the previous recording. Browser speech covers dynamic text and unavailable recordings.
 - Both systems respect the player's settings and the global audio lock.
+- A locked vault and a successful opening have separate audio cues. Reopening a vault plays neither. The dialogue gives the outcome even if sound is disabled or a cue failed to load. Four-digit combinations stay together in the visible text.
 - Each successful step draws from four shuffled sounds for the landing surface, with slight variation in pitch and volume. Each surface remembers its last sound across shuffles. The ship uses the wood set.
 - A blocked move plays one short impact through the effects channel. Holding the direction against a wall does not repeat it or interrupt narration.
 - Approaching a fragment gives a short location cue. A new recovery rings D4, A4 and E5 as the page opens. The final fragment at the site adds A5 and D6. The count includes an unread vault excerpt and is checked before the save changes. Rereads never replay these bells.
