@@ -230,6 +230,15 @@ export default class ExploreScene extends Scene {
       this.lamp.setColor(p > 0.075 ? 0x61e8ff : 0xffb764);
     }
     this.survivors.forEach((sprite, id) => {
+      // On consecutive tiles, a foreground survivor's head overlaps the archivist's feet.
+      const group = sprite.parentContainer;
+      if (group?.visible) {
+        const depth =
+          group.y > this.player.container.y
+            ? this.player.container.depth + 0.5
+            : DISCOVERED_INTERACTIVE_DEPTH;
+        if (group.depth !== depth) group.setDepth(depth);
+      }
       const frame = npcFrame(id, time, reduced);
       if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
     });
