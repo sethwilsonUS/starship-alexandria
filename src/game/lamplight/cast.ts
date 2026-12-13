@@ -3,6 +3,7 @@ import type { Direction } from '@/types/game';
 
 const ROOT = '/lamplight/cast/';
 export const ARCHIVIST_KEY = 'lamplight-archivist';
+export const DECK_ARCHIVIST_KEY = 'lamplight-deck-archivist';
 export const SURVIVORS = [
   'martha', 'eli',
   'imani', 'anselm',
@@ -26,6 +27,9 @@ export function npcPortrait(id: string): string {
 
 /** All 192px squares share a foot pivot at (96, 172). */
 export function preloadCast(scene: Scene): void {
+  if (!scene.textures.exists(DECK_ARCHIVIST_KEY)) {
+    scene.load.spritesheet(DECK_ARCHIVIST_KEY, ROOT + 'deck-archivist.png', { frameWidth: 192, frameHeight: 192 });
+  }
   for (const id of ['archivist', ...SURVIVORS]) {
     const key = npcKey(id);
     if (!scene.textures.exists(key)) {

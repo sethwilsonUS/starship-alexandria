@@ -7,6 +7,7 @@ import {
   SHIP_BAY_SIZE,
   SHIP_BINDINGS,
   SHIP_PAD,
+  SHIP_PHASES,
   SHIP_TERMINAL,
   SHIP_WALK,
   shipBayCount,
@@ -22,7 +23,7 @@ const read = (file) => fs.readFileSync(new URL(file, root));
 const inventory = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
-  origin: 'Original 3D geometry, orbital panorama and illuminated transit binding for Starship Alexandria',
+  origin: 'Original 3D deck, orbital phases, galleries and illuminated bindings for Starship Alexandria',
   renderer: 'Blender 5.3.0 Cycles and sharp 0.35.3',
   recipe: 'sh scripts/lamplight-ship/build.sh',
   sources: ['deck.py', 'orbit.mjs', 'folios.mjs', 'binding.mjs', 'build.sh'].map((name) => {
@@ -33,8 +34,22 @@ const inventory = {
   assets: [],
 };
 const inputs = [
-  ['deck.png', 1440, 864, 'Perspective deck, 32 samples, transparent fanlights'],
-  ['orbit.png', 1680, 466, 'Procedurally shaded planet limb in a star field with parallax margins'],
+  ...SHIP_PHASES.map((phase) => [
+    'deck-' + phase + '.webp',
+    1440,
+    864,
+    'Perspective deck at ' + phase + ', 2880 by 1728 Cycles render, up to 256 samples',
+  ]),
+  ...SHIP_PHASES.map((phase) => [
+    'orbit-' + phase + '.webp',
+    1680,
+    466,
+    'Procedural atmosphere, ocean and clouds at ' + phase + ' with parallax margins',
+  ]),
+  ['case.webp', 152, 128, 'Illuminated manuscript behind glass'],
+  ['wings.webp', 1440, 320, 'Port and starboard galleries, revealed separately'],
+  ['bridge.webp', 864, 180, 'Vaulted bridge between the two wings'],
+  ['crown.webp', 144, 176, 'Dome of the Index'],
   ['binding.png', 98, 126, 'Four-point transit emblem on a gilded teal binding'],
   ['folios.png', 196, 108, 'Twenty-one projected 28 by 36 book spines in seven columns and three rows'],
 ];
@@ -57,18 +72,27 @@ for (const [file, width, height, description] of inputs) {
   const meta = await sharp(bytes).metadata();
   assert.equal(meta.width, width);
   assert.equal(meta.height, height);
-  assert.equal(meta.format, 'png');
+  assert.equal(meta.format, file.split('.').at(-1));
   assert([...queued.values()].includes('/lamplight/ship/' + file), file);
   inventory.assets.push({ file, width, height, sha256: hash(bytes), description });
 }
-const t = await sharp(read(runtime + 'deck.png'))
-  .ensureAlpha()
-  .raw()
-  .toBuffer();
-const opacity = ({ x, y }) => t[(1440 * y + x) * 4 + 3];
-assert.equal(opacity({ x: 720, y: 177 }), 0, 'View through central bay must be transparent');
+assert.equal(new Set(inventory.assets.map(({ sha256 }) => sha256)).size, inputs.length);
+for (const phase of SHIP_PHASES) {
+  const pixels = await sharp(read(runtime + 'deck-' + phase + '.webp'))
+    .ensureAlpha()
+    .raw()
+    .toBuffer();
+  const opacity = (x, y) => pixels[(1440 * y + x) * 4 + 3];
+  // Allow the physical glass and scattering in the room. Average a clear
+  // patch of window so an individual stochastic path cannot fail the test.
+  let sum = 0;
+  for (let y = 161; y < 193; y++) {
+    for (let x = 704; x < 736; x++) sum += opacity(x, y);
+  }
+  assert(sum / 1024 < 80, phase + ' should leave Earth visible');
+  for (const { x, y } of [SHIP_TERMINAL, SHIP_PAD]) assert.equal(opacity(x, y), 255);
+}
 for (const point of [SHIP_TERMINAL, SHIP_PAD]) {
-  assert.equal(opacity(point), 255);
   assert(
     point.x >= SHIP_WALK.left &&
       point.x <= SHIP_WALK.right &&
@@ -105,5 +129,5 @@ if (process.argv.includes('--write'))
   fs.writeFileSync(new URL(manifest, root), JSON.stringify(inventory, null, 2) + '\n');
 assert.deepEqual(inventory, JSON.parse(read(manifest)));
 console.log(
-  'Lamplight • 4 ship textures, 21 distinct spines, both stations and 0–1,000 fragment shelf layouts verified.',
+  'Lamplight • 4 orbital phases, 4 architectural layers, 21 distinct spines, both stations and 0–1,000 fragment shelf layouts verified.',
 );

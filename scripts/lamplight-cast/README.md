@@ -24,15 +24,17 @@ npm install --prefix "$tools_dir" --no-audit --no-fund @resvg/resvg-js@2.6.2
 NODE_PATH="$tools_dir/node_modules" node scripts/lamplight-cast/build.cjs --check
 ```
 
-After changing the source, omit `--check` to write the seventeen portraits, seventeen sprite sheets and manifest. Re-run the verification command. A change to the archivist's wrist motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
+After changing the source, omit `--check` to write the seventeen portraits, eighteen sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
 
-The render pass tests the light source against painted lantern cores in all 128 player cells. It also checks that each survivor has 24 distinct frames, clear cell margins and grounded feet.
+The render pass tests all 128 Earth poses against the painted lantern cores. It checks that every shipboard frame is distinct, the former handle position is transparent, and the footwork matches the Earth sheet pixel for pixel. It also checks that each survivor has 24 distinct frames, clear cell margins and grounded feet.
 
 ## Drawing and animation
 
 The art uses a 96-unit square. The transparent 480-pixel portraits use the neutral pose. Sheet cells are 192 pixels with the soles at (96, 172). Use a Phaser origin of (0.5, 86 / 96) and scale the hand offsets by displayed width divided by 96.
 
-[Archivist](archivist.mjs) has 16 columns and 8 rows. Rows 0–3 face down, left, right and up. Column 0 rests. Columns 1–12 complete a stride over two footsteps. Columns 13–15 hold extra facial and breathing poses. Rows 4–7 loop over all 16 columns for breathing and lantern sway.
+Both [archivist](archivist.mjs) sheets have 16 columns and 8 rows. Rows 0–3 face down, left, right and up. Column 0 rests. Columns 1–12 complete a stride over two footsteps. Columns 13–15 hold extra facial and breathing poses. Rows 4–7 loop over all 16 columns for breathing.
+
+On Earth, `sheet('lamplight')` draws the swinging lantern in `archivist-sheet.png`. Aboard Alexandria, `sheet('deck')` draws `deck-archivist.png` with a relaxed gloved hand, opposing arm swing and a cool reflection on the hood. The shipboard poses have no lantern offsets. Both versions share one portrait.
 
 [Survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). Their sprite sheets have six columns and four rows. Their 24-pose idle cycles run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
 

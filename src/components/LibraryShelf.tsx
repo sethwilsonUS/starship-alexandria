@@ -11,7 +11,7 @@ import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import { getAllArtifacts } from '@/data/artifacts';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
-import { shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/lamplight/ship';
+import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/lamplight/ship';
 import type { BookFragment } from '@/types/books';
 import { useModalFocus } from './useModalFocus';
 import styles from './LibraryShelf.module.css';
@@ -133,6 +133,7 @@ export default function LibraryShelf() {
       <div role="tablist" aria-label="Library deck" onKeyDown={moveTab} className={styles.tabs}>
         <button
           id="deck-tab"
+          aria-describedby="deck-description"
           type="button"
           role="tab"
           aria-selected={!archive}
@@ -160,13 +161,17 @@ export default function LibraryShelf() {
         </button>
       </div>
       <div role="tabpanel" id="deck-panel" aria-labelledby="deck-tab" className={styles.hint}>
+        <span className="accessible-log" id="deck-description">
+          {describeShip(count)}
+        </span>
         {complete && (
           <button
             type="button"
             onClick={() => EventBridge.emit('show-victory')}
             title="Read the ending again"
+            aria-label="Mission Complete · Epilogue"
           >
-            Mission Complete · Epilogue
+            <span className={styles.mission}>Mission Complete ·</span> Epilogue
           </button>
         )}
         <span role="status" className={station ? styles.station : complete ? styles.optional : undefined}>

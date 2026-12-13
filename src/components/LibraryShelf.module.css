@@ -599,6 +599,15 @@
     inset 0 0 0 1px #528599,
     inset 0 0 0 4px #0b2031;
 }
+/* Keep a completed collection in one row below the walkable deck. */
+@media (max-width: 1110px), (max-height: 666px) {
+  .dock .hint button .mission {
+    display: none;
+  }
+  .dock:has(select) .hint {
+    min-width: 0;
+  }
+}
 @media (max-width: 980px), (max-height: 614px) {
   .dock {
     bottom: 0.5rem;
@@ -621,8 +630,19 @@
     height: 1.08em;
   }
   .dock .depart svg,
-  .tabs kbd {
+  .tabs kbd,
+  .dock:has(select) .tabs button span {
     display: none;
+  }
+  .dock:has(select) .hint .station {
+    position: absolute;
+    bottom: calc(100% + 0.5em);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.4em 0.8em;
+    border-radius: 0.6em;
+    border: 1px solid var(--gold);
+    background: #122b42;
   }
   .veil {
     padding: 0.55em;
@@ -721,6 +741,41 @@
   }
   .page button svg:first-child {
     display: none;
+  }
+}
+/* The masthead hides the total here, so keep it beneath the Library label. */
+@media (max-width: 680px) {
+  .dock:has(select) .tabs button:has(span) {
+    flex-direction: column;
+    gap: 0;
+    padding-block: 0;
+    line-height: 1.04;
+  }
+  .dock:has(select) .tabs button span {
+    display: block;
+  }
+}
+@media (max-width: 640px), (max-height: 390px) {
+  .dock {
+    bottom: 0.25rem;
+    padding: 0.2em;
+    gap: 0.2em;
+  }
+  .dock button,
+  .dock select {
+    padding: 0.24em;
+    min-height: 2.1em;
+  }
+  .dock .hint {
+    padding: 0;
+    border: 0;
+  }
+  .dock .reset {
+    width: 2.1em;
+  }
+  .dock:has(select) .hint .station {
+    padding: 0.2em 0.6em;
+    bottom: calc(100% + 0.25em);
   }
 }
 @media (max-width: 580px), (max-height: 325px) {

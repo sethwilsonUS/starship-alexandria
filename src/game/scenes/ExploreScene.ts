@@ -1,5 +1,5 @@
 import { npcFrame, npcKey } from '../lamplight/cast';
-import { softSpot } from '../lamplight/bearer';
+import { LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { getBookCatalogSync } from '@/data/books';
@@ -59,7 +59,7 @@ const STEP_DUST_COLORS: Record<FootstepSurface, number> = {
 
 /** Renders and operates one pure, deterministic expedition. */
 export default class ExploreScene extends Scene {
-  private survivors = new Map<string, Phaser.GameObjects.Sprite>();
+  private survivors = new Map<string, LitCharacter>();
   private ruins!: RuinLayer;
   private lamp?: Phaser.GameObjects.Light;
   private windows: Phaser.GameObjects.Light[] = [];
@@ -241,8 +241,13 @@ export default class ExploreScene extends Scene {
       if (item.depth !== depth) item.setDepth(depth);
     }
     this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
+    const { x: col, y: row } = this.player.getGridPosition();
+    const pad = this.expedition.extraction;
+    const ground = col === pad.x && row === pad.y ? 'transporter' : this.expedition.cells[row][col].surface;
+    this.player.bearer.illuminate(this.theme.id, ground, this.ruins.lights);
+    const lamp = this.player.bearer.lamp;
     if (this.lamp) {
-      const { x, y } = this.player.bearer.lamp;
+      const { x, y } = lamp;
       const p = this.charge;
       this.lamp.x = x;
       this.lamp.y = y;
@@ -254,18 +259,19 @@ export default class ExploreScene extends Scene {
         p * 1.33;
       this.lamp.setColor(p > 0.075 ? 0x61e8ff : 0xffb764);
     }
-    this.survivors.forEach((sprite, id) => {
+    this.survivors.forEach((survivor, id) => {
+      const { parent: group, sprite } = survivor;
       // On consecutive tiles, a foreground survivor's head overlaps the archivist's feet.
-      const group = sprite.parentContainer;
-      if (group?.visible) {
-        const depth =
-          group.y > this.player.container.y
-            ? this.player.container.depth + 0.5
-            : DISCOVERED_INTERACTIVE_DEPTH;
-        if (group.depth !== depth) group.setDepth(depth);
-      }
+      if (!group.visible) return;
+      const depth =
+        group.y > this.player.container.y
+          ? this.player.container.depth + 0.5
+          : DISCOVERED_INTERACTIVE_DEPTH;
+      if (group.depth !== depth) group.setDepth(depth);
       const frame = npcFrame(id, time, reduced);
       if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
+      const cell = this.expedition.cells[Math.floor(group.y / TILE_SIZE)][Math.floor(group.x / TILE_SIZE)];
+      survivor.illuminate(this.theme.id, cell.surface, this.ruins.lights, lamp);
     });
   }
 
@@ -572,12 +578,7 @@ export default class ExploreScene extends Scene {
     if (npcId) {
       const size = TILE_SIZE * 1.16;
       const feet = TILE_SIZE * 0.38;
-      const actor = this.add
-        .sprite(0, feet, texture, 0)
-        .setOrigin(0.5, 86 / 96)
-        .setDisplaySize(size, size);
-      this.survivors.set(npcId, actor);
-      container.add([softSpot(this, 0, feet, size * 0.9, size * 0.26, 0x030511, 0.94), actor]);
+      this.survivors.set(npcId, new LitCharacter(container, feet, size, texture));
       return container;
     }
     const pad = texture === objectKey('transporter', this.expedition.themeId);

@@ -1,5 +1,6 @@
 function draw(treatment) {
-  const lit = treatment === 'lamplight';
+  const deck = treatment === 'deck';
+  const lit = treatment === 'lamplight' || deck;
   const ink = lit ? '#10162e' : '#080f24',
     brass = lit ? '#ffd47b' : '#ffcf54';
   const rim = lit ? '#fff2c7' : '#fff6d9',
@@ -8,7 +9,7 @@ function draw(treatment) {
     sea = lit ? '#2bc6ac' : '#38dfc2',
     tide = lit ? '#137a85' : '#114263',
     deep = lit ? '#213654' : '#114263';
-  const bounce = lit ? '#ffa145' : '#114263';
+  const bounce = deck ? '#48baa9' : lit ? '#ffa145' : '#114263';
   const palette = {
     hood: sea,
     cape: tide,
@@ -24,8 +25,9 @@ function draw(treatment) {
     lamp: '#ffeb98',
     glow: 'url(#glow)',
   };
-  const defs =
-    '<radialGradient id="glow"><stop stop-color="#fff598" stop-opacity="0.91"/><stop offset=".38" stop-color="#ffb916" stop-opacity=".5"/><stop offset="1" stop-color="#ff9300" stop-opacity="0"/></radialGradient>';
+  const defs = deck
+    ? ''
+    : '<radialGradient id="glow"><stop stop-color="#fff598" stop-opacity="0.91"/><stop offset=".38" stop-color="#ffb916" stop-opacity=".5"/><stop offset="1" stop-color="#ff9300" stop-opacity="0"/></radialGradient>';
   const paint = (c) => palette[c] || c;
   const shape = (d, c = 'none', s = ink, w = 1.4) =>
     '<path d="' + d + '" fill="' + paint(c) + '" stroke="' + paint(s) + '" stroke-width="' + w + '"/>';
@@ -146,6 +148,45 @@ function draw(treatment) {
     };
   }
 
+  // On the deck his left hand hangs just clear of the belt. Keep the sleeve
+  // rooted at the shoulder, foreshorten its swing in the front and rear views
+  // and show the underside of the cuff as the arm swings forward in profile.
+  function deckArm(g, profile, up = false) {
+    const swing = g.wave(0.28);
+    if (profile) {
+      return at(
+        55,
+        49 + g.bob,
+        rotate(
+          26 * swing - 8,
+          0,
+          0,
+          cut('M-5 0Q-4 10 0 15L8 13Q5 9 5 3L3 0Z', 'fold') +
+            cut('M0 14L7 12Q12 19 6 20Q3 21 1 18Z', 'glove') +
+            line('M0 14L7 12', brass, 1.8) +
+            line('M6 15L7 17', '#d9894b', 1.2)
+        )
+      );
+    }
+    return at(
+      62 - 1.45 * g.tilt,
+      48 + g.bob,
+      rotate(
+        -5 * swing,
+        0,
+        0,
+        group(
+          'scale(1 ' + (1 + (up ? -0.105 : 0.105) * swing) + ')',
+          cut('M-5 1Q-1-3 3-1Q9 2 11 13L3 15L-3 8Z', 'cape') +
+            wash('M3 0Q8 4 9 10L6 8L4 9L3 5Z', sea) +
+            cut('M3 13L10 12Q12 18 8 20Q4 21 3 18L2 17Z', 'glove') +
+            line('M3 13L10 11', brass, 2) +
+            line('M8 14L9 16', '#d9894b', 1.3)
+        )
+      )
+    );
+  }
+
   function eyes(x, blink) {
     if (blink === 1) return at(x, 38.5, line('M-2.45 0Q0 1.8 2.45 0', '#fff7c6', 1.8));
     const h = 1 - 1.1 * blink;
@@ -169,7 +210,7 @@ function draw(treatment) {
         'M27 40Q23 34 28 23Q31 15 40 12L49 8L57 12Q71 18 69 33L71 40Q68 50 48 51Q33 52 25 43Z',
         'hood'
       ) +
-      // The cowl folds under itself on the far side. The slender wedge is reflected lamp light.
+      // The cowl catches warm lamplight on Earth and cool window light aboard.
       wash(
         'M49 9Q66 16 68 27L68 33L70 40Q54 58 26 42L28 36L35 28L35 33L48 19L53 22L55 19L61 23Q57 13 49 9Z',
         tide
@@ -182,7 +223,7 @@ function draw(treatment) {
         : '') +
       shape('M28 41Q29 28 48 18Q65 25 68 41Q64 49 48 50Q34 49 28 41Z', deep, ink, 1.55) +
       wash('M31 41Q32 30 48 22Q64 29 65 41Q60 48 48 49Q38 48 31 41Z', '#090f20') +
-      (lit
+      (lit && !deck
         ? wash('M56 29Q63 34 64 41Q61 44 56 44L60 40Z', '#673037') +
           wash('M62 37L64 41L59 43Z', '#e06b36')
         : '') +
@@ -219,7 +260,7 @@ function draw(treatment) {
   }
   function front(g, up) {
     const { wave, rise, tilt, bob, headY, bagY, blink, inhale } = g;
-    const hand = wrist(g, false);
+    const hand = deck ? null : wrist(g, false);
     const sway = -1.45 * tilt;
     const left = stride(g, false, false);
     const right = stride(g, true, false);
@@ -247,7 +288,7 @@ function draw(treatment) {
       hem +
         shape('M36 45L55 46L59 71H37Z', 'fold', ink, 1) +
         wash('M36 52L45 55L44 65L37 65Z', tide) +
-        wash('M52 55L56 53L57 63L54 64Z', lit ? '#cf7534' : tide) +
+        wash('M52 55L56 53L57 63L54 64Z', lit && !deck ? '#cf7534' : tide) +
         line('M48 59V73', brass, 1.5) +
         shape('M35 63Q48 66 60 62V67Q48 71 35 67Z', 'glove', ink, 1) +
         shape('M45 65H51V69H45Z', 'trim', '#6c3023', 1) +
@@ -264,7 +305,7 @@ function draw(treatment) {
     );
     const free = at(
       sway - 1.6 * wave(0.38),
-      bob - 1.85 * wave(0.1),
+      bob - (deck && up ? -1.85 : 1.85) * wave(0.1),
       cut('M32 46Q25 45 22 60L28 63L39 53Z', 'cape') +
         cut('M23 58L29 60Q32 66 27 67Q19 66 23 58Z', 'glove') +
         line('M23 57L29 59', brass, 2)
@@ -281,7 +322,8 @@ function draw(treatment) {
       rotate(-1.8 * tilt, 48, 40, up ? backHood() : faceHood(blink))
     );
     const wrap = at(sway, bob - 0.3 * inhale, rotate(2.4 * wave(0.3), 48, 48, scarf()));
-    return feet + base + free + hand.arm(reach) + bag + (up ? wrap + cowl : cowl + wrap) + hand.lamp;
+    const arm = hand ? hand.arm(reach) : deckArm(g, false, up);
+    return feet + base + free + arm + bag + (up ? wrap + cowl : cowl + wrap) + (hand?.lamp ?? '');
   }
   function profileHood(blink) {
     return (
@@ -291,10 +333,10 @@ function draw(treatment) {
       wash('M26 36L35 38L32 39L46 37L45 40L55 32L54 44L45 45L26 38Z', deep) +
       (lit
         ? wash('M35 17L44 10L48 11L44 12Z M30 21L32 18L34 18Z', '#e6ffef') +
-          wash('M58 15L66 23L59 28L61 22Z', '#ffe196')
+          wash('M58 15L66 23L59 28L61 22Z', deck ? moon : '#ffe196')
         : '') +
       shape('M49 43Q54 26 64 22L71 32L67 43L59 49Z', 'deep', ink, 1.35) +
-      (lit
+      (lit && !deck
         ? wash('M66 26L70 32L66 42L59 45L66 38Z', '#a4422d') + wash('M69 31L69 34L66 41L62 43Z', bounce)
         : '') +
       line('M30 43Q52 50 54 34Q57 25 64 22', 'trim', 2.2) +
@@ -306,7 +348,7 @@ function draw(treatment) {
   }
   function side(g) {
     const { wave, rise, bob, headY, bagY, blink, inhale } = g;
-    const hand = wrist(g, true);
+    const hand = deck ? null : wrist(g, true);
     const far = stride(g, false, true);
     const near = stride(g, true, true);
     const feet =
@@ -360,7 +402,7 @@ function draw(treatment) {
     );
     return (
       feet +
-      hand.arm(reach) +
+      (hand ? hand.arm(reach) : deckArm(g, true)) +
       base +
       sleeve +
       cowl +
@@ -373,7 +415,7 @@ function draw(treatment) {
           shape('M50 49L54 45L58 49L54 54Z', 'trim', '#6f352e', 0.9) +
           oval(54, 49, 2, 2, 'gem')
       ) +
-      hand.lamp
+      (hand?.lamp ?? '')
     );
   }
 
@@ -382,8 +424,10 @@ function draw(treatment) {
     row %= 4;
     const mirrored = row === 1 || row === 3;
     const profile = row === 1 || row === 2;
-    const hand = wrist(g, profile);
-    offsets?.push([mirrored ? -hand.x : hand.x, hand.y].map((v) => Number(v.toFixed(3))));
+    if (!deck && offsets) {
+      const hand = wrist(g, profile);
+      offsets.push([mirrored ? -hand.x : hand.x, hand.y].map((v) => Number(v.toFixed(3))));
+    }
     let art = '';
     for (edge of [ink, rim, false]) art += profile ? side(g) : front(g, row === 3);
     return mirrored ? group('translate(96 0) scale(-1 1)', art) : art;
@@ -391,7 +435,7 @@ function draw(treatment) {
   return { defs, pose, at };
 }
 
-const styles = { lamplight: draw('lamplight') };
+const styles = { lamplight: draw('lamplight'), deck: draw('deck') };
 function svg(defs, art, w, h, scale) {
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="' +

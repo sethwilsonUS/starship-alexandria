@@ -31,15 +31,16 @@ try {
         contentType: 'text/html',
         body: '<!doctype html><style>body{margin:0}</style><body></body>',
       });
-    if (p === '/ship.js') return route.fulfill({ status: 200, contentType: 'text/javascript', body: code });
+    if (p === '/ship.js')
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: code });
     if (p === '/phaser.js') return route.fulfill({ status: 200, path: require.resolve('phaser') });
-    if (/^\/lamplight\/ship\/(deck|orbit|folios|binding)\.png$/.test(p))
+    if (/^\/lamplight\/ship\/[a-z-]+\.(webp|png)$/.test(p))
       return route.fulfill({ status: 200, path: path.join(root, 'public', p) });
     return route.abort();
   });
   await page.goto('http://ship.invalid/');
   await page.addScriptTag({ url: '/phaser.js' });
-  await page.evaluate(async () => {
+  await page.evaluate(async (canvas) => {
     const { createShip, preloadShip } = await import('/ship.js');
     const state = { animated: false, count: 0, newlyReceived: 0, visits: 0 };
     window.controls = state;
@@ -60,11 +61,19 @@ try {
           const children = this.children.list;
           const books = children.filter((o) => o.texture?.key === 'meridian-folios' && o.visible);
           const inFlight = books.some((b) => b.scaleX > 1.95);
+          const hasLayer = (name) => children.find((o) => o.texture?.key.startsWith('meridian-' + name));
           return {
             number: books.length,
             label: children.find((o) => o.type === 'Text')?.text,
             frames: books.map((x) => x.frame.name),
-            sky: children.find((o) => o.texture?.key === 'meridian-orbit')?.x,
+            sky: hasLayer('orbit-')?.x,
+            skyTexture: hasLayer('orbit-')?.texture.key,
+            deckTexture: hasLayer('deck-')?.texture.key,
+            manuscript: Boolean(hasLayer('case')),
+            wings: !hasLayer('wings') ? 0 : hasLayer('wings').isCropped ? 1 : 2,
+            bridge: Boolean(hasLayer('bridge')),
+            dome: Boolean(hasLayer('crown')),
+            count: children.length,
             track: books.map((b) => [b.x, b.y, b.scaleX, b.alpha, b.rotation]),
             sparkle: children.filter((o) => o.texture?.key === 'meridian-halo' && o.alpha > 0.55).length,
             inFlight,
@@ -74,14 +83,14 @@ try {
       }
     }
     new Phaser.Game({
-      type: Phaser.AUTO,
+      type: canvas ? Phaser.CANVAS : Phaser.AUTO,
       width: 1440,
       height: 864,
       scene: Studio,
       render: { roundPixels: false, antialias: true },
       banner: false,
     });
-  });
+  }, process.env.SHIP_CANVAS === '1');
   await page.waitForFunction(() => window.controls?.visits === 1);
   const read = () => page.evaluate(() => window.controls.inspect());
   const setBay = (i) => page.evaluate((i) => window.controls.deck.setBay(i), i);
@@ -106,12 +115,23 @@ try {
   };
   const initial = await read();
   assert.equal(initial.number, 0);
+  assert.equal(initial.skyTexture, 'meridian-orbit-sunrise');
+  assert.equal(initial.deckTexture, 'meridian-deck-sunrise');
+  await waitFrames();
+  await shot('shelf-0');
   for (const [count, lastBay, lastFill] of [
     [1, 1, 1],
+    [3, 1, 3],
+    [6, 1, 6],
+    [7, 1, 7],
+    [9, 1, 9],
     [21, 1, 21],
     [22, 2, 1],
     [42, 2, 21],
     [43, 3, 1],
+    [84, 4, 21],
+    [147, 7, 21],
+    [155, 8, 8],
     [999, 48, 12],
     [1000, 48, 13],
   ]) {
@@ -119,6 +139,14 @@ try {
     const s = await read();
     assert.equal(s.subscriptions, initial.subscriptions);
     assert.equal(s.number, lastFill);
+    const phase = ['sunrise', 'day', 'sunset', 'night'][Math.floor(count / 3) % 4];
+    assert.equal(s.skyTexture, 'meridian-orbit-' + phase);
+    assert.equal(s.deckTexture, 'meridian-deck-' + phase);
+    assert.equal(s.manuscript, count >= 7);
+    assert.equal(s.wings, count >= 42 ? 2 : count >= 21 ? 1 : 0);
+    assert.equal(s.bridge, count >= 84);
+    assert.equal(s.dome, count >= 147);
+    assert(s.count - initial.count <= 50, 'Shelf paging should not instantiate every old binding');
     assert.equal(s.label, lastBay > 1 ? 'BAY ' + ('0' + lastBay).slice(-2) : undefined);
     await waitFrames();
     assert.deepEqual(await read(), s, 'Reduced motion should never move a book or the sky');

@@ -56,13 +56,15 @@ function writeImage(name, image, frames, sourceFile) {
 }
 // Verify a full clear gutter around each sprite for linear filtering.
 // Frames must differ and feet cannot drift far off the ground.
-function inspectIdle(id, image) {
+function inspectFrames(id, image, earthPixels) {
   const pixels = image.pixels,
-    n = 192;
+    n = 192,
+    columns = image.width / n,
+    frames = columns * (image.height / n);
   const signatures = new Set();
-  for (let i = 0; i < 24; i++) {
-    const x0 = (i % 6) * n,
-      y0 = Math.floor(i / 6) * n,
+  for (let i = 0; i < frames; i++) {
+    const x0 = (i % columns) * n,
+      y0 = Math.floor(i / columns) * n,
       digest = crypto.createHash('sha256');
     let top = n,
       left = n,
@@ -70,7 +72,11 @@ function inspectIdle(id, image) {
       bottom = 0;
     for (let y = 0; y < n; y++) {
       const row = (x0 + (y0 + y) * image.width) * 4;
-      digest.update(pixels.subarray(row, row + n * 4));
+      const strip = pixels.subarray(row, row + n * 4);
+      digest.update(strip);
+      // Both archivists must land on exactly the same foot in every pose.
+      if (earthPixels && y >= 150)
+        assert(strip.equals(earthPixels.subarray(row, row + n * 4)), 'Deck foot drift at frame ' + i);
       for (let x = 0; x < n; x++)
         if (pixels[row + x * 4 + 3] > 1) {
           top = Math.min(y, top);
@@ -81,11 +87,30 @@ function inspectIdle(id, image) {
     }
     signatures.add(digest.digest('hex'));
     assert(
-      left > 1 && top > 1 && right < n - 2 && bottom >= 170 && bottom <= 183,
+      left > 1 && top > 1 && right < n - 2 && bottom >= 170 && bottom <= (earthPixels ? 184 : 183),
       id + ' frame ' + i + ' bounds ' + JSON.stringify({ left, top, right, bottom })
     );
   }
-  assert.equal(signatures.size, 24, id + ' repeated frames');
+  assert.equal(signatures.size, frames, id + ' repeated frames');
+}
+function paintDeck(earth, lanternOffsets) {
+  const { svg, offsets } = sheet('deck');
+  assert.equal(offsets.length, 0);
+  assert(!svg.includes('url(#glow)'), 'Unexpected lamp on deck');
+  const image = raster(svg);
+  assert.equal(image.width, earth.width);
+  assert.equal(image.height, earth.height);
+  inspectFrames('deck-archivist', image, earth.pixels);
+  // The brass handle sits 16 logical pixels above the light. On deck this
+  // spot should be clear, even in frames where the glove swings forward.
+  const pixels = image.pixels;
+  for (const [i, [dx, dy]] of lanternOffsets.entries()) {
+    const x = Math.round(((i % 16) * 96 + 48 + dx) * 2);
+    const y = Math.round((Math.floor(i / 16) * 96 + 86 + dy - 16) * 2);
+    assert.equal(pixels[(y * image.width + x) * 4 + 3], 0, 'Deck handle at frame ' + i);
+  }
+  writeImage('deck-archivist.png', image, 128, sourceFiles.archivist);
+  console.log('deck-archivist', image.width, image.height);
 }
 function paint(id) {
   const hero = id === 'archivist';
@@ -129,7 +154,7 @@ function paint(id) {
       const pos = 4 * (y * img.width + x);
       assert(pixels[pos + 3] === 255 && pixels[pos] > 200, 'Missed lantern at ' + i);
     }
-  } else inspectIdle(id, img);
+  } else inspectFrames(id, img);
   const sourceFile = hero
     ? sourceFiles.archivist
     : Object.hasOwn(travelers, id)
@@ -138,6 +163,7 @@ function paint(id) {
   writeImage(id + '.png', raster(face, 480), 1, sourceFile);
   writeImage(id + '-sheet.png', img, hero ? 128 : 24, sourceFile);
   console.log(id, img.width, img.height);
+  if (hero) paintDeck(img, offsets);
 }
 
 const catalog = parse(source('public/content/npcs.yaml')).npcs.map((n) => n.id);

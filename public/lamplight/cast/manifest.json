@@ -7,7 +7,7 @@
   "sources": [
     {
       "file": "scripts/lamplight-cast/archivist.mjs",
-      "sha256": "6922c9e0cd13c518c68fbb17cda3317f7db901561ce3f7388d12243c2c25ff83"
+      "sha256": "6c62bb1590690ca1790ea465266e3e5df87491ec4e26987880f705707f843a62"
     },
     {
       "file": "scripts/lamplight-cast/survivors.mjs",
@@ -23,7 +23,7 @@
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "53dd1ee0b7f72e33a13d84e46188e94482da61e05b999c7bdd0eda78434ca746"
+      "sha256": "c717f15d15cece36f0fd96185863c8f58e002a1b1ba0edb6464e842c17182dcd"
     }
   ],
   "assets": [
@@ -44,6 +44,15 @@
       "frames": 128,
       "transform": "192px cells, 2x, pivot at (96,172)",
       "sha256": "91be055761ebb68c6392fbb8ef36e6c97b32fcadb8d3eb0bedaea04969ef6142"
+    },
+    {
+      "file": "deck-archivist.png",
+      "source": "scripts/lamplight-cast/archivist.mjs",
+      "width": 3072,
+      "height": 1536,
+      "frames": 128,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "541f47b1fcac83405618a5271033cd0b505384aa91a7dbea900805dd62977098"
     },
     {
       "file": "martha.png",

@@ -6,11 +6,25 @@ Geometry is built straight into shared bevel and spline batches.
 import os
 import sys
 import random
+import argparse
+import json
+import time
 from math import sin, cos, sqrt, pi, tau, radians as rad
 from mathutils import Euler, Vector, Matrix
 from pathlib import Path
 from collections import defaultdict
 import bpy
+
+phases = ("sunrise", "day", "sunset", "night")
+parser = argparse.ArgumentParser()
+parser.add_argument("--inputs", type=Path)
+parser.add_argument("--out", type=Path, required=True)
+parser.add_argument("--scale", type=int, default=200)
+parser.add_argument("--samples", type=int, default=256)
+parser.add_argument("--passes", nargs="+", default=[*phases, "full", "wings", "bridge", "crown", "case"])
+parser.add_argument("--blend", action="store_true")
+args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:])
+args.out.mkdir(parents=True, exist_ok=True)
 
 rng = random.Random(73186)
 U, choose = rng.uniform, rng.choice
@@ -27,19 +41,32 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.resolution_x = 1440
 scene.render.resolution_y = 864
-scene.render.resolution_percentage = int(os.getenv("SHIP_SCALE", "100"))
-scene.cycles.samples = int(os.getenv("SHIP_SAMPLES", "32"))
+scene.render.resolution_percentage = args.scale
+scene.cycles.samples = args.samples
 scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 5
-scene.cycles.diffuse_bounces = 2
-scene.cycles.glossy_bounces = 3
+scene.cycles.max_bounces = 8
+scene.cycles.diffuse_bounces = 3
+scene.cycles.glossy_bounces = 4
+scene.cycles.volume_bounces = 1
+scene.cycles.transparent_max_bounces = 8
 scene.cycles.sample_clamp_indirect = 2.5
-scene.cycles.adaptive_threshold = 0.028
+scene.cycles.adaptive_threshold = 0.009
+scene.cycles.seed = 73186
+# Rebuild evaluated meshes when changing the visible collections. Holding
+# onto the previous render's geometry can crash Blender on the smaller crops.
+scene.render.use_persistent_data = False
 scene.render.filter_size = 1.12
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.render.dither_intensity = 0.55
-if sys.platform == "darwin" and not os.getenv("SHIP_CPU"):
+report = {}
+if args.inputs or os.getenv("COLAB_FORCE_REQUIRE_GPU"):
+    from blender_device_setup import configure_cycles_gpu
+
+    report = configure_cycles_gpu(scene, samples=args.samples)
+    if sys.platform == "linux" and report["backend"] not in ("OPTIX", "CUDA"):
+        raise RuntimeError("Production requires an NVIDIA GPU")
+elif sys.platform == "darwin" and not os.getenv("SHIP_CPU"):
     p = bpy.context.preferences.addons["cycles"].preferences
     p.compute_device_type = "METAL"
     p.refresh_devices()
@@ -108,7 +135,7 @@ def material(name, c, metal=0, rough=0.56, emit=0, grain=None):
         wires.new(noise.outputs["Fac"], ramp.inputs[0])
         wires.new(ramp.outputs[0], n.inputs["Base Color"])
         bump = nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = 0.15
+        bump.inputs["Strength"].default_value = 0.085
         bump.inputs["Distance"].default_value = 0.032
         wires.new(noise.outputs["Fac"], bump.inputs["Height"])
         wires.new(bump.outputs[0], n.inputs["Normal"])
@@ -137,9 +164,14 @@ shade = material("Shelf backs", "331d1d", 0, 0.58)
 rug = material("Midnight velvet", "143249", 0, 0.75, 0, (48, 57, 42))
 velvet = material("Wine velvet", "7f2030", 0, 0.62, 0, (51, 36, 34))
 floor = [
-    material("Floor " + s, s, 0, 0.435, 0, (2.0, 33.0, 2.0))
+    material("Floor " + s, s, 0, 0.33, 0, (1.38, 42.0, 2.0))
     for s in ("683726", "875139", "94613e", "7d4530", "75412a")
 ]
+for varnished in [case, oak, *floor]:
+    shader = varnished.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Coat Weight"].default_value = 0.48
+    shader.inputs["Coat Roughness"].default_value = 0.17
+    shader.inputs["Coat IOR"].default_value = 1.52
 leather = [
     material("Calfskin " + s, s, 0, 0.48)
     for s in (
@@ -263,6 +295,7 @@ def lamp(pos, color, power, radius, target=None):
     o.location = pos
     if target:
         o.rotation_euler = (Vector(target) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+    return d
 
 
 def star(pos, radius, m, r=ident, inner=0.24, tilt=0):
@@ -296,6 +329,50 @@ def mesh_batches():
             mod.use_clamp_overlap = False
             mod.harden_normals = True
             o.modifiers.new("Face weights", "WEIGHTED_NORMAL")
+
+
+layers = {}
+
+
+def finish_layer(name):
+    """One toggleable Blender collection per stage, including its own lights."""
+    mesh_batches()
+    groups.clear()
+    curves.clear()
+    layer = B.collections.new(name)
+    layers[name] = layer
+    scene.collection.children.link(layer)
+    for obj in list(scene.collection.objects):
+        if obj != cam:
+            layer.objects.link(obj)
+            scene.collection.objects.unlink(obj)
+
+
+def glazing(name, color, reflect):
+    """Thin glazing. Transmission stays in the alpha channel for the moving view."""
+    m = B.materials.new(name)
+    m.use_nodes = True
+    nodes, wires = m.node_tree.nodes, m.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    mix = nodes.new("ShaderNodeMixShader")
+    fresnel = nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = reflect
+    through = nodes.new("ShaderNodeBsdfTransparent")
+    through.inputs["Color"].default_value = tint(color)
+    surface = nodes.new("ShaderNodeBsdfAnisotropic")
+    surface.inputs["Roughness"].default_value = 0.058
+    wires.new(fresnel.outputs[0], mix.inputs[0])
+    wires.new(through.outputs[0], mix.inputs[1])
+    wires.new(surface.outputs[0], mix.inputs[2])
+    wires.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
+pane = glazing("Observation glass", "ffffff", 1.34)
+crystal = glazing("Lead crystal", "f1fbff", 1.53)
+cerulean = material("Enamel petals", "24758d", 0.47, 0.17, 0.34)
+vermilion = material("Rubric", "bd3130", 0.13, 0.43)
 
 
 # Flooring and border
@@ -403,6 +480,11 @@ def visual_bay(x, y, zang, width):
                         )
                 xx += w
     # Fanlights with bronze mouldings
+    add(
+        [p(a * width / 2, 0, z) for a, z in [(-1, 2.39), (1, 2.39), (1, 7.2), (-1, 7.2)]],
+        [(0, 1, 2, 3)],
+        pane,
+    )
     for dz, b, m in [(0, 0.115, metal), (-0.115, 0.023, brass), (-0.19, 0.015, gold), (0.14, 0.065, case)]:
         coords = []
         for i in range(41):
@@ -425,10 +507,41 @@ def visual_bay(x, y, zang, width):
     for side in (-1, 1):
         x0 = side * (width * 0.5 - 0.115)
         coords = [
-            p(side * (width / 2 - 0.05 - 0.6 * (i / 24) ** 2), -0.18, 3.88 + 0.99 * i / 24) for i in range(25)
+            p(side * (width / 2 - 0.05 - 0.6 * (i / 24) ** 2), -0.18, 3.88 + 0.99 * i / 24)
+            for i in range(25)
         ]
         tube(coords, 0.024, brass)
         star(p(x0, -0.35, 4.1), 0.103, gold, r @ front, inner=0.45)
+
+        # Thin leaves of champlevé enamel rise from the sill into cast tendrils.
+        def petal(u, z):
+            return p(side * (width / 2 - u), -0.254, z)
+
+        for j, (span, height) in enumerate([(0.76, 0.38), (0.49, 0.71), (0.19, 0.92)]):
+            spine = []
+            for i in range(25):
+                t = i / 24
+                u = 0.04 + span * t
+                z = 2.4 + height * (1.52 * t - 0.52 * t * t)
+                spine.append((u, z))
+            for sign in (-1, 1):
+                coords = []
+                for i, (u, z) in enumerate(spine):
+                    petiole = sign * 0.064 * sin(pi * i / 24)
+                    coords.append(petal(u + petiole * height, z - petiole * span))
+                tube(coords, 0.009, gold)
+                if j == 1:
+                    inner = [petal(u, z) for u, z in spine]
+                    add(coords + inner, [(i, i + 1, i + 26, i + 25) for i in range(24)], cerulean)
+            orb(petal(*spine[-1]), 0.025, honey, n=10)
+        # A vine winds back toward the capital under a pierced brass scroll.
+        vine = [petal(0.064 + 0.73 * t * t, 3.08 + 1.669 * t) for t in (i / 40 for i in range(41))]
+        for i in range(55):
+            a = pi * 1.64 * i / 54
+            radius = 0.224 - i * 0.0026
+            vine.append(petal(0.97 + radius * cos(2.46 - a), 4.607 + radius * sin(2.46 - a)))
+        tube(vine, 0.012, brass)
+        orb(vine[-1], 0.04, gold)
 
 
 Y = 3.05
@@ -497,10 +610,12 @@ lamp((px - 0.24, py, 0.75), (0.04, 0.65, 1.0), 11, 0.64, (px, py, 0.32))
 for x in (-4.89, -2.12, 2.12, 4.89):
     lamp((x, 1.97, 1.64), (1, 0.475, 0.161), 11, 0.37, (x, 2.7, 1.38))
 # Built-in light, orbital rim and key
-lamp((0, 4.48, 4.85), (0.32, 0.65, 1.0), 690, 6.0, (0, -1, 0))
-lamp((-6, 3.2, 4.22), (0.2, 0.46, 1.0), 300, 2.8, (-4, -2, 0.16))
-lamp((5, 3.2, 4.22), (0.2, 0.62, 1.0), 410, 3.0, (3, -2, 0.16))
-lamp((1, -4, 5.9), (0.55, 0.68, 1), 295, 6, (0, 0, 0.4))
+earth_lights = [
+    lamp((0, 4.48, 4.85), (0.32, 0.65, 1.0), 690, 6.0, (0, -1, 0)),
+    lamp((-6, 3.2, 4.22), (0.2, 0.46, 1.0), 300, 2.8, (-4, -2, 0.16)),
+    lamp((5, 3.2, 4.22), (0.2, 0.62, 1.0), 410, 3.0, (3, -2, 0.16)),
+    lamp((1, -4, 5.9), (0.55, 0.68, 1), 295, 6, (0, 0, 0.4)),
+]
 for side in (-1, 1):
     lamp((side * 5.0, 0.7, 3.12), (1, 0.365, 0.083), 42, 0.48)
 
@@ -630,7 +745,12 @@ def folio(origin, scale, r):
         for i in range(16):
             a = i * 0.036
             add(
-                [page(a, -0.399, 0), page(a + 0.036, -0.399, 0), page(a + 0.036, 0.399, 0), page(a, 0.399, 0)],
+                [
+                    page(a, -0.399, 0),
+                    page(a + 0.036, -0.399, 0),
+                    page(a + 0.036, 0.399, 0),
+                    page(a, 0.399, 0),
+                ],
                 [(0, 1, 2, 3)],
                 paper,
             )
@@ -638,20 +758,46 @@ def folio(origin, scale, r):
             tube([page(t * 0.026 + 0.052, y, 0.004) for t in range(19)], 0.006 * scale, brass)
         for t in (0.056, 0.524):
             tube([page(t, -0.33, 0.004), page(t, 0.33, 0.004)], 0.005 * scale, brass)
-        for k in range(10):
+        # Illuminated folio. One leaf carries a miniature of the blue planet,
+        # with an orbital path drawn in gold and vermilion rubric below.
+        if side < 0:
+            for i in range(26):
+                a = tau * i / 26
+                b = tau * (i + 1) / 26
+
+                def miniature(angle):
+                    return page(0.29 + 0.177 * cos(angle), 0.117 + 0.167 * sin(angle), 0.011)
+
+                add([page(0.29, 0.117, 0.011), miniature(a), miniature(b)], [(0, 1, 2)], slate)
+            tube([miniature(tau * i / 60) for i in range(60)], 0.012 * scale, gold, True)
+            for j in (-1, 1):
+                tube(
+                    [
+                        page(0.29 + 0.16 * cos(a), 0.117 + 0.108 * sin(a) * j + 0.059 * cos(a), 0.019)
+                        for a in (i * pi / 36 for i in range(37))
+                    ],
+                    0.007 * scale,
+                    ivory,
+                )
+            star(page(0.29, 0.117, 0.022), 0.131 * scale, gold, r, inner=0.26)
+        for k in range(6 if side < 0 else 0, 10):
             y = 0.268 - 0.059 * k
             limit = 0.432 if k in (3, 7, 9) else 0.48
             tube(
                 [
                     page(
-                        (0.206 if k < 2 else 0.086) + j * ((limit - (0.206 if k < 2 else 0.086)) / 10), y, 0.006
+                        (0.206 if k < 2 else 0.086) + j * ((limit - (0.206 if k < 2 else 0.086)) / 10),
+                        y,
+                        0.006,
                     )
                     for j in range(11)
                 ],
                 0.008 * scale,
-                letter,
+                vermilion if k in (0, 6) else letter,
             )
-        star(page(0.144, 0.244, 0.009), 0.067 * scale, brass, r, inner=0.41)
+        if side > 0:
+            star(page(0.144, 0.244, 0.009), 0.076 * scale, vermilion, r, inner=0.49)
+            star(page(0.144, 0.244, 0.014), 0.046 * scale, gold, r, inner=0.38)
     lamp(p(0, 0, 0.511), (1, 0.642, 0.227), 6.4 * scale, 0.57, p(0, 0, 0.134))
 
 
@@ -816,7 +962,7 @@ def pot(x, y, z, s, m=slate):
 
 
 pot(-6.356, 1.934, 2.427, 0.708, teal)
-pot(4.257, 2.572, 2.432, 0.867, teal)
+pot(4.446, 2.532, 2.432, 0.788, teal)
 pot(-2.102, 2.739, 2.442, 0.626, metal)
 pot(6.024, 0.52, 0.006, 2.134, metal)
 pot(-6.34, -0.315, 0.004, 1.871, metal)
@@ -828,8 +974,24 @@ for side in (-1, 1):
     box((x, -3.94, 1.051), (4.502, 1.374, 0.073), brass, 0.022)
     box((x, -3.94, 1.126), (4.61, 1.45, 0.108), oak, 0.029)
     box((x, -3.94, 1.187), (4.402, 1.289, 0.021), rug, 0.007)
-    books(side * 5.563, -3.826, 1.201, 3, 1.114)
-    books(side * 5.079, -4.188, 1.201, 2, 1.1)
+    if side == -1:
+        books(side * 5.563, -3.826, 1.201, 3, 1.114)
+        books(side * 5.079, -4.188, 1.201, 2, 1.1)
+    else:
+        # One letter stayed aboard, folded under a brass sighting compass.
+        pen = rot(z=0.28)
+        center = Vector((5.19, -4.025, 1.205))
+        box(center, (1.02, 0.68, 0.009), parchment, 0.003, pen)
+        for i in range(9):
+            v = center + pen @ Vector((-0.09, -0.219 + i * 0.057, 0.009))
+            box(v, (U(0.46, 0.68), 0.012, 0.005), letter, 0, pen)
+        for i, m in enumerate((vermilion, gold)):
+            cone((5.547, -4.1, 1.218 + i * 0.007), 0.09 - i * 0.047, 0.008, m, n=16)
+        for z, radius, m in [(1.236, 0.219, brass), (1.264, 0.187, ink)]:
+            cone((5.04, -4.046, z), radius, 0.047, m)
+        ring((5.04, -4.046, 1.286), 0.19, 0.01, gold)
+        star((5.04, -4.046, 1.29), 0.166, ivory, tilt=0.51)
+        ring((5.19, -3.901, 1.286), 0.054, 0.011, brass)
     desk_lamp(side * 4.823, -3.546, 1.2, 1.226)
     pot(side * 6.516, -3.79, 1.2, 1.463, metal)
     lamp((side * 4.824, -3.019, 1.658), (1, 0.38, 0.109), 15, 0.44)
@@ -913,11 +1075,6 @@ for side in (-1, 1):
         z = 1.73 - i * 0.49
         x = 2.915 * side
         star((x, 2.471, z), 0.076, gold, front)
-for i, (row, slot, side, x, z) in enumerate(sorted(slots, key=lambda el: (-el[0], el[1], el[2]))):
-    if os.getenv("SHIP_FULL"):
-        place_book(x, z, i)
-    u, v = screen(x, 2.591, z + 0.176)
-    print("Folio", i, round(u), round(v))
 
 # The brass reader's lamp and a fold-out monitor on the reference desk.
 lamp((lx - 0.231, ly - 0.98, 1.683), (1, 0.483, 0.121), 11, 0.64, (lx, ly, 1.183))
@@ -973,11 +1130,413 @@ for i in range(-4, 5):
     cone((x, 2.81, 2.481), 0.067, 0.026, metal, n=12)
     if i % 2 == 0:
         orb((x, 2.81, 2.481), 0.049, arc, 0.49)
-mesh_batches()
-print("Pad", P, "Shelf", screen(-2.8, 2.65, 0.38), screen(2.8, 2.65, 1.84), flush=True)
-scene.render.filepath = os.getenv(
-    "SHIP_OUT", str(Path(__file__).resolve().parents[2] / "public/lamplight/ship/deck.png")
-)
-if os.getenv("SHIP_BLEND"):
-    bpy.ops.wm.save_as_mainfile(filepath=os.getenv("SHIP_BLEND"))
-bpy.ops.render.render(write_still=True)
+
+
+# A rolling library stair rides the starboard rail above the transporter.
+def rolling_ladder():
+    r = rot(z=rad(-11))
+    origin = Vector((4.82, 2.71, 0))
+
+    def p(x, z, y=0):
+        return origin + r @ Vector((x, y + 0.33 * z - 1.49, z))
+
+    def rung(z):
+        box(p(0, z), (0.53, 0.16, 0.049), oak, 0.009, r)
+        box(p(0, z, -0.081), (0.53, 0.014, 0.027), brass, 0.003, r)
+
+    tube([p(u, 2.23, 0.112) for u in (-1.69, 1.68)], 0.036, gold)
+    for i in range(7):
+        rung(0.278 + i * 0.276)
+    for s in (-1, 1):
+        x = s * 0.294
+        angle = r @ rot(-0.319)
+        box(p(x, 1.273), (0.081, 0.104, 2.42), case, 0.016, angle)
+        tube([p(x, z, -0.054) for z in (0.21, 2.378)], 0.013, brass)
+        for i in range(7):
+            orb(p(x, 0.278 + i * 0.276, -0.064), 0.018, gold, n=10)
+        for z in (0.171, 0.371, 1.84, 2.223, 2.378):
+            box(p(x, z), (0.101, 0.132, 0.064), brass, 0.014, angle)
+        for z, dy, radius in [(0.087, -0.023, 0.088), (2.23, 0.11, 0.081)]:
+            cone(p(x, z, dy), radius, 0.072, bronze, r @ rot(y=pi / 2), n=20)
+            for j in (-1, 1):
+                ring(p(x + j * 0.037, z, dy), radius * 0.7, 0.011, gold, r @ rot(y=pi / 2), 18)
+            orb(p(x, z, dy), 0.051, brass)
+        tube(
+            [
+                p(x, z, dy)
+                for z, dy in [(1.37, 0), (1.65, -0.149), (2.12, -0.169), (2.31, -0.09), (2.44, 0)]
+            ],
+            0.022,
+            gold,
+        )
+        orb(p(x, 2.449), 0.066, gold)
+
+
+rolling_ladder()
+lamp((4.131, -0.677, 2.769), (1, 0.52, 0.23), 22, 1.45, (4.82, 1.45, 0.94))
+
+# Embroidered acanthus on the runner. Keep the path itself unpatterned.
+for side in (-1, 1):
+    for j in range(-8, 5):
+        y = 0.52 * j
+
+        def stem(t, width=0):
+            return (side * (1.716 + width + 0.058 * sin(t * tau)), y + t * 0.52, 0.025)
+
+        tube([stem(i / 24) for i in range(25)], 0.008, gold)
+        for t, s in [(0.18, -1), (0.66, 1)]:
+            add(
+                [
+                    stem(t),
+                    stem(t + 0.05, s * 0.097),
+                    stem(t + 0.233, s * 0.112),
+                    stem(t + 0.158, s * 0.028),
+                ],
+                [(0, 1, 2, 3)],
+                brass,
+            )
+        star((side * 1.846, y, 0.026), 0.043, ivory, inner=0.35)
+
+# Reeded casements and the ribbed reflector above the observation glass.
+# The latter remains beyond the top of the frame but cuts the raking light.
+for x in (-3.07, 3.07):
+    for z, r, h, m, top in [
+        (2.57, 0.145, 0.126, bronze, 0.103),
+        (2.732, 0.095, 0.204, brass, 0.05),
+        (3.942, 0.064, 0.225, brass, 0.096),
+        (4.08, 0.118, 0.072, bronze, 0.12),
+    ]:
+        cone((x, 2.77, z), r, h, m, n=12, top=top)
+finish_layer("Reading room")
+for i in range(-6, 7):
+    box((1.47 * i, 3.51, 5.73), (0.274, 1.76, 1.072), bronze, 0.02)
+box((0, 3.64, 6.31), (20, 2, 0.25), metal)
+finish_layer("Clerestory baffles")
+for obj in layers["Clerestory baffles"].objects:
+    obj.visible_camera = False
+    obj.visible_glossy = False
+
+# A low density of dust catches the constellation of shadows. The camera
+# stays outside the veil, preserving sharp edges on the books and woodwork.
+atmosphere = B.materials.new("Air in the aperture")
+atmosphere.use_nodes = True
+nodes, links = atmosphere.node_tree.nodes, atmosphere.node_tree.links
+nodes.remove(nodes.get("Principled BSDF"))
+dust = nodes.new("ShaderNodeVolumeScatter")
+dust.inputs["Anisotropy"].default_value = 0.49
+links.new(dust.outputs[0], nodes.get("Material Output").inputs["Volume"])
+box((0, -0.45, 3.1), (14.5, 6.02, 6.22), atmosphere, 0)
+sun = B.lights.new("Orbital mirror", "SUN")
+sun.angle = rad(1.8)
+mirror = B.objects.new(sun.name, sun)
+mirror.location = (0, 6, 7)
+scene.collection.objects.link(mirror)
+finish_layer("Reflected sun")
+
+
+# Phase changes the direction and spectrum of the high solar mirror, the
+# diffused Earth light through each bay and the light scattered inside.
+def lighting(phase):
+    direction, solar, watts, sky, blue, density = {
+        "sunrise": ((0.325, -1, -0.811), "ffb255", 4.35, 0.29, (497, 194, 348, 191), 0.009),
+        "day": ((0.119, -1, -0.973), "ffe4b5", 3.59, 0.44, (812, 331, 422, 311), 0.004),
+        "sunset": ((-0.516, -1, -0.777), "ff7541", 5.97, 0.215, (308, 160, 205, 115), 0.012),
+        "night": ((-0.412, -1, -0.652), "569dff", 1.24, 0.158, (195, 115, 123, 102), 0.003),
+    }[phase]
+    mirror.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+    sun.color = tint(solar)[:3]
+    sun.energy = watts
+    bg.inputs[1].default_value = sky
+    dust.inputs["Density"].default_value = density
+    for light, power in zip(earth_lights, blue):
+        light.energy = power
+
+
+anchors = []
+for i, (row, slot, side, x, z) in enumerate(sorted(slots, key=lambda el: (-el[0], el[1], el[2]))):
+    place_book(x, z, i)
+    u, v = screen(x, 2.591, z + 0.176)
+    anchors.append((round(u), round(v)))
+finish_layer("Recovered books")
+
+
+# A reliquary stands on the deep centre sill. Its hand-restored book opens
+# toward the reader. The glass, brass frame and amber spill are independent
+# of the observation window and of the moving Earth behind it.
+def reliquary():
+    cx, cy = 1.33, 2.78
+    for z, w, h, m in [
+        (2.441, 1.295, 0.05, brass),
+        (2.495, 1.25, 0.069, case),
+        (2.544, 1.166, 0.042, gold),
+        (2.59, 1.076, 0.061, velvet),
+    ]:
+        box((cx, cy, z), (w, 0.538, h), m, 0.014)
+    for side in (-1, 1):
+        x = cx + side * 0.571
+        for y in (cy - 0.241, cy + 0.241):
+            cone((x, y, 2.93), 0.021, 0.762, brass, n=12)
+            for z in (2.611, 3.234):
+                cone((x, y, z), 0.039, 0.05, gold, n=12)
+            orb((x, y, 3.337), 0.032, gold, 1.6)
+        add(
+            [
+                (x, y, z)
+                for y, z in [(cy - 0.24, 2.61), (cy + 0.24, 2.61), (cy + 0.24, 3.28), (cy - 0.24, 3.28)]
+            ],
+            [(0, 1, 2, 3)],
+            crystal,
+        )
+    add(
+        [
+            (x, cy - 0.24, z)
+            for x, z in [(cx - 0.57, 2.61), (cx + 0.57, 2.61), (cx + 0.57, 3.28), (cx - 0.57, 3.28)]
+        ],
+        [(0, 1, 2, 3)],
+        crystal,
+    )
+    for z, w, m in [(3.274, 1.204, brass), (3.31, 1.166, metal), (3.34, 1.126, gold)]:
+        box((cx, cy, z), (w, 0.527, 0.038), m, 0.008)
+    for side in (-1, 1):
+        tube(
+            [
+                (cx + side * 0.55 * t, cy - 0.198, 3.361 + 0.084 * (1 - t * t))
+                for t in (i / 18 for i in range(19))
+            ],
+            0.012,
+            gold,
+        )
+    orb((cx, cy - 0.198, 3.442), 0.041, honey)
+    box((cx, cy + 0.21, 2.927), (1.11, 0.035, 0.647), ink, 0.007)
+    lamp((cx - 1.64, cy - 1.84, 4.23), (1, 0.673, 0.35), 73, 2, (cx, cy, 2.67))
+    lamp((cx + 0.74, cy + 1.03, 4.79), (0.347, 0.677, 1.0), 88, 1.43, (cx, cy, 2.67))
+    folio((cx, cy + 0.082, 2.924), 0.714, rot(1.22))
+    for s in (-1, 1):
+        box((cx + s * 0.307, cy - 0.051, 2.658), (0.064, 0.212, 0.118), brass, 0.012)
+
+
+reliquary()
+finish_layer("Conservation case")
+
+# The new wings continue the dark blue enamel, fluted brass ribs, vaulted
+# windows and watch lanterns of the ship's two domes. Only the side most
+# recently fitted out needs a new sprite. Both wings share one exposure.
+navy = material("Midnight cloisonné", "1b2c4a", 0.62, 0.24)
+lit = [
+    material("Study lamp", s, 0.21, 0.41, v * 0.534)
+    for s, v in [("ff9e3c", 1.71), ("ffdf87", 2.65), ("ffbe55", 1.04), ("ffc96a", 3.52)]
+]
+hull = material("Wing brass", "e3a249", 0.66, 0.273, 0.107)
+
+
+def beacon(x, y, z, rad, length):
+    cone((x, y, z + length / 2), rad, length, hull, top=0.004, n=16, bevel=0)
+    for h, k in [(0, 1.167), (0.074, 0.91), (0.18, 0.68)]:
+        ring((x, y, z + length * h), rad * k, 0.014, hull, n=20)
+    orb((x, y, z + length * 0.437), rad * 0.95, lit[1], 1.37)
+
+
+def cupola(x, y, z, r):
+    # A drum of individual amber reading bays with a ribbed enamel dome.
+    for h, rr, d, m, top in [
+        (-0.87, 0.802, 0.203, navy, 1.097),
+        (-0.748, 1.097, 0.056, hull, 1.097),
+        (-0.671, 1.035, 0.104, navy, 1.018),
+        (-0.594, 1.056, 0.063, hull, 1.056),
+        (-0.337, 0.928, 0.465, ink, 0.928),
+        (-0.088, 1.027, 0.054, hull, 1.027),
+        (-0.029, 1.063, 0.096, navy, 1.054),
+        (0.034, 1.07, 0.027, hull, 1.07),
+    ]:
+        cone((x, y, z + h * r), rr * r, d * r, m, n=48, top=top * r)
+    for i in range(24):
+        a = tau * i / 24
+        d = Vector((sin(a), -cos(a), 0))
+        base = Vector((x, y, z)) + d * 0.937 * r
+
+        def p(u, w, h):
+            return base + rot(z=a) @ Vector((u * r, w * r, h * r))
+
+        box(p(0, -0.008, -0.34), (0.226 * r, 0.035, 0.424 * r), choose(lit), 0.008, rot(z=a))
+        for dx in (-0.094, 0.094):
+            box(p(dx, -0.074, -0.339), (0.023, 0.056, 0.45 * r), hull, 0.006, rot(z=a))
+        for dx in (-0.053, 0, 0.053):
+            box(p(dx, -0.027, -0.341), (0.012, 0.023, 0.426 * r), ink, 0.003, rot(z=a))
+        for h in (-0.421, -0.242):
+            box(p(0, -0.032, h), (0.223 * r, 0.031, 0.022), navy, 0.003, rot(z=a))
+        tube(
+            [p(0.098 * cos(t), -0.067, -0.221 + 0.089 * sin(t)) for t in (pi * j / 12 for j in range(13))],
+            0.013,
+            hull,
+        )
+    dome = Vector((x, y, z + 0.049 * r))
+
+    # Only the upper hemisphere is clad. The clerestory must remain visible.
+    def roof(a, b):
+        return dome + Vector((cos(a) * cos(b), sin(a) * cos(b), 0.704 * sin(b))) * r
+
+    for i in range(18):
+        a = i * tau / 18
+        tube([roof(a, pi * j / 48) for j in range(25)], 0.016, hull)
+        for k in range(4):
+            b = a + k * tau / 72
+            c = b + tau / 72
+            for j in range(16):
+                u, v = pi * j / 32, pi * (j + 1) / 32
+                add([roof(b, u), roof(c, u), roof(c, v), roof(b, v)], [(0, 1, 2, 3)], navy, smooth=True)
+    for a in (0.085, 0.327, 0.703, 1.234):
+        ring(dome + Vector((0, 0, 0.704 * r * sin(a))), r * cos(a), 0.013, hull, n=72)
+    cone((x, y, z + 0.768 * r), 0.188 * r, 0.087 * r, hull, n=20, top=0.104 * r)
+    beacon(x, y, z + 0.799 * r, 0.082 * r, 0.49 * r)
+
+
+def gallery(start, end, width, n):
+    a, b = Vector(start), Vector(end)
+    v = b - a
+    length = v.length
+    r = v.to_track_quat("X", "Z").to_matrix()
+
+    def p(x, y, z):
+        return a + r @ Vector((x, y, z))
+
+    for z, w, h, m in [
+        (0, 0.78, 0.95, navy),
+        (0.427, 1.01, 0.048, hull),
+        (-0.39, 1.0, 0.086, hull),
+        (0.352, 1.08, 0.057, hull),
+        (-0.277, 1.086, 0.054, hull),
+        (0.026, 0.97, 0.541, ink),
+    ]:
+        box(p(length / 2, 0, z), (length, w * width, h), m, 0.014, r)
+    for i in range(n):
+        x = length * (i + 0.5) / n
+        bay = length / n
+        box(p(x, -width * 0.483, 0.037), (bay * 0.812, 0.035, 0.435), choose(lit), 0.005, r)
+        for z in (-0.054, 0.097):
+            box(p(x, -width * 0.51, z), (bay * 0.864, 0.026, 0.012), ink, 0.002, r)
+        for u in (-0.187, 0.187):
+            box(p(x + u * bay, -width * 0.49, 0.03), (0.018, 0.072, 0.45), bronze, 0.003, r)
+        for u in (-0.439, 0.439):
+            box(p(x + u * bay, -width * 0.491, 0.03), (0.033, 0.124, 0.577), hull, 0.005, r)
+        tube(
+            [
+                p(x + bay * 0.437 * cos(t), -width * 0.541, 0.149 + 0.124 * sin(t))
+                for t in (pi * j / 10 for j in range(11))
+            ],
+            0.014,
+            hull,
+        )
+        if i % 4 == 0:
+            tube(
+                [
+                    p(x, -0.51 * width * cos(t), 0.378 + 0.288 * sin(t))
+                    for t in (pi * j / 18 for j in range(19))
+                ],
+                0.032,
+                hull,
+            )
+            beacon(*p(x, 0, 0.635), 0.051, 0.398)
+    for i in range(14):
+        t, u = pi * i / 14, pi * (i + 1) / 14
+
+        def pt(x, t):
+            return p(x, -0.51 * width * cos(t), 0.378 + 0.286 * sin(t))
+
+        add([pt(0, t), pt(length, t), pt(length, u), pt(0, u)], [(0, 1, 2, 3)], navy)
+    for side in (-1, 1):
+        for y in (0.19, 0.437):
+            tube(
+                [p(x, side * y * width, 0.378 + 0.289 * sqrt(1 - (y / 0.51) ** 2)) for x in [0, length]],
+                0.014,
+                hull,
+            )
+
+
+def earthshine():
+    lamp((-7, -2, 7), (0.61, 0.81, 1), 755, 8, (0, 9, 0))
+    lamp((3, 10, 6), (1, 0.69, 0.28), 756, 7, (0, 9, 0))
+    lamp((1, 1, 0), (1, 0.66, 0.27), 257, 7, (0, 9, 0))
+
+
+for side in (-1, 1):
+    start = (side * 12, 5.6, 0.478)
+    end = (side * 6.08, 9.7, 0.478)
+    gallery(*((start, end) if side < 0 else (end, start)), 1.182, 20)
+    cupola(side * 6.08, 9.7, 1.169, 0.904 if side < 0 else 0.968)
+    cupola(side * 8.208, 8.227, 1.293, 0.492 if side < 0 else 0.437)
+    cone((side * 8.208, 8.227, 0.815), 0.479, 0.263, navy, n=24)
+    cone((side * 6.08, 9.7, -0.288), 0.591, 1.176, navy, top=0.91, n=36)
+    for z in (-0.418, -0.101, 0.166):
+        ring((side * 6.08, 9.7, z), 0.724 + (z + 0.418) * 0.285, 0.036, hull)
+earthshine()
+finish_layer("Outer galleries")
+
+gallery((-5.79, 9.719, -0.37), (0, 10.42, -0.37), 0.973, 16)
+gallery((0, 10.42, -0.37), (5.79, 9.719, -0.37), 0.973, 16)
+for side in (-1, 1):
+    tube(
+        [
+            (side * 5.64 * t, 10.016 - 0.682 * t, -0.751 - 0.211 * sin(pi * t))
+            for t in (j / 36 for j in range(37))
+        ],
+        0.049,
+        hull,
+    )
+earthshine()
+finish_layer("Skybridge")
+
+cupola(0, 10.42, 0.648, 0.729)
+cone((0, 10.42, -0.345), 0.69, 0.754, navy, n=36)
+for z in (-0.656, -0.372, -0.098):
+    ring((0, 10.42, z), 0.709, 0.037, hull, n=36)
+cone((0, 9.712, -0.174), 0.279, 0.144, navy, front, n=38)
+ring((0, 9.621, -0.174), 0.27, 0.028, hull, front, n=38)
+star((0, 9.603, -0.174), 0.229, lit[1], front)
+earthshine()
+finish_layer("Dome of the Index")
+
+
+def render_pass(name, visible, bounds, phase="sunrise"):
+    start = time.perf_counter()
+    print(f"Meridian • {name} at {args.scale}% / {args.samples} samples", flush=True)
+    for layer, collection in layers.items():
+        collection.hide_render = collection.hide_viewport = layer not in visible
+    lighting(phase)
+    left, top, width, height = bounds
+    render = scene.render
+    render.use_border = render.use_crop_to_border = bounds != (0, 0, 1440, 864)
+    render.border_min_x, render.border_max_x = (left + 0.01) / 1440, min(1, (left + width + 0.01) / 1440)
+    render.border_min_y, render.border_max_y = 1 - (top + height - 0.01) / 864, min(
+        1, 1 - (top - 0.01) / 864
+    )
+    render.filepath = str(args.out / f"{name}.png")
+    if args.blend and name == args.passes[0]:
+        bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "Meridian.blend"), compress=True)
+    bpy.ops.render.render(write_still=True)
+    return dict(phase=phase, rect=bounds, seconds=round(time.perf_counter() - start, 3))
+
+
+result = {}
+for name in args.passes:
+    if name in phases:
+        result[name] = render_pass(
+            name, ["Reading room", "Clerestory baffles", "Reflected sun"], (0, 0, 1440, 864), name
+        )
+    elif name == "full":
+        result[name] = render_pass(
+            name,
+            ["Reading room", "Clerestory baffles", "Reflected sun", "Recovered books"],
+            (560, 320, 320, 160),
+        )
+    elif name == "wings":
+        result[name] = render_pass(name, ["Outer galleries"], (0, 40, 1440, 320))
+    elif name == "bridge":
+        result[name] = render_pass(name, ["Skybridge"], (288, 156, 864, 180))
+    elif name == "crown":
+        result[name] = render_pass(name, ["Dome of the Index"], (648, 132, 144, 176))
+    elif name == "case":
+        result[name] = render_pass(name, ["Conservation case"], (760, 188, 152, 128))
+    else:
+        raise ValueError(name)
+report.update(passes=result, anchors=anchors, scale=args.scale)
+(args.out / "meridian.json").write_text(json.dumps(report, indent=2))
