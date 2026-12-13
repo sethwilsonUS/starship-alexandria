@@ -204,3 +204,9 @@ Run the complete local gate with:
 npm run check
 npm run test:e2e
 ```
+
+### Recovered chart and guided walking
+
+Picking up the area map unlocks the chart for that expedition. A single breadth-first traversal from the current tile supplies the distances, route preview, and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid characters and vaults are obstacles, including before discovery.
+
+Arrow keys preview a destination. Enter starts a walk using the same movement controller, collision checks, field of view and footstep rules as manual movement. It never interacts automatically. Escape, a manual direction, loss of window focus or opening another overlay cancels the remaining steps. The current step finishes on its tile. Landmark and route data stay out of the save.
