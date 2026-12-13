@@ -33,7 +33,9 @@ export default function InteractionPrompt() {
   if (walk)
     return (
       <div className="interaction-prompt" role="status">
-        Walking to {walk.label} · <span aria-live="off">{walk.remaining} steps left</span> · Esc to stop
+        <button type="button" onClick={() => EventBridge.emit('cancel-walk')}>
+          Walking to {walk.label} · <span aria-live="off">{walk.remaining} steps left</span> · Esc to stop
+        </button>
       </div>
     );
   if (!prompt) return null;
@@ -56,7 +58,16 @@ export default function InteractionPrompt() {
 
   return (
     <div className="interaction-prompt" role="status" aria-live="polite" aria-label={displayText}>
-      {displayText}
+      <button
+        type="button"
+        onClick={() => {
+          document.getElementById('game-controls')?.focus({ preventScroll: true });
+          EventBridge.emit('input-action', { action: 'interact' });
+        }}
+      >
+        <kbd>E</kbd>
+        {displayText.slice(4)}
+      </button>
     </div>
   );
 }

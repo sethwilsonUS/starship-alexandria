@@ -9,7 +9,7 @@ import {
 } from './support/game';
 
 test('a survivor’s first greeting and return visit keep the same portrait', async ({ page }) => {
-  await launchToShip(page, { seed: 'first-light' });
+  await launchToShip(page, { seed: 'lamplight-46' });
   await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
   await moveToEntity(page, 'npc', 'adjacent');
   const greeting = await interact(page);

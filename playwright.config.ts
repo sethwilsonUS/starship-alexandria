@@ -41,7 +41,9 @@ export default defineConfig({
     colorScheme: 'dark',
     locale: 'en-US',
     contextOptions: { reducedMotion: 'reduce' },
-    trace: 'retain-on-failure',
+    // The routes use real key presses. Capturing full WebGL screenshots for
+    // every press can cost more than the walk on software-rendered runners.
+    trace: isCI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     // A first-retry video preserves CI diagnostics without recording every
     // attempt of the multi-minute keyboard expedition into enormous artifacts.

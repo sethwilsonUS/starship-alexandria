@@ -1,360 +1,544 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+import { flushSync } from 'react-dom';
+import { getGameloopCacheSync } from '@/utils/contentLoaderSync';
+import { bookplate } from '@/game/lamplight/bookplates';
+import { cabinetFor } from '@/game/lamplight/keepsakes';
+import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
-import type { Book, FragmentDef } from '@/types/books';
-import { getAllArtifacts, getTotalArtifacts, type Artifact } from '@/data/artifacts';
+import { getAllArtifacts } from '@/data/artifacts';
+import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
+import { shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/lamplight/ship';
 import type { BookFragment } from '@/types/books';
+import { useModalFocus } from './useModalFocus';
+import styles from './LibraryShelf.module.css';
 
-/**
- * Library collection view for ShipScene.
- * Shows collected book fragments organized by book title.
- * Clicking a fragment opens BookDetail for reading.
- */
-export default function LibraryShelf() {
-  const library = useGameStore((s) => s.library);
-  const collectedArtifacts = useGameStore((s) => s.exploration.collectedArtifacts) ?? [];
-  const gamePhase = useGameStore((s) => s.session.gamePhase);
-  const contentReady = useGameStore((s) => s.session.contentReady);
-  const openLibraryBook = useGameStore((s) => s.actions.openLibraryBook);
-  const openMissionPicker = useGameStore((s) => s.actions.openMissionPicker);
-  const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
-  const [selectedArtifactId, setSelectedArtifactId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'library' | 'curiosities'>('library');
-  const shelfRef = useRef<HTMLDivElement>(null);
+const paths = {
+  deck: 'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 8l-2.5 5.5L8 16l2.5-5.5Z',
+  book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14M5 9q2-1 4 0m6 0q2-1 4 0',
+  star: 'M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z',
+  reset: 'M4 4v6h6M4 10a8 8 0 1 1 1 7',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  flight: 'M3 8Q5 5 12 5T21 8L12 20ZM3 8q10 5 18 0M12 11v9M12 1v4',
+  gem: 'M2 9l5-6h10l5 6-10 12ZM2 9h20M12 3 8 9l4 12 4-12Z',
+  close: 'M5 5l14 14M5 19 19 5',
+  read: 'M5 12h14m-7-7 7 7-7 7',
+};
 
-  const isVisible = gamePhase === 'ship';
-
-  // Keyboard navigation
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-
-      // Escape to deselect book or go back to library view
-      if (e.code === 'Escape') {
-        if (selectedBookId) {
-          e.preventDefault();
-          setSelectedBookId(null);
-        } else if (viewMode === 'curiosities') {
-          e.preventDefault();
-          setViewMode('library');
-        }
-      }
-
-      // A to toggle curiosities view (only if we have any)
-      if (e.code === 'KeyA' && collectedArtifacts.length > 0) {
-        e.preventDefault();
-        setViewMode(viewMode === 'curiosities' ? 'library' : 'curiosities');
-        setSelectedBookId(null);
-        setSelectedArtifactId(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isVisible, selectedBookId, viewMode, collectedArtifacts.length]);
-
-  if (!isVisible) return null;
-
-  // Show loading state while content loads
-  if (!contentReady) {
-    return (
-      <section className="library-shelf" role="region" aria-label="Library Collection">
-        <div className="library-shelf__content">
-          <header className="library-shelf__header">
-            <h2 className="library-shelf__title">The Alexandria Archives</h2>
-            <p className="library-shelf__count">Loading archives...</p>
-          </header>
-        </div>
-      </section>
-    );
-  }
-
-  // Build a map of collected fragments by book
-  const collectedByBook = new Map<string, BookFragment[]>();
-  library.forEach((frag) => {
-    const existing = collectedByBook.get(frag.bookId) || [];
-    collectedByBook.set(frag.bookId, [...existing, frag]);
-  });
-
-  // Get books that have at least one collected fragment
-  let bookCatalog: Book[] = [];
-  try {
-    bookCatalog = getBookCatalogSync();
-  } catch {
-    bookCatalog = [];
-  }
-  const booksWithFragments = bookCatalog.filter(
-    (book: Book) => collectedByBook.has(book.id)
-  );
-
-  const handleFragmentClick = (fragment: BookFragment) => {
-    openLibraryBook(fragment);
-  };
-
-  const handleBookClick = (bookId: string) => {
-    setSelectedBookId(selectedBookId === bookId ? null : bookId);
-  };
-
-  const handleBeamDown = () => {
-    openMissionPicker();
-  };
-
-  const handleNewGame = () => {
-    if (window.confirm('Start a new game? This will erase all progress.')) {
-      useGameStore.getState().actions.resetGame();
-      // Reload to reinitialize Phaser with fresh state
-      window.location.reload();
-    }
-  };
-
-  const totalCollected = library.length;
-  const totalAvailable = bookCatalog.reduce((sum: number, b: Book) => sum + b.fragments.length, 0);
-  const isGameComplete = totalCollected >= totalAvailable && totalAvailable > 0;
-
+function Icon({ name }: { name: keyof typeof paths }) {
   return (
-    <section
-      ref={shelfRef}
-      className="library-shelf"
-      role="region"
-      aria-label="Library Collection"
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      fill="none"
     >
-      <div className="library-shelf__content">
-        <header className="library-shelf__header">
-          <h2 className="library-shelf__title">The Alexandria Archives</h2>
-          {/* Tab buttons for Library/Curiosities */}
-          <div
-            className="library-shelf__tabs"
-            role="tablist"
-            aria-label="Archive sections"
-            onKeyDown={(event) => {
-              if (event.repeat) return;
-              if (collectedArtifacts.length === 0) return;
-              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-                event.preventDefault();
-                const next = viewMode === 'library' ? 'curiosities' : 'library';
-                setViewMode(next);
-                requestAnimationFrame(() => document.getElementById(`${next}-tab`)?.focus());
-              }
-            }}
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+function resetGame() {
+  if (window.confirm('Start a new game? This will erase all progress.')) {
+    useGameStore.getState().actions.resetGame();
+    window.location.reload();
+  }
+}
+
+/** Positions are in acquisition order, just like the physical shelf. */
+function ShelfSelector({ count }: { count: number }) {
+  const bays = shipBayCount(count);
+  const [bay, setBay] = useState(bays - 1);
+  if (bays === 1) return null;
+  return (
+    <select
+      aria-label="Shelf on display"
+      value={bay}
+      onChange={(event) => {
+        const index = Number(event.target.value);
+        setBay(index);
+        EventBridge.emit('ship-bay', { index });
+      }}
+    >
+      {Array.from({ length: bays }, (_, index) => (
+        <option key={index} value={index}>
+          Shelf {index + 1} · {shipBayFill(count, index)}/{SHIP_BAY_SIZE}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+type Station = EventBridgeEvents['deck-station']['station'];
+
+function DeckHint({ station }: { station: Station }) {
+  if (!station)
+    return (
+      <>
+        <kbd>WASD</kbd> or arrows to walk
+      </>
+    );
+  return (
+    <>
+      <kbd>E</kbd> {station === 'pad' ? 'Transporter' : station === 'desk' ? 'Reading desk' : 'Bookshelves'}
+    </>
+  );
+}
+
+/** Manual activation keeps arrow navigation within the tab strip until Enter. */
+function moveTab(event: KeyboardEvent<HTMLDivElement>) {
+  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const index = tabs.findIndex((tab) => tab === event.target);
+  if (index < 0) return;
+  if (
+    event.key === 'ArrowLeft' ||
+    event.key === 'ArrowRight' ||
+    event.key === 'Home' ||
+    event.key === 'End'
+  ) {
+    event.preventDefault();
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? tabs.length - 1
+          : (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+  }
+}
+
+export default function LibraryShelf() {
+  const count = useGameStore((s) => s.library.length);
+  const phase = useGameStore((s) => s.session.gamePhase);
+  const ready = useGameStore((s) => s.session.contentReady);
+  const archive = useGameStore((s) => s.session.activeUtility === 'archive');
+  const actions = useGameStore((s) => s.actions);
+  const [station, setStation] = useState<Station>(null);
+  useEffect(() => EventBridge.subscribe('deck-station', (event) => setStation(event.station)), []);
+  // A picker or reader can cover the ship without changing the displayed shelf.
+  const aboard = useGameStore((s) => s.player.currentMapId === 'ship' || s.player.currentMapId === 'default');
+  if (!aboard || !ready) return null;
+  const total = getBookCatalogSync().reduce((sum, book) => sum + book.fragments.length, 0);
+  const complete = total > 0 && count >= total;
+  return (
+    <section role="region" aria-label="Library Collection" className={styles.dock} hidden={phase !== 'ship'}>
+      <div role="tablist" aria-label="Library deck" onKeyDown={moveTab} className={styles.tabs}>
+        <button
+          id="deck-tab"
+          type="button"
+          role="tab"
+          aria-selected={!archive}
+          aria-controls="deck-panel"
+          onClick={() => document.getElementById('game-controls')?.focus()}
+        >
+          <Icon name="deck" /> Deck
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="library-tab"
+          aria-selected={archive}
+          aria-controls="library-panel"
+          tabIndex={-1}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="L"
+          onClick={actions.openArchive}
+        >
+          <Icon name="book" /> Library{' '}
+          <span>
+            {count}/{total}
+          </span>
+          <kbd aria-hidden="true">L</kbd>
+        </button>
+      </div>
+      <div role="tabpanel" id="deck-panel" aria-labelledby="deck-tab" className={styles.hint}>
+        {complete && (
+          <button
+            type="button"
+            onClick={() => EventBridge.emit('show-victory')}
+            title="Read the ending again"
           >
-            <button
-              id="library-tab"
-              role="tab"
-              aria-selected={viewMode === 'library'}
-              aria-controls="library-panel"
-              tabIndex={viewMode === 'library' ? 0 : -1}
-              className={`library-shelf__tab ${viewMode === 'library' ? 'library-shelf__tab--active' : ''}`}
-              onClick={() => setViewMode('library')}
-            >
-              Library
-              <span className="library-shelf__tab-count">{totalCollected}/{totalAvailable}</span>
-            </button>
-            {collectedArtifacts.length > 0 && (
-              <button
-                id="curiosities-tab"
-                role="tab"
-                aria-selected={viewMode === 'curiosities'}
-                aria-controls="curiosities-panel"
-                tabIndex={viewMode === 'curiosities' ? 0 : -1}
-                className={`library-shelf__tab ${viewMode === 'curiosities' ? 'library-shelf__tab--active' : ''}`}
-                onClick={() => setViewMode('curiosities')}
-              >
-                Curiosities
-                <span className="library-shelf__tab-count">{collectedArtifacts.length}/{getTotalArtifacts()}</span>
-              </button>
-            )}
-          </div>
-        </header>
-
-        {/* Library View */}
-        {viewMode === 'library' && (
-          <div id="library-panel" role="tabpanel" aria-labelledby="library-tab" tabIndex={0}>
-            {booksWithFragments.length === 0 ? (
-              <div className="library-shelf__empty">
-                <p>Your library awaits its first acquisitions.</p>
-                <p className="library-shelf__hint">
-                  Beam down to Earth to recover fragments of lost literature.
-                </p>
-              </div>
-            ) : (
-              <nav aria-label="Book collection">
-                <ul className="library-shelf__books" role="list">
-                  {booksWithFragments.map((book: Book) => {
-                    const collected = collectedByBook.get(book.id) || [];
-                    const sortedFragments = [...collected].sort(
-                      (a, b) => a.order - b.order
-                    );
-                    const isExpanded = selectedBookId === book.id;
-
-                    return (
-                      <li key={book.id} className="library-shelf__book">
-                        <button
-                          className={`library-shelf__book-header ${isExpanded ? 'library-shelf__book-header--expanded' : ''}`}
-                          onClick={() => handleBookClick(book.id)}
-                          aria-expanded={isExpanded}
-                          aria-controls={`book-fragments-${book.id}`}
-                        >
-                          <span className="library-shelf__book-title">
-                            {book.title}
-                          </span>
-                          <span className="library-shelf__book-author">
-                            {book.author}
-                          </span>
-                          <span className="library-shelf__book-progress">
-                            {collected.length}/{book.fragments.length}
-                          </span>
-                        </button>
-
-                        {isExpanded && (
-                          <p className="library-shelf__archivist-note">
-                            <span aria-hidden="true">✒ </span>
-                            <em>{book.archivistNote}</em>
-                          </p>
-                        )}
-                        {isExpanded && (
-                          <ul
-                            id={`book-fragments-${book.id}`}
-                            className="library-shelf__fragments"
-                            role="list"
-                          >
-                            {book.fragments.map((fragDef: FragmentDef) => {
-                              const collected = sortedFragments.find(
-                                (f) => f.id === fragDef.id
-                              );
-                              const isCollected = !!collected;
-
-                              return (
-                                <li
-                                  key={fragDef.id}
-                                  className={`library-shelf__fragment ${isCollected ? 'library-shelf__fragment--collected' : 'library-shelf__fragment--missing'}`}
-                                >
-                                  {isCollected ? (
-                                    <button
-                                      className="library-shelf__fragment-btn"
-                                      onClick={() => handleFragmentClick(collected)}
-                                      aria-label={`Read ${fragDef.label}`}
-                                    >
-                                      <span className="library-shelf__fragment-check">
-                                        ✓
-                                      </span>
-                                      <span className="library-shelf__fragment-label">
-                                        {fragDef.label}
-                                      </span>
-                                    </button>
-                                  ) : (
-                                    <span
-                                      className="library-shelf__fragment-placeholder"
-                                      aria-label={`${fragDef.label} - not yet discovered`}
-                                    >
-                                      <span className="library-shelf__fragment-missing">
-                                        ?
-                                      </span>
-                                      <span className="library-shelf__fragment-label">
-                                        {fragDef.label}
-                                      </span>
-                                    </span>
-                                  )}
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            )}
-          </div>
+            Mission Complete · Epilogue
+          </button>
         )}
+        <span role="status" className={station ? styles.station : complete ? styles.optional : undefined}>
+          <DeckHint station={station} />
+        </span>
+      </div>
+      <ShelfSelector count={count} />
+      <button
+        type="button"
+        className={styles.depart}
+        onClick={actions.openMissionPicker}
+        aria-label={complete ? 'Begin another expedition to Earth' : 'Begin new expedition to Earth'}
+      >
+        <Icon name="flight" /> New expedition <kbd aria-hidden="true">Enter</kbd>
+      </button>
+      <button
+        type="button"
+        className={styles.reset}
+        onClick={resetGame}
+        aria-label="Start a new game from the beginning"
+        title="Start a new game from the beginning"
+      >
+        <Icon name="reset" />
+      </button>
+    </section>
+  );
+}
 
-        {/* Curiosities View */}
-        {viewMode === 'curiosities' && (
-          <section id="curiosities-panel" className="library-shelf__curiosities-view" role="tabpanel" aria-labelledby="curiosities-tab" tabIndex={0}>
-            <p className="library-shelf__curiosities-intro">
-              Personal treasures recovered from vaults. Each tells a story of those who came before.
-            </p>
-            <ul className="library-shelf__artifacts" role="list">
-              {getAllArtifacts()
-                .filter((a: Artifact) => collectedArtifacts.includes(a.id))
-                .map((artifact: Artifact) => (
-                  <li key={artifact.id} className="library-shelf__artifact">
-                    <button
-                      className={`library-shelf__artifact-btn ${selectedArtifactId === artifact.id ? 'library-shelf__artifact-btn--expanded' : ''}`}
-                      onClick={() => setSelectedArtifactId(
-                        selectedArtifactId === artifact.id ? null : artifact.id
-                      )}
-                      aria-expanded={selectedArtifactId === artifact.id}
-                    >
-                      <span className="library-shelf__artifact-name">{artifact.name}</span>
-                    </button>
-                    {selectedArtifactId === artifact.id && (
-                      <p className="library-shelf__artifact-desc">{artifact.description}</p>
-                    )}
-                  </li>
-                ))}
-            </ul>
-            <p className="library-shelf__curiosities-hint">
-              Press Escape to return to Library
-            </p>
-          </section>
-        )}
+type Section = 'library' | 'curiosities';
+type Filter = 'all' | 'recovered' | 'missing';
 
-        <div className="library-shelf__actions">
-          {isGameComplete ? (
-            <>
-              <div className="library-shelf__complete">
-                <span className="library-shelf__complete-icon">✨</span>
-                <span className="library-shelf__complete-text">Mission Complete</span>
-              </div>
-              <p className="library-shelf__complete-hint">
-                All included excerpts recovered. Expeditions remain available for lore and supply caches.
-              </p>
-              <button
-                className="library-shelf__beam-btn library-shelf__beam-btn--victory"
-                onClick={handleBeamDown}
-                aria-label="Begin another expedition to Earth"
-              >
-                New Expedition
-              </button>
-              <p className="library-shelf__beam-hint">
-                Press Space or Enter to beam down
-              </p>
-              <button
-                className="library-shelf__new-game-btn"
-                onClick={handleNewGame}
-                aria-label="Start a new game from the beginning"
-              >
-                New Game
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                className="library-shelf__beam-btn"
-                onClick={handleBeamDown}
-                aria-label="Begin new expedition to Earth"
-              >
-                New Expedition
-              </button>
-              <p className="library-shelf__beam-hint">
-                Press Space or Enter to beam down
-              </p>
-              <button
-                className="library-shelf__new-game-btn"
-                onClick={handleNewGame}
-                aria-label="Start a new game from the beginning"
-              >
-                New Game
-              </button>
-            </>
-          )}
+// Search with ordinary keyboard spellings while keeping the printed title intact.
+function searchKey(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function indexLibrary(library: BookFragment[]) {
+  const recovered = new Map(library.map((fragment, index) => [fragment.id, { fragment, index }]));
+  const works = getBookCatalogSync().map((book, order) => {
+    const pages = book.fragments.map((page) => recovered.get(page.id)).filter((item) => item !== undefined);
+    const latest = pages.reduce((last, page) => Math.max(last, page.index), -1);
+    const search = searchKey([book.title, book.author, ...book.fragments.map((page) => page.label)].join(' '));
+    return { book, order, count: pages.length, latest, search };
+  });
+  works.sort((a, b) => b.latest - a.latest);
+  return { works, recovered, total: works.reduce((sum, entry) => sum + entry.book.fragments.length, 0) };
+}
+
+type Archive = ReturnType<typeof indexLibrary>;
+type Work = Archive['works'][number];
+
+function CatalogPage({
+  work,
+  recovered,
+  onRead,
+  lastRead,
+}: {
+  work: Work;
+  recovered: Archive['recovered'];
+  onRead: (page: BookFragment) => void;
+  lastRead: string | null;
+}) {
+  const { book, count } = work;
+  return (
+    <article className={styles.page} aria-labelledby="archive-work-title" id="archive-work" tabIndex={0}>
+      <div className={styles.frontispiece}>
+        <span className={styles.volume} aria-hidden="true" data-color={work.order % 5} data-bound={count > 0}>
+          <Image unoptimized alt="" width={320} height={400} src={bookplate(book.id)} />
+        </span>
+        <div className={styles.imprint}>
+          <div className={styles.rule} aria-hidden="true">
+            <Icon name="star" />
+          </div>
+          <h3 id="archive-work-title">{book.title}</h3>
+          {!book.title.includes(book.author) && <p className={styles.author}>{book.author}</p>}
+          <h4>
+            {book.fragments.length === 1
+              ? count
+                ? '1 fragment recovered'
+                : '1 fragment missing'
+              : `${count} of ${book.fragments.length} fragments recovered`}
+          </h4>
+          <div className={styles.progress} aria-hidden="true">
+            <span style={{ width: `${(100 * count) / Math.max(1, book.fragments.length)}%` }} />
+          </div>
         </div>
       </div>
-    </section>
+      <ul role="list">
+        {book.fragments.map((page) => {
+          const match = recovered.get(page.id);
+          const locationId = recovered.size > SHIP_BAY_SIZE ? 'shelf-' + page.id : undefined;
+          return (
+            <li key={page.id}>
+              {match ? (
+                <button
+                  type="button"
+                  onClick={() => onRead(match.fragment)}
+                  aria-label={'Read ' + page.label}
+                  aria-describedby={locationId}
+                  data-autofocus={lastRead === page.id || undefined}
+                >
+                  <Icon name="book" />
+                  <span>
+                    {page.label}
+                    {locationId && (
+                      <small id={locationId}>
+                        Shelf {Math.floor(match.index / SHIP_BAY_SIZE) + 1} · Volume{' '}
+                        {(match.index % SHIP_BAY_SIZE) + 1}
+                      </small>
+                    )}
+                  </span>
+                  <Icon name="read" />
+                </button>
+              ) : (
+                <div className={styles.missing}>
+                  <span>{page.label}</span>
+                  <strong>Missing</strong>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {count > 0 ? (
+        <aside>
+          <h4>Archivist’s note</h4>
+          <p>{book.archivistNote}</p>
+        </aside>
+      ) : (
+        <p className={styles.message}>Bring a fragment back from Earth to open this volume.</p>
+      )}
+    </article>
+  );
+}
+
+function Catalog({ archive }: { archive: Archive }) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [selected, setSelected] = useState<string>();
+  const [lastRead, setLastRead] = useState<string | null>(null);
+  const openLibraryBook = useGameStore((s) => s.actions.openLibraryBook);
+  const term = searchKey(query);
+  const matches = archive.works.filter(
+    ({ book, count, search }) =>
+      search.includes(term) &&
+      (filter === 'all' || (filter === 'missing' ? count < book.fragments.length : count > 0)),
+  );
+  const work = matches.find((item) => item.book.id === selected) ?? matches[0];
+
+  function openWork(id: string) {
+    // The keyed article is replaced on selection. Focus its new DOM node
+    // during activation, before another action can open or close a fragment.
+    flushSync(() => setSelected(id));
+    document.getElementById('archive-work')?.focus();
+  }
+
+  function moveSelection(event: KeyboardEvent<HTMLDivElement>) {
+    const current = matches.indexOf(work);
+    const index =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? matches.length - 1
+          : event.key === 'ArrowDown'
+            ? Math.min(matches.length - 1, current + 1)
+            : event.key === 'ArrowUp'
+              ? Math.max(0, current - 1)
+              : null;
+    if (index === null) return;
+    event.preventDefault();
+    setSelected(matches[index].book.id);
+    event.currentTarget.querySelectorAll('button')[index]?.focus();
+  }
+
+  return (
+    <div id="books-panel" className={styles.catalog} role="tabpanel" aria-labelledby="books-tab">
+      <div className={styles.index}>
+        <div className={styles.controls}>
+          <label className={styles.search}>
+            <Icon name="search" />
+            <input
+              type="search"
+              placeholder="Title, author or fragment"
+              aria-label="Search by title, author or fragment"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <div className={styles.filters}>
+            <select
+              aria-label="Filter books"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value as Filter)}
+            >
+              <option value="all">All titles</option>
+              <option value="recovered">On the shelf</option>
+              <option value="missing">Still missing pieces</option>
+            </select>
+            <span role="status">
+              {matches.length} {matches.length === 1 ? 'work' : 'works'}
+            </span>
+          </div>
+        </div>
+        {work && (
+          <div
+            role="toolbar"
+            aria-orientation="vertical"
+            aria-label="Book collection"
+            className={styles.works}
+            key={filter + ':' + term}
+            onKeyDown={moveSelection}
+          >
+            {matches.map(({ book, order, count }) => {
+              const active = book.id === work.book.id;
+              return (
+                <button
+                  type="button"
+                  key={book.id}
+                  tabIndex={active ? 0 : -1}
+                  aria-pressed={active}
+                  onClick={() => openWork(book.id)}
+                  aria-controls="archive-work"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={styles.binding}
+                    data-color={order % 5}
+                    data-bound={count > 0}
+                  >
+                    <Image unoptimized alt="" width={40} height={50} src={bookplate(book.id)} />
+                  </span>
+                  <span>
+                    {book.title}
+                    <small>{book.author}</small>
+                  </span>
+                  <b>
+                    {count}/{book.fragments.length}
+                  </b>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {work ? (
+        <CatalogPage
+          key={work.book.id}
+          work={work}
+          recovered={archive.recovered}
+          lastRead={lastRead}
+          onRead={(page) => {
+            setLastRead(page.id);
+            openLibraryBook(page);
+          }}
+        />
+      ) : (
+        <p className={styles.noResults}>No matching titles. Try another name or choose all titles.</p>
+      )}
+    </div>
+  );
+}
+
+function ArchiveDialog({ visible }: { visible: boolean }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useGameStore((s) => s.actions.closeUtility);
+  const [view, setView] = useState<Section>('library');
+  const library = useGameStore((s) => s.library);
+  const artifacts = useGameStore((s) => s.exploration.collectedArtifacts);
+  const archive = useMemo(() => indexLibrary(library), [library]);
+  const all = getAllArtifacts();
+  const treasures = all.filter((item) => artifacts.includes(item.id));
+  useModalFocus(visible, dialog, close);
+
+  return (
+    <div className={styles.veil} hidden={!visible}>
+      <div
+        className={styles.dialog}
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="archive-title"
+        tabIndex={-1}
+      >
+        <header>
+          <h2 id="archive-title">
+            <Image unoptimized alt="" width={64} height={64} src="/lamplight/emblem.svg" />
+            The Alexandria Archives
+          </h2>
+          <button type="button" aria-label="Close archives" onClick={close}>
+            <Icon name="close" />
+          </button>
+        </header>
+        <div className={styles.sections} role="tablist" aria-label="Archive sections" onKeyDown={moveTab}>
+          <button
+            type="button"
+            role="tab"
+            id="books-tab"
+            aria-selected={view === 'library'}
+            tabIndex={view === 'library' ? 0 : -1}
+            aria-controls={view === 'library' ? 'books-panel' : undefined}
+            onClick={() => setView('library')}
+          >
+            <Icon name="book" /> Library{' '}
+            <span>
+              {library.length}/{archive.total}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="curiosities-tab"
+            aria-selected={view === 'curiosities'}
+            tabIndex={view === 'curiosities' ? 0 : -1}
+            aria-controls={view === 'curiosities' ? 'curiosities-panel' : undefined}
+            onClick={() => setView('curiosities')}
+          >
+            <Icon name="gem" /> Curiosities{' '}
+            <span>
+              {treasures.length}/{all.length}
+            </span>
+          </button>
+        </div>
+        {view === 'library' ? (
+          <Catalog archive={archive} />
+        ) : (
+          <section
+            id="curiosities-panel"
+            role="tabpanel"
+            aria-labelledby="curiosities-tab"
+            className={styles.curiosities}
+            tabIndex={0}
+          >
+            {treasures.length === 0 && <p>{getGameloopCacheSync().archive.emptyCuriosities}</p>}
+            {treasures.map((item) => {
+              const site = cabinetFor(item.id);
+              return (
+                <article key={item.id}>
+                  {site && (
+                    <Image
+                      unoptimized
+                      alt=""
+                      width={156}
+                      height={156}
+                      src={'/lamplight/keepsakes/' + item.id + '.svg'}
+                    />
+                  )}
+                  <h3>{item.name}</h3>
+                  {site && <strong>{EXPEDITION_THEMES[site].title}</strong>}
+                  <p>{item.description}</p>
+                </article>
+              );
+            })}
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Keep the current book, filters and scroll position while its reader has focus. */
+export function ArchiveModal() {
+  const archive = useGameStore((s) => s.session.activeUtility === 'archive');
+  const onDeck = useGameStore((s) => s.session.gamePhase === 'ship');
+  return (
+    <div id="library-panel" role="tabpanel" aria-labelledby="library-tab" hidden={!archive || !onDeck}>
+      {archive && <ArchiveDialog visible={onDeck} />}
+    </div>
   );
 }

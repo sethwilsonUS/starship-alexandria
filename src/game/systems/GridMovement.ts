@@ -33,13 +33,20 @@ export class GridMovement implements MovementController {
   private player: IControllablePlayer | null = null;
   private context: MovementContext | null = null;
   private isMoving = false;
+  private nextRepeat = 0;
+  private completedTweens = 0;
+  get animatedStepsCompleted() {
+    return this.completedTweens;
+  }
   private boundHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
 
   private held: Direction | null = null;
   private queued: Direction | null = null;
   private guide: { point: Position; label: string; path?: Position[] } | null = null;
   private cleanup: Array<() => void> = [];
-  get guiding() { return this.guide !== null; }
+  get guiding() {
+    return this.guide !== null;
+  }
   private release = (event: KeyboardEvent) => {
     if (MOVE_KEYS[event.code] === 'move.' + this.held) this.held = null;
   };
@@ -54,6 +61,12 @@ export class GridMovement implements MovementController {
     this.guide = { ...target };
   };
 
+  walkInSight(path: Position[], label: string) {
+    if (!canMove() || this.isMoving || !path.length) return;
+    this.stop();
+    this.guide = { point: path[path.length - 1], label, path };
+  }
+
   /** Start another step only once the last one has actually landed. */
   update(): void {
     if (!this.player) return;
@@ -61,7 +74,7 @@ export class GridMovement implements MovementController {
       this.stop();
       return;
     }
-    if (this.isMoving) return;
+    if (this.isMoving || (!this.queued && Date.now() < this.nextRepeat)) return;
     const manual = this.queued ?? this.held;
     this.queued = null;
     if (manual) {
@@ -91,6 +104,7 @@ export class GridMovement implements MovementController {
   }
 
   attach(scene: Scene, player: IControllablePlayer, context: MovementContext): void {
+    this.completedTweens = 0;
     this.scene = scene;
     this.player = player;
     this.context = context;
@@ -163,7 +177,7 @@ export class GridMovement implements MovementController {
         cellAt: ({ x, y }) => {
           const semanticCell = this.context?.getSemanticCell?.(x, y);
           if (semanticCell) return semanticCell;
-          const tile = this.context?.wallLayer.getTileAt(x, y);
+          const tile = this.context?.wallLayer?.getTileAt(x, y);
           const isBlocked = Boolean(tile && [4, 5].includes(tile.index));
           const surface =
             this.context?.getSurfaceAt?.(x, y) ??
@@ -185,29 +199,41 @@ export class GridMovement implements MovementController {
     playerMidStep = true;
     EventBridge.emit('player-moving');
     this.player.setDirection(direction);
-    if (shouldUseMotion(useGameStore.getState().settings.motionPreference)) {
+    const animate = shouldUseMotion(useGameStore.getState().settings.motionPreference);
+    if (animate) {
       this.player.beginStep?.(duration);
     }
 
     const pixelTargetX = targetX * TILE_SIZE + TILE_SIZE / 2;
     const pixelTargetY = targetY * TILE_SIZE + TILE_SIZE / 2;
 
-    this.scene.tweens.add({
-      targets: this.player.getSprite(),
-      x: pixelTargetX,
-      y: pixelTargetY,
-      duration,
-      ease: 'Linear',
-      onComplete: () => {
-        if (!this.player) return;
-        this.player.endStep?.();
-        this.player.setGridPosition(targetX, targetY);
-        this.isMoving = false;
-        playerMidStep = false;
-        EventBridge.emit('player-moved', { x: targetX, y: targetY, surface: result.surface });
-      },
-    });
-
+    const land = () => {
+      if (!this.player) return;
+      this.player.endStep?.();
+      this.player.setGridPosition(targetX, targetY);
+      this.isMoving = false;
+      playerMidStep = false;
+      EventBridge.emit('player-moved', { x: targetX, y: targetY, surface: result.surface });
+    };
+    if (!animate) {
+      // Stand on the next tile without a visual slide. Held keys and automatic
+      // routes keep the surface cadence. A fresh tap can still respond at once.
+      this.nextRepeat = Date.now() + duration;
+      Object.assign(this.player.getSprite(), { x: pixelTargetX, y: pixelTargetY });
+      land();
+    } else {
+      this.scene.tweens.add({
+        targets: this.player.getSprite(),
+        x: pixelTargetX,
+        y: pixelTargetY,
+        duration,
+        ease: 'Linear',
+        onComplete: () => {
+          this.completedTweens += 1;
+          land();
+        },
+      });
+    }
     return true;
   }
 }

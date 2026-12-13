@@ -3,34 +3,24 @@ export const EXPEDITION_THEME_IDS = [
   'cathedral',
   'university',
   'gardens',
+  'harbor',
+  'theatre',
+  'observatory',
+  'caravan',
 ] as const;
 
 export type ThemeId = (typeof EXPEDITION_THEME_IDS)[number];
 
-export type TopologyKind = 'digger' | 'cross-plan' | 'courtyard' | 'cellular';
+export type TopologyKind =
+  'digger' | 'cross-plan' | 'courtyard' | 'cellular' | 'piers' | 'horseshoe' | 'constellation' | 'souk';
 
 export type TerrainKind =
-  | 'wall'
-  | 'rubble'
-  | 'stone-floor'
-  | 'wood-floor'
-  | 'path'
-  | 'soil'
-  | 'grass'
-  | 'water';
+  'wall' | 'rubble' | 'stone-floor' | 'wood-floor' | 'path' | 'soil' | 'grass' | 'water';
 
 export type FootstepSurface = 'stone' | 'wood' | 'dirt' | 'grass' | 'sand' | 'water';
 
 export type RenderRole =
-  | 'wall'
-  | 'rubble'
-  | 'floor'
-  | 'floor-variant'
-  | 'path'
-  | 'water'
-  | 'vegetation'
-  | 'debris'
-  | 'feature';
+  'wall' | 'rubble' | 'floor' | 'floor-variant' | 'path' | 'water' | 'vegetation' | 'debris' | 'feature';
 
 export type ZoneKind =
   | 'scriptorium'
@@ -54,7 +44,19 @@ export type ZoneKind =
   | 'registrar'
   | 'commons'
   | 'observatory'
-  | 'clearing';
+  | 'clearing'
+  | 'dock'
+  | 'warehouse'
+  | 'lighthouse'
+  | 'stage'
+  | 'seats'
+  | 'backstage'
+  | 'dome'
+  | 'bridge'
+  | 'lodge'
+  | 'market'
+  | 'fountain'
+  | 'caravanserai';
 
 export interface Point {
   x: number;
@@ -110,6 +112,8 @@ export interface ExpeditionTheme {
   ambientTint: string;
   roomNames: readonly string[];
   npcIds: readonly string[];
+  /** Staff may work in a specific room even if their clue or vault is also there. */
+  workplaces?: Readonly<Record<string, string>>;
   journalIds: readonly string[];
   propIds: readonly string[];
   vault: ThemeVaultDefinition;
@@ -164,8 +168,7 @@ export type PlacedEntity =
   | PlacedPropEntity;
 
 export type VaultReward =
-  | { kind: 'fragment'; fragmentId: string }
-  | { kind: 'lore'; loreJournalId: string | null };
+  { kind: 'fragment'; fragmentId: string } | { kind: 'lore'; loreJournalId: string | null };
 
 export interface PlacedVault {
   id: string;

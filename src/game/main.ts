@@ -8,13 +8,13 @@ const config: Phaser.Types.Core.GameConfig = {
   scale: {
     mode: Scale.FIT,
     autoCenter: Scale.CENTER_BOTH,
-    width: 1024,
-    height: 768,
+    width: 1440,
+    height: 864,
     parent: 'game-container',
   },
   backgroundColor: '#1a1a2e',
-  pixelArt: true,
-  roundPixels: true,
+  render: { antialias: true, roundPixels: false, maxLights: 8 },
+  roundPixels: false,
   autoFocus: false,
   input: {
     keyboard: true,

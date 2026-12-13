@@ -1,0 +1,174 @@
+// Isolated Phaser scene with the real textures and scene lifecycle.
+// Each count here is synthetic and never touches storage or game progression.
+import { chromium } from '@playwright/test';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import assert from 'node:assert/strict';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const require = createRequire(import.meta.url);
+const snapshots = process.env.SHIP_PREVIEW;
+const source = fs.readFileSync(path.join(root, 'src/game/lamplight/ship.ts'), 'utf8');
+const code = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2021 });
+const browser = await chromium.launch({ channel: process.env.SHIP_BROWSER, headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 864 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 180));
+  });
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    const p = url.pathname;
+    if (url.host !== 'ship.invalid') return route.abort();
+    if (p === '/')
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><style>body{margin:0}</style><body></body>',
+      });
+    if (p === '/ship.js') return route.fulfill({ status: 200, contentType: 'text/javascript', body: code });
+    if (p === '/phaser.js') return route.fulfill({ status: 200, path: require.resolve('phaser') });
+    if (/^\/lamplight\/ship\/(deck|orbit|folios|binding)\.png$/.test(p))
+      return route.fulfill({ status: 200, path: path.join(root, 'public', p) });
+    return route.abort();
+  });
+  await page.goto('http://ship.invalid/');
+  await page.addScriptTag({ url: '/phaser.js' });
+  await page.evaluate(async () => {
+    const { createShip, preloadShip } = await import('/ship.js');
+    const state = { animated: false, count: 0, newlyReceived: 0, visits: 0 };
+    window.controls = state;
+    class Studio extends Phaser.Scene {
+      preload() {
+        preloadShip(this);
+      }
+      create() {
+        state.deck = createShip(
+          this,
+          { collected: state.count, total: 1000 },
+          () => state.animated,
+          state.newlyReceived,
+        );
+        state.scene = this;
+        state.visits++;
+        state.inspect = () => {
+          const children = this.children.list;
+          const books = children.filter((o) => o.texture?.key === 'meridian-folios' && o.visible);
+          const inFlight = books.some((b) => b.scaleX > 1.95);
+          return {
+            number: books.length,
+            label: children.find((o) => o.type === 'Text')?.text,
+            frames: books.map((x) => x.frame.name),
+            sky: children.find((o) => o.texture?.key === 'meridian-orbit')?.x,
+            track: books.map((b) => [b.x, b.y, b.scaleX, b.alpha, b.rotation]),
+            sparkle: children.filter((o) => o.texture?.key === 'meridian-halo' && o.alpha > 0.55).length,
+            inFlight,
+            subscriptions: this.events.listeners('update').length,
+          };
+        };
+      }
+    }
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      width: 1440,
+      height: 864,
+      scene: Studio,
+      render: { roundPixels: false, antialias: true },
+      banner: false,
+    });
+  });
+  await page.waitForFunction(() => window.controls?.visits === 1);
+  const read = () => page.evaluate(() => window.controls.inspect());
+  const setBay = (i) => page.evaluate((i) => window.controls.deck.setBay(i), i);
+  const shot = async (name) => {
+    if (snapshots) await page.screenshot({ path: path.join(snapshots, name + '.png') });
+  };
+  const waitFrames = () =>
+    page.evaluate(
+      () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))),
+    );
+  const open = async (count, animated, newlyReceived) => {
+    const next = await page.evaluate(
+      ({ count, animated, newlyReceived }) => {
+        const s = window.controls;
+        Object.assign(s, { count, animated, newlyReceived });
+        s.scene.scene.restart();
+        return s.visits + 1;
+      },
+      { count, animated, newlyReceived },
+    );
+    await page.waitForFunction((n) => window.controls.visits === n, next);
+  };
+  const initial = await read();
+  assert.equal(initial.number, 0);
+  for (const [count, lastBay, lastFill] of [
+    [1, 1, 1],
+    [21, 1, 21],
+    [22, 2, 1],
+    [42, 2, 21],
+    [43, 3, 1],
+    [999, 48, 12],
+    [1000, 48, 13],
+  ]) {
+    await open(count, false, 1);
+    const s = await read();
+    assert.equal(s.subscriptions, initial.subscriptions);
+    assert.equal(s.number, lastFill);
+    assert.equal(s.label, lastBay > 1 ? 'BAY ' + ('0' + lastBay).slice(-2) : undefined);
+    await waitFrames();
+    assert.deepEqual(await read(), s, 'Reduced motion should never move a book or the sky');
+    await shot('shelf-' + count);
+    await setBay(-1000);
+    const first = await read();
+    assert.equal(first.number, Math.min(count, 21));
+    if (lastBay > 1) {
+      assert.equal(first.label, 'BAY 01');
+      await setBay(1);
+      assert.notDeepEqual((await read()).frames, first.frames);
+    }
+    await setBay(1000);
+    assert.deepEqual(await read(), s);
+    console.log(count + ' fragments → bay ' + lastBay + ' carries ' + lastFill + ' volumes.');
+  }
+  await open(22, true, 1);
+  await page.waitForFunction(() => window.controls.inspect().inFlight);
+  const midway = await read();
+  assert(midway.sparkle > 6);
+  await shot('arrival');
+  await page.waitForFunction(() => window.controls.inspect().track[0][2] === 1);
+  const landed = await read();
+  assert.deepEqual(landed.track[0], [694, 367, 1, 1, 0]);
+  assert.notEqual(landed.sky, midway.sky);
+  await open(1000, true, 3);
+  await page.waitForFunction(() => window.controls.inspect().inFlight);
+  await setBay(0);
+  const paged = await read();
+  assert(paged.track.every(([, , scale, alpha, angle]) => scale === 1 && alpha === 1 && angle === 0));
+  await setBay(47);
+  assert.equal((await read()).number, 13);
+  await open(999, true, 1);
+  await page.waitForFunction(() => window.controls.inspect().inFlight);
+  await page.evaluate(() => {
+    window.controls.animated = false;
+  });
+  await waitFrames();
+  const stopped = await read();
+  assert(!stopped.inFlight);
+  assert.equal(stopped.number, 12);
+  await waitFrames();
+  assert.deepEqual(await read(), stopped);
+  await page.evaluate(() => {
+    window.controls.deck.destroy();
+    window.controls.deck.destroy();
+  });
+  assert.equal((await read()).sky, undefined);
+  assert.deepEqual(errors, []);
+  console.log('Arrival arc, sparkles, mid-flight paging, reduced motion, restart and cleanup passed.');
+} finally {
+  await browser.close();
+}

@@ -30,7 +30,8 @@ export function yamlToNPC(yaml: NPCYaml): NPC {
     name: yaml.name,
     role: yaml.role,
     themeIds: [...yaml.themeIds],
-    firstMeet: yaml.firstMeet.map((line) => ({
+    firstMeet: yaml.firstMeet.map((line, index) => ({
+      ...(yaml.recordedGreeting === true ? { voiceLineId: `npc.${yaml.id}.first-meet.${index}` } : {}),
       speaker: line.speaker,
       text: line.text,
     })),

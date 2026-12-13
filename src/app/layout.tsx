@@ -18,6 +18,9 @@ const literata = localFont({
   weight: '200 900',
 });
 
+const description =
+  'Explore the ruins of Earth by lantern light. Bring lost pages home to a library in orbit.';
+
 const socialImageAlt =
   'Starship Alexandria hovers above a moonlit Arcadian city of temples and a ruined cathedral while a lone archivist stands in a blue transporter beam.';
 
@@ -31,9 +34,8 @@ const socialImage = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://starship-alexandria.vercel.app'),
-  title: 'Starship Alexandria — Recover the Lost Library',
-  description:
-    'A cozy roguelike web game — recover fragments of lost classic literature.',
+  title: 'Starship Alexandria',
+  description,
   icons: {
     icon: '/favicon.png',
     shortcut: '/favicon.png',
@@ -47,15 +49,13 @@ export const metadata: Metadata = {
     url: '/',
     siteName: 'Starship Alexandria',
     title: 'Starship Alexandria',
-    description:
-      'A cozy roguelike web game — recover fragments of lost classic literature.',
+    description,
     images: [socialImage],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Starship Alexandria',
-    description:
-      'A cozy roguelike web game — recover fragments of lost classic literature.',
+    description,
     images: [socialImage],
   },
 };

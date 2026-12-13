@@ -1,63 +1,40 @@
 # Destination theme authoring
 
-A destination is more than a palette. It combines a registry record, a topology contract, semantic surfaces, local art/audio, themed content pools, and one clue/vault story. The React mission picker renders from the registry, so a complete theme appears there without adding another UI card.
+Start with the collection. Who brought books to this place, where did they keep them, and why did they leave them behind? Give the player evidence in the landscape, field notes and conversations. At the Aurora Observatory, crews stocked a reading room before the pass closed each winter. They left their books with the people tending the telescope.
 
-This guide uses `observatory` as an illustrative fifth ID. Do not add the example verbatim; settle its narrative and spatial contract first.
+The transporter draws four destination cards per page in `EXPEDITION_THEME_IDS` order. Open **Sites 5–8** or press `Page Down` to see the observatory in play.
 
 ## 1. Define the theme ID
 
-Add the stable ID to the shared theme lists:
+Register the same stable ID in these lists.
 
-- `EXPEDITION_THEME_IDS` and `ThemeId` in `src/game/expeditions/types.ts`;
-- `CONTENT_THEME_IDS` in `src/types/content.ts`;
-- `SavedThemeId` and its runtime guard in `src/store/saveMigration.ts`;
-- `THEME_IDS` in `scripts/validate-content.js`.
+- `EXPEDITION_THEME_IDS` in `src/game/expeditions/types.ts`
+- `CONTENT_THEME_IDS` in `src/types/content.ts`
+- `THEME_IDS` in `scripts/validate-content.js`
 
-These lists intentionally make forgotten content/save/validation wiring a type or validation error instead of a destination that half-exists. Once published, treat the ID as persistent save data.
-
-If the theme introduces a new structural family, extend `TopologyKind`; if it needs new named spatial categories, extend `ZoneKind`. Both live in `src/game/expeditions/types.ts`.
+The TypeScript unions and save guard derive from those lists. Keep published IDs stable for returning players. Extend `TopologyKind` for a new layout or `ZoneKind` for a new kind of room in `src/game/expeditions/types.ts`.
 
 ## 2. Register mission-facing data
 
-Add one `ExpeditionTheme` entry in `src/game/expeditions/themes.ts`:
+In [sites.yaml](../public/content/sites.yaml), add a record keyed by the site ID. Match its `id` to that key. Use the existing `observatory` record as a working example.
 
-```ts
-observatory: {
-  id: 'observatory',
-  title: 'The Fallen Orrery',
-  kicker: 'The sky survived in brass',
-  description: 'A ruined observatory whose instruments still track an absent horizon.',
-  environment: 'Dome galleries, chart rooms, open roof',
-  hazard: 'Broken mechanisms and exposed walkways',
-  objective: 'Recover the final observations and their marginal poems.',
-  topology: 'radial',
-  atlasKey: 'tiles-observatory',
-  ambienceKey: 'ambience-observatory',
-  accentColor: '#a7b7d8',
-  roomNames: [/* at least five topology-relevant names */],
-  npcIds: ['npc-one', 'npc-two'],
-  journalIds: ['journal-observatory-one', 'journal-observatory-two'],
-  propIds: ['brass-orrery', 'fallen-chart-rack'],
-  vault: {
-    contentId: 'vault-observatory-chart-case',
-    clueContentId: 'clue-observatory-ephemeris',
-    label: 'Sealed chart case',
-    clueLabel: 'Marked ephemeris',
-    clueDescription: 'A chart annotation identifies the case sequence.',
-    preferredZoneName: 'the meridian archive',
-  },
-}
-```
+| Field | Example from the Aurora Observatory |
+| --- | --- |
+| `id` and `topology` | `observatory` and `constellation` |
+| `kicker` | The winter reading room |
+| `npcIds` and `workplaces` | `yuna` in the telescope dome, `ivo` in the mirror workshop |
+| `vault.preferredZoneName` | the plate library |
+| `vault.contentId` and `vault.clueContentId` | `vault-observatory-plate-case` and `clue-observatory-night-log` |
 
-The picker uses the title, kicker, description, environment, hazard, objective, and accent. Write copy that distinguishes play, not only lore. `roomNames` must include the exact `preferredZoneName` used for vault placement.
+The picker shows the title and accent on the card. Use the field notes to explain the collection, terrain, hazards and objective. Match the optional `workplaces` entries and the preferred vault zone to the exact strings in `roomNames`. When an NPC works beside a vault, leave separate approach tiles for each interaction.
 
-`chooseSurpriseTheme` draws uniformly from the ID list and removes the immediately previous theme when possible; no theme-specific picker logic is needed.
+Run `node scripts/refresh-game-index.mjs` to regenerate [contentIndex.ts](../src/game/expeditions/contentIndex.ts) before testing. The dev and build commands also refresh it. [themes.ts](../src/game/expeditions/themes.ts) re-exports the generated registry. “Surprise me” draws from the full registry and excludes the last destination when possible.
 
 ## 3. Build a topology contract
 
-Add the theme branch to `buildLayout` in `src/game/expeditions/layouts.ts` and provide a deterministic fallback in `buildFallbackLayout`.
+Add a branch to `buildLayout` in [layouts.ts](../src/game/expeditions/layouts.ts). Check that `buildFallbackLayout` produces a valid map with the fixed fallback seed.
 
-A valid layout must provide:
+Check every generated layout for these properties.
 
 - a rectangular `SemanticCell[][]` matching `MAP_WIDTH × MAP_HEIGHT`;
 - a walkable spawn and extraction point (currently the same transporter location);
@@ -66,7 +43,7 @@ A valid layout must provide:
 - impassable cells that are opaque walls or rubble;
 - a structural signature that differs from every existing destination.
 
-Use semantic cells rather than frame numbers:
+Each cell describes terrain and movement independently of its appearance.
 
 ```ts
 {
@@ -75,80 +52,53 @@ Use semantic cells rather than frame numbers:
   opaque: false,
   surface: 'stone',
   renderRole: 'floor',
-  zoneId: 'observatory-meridian-archive',
+  zoneId: 'observatory-archives-5',
 }
 ```
 
 Choose `surface` for sound and movement meaning, and `renderRole` for visual meaning. Do not infer walkability from either one.
 
-Every random decision must come from the `SeededRandom` instance passed to the builder. If using a rot.js map class, wrap the operation with `withRotSeed`; never leave rot.js's singleton state changed. Do not call `Math.random()` or read the clock in generation code.
+Use the `SeededRandom` instance passed to the builder. Wrap rot.js map generation in `withRotSeed` to restore its global state. Keep `Math.random()` and wall-clock time out of generation code.
 
-Keep concerns on named streams. Layout changes may alter cells and zones; decoration changes should not relocate a clue, NPC, or vault. If a new concern would consume a variable number of random values, give it a separate seed suffix.
+Keep concerns on named streams. Layout changes may alter cells and zones. Decoration changes should leave the clue, NPCs and vault in place. If a new concern would consume a variable number of random values, give it a separate seed suffix.
 
 ## 4. Add semantic art and sound
 
 Runtime media is committed under `public/` and preloaded locally. The game must remain fully playable without a network connection after the page loads.
 
-### Tiles
+### Scenery and objects
 
-Add a theme sheet under `public/game-assets/tiles/` and register it in:
+The Lamplight renderer uses paired color and normal atlases. Follow the [Blender recipe](../scripts/lamplight-ruins/README.md) and register scenery in [ruins.ts](../src/game/lamplight/ruins.ts). See [journeys.ts](../src/game/lamplight/journeys.ts) for placement by room and [journeyWeather.ts](../src/game/lamplight/journeyWeather.ts) for reduced-motion lighting and weather. Check that walls, pickups and the archivist remain distinct at 100% and 200% zoom.
 
-- `ASSET_KEYS.tilesets` and `THEME_TILESET_KEYS`;
-- `IMAGE_ASSETS` in `src/game/assets/assetManifest.ts`;
-- the maintainer refresh recipe and `public/game-assets/manifest.json`.
-
-The current atlas contract is a 4×3 sheet of 32px runtime tiles (16px source art displayed at 2×). Tile indices are shared semantic roles:
-
-| Index | Role |
-| ---: | --- |
-| 0 | base floor |
-| 1 | grass/floor variant |
-| 2 | dirt/path |
-| 3 | stone or secondary floor |
-| 4 | wall, blocking |
-| 5 | rubble, blocking |
-| 6 | vine/vegetation overlay |
-| 7 | debris overlay |
-| 8 | flooded/water overlay |
-
-The roles are compatible across themes, but silhouettes, materials, hue/value structure, and props should make screenshots recognizably different. Verify collision-critical tiles at 100% and 200% zoom; decorative detail must not disguise walls, the player, or interactables.
+Draw one destination painting, a clue and both vault states using the [object recipe](../scripts/lamplight-objects/README.md). Check the preload list in [objects.ts](../src/game/lamplight/objects.ts). The [cast recipe](../scripts/lamplight-cast/README.md) covers portraits and idle poses.
 
 ### Audio
 
-Register an OGG/MP3 ambience pair under `public/game-assets/audio/ambience/` and map the theme in `ASSET_KEYS.audio.ambience.byTheme`. Footsteps usually reuse the semantic surface library (`stone`, `dirt`, `grass`, `sand`, `water`, or another explicitly supported surface).
+Register an OGG/MP3 pair in `AUDIO_ASSETS` and map its key in `ASSET_KEYS.audio.ambience.byTheme` in [assetManifest.ts](../src/game/assets/assetManifest.ts). The [ambience generator](../scripts/lamplight-ambience/bake.py) writes the loops for sites 5–8 to `public/lamplight/ambience/`. Footsteps use the cell’s semantic surface.
 
-Every sound needs a visible or spoken equivalent. Ambience must loop cleanly, respect the launch gesture and settings, pause when the page is hidden, and stop during scene cleanup.
+Check the loop boundary, audio settings, page visibility and scene cleanup. Keep every essential cue available without sound.
 
 ### Provenance
 
-For every new file, record owner, title, source page, license, transformation, byte size, and SHA-256 hash in the asset manifest. Add the source and deterministic transformation to `scripts/import-external-game-assets.mjs`; do not make the production build download art.
-
-Only compatible CC0/OFL media belongs in this refresh. Generated art should record the generation tool/model and editing steps in provenance even when the output's use terms do not require attribution.
-
-Run:
-
-```bash
-npm run refresh-assets
-npm run validate-assets
-```
+Document the sources and reproduction steps in [asset credits](../ASSET_CREDITS.md). Refresh the relevant Lamplight inventory after editing a drawing or model, then run `npm run validate-assets`. The separate `npm run refresh-assets` command rebuilds the original pixel assets and imported audio.
 
 ## 5. Add themed content
 
-The registry's content IDs must resolve in `public/content/`:
+Match the registry to the catalogs in `public/content/`.
 
-1. Add exactly two NPCs with the new `themeIds` value and complete `firstMeet`, `return`, and `postVault` dialogue.
-2. Add at least one themed journal; two provides useful deterministic variety.
+1. Add exactly two NPCs with the new `themeIds` value and complete `firstMeet`, `return`, `returnWithClue` and `postVault` dialogue.
+2. Add at least one themed journal. Two allow the generator to vary the entry between trips.
 3. Add exactly one vault with a unique clue ID, locked/opening/opened copy, `{code}` substitution, and exhausted-catalog reward.
-4. Add theme affinities to excerpts that genuinely fit the destination.
+4. Check excerpt affinities in `books.yaml`. These are preferences. A site can still hold a work outside its usual collection.
 5. Keep the registry's `npcIds`, `journalIds`, vault `contentId`, and `clueContentId` synchronized with YAML.
 
-Both NPCs must be able to orient a player toward the clue because generation may place either one. Clue discovery must remain sufficient to open the vault; never require code entry, color matching, sound recognition, or prior knowledge of another expedition.
+Either survivor may appear alone. Give each a way to guide the player toward the clue. Finding that clue should be enough to open the vault without typing a code, matching colors or recognizing sounds. Keepsakes are limited to the original four sites.
 
 See [Content authoring](CONTENT_AUTHORING.md) for schemas.
 
 ## 6. Preserve map and accessibility equivalents
 
-For each named zone, provide a short, understandable room name. Verify that the textual map can describe:
+Use brief room names. Check the textual map for the following details.
 
 - the player's current zone;
 - discovered zones and approximate directions/distances;
@@ -159,9 +109,9 @@ New hazards must have nonvisual feedback. New effects must honor `system | reduc
 
 ## 7. Extend the tests
 
-Adding an ID to `EXPEDITION_THEME_IDS` automatically includes it in the parameterized 250-seed contract test. Add theme-specific assertions for the topology's spatial signature.
+Each ID in `EXPEDITION_THEME_IDS` runs through the 250-seed contract test. Add checks for the layout’s distinctive features. Update the site helpers in `e2e/support/game.ts` and the list in `e2e/themes.spec.ts` for the keyboard and screenshot tests.
 
-At minimum, verify:
+Check the following behaviors.
 
 - same input produces a deeply equal expedition;
 - layout/placement are independent from cosmetic or catalog selection changes;
@@ -177,7 +127,7 @@ At minimum, verify:
 - the visual browser snapshot is distinct at both supported showcase sizes;
 - the full expedition is completable with keyboard-only input.
 
-Run the full gate:
+Run both checks before submitting the destination.
 
 ```bash
 npm run check

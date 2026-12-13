@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import type { VoiceManifest } from '@/utils/voiceManifest';
 import { describe, it, expect } from 'vitest';
 import { yamlToNPC } from '../npcs';
 import type { NPCYaml } from '@/utils/contentLoader';
@@ -24,6 +28,36 @@ const sampleNPCYaml: NPCYaml = {
 };
 
 describe('yamlToNPC', () => {
+  it('only assigns recorded voice IDs to opted-in greetings', () => {
+    const npc = yamlToNPC({ ...sampleNPCYaml, recordedGreeting: true });
+    expect(npc.firstMeet.map((line) => line.voiceLineId)).toEqual([
+      'npc.martha.first-meet.0',
+      'npc.martha.first-meet.1',
+      'npc.martha.first-meet.2',
+    ]);
+    expect(npc.return[0]).not.toHaveProperty('voiceLineId');
+  });
+
+  it('routes unrecorded introductions through normal browser narration', () => {
+    for (const recordedGreeting of [undefined, false]) {
+      const npc = yamlToNPC({ ...sampleNPCYaml, recordedGreeting });
+      expect(npc.firstMeet.every((line) => line.voiceLineId === undefined)).toBe(true);
+    }
+  });
+
+  it('matches each shipped recording with the introduction heard in game', () => {
+    const { npcs }: { npcs: NPCYaml[] } = parse(readFileSync('public/content/npcs.yaml', 'utf8'));
+    const { clips }: VoiceManifest = JSON.parse(readFileSync('public/audio/voices/manifest.json', 'utf8'));
+    const recordings = clips.filter(({ lineId }) => /^npc\.[^.]+\.first-meet\.\d+$/.test(lineId));
+    const spoken = new Map<string, string>();
+    for (const line of npcs.flatMap((npc) => yamlToNPC(npc).firstMeet)) {
+      if (!line.voiceLineId) continue;
+      const hash = createHash('sha256').update(line.text.trim()).digest('hex').slice(0, 16);
+      spoken.set(line.voiceLineId, hash);
+    }
+    expect(spoken).toEqual(new Map(recordings.map(({ lineId, textHash }) => [lineId, textHash])));
+  });
+
   it('maps id and name from YAML', () => {
     const npc = yamlToNPC(sampleNPCYaml);
     expect(npc.id).toBe('martha');

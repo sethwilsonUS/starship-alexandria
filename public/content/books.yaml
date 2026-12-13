@@ -11,17 +11,35 @@ books:
       publicDomainNote: Public domain in the USA
     fragments:
       - id: inferno-canto-1
-        label: Canto I — The Dark Forest
+        label: The Dark Forest (Canto I)
         order: 1
         textFile: inferno/canto-1.txt
         sourceLocation: Canto I, lines 1–18
         themeAffinities: [gardens, scriptorium]
       - id: inferno-canto-3
-        label: Canto III — The Gate of Hell
+        label: The Gate of Hell (Canto III)
         order: 3
         textFile: inferno/canto-3.txt
         sourceLocation: Canto III, inscription over the gate
         themeAffinities: [cathedral]
+      - id: inferno-francesca
+        label: "Francesca and Paolo"
+        order: 5
+        textFile: inferno/francesca.txt
+        sourceLocation: "Canto V, Francesca tells Dante of her love"
+        themeAffinities: [theatre, harbor]
+      - id: inferno-ulysses
+        label: "The Last Voyage of Ulysses"
+        order: 26
+        textFile: inferno/ulysses.txt
+        sourceLocation: "Canto XXVI, the speech to the crew"
+        themeAffinities: [harbor, university]
+      - id: inferno-stars
+        label: "The Stars Again"
+        order: 34
+        textFile: inferno/stars.txt
+        sourceLocation: "Canto XXXIV, final seven lines"
+        themeAffinities: [observatory, cathedral]
 
   - id: tempest
     title: The Tempest
@@ -35,17 +53,35 @@ books:
       publicDomainNote: Public domain in the USA
     fragments:
       - id: tempest-act-1
-        label: Act I, Scene 1 — The Storm
+        label: The Storm (Act I, Scene 1)
         order: 1
         textFile: tempest/act-1.txt
         sourceLocation: Act I, Scene 1, opening
         themeAffinities: [gardens]
+      - id: tempest-sea-change
+        label: "Full Fathom Five"
+        order: 2
+        textFile: tempest/sea-change.txt
+        sourceLocation: "Act I, Scene 2, Ariel sings to Ferdinand"
+        themeAffinities: [harbor, theatre]
+      - id: tempest-noises
+        label: "The Isle Is Full of Noises"
+        order: 3
+        textFile: tempest/noises.txt
+        sourceLocation: "Act III, Scene 2, Caliban’s dream"
+        themeAffinities: [harbor, theatre]
       - id: tempest-act-4
-        label: Act IV, Scene 1 — Our Revels
+        label: Our Revels (Act IV, Scene 1)
         order: 4
         textFile: tempest/act-4.txt
         sourceLocation: Act IV, Scene 1, Prospero’s speech beginning “Our revels now are ended”
         themeAffinities: [university, cathedral]
+      - id: tempest-bee
+        label: "Where the Bee Sucks"
+        order: 5
+        textFile: tempest/bee.txt
+        sourceLocation: "Act V, Scene 1, Ariel’s song"
+        themeAffinities: [gardens, theatre]
 
   - id: canterbury
     title: The Canterbury Tales
@@ -59,23 +95,39 @@ books:
       publicDomainNote: Public domain in the USA
     fragments:
       - id: canterbury-general-prologue
-        label: General Prologue — April
+        label: April in the General Prologue
         order: 1
         textFile: canterbury/general-prologue.txt
         sourceLocation: General Prologue, opening 18 lines
         themeAffinities: [gardens, cathedral]
       - id: canterbury-knights-tale
-        label: The Knight’s Tale — Opening
+        label: The Opening of the Knight’s Tale
         order: 2
         textFile: canterbury/knights-tale.txt
         sourceLocation: The Knight’s Tale, opening 13 lines
         themeAffinities: [scriptorium, cathedral]
-      - id: canterbury-wife-of-bath
-        label: The Wife of Bath’s Prologue — Experience
+      - id: canterbury-millers-tale
+        label: The Miller’s Tale (The Red-Hot Poker)
         order: 3
+        textFile: canterbury/millers-tale.txt
+        sourceLocation: The Miller’s Tale, Absolon’s second visit to the window (abridged)
+        themeAffinities: [university, scriptorium]
+        editorialContext: >-
+          The first time Absolon asked for a kiss in the dark, Alison gave him
+          her backside. Now he’s back. Nicholas thinks he can improve on the joke.
+          So does Absolon.
+      - id: canterbury-wife-of-bath
+        label: The Wife of Bath on Experience
+        order: 4
         textFile: canterbury/wife-of-bath-prologue.txt
         sourceLocation: The Wife of Bath’s Prologue, opening 28 lines
         themeAffinities: [university, scriptorium]
+      - id: canterbury-chanticleer
+        label: "The Rooster Who Kept Better Time"
+        order: 5
+        textFile: canterbury/chanticleer.txt
+        sourceLocation: "The Nun’s Priest’s Tale, portrait of Chanticleer"
+        themeAffinities: [caravan, theatre]
 
   - id: faerie-queene
     title: The Faerie Queene, Book I
@@ -89,19 +141,31 @@ books:
       publicDomainNote: Public domain in the USA
     fragments:
       - id: faerie-queene-1-1
-        label: Book I, Canto I — The Redcrosse Knight
+        label: The Redcrosse Knight (Book I, Canto I)
         order: 1
         textFile: faerie-queene/book-1-canto-1.txt
         sourceLocation: Book I, Canto I, stanza I
         themeAffinities: [gardens, cathedral]
       - id: faerie-queene-1-2
-        label: Book I, Canto II — The Enchanter’s Book
+        label: The Enchanter’s Book (Book I, Canto II)
         order: 2
         textFile: faerie-queene/book-1-canto-2.txt
         sourceLocation: Book I, Canto II, stanzas II–III
         themeAffinities: [scriptorium, university]
+      - id: faerie-queene-lion
+        label: "Una and the Lion"
+        order: 3
+        textFile: faerie-queene/lion.txt
+        sourceLocation: "Book I, Canto III, stanzas V and VI"
+        themeAffinities: [gardens, caravan]
+      - id: faerie-queene-dragon
+        label: "The Dragon Takes Flight"
+        order: 11
+        textFile: faerie-queene/dragon.txt
+        sourceLocation: "Book I, Canto XI, stanza XVIII"
+        themeAffinities: [caravan, observatory]
       - id: faerie-queene-1-12
-        label: Book I, Canto XII — The Dragon’s Fall
+        label: The Dragon’s Fall (Book I, Canto XII)
         order: 12
         textFile: faerie-queene/book-1-canto-12.txt
         sourceLocation: Book I, Canto XII, stanzas I–III
@@ -110,7 +174,7 @@ books:
   - id: dickinson
     title: Poems by Emily Dickinson
     author: Emily Dickinson
-    archivistNote: "She mapped hope with feathers while rarely leaving one room—proof that a library is also a means of travel."
+    archivistNote: "I can hear the bird in this one even with the engines running."
     source:
       provider: Project Gutenberg
       ebookNumber: 12242
@@ -122,8 +186,50 @@ books:
         label: Hope
         order: 1
         textFile: dickinson/hope.txt
-        sourceLocation: First Series, Part I, poem VI
+        sourceLocation: Second Series, Part I, poem VI
         themeAffinities: [gardens]
+      - id: dickinson-robin
+        label: "If I Can Stop One Heart from Breaking"
+        order: 2
+        textFile: dickinson/robin.txt
+        sourceLocation: "First Series, Part I, poem VI"
+        themeAffinities: [gardens, cathedral]
+      - id: dickinson-liberty
+        label: "A Book"
+        order: 3
+        textFile: dickinson/liberty.txt
+        sourceLocation: "First Series, Part I, poem XXI"
+        themeAffinities: [scriptorium, university]
+      - id: dickinson-slant
+        label: "A Certain Slant of Light"
+        order: 4
+        textFile: dickinson/slant.txt
+        sourceLocation: "First Series, Part III, poem XXXI"
+        themeAffinities: [cathedral, observatory]
+      - id: dickinson-chariot
+        label: "The Chariot"
+        order: 5
+        textFile: dickinson/chariot.txt
+        sourceLocation: "First Series, Part IV, poem XXVII"
+        themeAffinities: [cathedral, caravan]
+      - id: dickinson-nobody
+        label: "I’m Nobody! Who Are You?"
+        order: 6
+        textFile: dickinson/nobody.txt
+        sourceLocation: "Second Series, Part I, poem I"
+        themeAffinities: [theatre, scriptorium]
+      - id: dickinson-wild-nights
+        label: "Wild Nights"
+        order: 7
+        textFile: dickinson/wild-nights.txt
+        sourceLocation: "Second Series, Part II, poem VII"
+        themeAffinities: [harbor, theatre]
+      - id: dickinson-garden
+        label: "In the Garden"
+        order: 8
+        textFile: dickinson/garden.txt
+        sourceLocation: "Second Series, Part III, poem XXIII"
+        themeAffinities: [gardens, harbor]
 
   - id: bible-kjv
     title: The Holy Bible (King James Version)
@@ -137,31 +243,49 @@ books:
       publicDomainNote: Public domain in the USA
     fragments:
       - id: bible-genesis-1
-        label: Genesis 1 — Let There Be Light
+        label: Let There Be Light (Genesis 1)
         order: 1
         textFile: bible-kjv/genesis-1.txt
         sourceLocation: Genesis 1:1–5
         themeAffinities: [cathedral, gardens]
+      - id: bible-job-38
+        label: "The Bands of Orion"
+        order: 18
+        textFile: bible-kjv/job-38.txt
+        sourceLocation: "Job 38:31–38"
+        themeAffinities: [observatory, caravan]
       - id: bible-psalm-23
         label: Psalm 23
         order: 23
         textFile: bible-kjv/psalm-23.txt
         sourceLocation: Psalm 23:1–6
         themeAffinities: [gardens, cathedral]
-      - id: bible-matthew-5
-        label: Matthew 5 — The Beatitudes
-        order: 5005
-        textFile: bible-kjv/matthew-5.txt
-        sourceLocation: Matthew 5:1–10
-        themeAffinities: [cathedral]
+      - id: bible-psalm-107
+        label: "Their Desired Haven"
+        order: 107
+        textFile: bible-kjv/psalm-107.txt
+        sourceLocation: "Psalm 107:23–30"
+        themeAffinities: [harbor, cathedral]
+      - id: bible-ecclesiastes-3
+        label: "A Time to Speak"
+        order: 2103
+        textFile: bible-kjv/ecclesiastes-3.txt
+        sourceLocation: "Ecclesiastes 3:1–8"
+        themeAffinities: [caravan, gardens]
       - id: bible-1corinthians-13
-        label: 1 Corinthians 13 — Charity
+        label: Charity (1 Corinthians 13)
         order: 4613
         textFile: bible-kjv/1corinthians-13.txt
         sourceLocation: 1 Corinthians 13:1–8
         themeAffinities: [cathedral, scriptorium]
+      - id: bible-matthew-5
+        label: The Beatitudes (Matthew 5)
+        order: 5005
+        textFile: bible-kjv/matthew-5.txt
+        sourceLocation: Matthew 5:1–10
+        themeAffinities: [cathedral]
       - id: bible-revelation-21
-        label: Revelation 21 — A New Heaven and Earth
+        label: A New Heaven and Earth (Revelation 21)
         order: 6621
         textFile: bible-kjv/revelation-21.txt
         sourceLocation: Revelation 21:1–7
@@ -179,17 +303,29 @@ books:
       publicDomainNote: Public domain in the USA
     fragments:
       - id: paradise-lost-book-1
-        label: Book I — The Invocation
+        label: The Invocation (Book I)
         order: 1
         textFile: paradise-lost/book-1-invocation.txt
         sourceLocation: Book I, opening invocation
         themeAffinities: [cathedral, scriptorium]
+      - id: paradise-lost-evening
+        label: "Evening in Eden"
+        order: 4
+        textFile: paradise-lost/evening.txt
+        sourceLocation: "Book IV, the nightingale and the moon"
+        themeAffinities: [observatory, gardens]
       - id: paradise-lost-book-9
-        label: Book IX — The Fall
+        label: The Fall (Book IX)
         order: 9
         textFile: paradise-lost/book-9-fall.txt
         sourceLocation: Book IX, Eve takes the fruit
         themeAffinities: [gardens, cathedral]
+      - id: paradise-lost-departure
+        label: "The World Before Them"
+        order: 12
+        textFile: paradise-lost/departure.txt
+        sourceLocation: "Book XII, final lines"
+        themeAffinities: [caravan, cathedral]
 
   - id: frankenstein
     title: Frankenstein; Or, The Modern Prometheus
@@ -202,12 +338,30 @@ books:
       url: https://www.gutenberg.org/ebooks/42324
       publicDomainNote: Public domain in the USA
     fragments:
+      - id: frankenstein-ice
+        label: "A Sledge on the Ice"
+        order: 1
+        textFile: frankenstein/ice.txt
+        sourceLocation: "Letter IV, Walton to Margaret Saville"
+        themeAffinities: [observatory, harbor]
       - id: frankenstein-chapter-4
-        label: Chapter IV — Dangerous Knowledge
+        label: Dangerous Knowledge (Chapter IV)
         order: 4
         textFile: frankenstein/chapter-4-dangerous-knowledge.txt
         sourceLocation: Chapter IV, Victor’s warning to Walton
         themeAffinities: [university]
+      - id: frankenstein-november
+        label: "A Dreary Night of November"
+        order: 5
+        textFile: frankenstein/november.txt
+        sourceLocation: "Chapter V, opening paragraph"
+        themeAffinities: [university, observatory]
+      - id: frankenstein-creature
+        label: "The Creature Speaks"
+        order: 10
+        textFile: frankenstein/creature.txt
+        sourceLocation: "Chapter X, Victor meets his creation on the glacier"
+        themeAffinities: [observatory, theatre]
 
   - id: vindication
     title: A Vindication of the Rights of Woman
@@ -220,8 +374,26 @@ books:
       url: https://www.gutenberg.org/ebooks/3420
       publicDomainNote: Public domain in the USA
     fragments:
+      - id: vindication-independence
+        label: "I Plead for My Sex"
+        order: 1
+        textFile: vindication/independence.txt
+        sourceLocation: "Dedication to Talleyrand, on independence"
+        themeAffinities: [university, scriptorium]
+      - id: vindication-gilt-cage
+        label: "The Gilt Cage"
+        order: 3
+        textFile: vindication/gilt-cage.txt
+        sourceLocation: "Chapter III, on the education of girls"
+        themeAffinities: [theatre, university]
+      - id: vindication-power
+        label: "Power over Themselves"
+        order: 4
+        textFile: vindication/power.txt
+        sourceLocation: "Chapter IV, Wollstonecraft answers Rousseau"
+        themeAffinities: [university, scriptorium]
       - id: vindication-national-education
-        label: Chapter XII — National Education
+        label: National Education (Chapter XII)
         order: 12
         textFile: vindication/chapter-12-national-education.txt
         sourceLocation: Chapter XII, proposal for free coeducational day schools
@@ -230,7 +402,7 @@ books:
   - id: douglass-narrative
     title: Narrative of the Life of Frederick Douglass, an American Slave
     author: Frederick Douglass
-    archivistNote: "He called reading the pathway from slavery to freedom, and proved it twice—once for himself, and once for every reader he taught."
+    archivistNote: "Douglass traded bread for reading lessons. I keep thinking of the boys who took the bread and gave him words."
     source:
       provider: Project Gutenberg
       ebookNumber: 23
@@ -238,8 +410,14 @@ books:
       url: https://www.gutenberg.org/ebooks/23
       publicDomainNote: Public domain in the USA
     fragments:
+      - id: douglass-sloop
+        label: "Looking Ahead"
+        order: 5
+        textFile: douglass/sloop.txt
+        sourceLocation: "Chapter V, the passage to Baltimore"
+        themeAffinities: [harbor, caravan]
       - id: douglass-bread-of-knowledge
-        label: Chapter VII — The Bread of Knowledge
+        label: The Bread of Knowledge (Chapter VII)
         order: 7
         textFile: douglass/chapter-7-bread-of-knowledge.txt
         sourceLocation: Chapter VII, Douglass exchanges bread for reading lessons
@@ -248,3 +426,898 @@ books:
           Frederick Douglass recounts how, while enslaved as a child in Baltimore,
           he created opportunities to learn from local boys despite deliberate efforts
           to deny him literacy.
+      - id: douglass-sails
+        label: "White Sails on the Chesapeake"
+        order: 10
+        textFile: douglass/sails.txt
+        sourceLocation: "Chapter X, the ships on the bay"
+        themeAffinities: [harbor, cathedral]
+      - id: douglass-liberator
+        label: "The Liberator"
+        order: 11
+        textFile: douglass/liberator.txt
+        sourceLocation: "Chapter XI, reading the abolitionist press in New Bedford"
+        themeAffinities: [scriptorium, harbor]
+
+  - id: pride-prejudice
+    title: "Pride and Prejudice"
+    author: "Jane Austen"
+    archivistNote: "We put on a reading in the mess. Four people auditioned for Mrs. Bennet. The part went to the chief engineer on the strength of a single sigh."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 1342
+      edition: "George Allen edition, 1894, illustrated by Hugh Thomson"
+      url: https://www.gutenberg.org/ebooks/1342
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: pride-prejudice-truth
+        label: "A Truth Universally Acknowledged"
+        order: 1
+        textFile: pride-prejudice/truth.txt
+        sourceLocation: "Chapter I, opening"
+        themeAffinities: [scriptorium, theatre]
+      - id: pride-prejudice-nerves
+        label: "Old Friends"
+        order: 2
+        textFile: pride-prejudice/nerves.txt
+        sourceLocation: "Chapter I, Mrs. Bennet’s nerves"
+        themeAffinities: [cathedral, theatre]
+      - id: pride-prejudice-accomplished
+        label: "An Accomplished Woman"
+        order: 3
+        textFile: pride-prejudice/accomplished.txt
+        sourceLocation: "Chapter VIII, the debate at Netherfield"
+        themeAffinities: [university, theatre]
+      - id: pride-prejudice-proposal
+        label: "In Vain Have I Struggled"
+        order: 4
+        textFile: pride-prejudice/proposal.txt
+        sourceLocation: "Chapter XXXIV, Darcy’s proposal"
+        themeAffinities: [theatre, gardens]
+      - id: pride-prejudice-mirror
+        label: "Till This Moment"
+        order: 5
+        textFile: pride-prejudice/mirror.txt
+        sourceLocation: "Chapter XXXVI, Elizabeth considers Darcy’s letter"
+        themeAffinities: [scriptorium, gardens]
+
+  - id: jane-eyre
+    title: "Jane Eyre"
+    author: "Charlotte Brontë"
+    archivistNote: "On wet days Jane takes a book into the window seat and draws the curtain. I saved this for the child who asked what a wet day was."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 1260
+      edition: "Service & Paton edition, 1897, illustrated by F. H. Townsend"
+      url: https://www.gutenberg.org/ebooks/1260
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: jane-eyre-walk
+        label: "No Walk Today"
+        order: 1
+        textFile: jane-eyre/walk.txt
+        sourceLocation: "Chapter I, Gateshead"
+        themeAffinities: [gardens, scriptorium]
+      - id: jane-eyre-stillness
+        label: "Women Feel"
+        order: 2
+        textFile: jane-eyre/stillness.txt
+        sourceLocation: "Chapter XII, on restlessness at Thornfield"
+        themeAffinities: [university, scriptorium]
+      - id: jane-eyre-net
+        label: "No Bird"
+        order: 3
+        textFile: jane-eyre/net.txt
+        sourceLocation: "Chapter XXIII, in the orchard"
+        themeAffinities: [gardens, theatre]
+      - id: jane-eyre-reader
+        label: "Reader, I Married Him"
+        order: 4
+        textFile: jane-eyre/reader.txt
+        sourceLocation: "Chapter XXXVIII, the wedding announced below stairs"
+        themeAffinities: [cathedral, theatre]
+
+  - id: moby-dick
+    title: "Moby-Dick"
+    author: "Herman Melville"
+    archivistNote: "Someone scratched a little whale into the steel above the washbasin. You have to be very short to see it. I have a suspect."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 2701
+      edition: "English text of the 1851 novel, Moby-Dick, or, The Whale"
+      url: https://www.gutenberg.org/ebooks/2701
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: moby-dick-ishmael
+        label: "Call Me Ishmael"
+        order: 1
+        textFile: moby-dick/ishmael.txt
+        sourceLocation: "Chapter 1, Loomings, opening"
+        themeAffinities: [harbor, caravan]
+      - id: moby-dick-meditation
+        label: "Meditation and Water"
+        order: 2
+        textFile: moby-dick/meditation.txt
+        sourceLocation: "Chapter 1, the traveller in the country"
+        themeAffinities: [gardens, harbor]
+      - id: moby-dick-whiteness
+        label: "The Whiteness of the Whale"
+        order: 3
+        textFile: moby-dick/whiteness.txt
+        sourceLocation: "Chapter 42, opening"
+        themeAffinities: [harbor, observatory]
+      - id: moby-dick-hands
+        label: "A Squeeze of the Hand"
+        order: 4
+        textFile: moby-dick/hands.txt
+        sourceLocation: "Chapter 94, Ishmael at work"
+        themeAffinities: [harbor, theatre]
+        editorialContext: "The crew is kneading lumps out of spermaceti, the waxy substance found in the head of a sperm whale. Ishmael gets a little carried away."
+      - id: moby-dick-shroud
+        label: "The Great Shroud"
+        order: 5
+        textFile: moby-dick/shroud.txt
+        sourceLocation: "Chapter 135, the close of the chase"
+        themeAffinities: [harbor, cathedral]
+
+  - id: alice
+    title: "Alice’s Adventures in Wonderland"
+    author: "Lewis Carroll"
+    archivistNote: "Alice objects to books without pictures or conversation. She would have had strong opinions about our flight manual."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 11
+      edition: "The Millennium Fulcrum Edition 3.0"
+      url: https://www.gutenberg.org/ebooks/11
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: alice-rabbit
+        label: "The White Rabbit"
+        order: 1
+        textFile: alice/rabbit.txt
+        sourceLocation: "Chapter I, Down the Rabbit-Hole"
+        themeAffinities: [gardens, scriptorium]
+      - id: alice-identity
+        label: "Who in the World Am I?"
+        order: 2
+        textFile: alice/identity.txt
+        sourceLocation: "Chapter II, The Pool of Tears"
+        themeAffinities: [university, harbor]
+      - id: alice-cat
+        label: "Directions from a Cat"
+        order: 3
+        textFile: alice/cat.txt
+        sourceLocation: "Chapter VI, Pig and Pepper"
+        themeAffinities: [gardens, caravan]
+      - id: alice-riddle
+        label: "The Raven and the Writing-Desk"
+        order: 4
+        textFile: alice/riddle.txt
+        sourceLocation: "Chapter VII, A Mad Tea-Party"
+        themeAffinities: [theatre, university]
+      - id: alice-cards
+        label: "A Pack of Cards"
+        order: 5
+        textFile: alice/cards.txt
+        sourceLocation: "Chapter XII, Alice’s Evidence"
+        themeAffinities: [theatre, gardens]
+
+  - id: treasure-island
+    title: "Treasure Island"
+    author: "Robert Louis Stevenson"
+    archivistNote: "There is a conspicuous red cross on our oldest chart of the coast. The surveyor insists it means a bad landing. The children have other plans."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 120
+      edition: "English text of the 1883 novel"
+      url: https://www.gutenberg.org/ebooks/120
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: treasure-island-inn
+        label: "The Admiral Benbow"
+        order: 1
+        textFile: treasure-island/inn.txt
+        sourceLocation: "Chapter I, The Old Sea-dog at the Admiral Benbow"
+        themeAffinities: [caravan, harbor]
+      - id: treasure-island-map
+        label: "The Captain’s Map"
+        order: 2
+        textFile: treasure-island/map.txt
+        sourceLocation: "Chapter VI, The Captain’s Papers"
+        themeAffinities: [scriptorium, caravan]
+      - id: treasure-island-land
+        label: "Land Ho!"
+        order: 3
+        textFile: treasure-island/land.txt
+        sourceLocation: "Chapter XI, Jim hides in the apple barrel"
+        themeAffinities: [observatory, harbor]
+      - id: treasure-island-silver
+        label: "Pieces of Eight"
+        order: 4
+        textFile: treasure-island/silver.txt
+        sourceLocation: "Chapter XXXIV, And Last"
+        themeAffinities: [harbor, caravan]
+
+  - id: odyssey
+    title: "The Odyssey"
+    author: "Homer"
+    archivistNote: "I kept a whole watch for Argos, the dog. All those years, and he knows his master at once."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 1727
+      edition: "Samuel Butler’s English prose translation"
+      url: https://www.gutenberg.org/ebooks/1727
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: odyssey-muse
+        label: "Tell Me, O Muse"
+        order: 1
+        textFile: odyssey/muse.txt
+        sourceLocation: "Book I, invocation"
+        themeAffinities: [scriptorium, harbor]
+      - id: odyssey-storm
+        label: "Neptune Returns"
+        order: 2
+        textFile: odyssey/storm.txt
+        sourceLocation: "Book V, the storm at sea"
+        themeAffinities: [observatory, harbor]
+      - id: odyssey-noman
+        label: "My Name Is Noman"
+        order: 3
+        textFile: odyssey/noman.txt
+        sourceLocation: "Book IX, Ulysses and the Cyclops"
+        themeAffinities: [caravan, theatre]
+      - id: odyssey-sirens
+        label: "The Sirens"
+        order: 4
+        textFile: odyssey/sirens.txt
+        sourceLocation: "Book XII, the song and the ropes"
+        themeAffinities: [theatre, harbor]
+      - id: odyssey-argos
+        label: "Argos"
+        order: 5
+        textFile: odyssey/argos.txt
+        sourceLocation: "Book XVII, the return to Ithaca"
+        themeAffinities: [gardens, caravan]
+
+  - id: time-machine
+    title: "The Time Machine"
+    author: "H. G. Wells"
+    archivistNote: "We have a fine instrument for telling the age of a flower. We have yet to work out how to date one from the future."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 35
+      edition: "English text of the 1895 novel"
+      url: https://www.gutenberg.org/ebooks/35
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: time-machine-dimension
+        label: "The Fourth Dimension"
+        order: 1
+        textFile: time-machine/dimension.txt
+        sourceLocation: "I, Introduction"
+        themeAffinities: [university, observatory]
+      - id: time-machine-arrival
+        label: "After the Storm"
+        order: 2
+        textFile: time-machine/arrival.txt
+        sourceLocation: "IV, Time Travelling"
+        themeAffinities: [observatory, caravan]
+      - id: time-machine-flowers
+        label: "Flowers in His Pockets"
+        order: 3
+        textFile: time-machine/flowers.txt
+        sourceLocation: "X, When Night Came"
+        themeAffinities: [university, gardens]
+      - id: time-machine-eclipse
+        label: "The Darkening Sun"
+        order: 4
+        textFile: time-machine/eclipse.txt
+        sourceLocation: "XIV, The Further Vision"
+        themeAffinities: [observatory, harbor]
+
+  - id: midsummer
+    title: "A Midsummer Night’s Dream"
+    author: "William Shakespeare"
+    archivistNote: "The company performed this in the growing bay. A perfectly ordinary moth arrived in the middle of Act II and got a round of applause."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 1514
+      edition: "Project Gutenberg English play text"
+      url: https://www.gutenberg.org/ebooks/1514
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: midsummer-dew
+        label: "Over Hill, Over Dale"
+        order: 1
+        textFile: midsummer/dew.txt
+        sourceLocation: "Act II, Scene 1, the fairy meets Puck"
+        themeAffinities: [gardens, observatory]
+      - id: midsummer-thyme
+        label: "I Know a Bank"
+        order: 2
+        textFile: midsummer/thyme.txt
+        sourceLocation: "Act II, Scene 1, Oberon’s instructions"
+        themeAffinities: [gardens, theatre]
+      - id: midsummer-song
+        label: "Sing Again"
+        order: 3
+        textFile: midsummer/song.txt
+        sourceLocation: "Act III, Scene 1, Titania wakes"
+        themeAffinities: [gardens, theatre]
+      - id: midsummer-bottom
+        label: "Bottom’s Dream"
+        order: 4
+        textFile: midsummer/bottom.txt
+        sourceLocation: "Act IV, Scene 1, Bottom wakes"
+        themeAffinities: [theatre, university]
+      - id: midsummer-puck
+        label: "If We Shadows Have Offended"
+        order: 5
+        textFile: midsummer/puck.txt
+        sourceLocation: "Act V, Scene 1, Puck’s farewell"
+        themeAffinities: [theatre, observatory]
+
+  - id: little-women
+    title: "Little Women"
+    author: "Louisa May Alcott"
+    archivistNote: "You can tell how the story is going by the angle of Jo’s cap. On the writing desk in the common room someone has left a very similar hat."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 514
+      edition: "Project Gutenberg text of Parts One and Two"
+      url: https://www.gutenberg.org/ebooks/514
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: little-women-christmas
+        label: "Christmas Without Presents"
+        order: 1
+        textFile: little-women/christmas.txt
+        sourceLocation: "Chapter 1, Playing Pilgrims"
+        themeAffinities: [cathedral, caravan]
+      - id: little-women-inkstand
+        label: "A Magic Inkstand"
+        order: 2
+        textFile: little-women/inkstand.txt
+        sourceLocation: "Chapter 13, Castles in the Air"
+        themeAffinities: [scriptorium, caravan]
+      - id: little-women-hair
+        label: "Jo’s One Beauty"
+        order: 3
+        textFile: little-women/hair.txt
+        sourceLocation: "Chapter 15, A Telegram"
+        themeAffinities: [theatre, caravan]
+      - id: little-women-writing
+        label: "The Scribbling Suit"
+        order: 4
+        textFile: little-women/writing.txt
+        sourceLocation: "Chapter 27, Literary Lessons"
+        themeAffinities: [scriptorium, university]
+
+  - id: anne
+    title: "Anne of Green Gables"
+    author: "L. M. Montgomery"
+    archivistNote: "The official name of this corridor is Passage C. A reader with a felt pen has rechristened it the White Way of Delight. The name is catching on."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 45
+      edition: "English text of the 1908 novel"
+      url: https://www.gutenberg.org/ebooks/45
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: anne-avenue
+        label: "The White Way of Delight"
+        order: 1
+        textFile: anne/avenue.txt
+        sourceLocation: "Chapter II, on the drive to Green Gables"
+        themeAffinities: [caravan, gardens]
+      - id: anne-october
+        label: "A World Where There Are Octobers"
+        order: 2
+        textFile: anne/october.txt
+        sourceLocation: "Chapter XVI, the maple boughs"
+        themeAffinities: [gardens, observatory]
+      - id: anne-kindred
+        label: "Kindred Spirits"
+        order: 3
+        textFile: anne/kindred.txt
+        sourceLocation: "Chapter XIX, a discovery about Miss Barry"
+        themeAffinities: [caravan, theatre]
+      - id: anne-tomorrow
+        label: "No Mistakes in It Yet"
+        order: 4
+        textFile: anne/tomorrow.txt
+        sourceLocation: "Chapter XXI, Anne and Marilla"
+        themeAffinities: [university, scriptorium]
+      - id: anne-bend
+        label: "The Bend in the Road"
+        order: 5
+        textFile: anne/bend.txt
+        sourceLocation: "Chapter XXXVIII, closing reflections"
+        themeAffinities: [caravan, gardens]
+
+  - id: gitanjali
+    title: "Gitanjali"
+    author: "Rabindranath Tagore"
+    archivistNote: "At the end of my watch I read the poem about going down to the stream. I miss the sound of a big earthen jar filling with water."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 7164
+      edition: "Song Offerings, prose translations from Bengali by the author"
+      url: https://www.gutenberg.org/ebooks/7164
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: gitanjali-adornments
+        label: "My Song"
+        order: 1
+        textFile: gitanjali/adornments.txt
+        sourceLocation: "Song 7"
+        themeAffinities: [theatre, scriptorium]
+      - id: gitanjali-temple
+        label: "Open Thine Eyes"
+        order: 2
+        textFile: gitanjali/temple.txt
+        sourceLocation: "Song 11"
+        themeAffinities: [cathedral, caravan]
+      - id: gitanjali-journey
+        label: "The Longest Way"
+        order: 3
+        textFile: gitanjali/journey.txt
+        sourceLocation: "Song 12"
+        themeAffinities: [caravan, observatory]
+      - id: gitanjali-freedom
+        label: "Where the Mind Is Without Fear"
+        order: 4
+        textFile: gitanjali/freedom.txt
+        sourceLocation: "Song 35"
+        themeAffinities: [scriptorium, university]
+      - id: gitanjali-seashore
+        label: "On the Seashore of Endless Worlds"
+        order: 5
+        textFile: gitanjali/seashore.txt
+        sourceLocation: "Song 60"
+        themeAffinities: [harbor, observatory]
+      - id: gitanjali-stream
+        label: "The Day Is No More"
+        order: 6
+        textFile: gitanjali/stream.txt
+        sourceLocation: "Song 74"
+        themeAffinities: [harbor, cathedral]
+
+  - id: souls
+    title: "The Souls of Black Folk"
+    author: "W. E. B. Du Bois"
+    archivistNote: "Du Bois puts a bar of music at the head of each chapter. I sent the pages up to the choir. They sent back a list of names for the tunes."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 408
+      edition: "English text of the 1903 collection"
+      url: https://www.gutenberg.org/ebooks/408
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: souls-question
+        label: "The Unasked Question"
+        order: 1
+        textFile: souls/question.txt
+        sourceLocation: "I, Of Our Spiritual Strivings"
+        themeAffinities: [scriptorium, university]
+      - id: souls-veil
+        label: "Double-Consciousness"
+        order: 2
+        textFile: souls/veil.txt
+        sourceLocation: "I, Of Our Spiritual Strivings, on the veil"
+        themeAffinities: [university, cathedral]
+      - id: souls-company
+        label: "I Sit with Shakespeare"
+        order: 3
+        textFile: souls/company.txt
+        sourceLocation: "VI, Of the Training of Black Men"
+        themeAffinities: [university, theatre]
+      - id: souls-voices
+        label: "The Voices of the Past"
+        order: 4
+        textFile: souls/voices.txt
+        sourceLocation: "XIV, Of the Sorrow Songs, opening"
+        themeAffinities: [cathedral, theatre]
+      - id: souls-hope
+        label: "A Faith in the Ultimate Justice of Things"
+        order: 5
+        textFile: souls/hope.txt
+        sourceLocation: "XIV, Of the Sorrow Songs, on hope"
+        themeAffinities: [cathedral, scriptorium]
+
+  - id: wallpaper
+    title: "The Yellow Wallpaper"
+    author: "Charlotte Perkins Gilman"
+    archivistNote: "The writer keeps having to hide her pages. I wanted you to be able to find them all together."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 1952
+      edition: "English text of the 1892 story"
+      url: https://www.gutenberg.org/ebooks/1952
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: wallpaper-house
+        label: "A House Let So Cheaply"
+        order: 1
+        textFile: wallpaper/house.txt
+        sourceLocation: "Opening, the summer house"
+        themeAffinities: [caravan, scriptorium]
+      - id: wallpaper-colour
+        label: "Every Artistic Sin"
+        order: 2
+        textFile: wallpaper/colour.txt
+        sourceLocation: "First description of the wallpaper"
+        themeAffinities: [theatre, university]
+      - id: wallpaper-pattern
+        label: "The Woman Behind"
+        order: 3
+        textFile: wallpaper/pattern.txt
+        sourceLocation: "The narrator studies the shifting pattern"
+        themeAffinities: [observatory, scriptorium]
+      - id: wallpaper-door
+        label: "The Key Under a Plantain Leaf"
+        order: 4
+        textFile: wallpaper/door.txt
+        sourceLocation: "Closing scene at the nursery door"
+        themeAffinities: [theatre, gardens]
+
+  - id: arabian-nights
+    title: "Fairy Tales from the Arabian Nights"
+    author: "Anonymous"
+    archivistNote: "On adjoining shelves two sailors have seen a whale. Ishmael knows the beast at a great distance. Sinbad has to stand on it first."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 8599
+      edition: "First Series, edited by E. Dixon, abridged from the 1821 Galland text"
+      url: https://www.gutenberg.org/ebooks/8599
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: arabian-nights-carpet
+        label: "The Flying Carpet"
+        order: 1
+        textFile: arabian-nights/carpet.txt
+        sourceLocation: "The Three Princes and the Princess Nouronnihar, Prince Houssain’s purchase"
+        themeAffinities: [caravan, harbor]
+      - id: arabian-nights-ivory
+        label: "A View Through Ivory"
+        order: 2
+        textFile: arabian-nights/ivory.txt
+        sourceLocation: "The Three Princes and the Princess Nouronnihar, Prince Ali’s purchase"
+        themeAffinities: [caravan, observatory]
+      - id: arabian-nights-apple
+        label: "The Apple of Samarcand"
+        order: 3
+        textFile: arabian-nights/apple.txt
+        sourceLocation: "The Three Princes and the Princess Nouronnihar, Prince Ahmed’s purchase"
+        themeAffinities: [caravan, gardens]
+      - id: arabian-nights-island
+        label: "The Island Trembles"
+        order: 4
+        textFile: arabian-nights/island.txt
+        sourceLocation: "The First Voyage of Sinbad the Sailor"
+        themeAffinities: [harbor, caravan]
+      - id: arabian-nights-valley
+        label: "The Valley of Diamonds"
+        order: 5
+        textFile: arabian-nights/valley.txt
+        sourceLocation: "The Second Voyage of Sinbad the Sailor"
+        themeAffinities: [caravan, observatory]
+
+  - id: oz
+    title: "The Wonderful Wizard of Oz"
+    author: "L. Frank Baum"
+    archivistNote: "Every child aboard can show you where Kansas was. Several have offered to take me there, provided I can find the right shoes."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 55
+      edition: "English text of the 1900 novel"
+      url: https://www.gutenberg.org/ebooks/55
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: oz-cyclone
+        label: "The House Takes Flight"
+        order: 1
+        textFile: oz/cyclone.txt
+        sourceLocation: "Chapter I, The Cyclone"
+        themeAffinities: [caravan, observatory]
+      - id: oz-yellow
+        label: "The Yellow Brick Road"
+        order: 2
+        textFile: oz/yellow.txt
+        sourceLocation: "Chapter III, Dorothy sets out"
+        themeAffinities: [caravan, gardens]
+      - id: oz-brains
+        label: "A Request for Brains"
+        order: 3
+        textFile: oz/brains.txt
+        sourceLocation: "Chapter III, the Scarecrow’s wish"
+        themeAffinities: [university, caravan]
+      - id: oz-home
+        label: "No Place Like Home"
+        order: 4
+        textFile: oz/home.txt
+        sourceLocation: "Chapter IV, The Road Through the Forest"
+        themeAffinities: [cathedral, caravan]
+
+  - id: willows
+    title: "The Wind in the Willows"
+    author: "Kenneth Grahame"
+    archivistNote: "A pilot once told me that the quickest way to find out what someone loves is to let them steer. I would like to see Rat at the helm."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 289
+      edition: "English text of the 1908 novel"
+      url: https://www.gutenberg.org/ebooks/289
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: willows-spring
+        label: "Bother Spring-Cleaning"
+        order: 1
+        textFile: willows/spring.txt
+        sourceLocation: "I, The River Bank, opening"
+        themeAffinities: [gardens, scriptorium]
+      - id: willows-boats
+        label: "Messing About in Boats"
+        order: 2
+        textFile: willows/boats.txt
+        sourceLocation: "I, The River Bank, Rat at the oars"
+        themeAffinities: [harbor, theatre]
+      - id: willows-toad
+        label: "Poop-Poop!"
+        order: 3
+        textFile: willows/toad.txt
+        sourceLocation: "II, The Open Road, Toad discovers motorcars"
+        themeAffinities: [theatre, caravan]
+      - id: willows-home
+        label: "Mole Catches a Scent"
+        order: 4
+        textFile: willows/home.txt
+        sourceLocation: "V, Dulce Domum, on the road home"
+        themeAffinities: [caravan, gardens]
+      - id: willows-dawn
+        label: "The Gift of Forgetfulness"
+        order: 5
+        textFile: willows/dawn.txt
+        sourceLocation: "VII, The Piper at the Gates of Dawn"
+        themeAffinities: [cathedral, observatory]
+
+  - id: meditations
+    title: "Meditations"
+    author: "Marcus Aurelius"
+    archivistNote: "His first pages are a list of people he learned from. I started one of my own on the back of the duty roster. It has already gone round the edge."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 2680
+      edition: "Meric Casaubon translation, Project Gutenberg text"
+      url: https://www.gutenberg.org/ebooks/2680
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: meditations-teachers
+        label: "Lessons from Home"
+        order: 1
+        textFile: meditations/teachers.txt
+        sourceLocation: "Book I, section I"
+        themeAffinities: [university, scriptorium]
+      - id: meditations-time
+        label: "A Limit of Time"
+        order: 2
+        textFile: meditations/time.txt
+        sourceLocation: "Book II, section I"
+        themeAffinities: [observatory, cathedral]
+      - id: meditations-retreat
+        label: "A Place to Retire"
+        order: 3
+        textFile: meditations/retreat.txt
+        sourceLocation: "Book IV, section III, opening"
+        themeAffinities: [observatory, harbor]
+      - id: meditations-morning
+        label: "A Warm Bed"
+        order: 4
+        textFile: meditations/morning.txt
+        sourceLocation: "Book V, section I, opening"
+        themeAffinities: [observatory, caravan]
+      - id: meditations-hive
+        label: "The Bee and the Hive"
+        order: 5
+        textFile: meditations/hive.txt
+        sourceLocation: "Book VI, section XLIX"
+        themeAffinities: [gardens, university]
+
+  - id: holmes
+    title: "The Adventures of Sherlock Holmes"
+    author: "Arthur Conan Doyle"
+    archivistNote: "How many steps from the airlock to the stacks? I gave the answer with complete confidence and was wrong by six."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 1661
+      edition: "English text of the 1892 collection"
+      url: https://www.gutenberg.org/ebooks/1661
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: holmes-irene
+        label: "The Woman"
+        order: 1
+        textFile: holmes/irene.txt
+        sourceLocation: "A Scandal in Bohemia, opening"
+        themeAffinities: [theatre, scriptorium]
+      - id: holmes-stairs
+        label: "How Many Steps?"
+        order: 2
+        textFile: holmes/stairs.txt
+        sourceLocation: "A Scandal in Bohemia, the stairs at Baker Street"
+        themeAffinities: [university, observatory]
+      - id: holmes-pipes
+        label: "A Three Pipe Problem"
+        order: 3
+        textFile: holmes/pipes.txt
+        sourceLocation: "The Red-Headed League, after the visitor leaves"
+        themeAffinities: [university, caravan]
+      - id: holmes-goose
+        label: "The Goose"
+        order: 4
+        textFile: holmes/goose.txt
+        sourceLocation: "The Adventure of the Blue Carbuncle, Peterson returns"
+        themeAffinities: [caravan, scriptorium]
+
+  - id: secret-garden
+    title: "The Secret Garden"
+    author: "Frances Hodgson Burnett"
+    archivistNote: "In the nursery the seedlings have names. A thin green shoot has just come up in the pot marked Mary Lennox."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 17396
+      edition: "Frederick A. Stokes Company edition, August 1911"
+      url: https://www.gutenberg.org/ebooks/17396
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: secret-garden-key
+        label: "A Buried Key"
+        order: 1
+        textFile: secret-garden/key.txt
+        sourceLocation: "Chapter VII, The Key of the Garden"
+        themeAffinities: [gardens, scriptorium]
+      - id: secret-garden-door
+        label: "Under the Ivy"
+        order: 2
+        textFile: secret-garden/door.txt
+        sourceLocation: "Chapter VIII, the hidden door"
+        themeAffinities: [gardens, cathedral]
+      - id: secret-garden-earth
+        label: "A Bit of Earth"
+        order: 3
+        textFile: secret-garden/earth.txt
+        sourceLocation: "Chapter XII, Mary asks her uncle"
+        themeAffinities: [gardens, caravan]
+      - id: secret-garden-forever
+        label: "Forever and Ever"
+        order: 4
+        textFile: secret-garden/forever.txt
+        sourceLocation: "Chapter XX, Colin enters the garden"
+        themeAffinities: [gardens, observatory]
+
+  - id: rubaiyat
+    title: "Rubáiyát of Omar Khayyám"
+    author: "Omar Khayyám"
+    archivistNote: "Five quatrains on a single scrap. At the bottom, a pale ring where somebody set down a glass."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 246
+      edition: "Edward FitzGerald’s English rendering, first edition, 1859"
+      url: https://www.gutenberg.org/ebooks/246
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: rubaiyat-dawn
+        label: "The Sultan’s Turret"
+        order: 1
+        textFile: rubaiyat/dawn.txt
+        sourceLocation: "First edition, quatrain I"
+        themeAffinities: [observatory, caravan]
+      - id: rubaiyat-bread
+        label: "A Loaf of Bread"
+        order: 2
+        textFile: rubaiyat/bread.txt
+        sourceLocation: "First edition, quatrain XI"
+        themeAffinities: [caravan, gardens]
+      - id: rubaiyat-potter
+        label: "The Potter"
+        order: 3
+        textFile: rubaiyat/potter.txt
+        sourceLocation: "First edition, quatrain XXXVI"
+        themeAffinities: [caravan, university]
+      - id: rubaiyat-finger
+        label: "The Moving Finger"
+        order: 4
+        textFile: rubaiyat/finger.txt
+        sourceLocation: "First edition, quatrain LI"
+        themeAffinities: [scriptorium, observatory]
+      - id: rubaiyat-glass
+        label: "An Empty Glass"
+        order: 5
+        textFile: rubaiyat/glass.txt
+        sourceLocation: "First edition, quatrain LXXV"
+        themeAffinities: [observatory, theatre]
+
+  - id: tao
+    title: "Tao Te Ching"
+    author: "Laozi"
+    archivistNote: "When the loaders leave me a little empty space I always want to fill it. The chapter about the wheel has saved this room a very fine window."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 216
+      edition: "The Tao Teh King, translated by James Legge"
+      url: https://www.gutenberg.org/ebooks/216
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: tao-name
+        label: "The Unchanging Name"
+        order: 1
+        textFile: tao/name.txt
+        sourceLocation: "Chapter 1"
+        themeAffinities: [cathedral, scriptorium]
+      - id: tao-water
+        label: "Like Water"
+        order: 2
+        textFile: tao/water.txt
+        sourceLocation: "Chapter 8"
+        themeAffinities: [harbor, cathedral]
+      - id: tao-wheel
+        label: "Thirty Spokes"
+        order: 3
+        textFile: tao/wheel.txt
+        sourceLocation: "Chapter 11"
+        themeAffinities: [caravan, university]
+      - id: tao-self
+        label: "Knowing Oneself"
+        order: 4
+        textFile: tao/self.txt
+        sourceLocation: "Chapter 33"
+        themeAffinities: [university, cathedral]
+      - id: tao-step
+        label: "A Single Step"
+        order: 5
+        textFile: tao/step.txt
+        sourceLocation: "Chapter 64, sections 1–2"
+        themeAffinities: [caravan, observatory]
+
+  - id: dorian-gray
+    title: "The Picture of Dorian Gray"
+    author: "Oscar Wilde"
+    archivistNote: "The conservators have a rule about portraits. Record every crack in the paint before you touch it. I wonder what they would make of this one."
+    source:
+      provider: Project Gutenberg
+      ebookNumber: 174
+      edition: "English text of the expanded novel, 1891"
+      url: https://www.gutenberg.org/ebooks/174
+      publicDomainNote: Public domain in the USA
+    fragments:
+      - id: dorian-gray-artist
+        label: "The Artist and the Critic"
+        order: 1
+        textFile: dorian-gray/artist.txt
+        sourceLocation: "Preface, opening"
+        themeAffinities: [scriptorium, university]
+      - id: dorian-gray-studio
+        label: "The Scent of Roses"
+        order: 2
+        textFile: dorian-gray/studio.txt
+        sourceLocation: "Chapter I, the studio"
+        themeAffinities: [gardens, theatre]
+      - id: dorian-gray-wish
+        label: "A Wish in June"
+        order: 3
+        textFile: dorian-gray/wish.txt
+        sourceLocation: "Chapter II, Dorian sees his portrait"
+        themeAffinities: [theatre, cathedral]
+      - id: dorian-gray-mouth
+        label: "The Lines Around the Mouth"
+        order: 4
+        textFile: dorian-gray/mouth.txt
+        sourceLocation: "Chapter VII, the portrait at dawn"
+        themeAffinities: [theatre, observatory]
+      - id: dorian-gray-rings
+        label: "The Rings"
+        order: 5
+        textFile: dorian-gray/rings.txt
+        sourceLocation: "Chapter XX, closing scene"
+        themeAffinities: [cathedral, theatre]

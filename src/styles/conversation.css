@@ -106,3 +106,21 @@
     font-size: 1.25rem;
   }
 }
+@media (max-height: 480px) {
+  .dialogue-box {
+    padding: 0.75rem 1rem;
+  }
+  .speaker {
+    margin-bottom: 0.25rem;
+  }
+  .speaker img {
+    width: 3.5rem;
+  }
+  .dialogue-box .dialogue-box__text {
+    margin-block: 0.3rem;
+    line-height: 1.45;
+  }
+  .dialogue-box .dialogue-box__advance {
+    margin-top: 0.25rem;
+  }
+}

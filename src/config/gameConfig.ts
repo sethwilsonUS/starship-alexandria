@@ -3,7 +3,7 @@
  * Centralized for easy tuning and consistency across Phaser and game systems.
  */
 
-export const TILE_SIZE = 32;
+export const TILE_SIZE = 80;
 export const MAP_WIDTH = 50; // tiles
 export const MAP_HEIGHT = 50; // tiles
 export const FOV_RADIUS = 8;

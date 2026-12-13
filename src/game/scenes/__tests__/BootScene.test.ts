@@ -33,6 +33,7 @@ function createBootHarness(
     destroy: vi.fn(),
   };
   const load = {
+    json: vi.fn(),
     spritesheet: vi.fn((key: string) => {
       if (failedAssetType !== 'image' || key !== failedAssetKey) loadedTextures.add(key);
     }),

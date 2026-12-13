@@ -73,9 +73,7 @@ function floorCell(style: FloorStyle, zoneId: string | null): SemanticCell {
 
 function createBaseLayout(): LayoutCandidate {
   return {
-    cells: Array.from({ length: MAP_HEIGHT }, () =>
-      Array.from({ length: MAP_WIDTH }, wallCell)
-    ),
+    cells: Array.from({ length: MAP_HEIGHT }, () => Array.from({ length: MAP_WIDTH }, wallCell)),
     zones: [],
     spawn: { x: 1, y: 1 },
     extraction: { x: 1, y: 1 },
@@ -92,7 +90,7 @@ function carveCell(
   y: number,
   style: FloorStyle,
   zoneId: string | null,
-  preserveZone = false
+  preserveZone = false,
 ): void {
   if (!inBounds(x, y)) return;
   const existingZoneId = preserveZone ? layout.cells[y][x].zoneId : null;
@@ -125,7 +123,7 @@ function addRectZone(
   name: string,
   kind: ZoneKind,
   boundsInput: Bounds,
-  style: FloorStyle
+  style: FloorStyle,
 ): Zone {
   const bounds = normalizeBounds(boundsInput);
   const zone: Zone = {
@@ -151,7 +149,7 @@ function addRingZone(
   kind: ZoneKind,
   boundsInput: Bounds,
   thickness: number,
-  style: FloorStyle
+  style: FloorStyle,
 ): Zone {
   const bounds = normalizeBounds(boundsInput);
   const zone: Zone = {
@@ -182,7 +180,8 @@ function addEllipseZone(
   center: Point,
   radiusX: number,
   radiusY: number,
-  style: FloorStyle
+  style: FloorStyle,
+  kind: ZoneKind = 'clearing',
 ): Zone {
   const bounds = normalizeBounds({
     x1: center.x - radiusX,
@@ -191,9 +190,9 @@ function addEllipseZone(
     y2: center.y + radiusY,
   });
   const zone: Zone = {
-    id: zoneId(themeId, 'clearing', layout.zones.length),
+    id: zoneId(themeId, kind, layout.zones.length),
     name,
-    kind: 'clearing',
+    kind,
     bounds,
     center: { ...center },
   };
@@ -212,7 +211,7 @@ function carveRect(
   layout: LayoutCandidate,
   boundsInput: Bounds,
   style: FloorStyle,
-  preserveZone = true
+  preserveZone = true,
 ): void {
   const bounds = normalizeBounds(boundsInput);
   for (let y = bounds.y1; y <= bounds.y2; y += 1) {
@@ -228,7 +227,7 @@ function carvePath(
   to: Point,
   width: number,
   style: FloorStyle,
-  horizontalFirst: boolean
+  horizontalFirst: boolean,
 ): void {
   const half = Math.floor(width / 2);
   const carveHorizontal = (x1: number, x2: number, y: number) =>
@@ -245,11 +244,219 @@ function carvePath(
   }
 }
 
-export function buildLayout(
-  theme: ExpeditionTheme,
-  random: SeededRandom
-): LayoutCandidate {
+const SAND_PATH: FloorStyle = { terrain: 'path', surface: 'sand', renderRole: 'path' };
+const SHALLOWS: FloorStyle = { terrain: 'water', surface: 'water', renderRole: 'water' };
+
+// Each landing leaves a clear skyline three tiles north of the pad. Keep the
+// return trip on the same tile even when a side gallery or bridge moves.
+function land(layout: LayoutCandidate, at: Point): LayoutCandidate {
+  layout.spawn = { ...at };
+  layout.extraction = { ...at };
+  return layout;
+}
+
+function buildPiers(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const l = createBaseLayout();
+  const mid = random.int(22, 27);
+  const jetty = random.int(21, 26);
+  const west = random.int(6, 10);
+  const east = random.int(38, 42);
+  const dock = (i: number, x: number, y: number, kind: ZoneKind, style: FloorStyle, span = 4) =>
+    addRectZone(
+      l,
+      theme.id,
+      theme.roomNames[i],
+      kind,
+      { x1: x - span, x2: x + span, y1: y - 3, y2: y + 3 },
+      style,
+    );
+  // Long central breakwater, a cross pier and two offset fingers.
+  const landing = dock(0, mid, 11, 'dock', WOOD_FLOOR, 5);
+  dock(1, west, random.int(9, 13), 'warehouse', WOOD_FLOOR);
+  dock(2, east, jetty, 'dock', STONE_FLOOR);
+  dock(3, west, jetty + random.int(6, 10), 'dock', WOOD_FLOOR);
+  dock(4, mid, jetty + 10, 'warehouse', STONE_FLOOR);
+  const light = addEllipseZone(
+    l,
+    theme.id,
+    theme.roomNames[5],
+    { x: east, y: 41 },
+    5,
+    5,
+    STONE_FLOOR,
+    'lighthouse',
+  );
+  carveRect(l, { x1: west - 1, x2: west + 1, y1: 12, y2: jetty + 8 }, WOOD_FLOOR);
+  carveRect(l, { x1: mid - 1, x2: mid + 1, y1: 14, y2: jetty + 7 }, STONE_FLOOR);
+  carveRect(l, { x1: west, x2: east - 4, y1: jetty - 1, y2: jetty + 1 }, WOOD_FLOOR);
+  carveRect(l, { x1: east - 1, x2: east + 1, y1: jetty + 3, y2: light.center.y - 4 }, STONE_FLOOR);
+  // A flooded crossing completes a loop. The deep water outside it blocks movement.
+  const y = jetty + random.int(9, 11);
+  carveRect(l, { x1: mid + 4, x2: east - 1, y1: y, y2: y + 1 }, SHALLOWS);
+  return land(l, { x: mid, y: landing.center.y - 1 });
+}
+
+function buildTheatre(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const l = createBaseLayout();
+  const mid = random.int(23, 26);
+  const reach = random.int(12, 14);
+  const balcony = random.int(30, 33);
+  const stage = addRectZone(
+    l,
+    theme.id,
+    theme.roomNames[0],
+    'stage',
+    { x1: mid - 8, x2: mid + 8, y1: 7, y2: 13 },
+    WOOD_FLOOR,
+  );
+  addRectZone(
+    l,
+    theme.id,
+    theme.roomNames[1],
+    'seats',
+    { x1: mid - 9, x2: mid + 9, y1: 15, y2: 18 },
+    STONE_FLOOR,
+  );
+  const seats = addEllipseZone(
+    l,
+    theme.id,
+    theme.roomNames[2],
+    { x: mid, y: balcony - 5 },
+    reach,
+    10,
+    WOOD_FLOOR,
+    'seats',
+  );
+  for (const side of [-1, 1]) {
+    const x = mid + 16 * side;
+    addRectZone(
+      l,
+      theme.id,
+      theme.roomNames[side < 0 ? 3 : 4],
+      'backstage',
+      { x1: x - 4, x2: x + 4, y1: random.int(4, 6), y2: 16 },
+      WOOD_FLOOR,
+    );
+    carveRect(l, { x1: x, x2: mid + side * 8, y1: 10, y2: 12 }, WOOD_FLOOR);
+    // Outer horseshoe aisles curve back around the seats to the booth.
+    for (let y = 16; y <= balcony + 10; y++) {
+      const u = Math.max(0, y - balcony) / 10;
+      const edge = mid + side * Math.round(16 * Math.cos((u * Math.PI) / 2));
+      carveRect(l, { x1: edge - 1, x2: edge + 1, y1: y - 1, y2: y + 1 }, STONE_FLOOR);
+    }
+    carveRect(l, { x1: mid + side * 6, x2: mid + side * 8, y1: 13, y2: 21 }, WOOD_FLOOR);
+    carveRect(l, { x1: x, x2: mid + side * 9, y1: balcony - 5, y2: balcony - 3 }, STONE_FLOOR);
+    for (let row = 0; row < 4; row++) {
+      const y = seats.center.y - 4 + row * 3;
+      for (let offset = 2; offset <= reach - 4; offset++) {
+        const col = mid + side * offset;
+        l.cells[y - Math.floor(offset / 6)][col] = wallCell();
+      }
+    }
+  }
+  carveRect(l, { x1: mid - 1, x2: mid + 1, y1: 17, y2: balcony + 8 }, WOOD_FLOOR);
+  addRectZone(
+    l,
+    theme.id,
+    theme.roomNames[5],
+    'backstage',
+    { x1: mid - 4, x2: mid + 4, y1: balcony + 7, y2: balcony + 13 },
+    WOOD_FLOOR,
+  );
+  return land(l, { x: mid, y: stage.bounds.y1 + 2 });
+}
+
+function buildSummit(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const l = createBaseLayout();
+  const dome = (i: number, x: number, y: number, r: number, kind: ZoneKind = 'dome') =>
+    addEllipseZone(l, theme.id, theme.roomNames[i], { x, y }, r, r - 1, STONE_FLOOR, kind);
+  const main = dome(0, random.int(22, 27), 11, 7);
+  // A flat northern lip reveals the split dome across the full width of the observation deck.
+  for (let dx = -2; dx <= 2; dx++) carveCell(l, main.center.x + dx, main.bounds.y1, STONE_FLOOR, main.id);
+  const transit = dome(1, random.int(7, 10), random.int(15, 19), 6);
+  const ridge = addRectZone(
+    l,
+    theme.id,
+    theme.roomNames[2],
+    'bridge',
+    { x1: 17, x2: 32, y1: 24, y2: 27 },
+    SAND_PATH,
+  );
+  const bunk = dome(3, random.int(9, 13), random.int(35, 39), 6, 'lodge');
+  const workshop = dome(4, random.int(38, 41), random.int(18, 24), 6, 'workshop');
+  const plates = dome(5, random.int(32, 39), random.int(38, 42), 6, 'archives');
+  // Stepped ridge paths between the domes stay three cells wide. Only the
+  // exposed parts of the trail get the crunchy snow footstep.
+  function bridge(a: Zone, b: Zone) {
+    const dx = b.center.x - a.center.x,
+      dy = b.center.y - a.center.y;
+    const n = Math.max(Math.abs(dx), Math.abs(dy));
+    for (let k = 0; k <= n; k++) {
+      const x = Math.round(a.center.x + (dx * k) / n),
+        y = Math.round(a.center.y + (dy * k) / n);
+      for (let j = y - 1; j <= y + 1; j++)
+        for (let i = x - 1; i <= x + 1; i++) {
+          if (!l.cells[j][i].zoneId) carveCell(l, i, j, SAND_PATH, null);
+        }
+    }
+  }
+  bridge(main, transit);
+  bridge(main, workshop);
+  bridge(transit, bunk);
+  bridge(bunk, ridge);
+  bridge(ridge, workshop);
+  bridge(workshop, plates);
+  bridge(ridge, plates);
+  return land(l, { x: main.center.x, y: main.bounds.y1 + 2 });
+}
+
+function buildBazaar(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const l = createBaseLayout();
+  const mid = random.int(23, 26);
+  const court = addRectZone(
+    l,
+    theme.id,
+    theme.roomNames[0],
+    'fountain',
+    { x1: mid - 6, x2: mid + 6, y1: 7, y2: 16 },
+    STONE_FLOOR,
+  );
+  const west = random.int(8, 11),
+    east = random.int(38, 41),
+    avenue = random.int(25, 29);
+  const arcade = (i: number, x: number, y: number, kind: ZoneKind, style: FloorStyle) =>
+    addRectZone(l, theme.id, theme.roomNames[i], kind, { x1: x - 5, x2: x + 5, y1: y - 5, y2: y + 5 }, style);
+  arcade(1, west, 12, 'workshop', STONE_FLOOR);
+  arcade(2, east, 12, 'market', SAND_PATH);
+  arcade(3, west, 39, 'caravanserai', STONE_FLOOR);
+  arcade(4, mid, avenue, 'market', SAND_PATH);
+  arcade(5, east, 39, 'caravanserai', STONE_FLOOR);
+  // Crossed trade routes with alternating stall blocks and dog-leg alleys.
+  for (const x of [west, mid, east]) {
+    const shift = random.int(2, 4) * (random.chance(0.5) ? 1 : -1);
+    carveRect(l, { x1: x - 1, x2: x + 1, y1: 14, y2: avenue }, SAND_PATH);
+    carveRect(l, { x1: x + shift - 1, x2: x + shift + 1, y1: avenue, y2: 39 }, SAND_PATH);
+  }
+  for (const y of [12, avenue, 39]) carveRect(l, { x1: west, x2: east, y1: y - 1, y2: y + 1 }, SAND_PATH);
+  for (const x of [west, mid, east]) {
+    const y = random.int(19, 21);
+    carveRect(l, { x1: x - 5, x2: x + 5, y1: y - 1, y2: y + 1 }, SAND_PATH);
+    for (const side of [-1, 1])
+      carveRect(l, { x1: x + side * 4, x2: x + side * 5, y1: y, y2: avenue }, SAND_PATH);
+  }
+  return land(l, { x: mid, y: court.bounds.y1 + 2 });
+}
+
+export function buildLayout(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
   switch (theme.id) {
+    case 'harbor':
+      return buildPiers(theme, random);
+    case 'theatre':
+      return buildTheatre(theme, random);
+    case 'observatory':
+      return buildSummit(theme, random);
+    case 'caravan':
+      return buildBazaar(theme, random);
     case 'scriptorium':
       return buildScriptorium(theme, random);
     case 'cathedral':
@@ -264,9 +471,7 @@ export function buildLayout(
 function buildScriptorium(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
   const layout = createBaseLayout();
   const generated = withRotSeed(random.uint32(), () => {
-    const raw = Array.from({ length: MAP_HEIGHT }, () =>
-      Array.from({ length: MAP_WIDTH }, () => 1)
-    );
+    const raw = Array.from({ length: MAP_HEIGHT }, () => Array.from({ length: MAP_WIDTH }, () => 1));
     const digger = new RotMap.Digger(MAP_WIDTH, MAP_HEIGHT, {
       roomWidth: [5, 12],
       roomHeight: [4, 8],
@@ -312,7 +517,7 @@ function buildScriptorium(theme: ExpeditionTheme, random: SeededRandom): LayoutC
       theme.roomNames[index % theme.roomNames.length],
       kinds[index % kinds.length],
       bounds,
-      index % 3 === 0 ? WOOD_FLOOR : STONE_FLOOR
+      index % 3 === 0 ? WOOD_FLOOR : STONE_FLOOR,
     );
   });
 
@@ -328,54 +533,111 @@ function buildCathedral(theme: ExpeditionTheme, random: SeededRandom): LayoutCan
   const crossingY = 24 + random.int(-2, 2);
   const halfWidth = random.int(2, 3);
 
-  addRectZone(layout, theme.id, theme.roomNames[2], 'choir', {
-    x1: centerX - 5,
-    y1: 4,
-    x2: centerX + 5,
-    y2: crossingY - 7,
-  }, STONE_FLOOR);
-  addRectZone(layout, theme.id, theme.roomNames[0], 'nave', {
-    x1: centerX - halfWidth,
-    y1: 10,
-    x2: centerX + halfWidth,
-    y2: 43,
-  }, STONE_FLOOR);
-  addRectZone(layout, theme.id, theme.roomNames[1], 'transept', {
-    x1: 7,
-    y1: crossingY - halfWidth,
-    x2: 42,
-    y2: crossingY + halfWidth,
-  }, STONE_FLOOR);
-  addRectZone(layout, theme.id, theme.roomNames[3], 'chapel', {
-    x1: 11,
-    y1: 10,
-    x2: 18,
-    y2: 17,
-  }, STONE_FLOOR);
-  addRectZone(layout, theme.id, theme.roomNames[4], 'chapel', {
-    x1: 32,
-    y1: 10,
-    x2: 39,
-    y2: 17,
-  }, STONE_FLOOR);
-  addRingZone(layout, theme.id, theme.roomNames[5], 'cloister', {
-    x1: 33,
-    y1: 30,
-    x2: 45,
-    y2: 44,
-  }, 2, STONE_FLOOR);
-  addRectZone(layout, theme.id, theme.roomNames[6], 'crypt', {
-    x1: 5,
-    y1: 33,
-    x2: 15,
-    y2: 43,
-  }, STONE_FLOOR);
-  const narthex = addRectZone(layout, theme.id, theme.roomNames[7], 'narthex', {
-    x1: centerX - 7,
-    y1: 39,
-    x2: centerX + 7,
-    y2: 46,
-  }, STONE_FLOOR);
+  addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[2],
+    'choir',
+    {
+      x1: centerX - 5,
+      y1: 4,
+      x2: centerX + 5,
+      y2: crossingY - 7,
+    },
+    STONE_FLOOR,
+  );
+  addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[0],
+    'nave',
+    {
+      x1: centerX - halfWidth,
+      y1: 10,
+      x2: centerX + halfWidth,
+      y2: 43,
+    },
+    STONE_FLOOR,
+  );
+  addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[1],
+    'transept',
+    {
+      x1: 7,
+      y1: crossingY - halfWidth,
+      x2: 42,
+      y2: crossingY + halfWidth,
+    },
+    STONE_FLOOR,
+  );
+  addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[3],
+    'chapel',
+    {
+      x1: 11,
+      y1: 10,
+      x2: 18,
+      y2: 17,
+    },
+    STONE_FLOOR,
+  );
+  addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[4],
+    'chapel',
+    {
+      x1: 32,
+      y1: 10,
+      x2: 39,
+      y2: 17,
+    },
+    STONE_FLOOR,
+  );
+  addRingZone(
+    layout,
+    theme.id,
+    theme.roomNames[5],
+    'cloister',
+    {
+      x1: 33,
+      y1: 30,
+      x2: 45,
+      y2: 44,
+    },
+    2,
+    STONE_FLOOR,
+  );
+  addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[6],
+    'crypt',
+    {
+      x1: 5,
+      y1: 33,
+      x2: 15,
+      y2: 43,
+    },
+    STONE_FLOOR,
+  );
+  const narthex = addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[7],
+    'narthex',
+    {
+      x1: centerX - 7,
+      y1: 39,
+      x2: centerX + 7,
+      y2: 46,
+    },
+    STONE_FLOOR,
+  );
 
   carvePath(layout, { x: 18, y: 14 }, { x: centerX, y: 14 }, 2, STONE_FLOOR, true);
   carvePath(layout, { x: 32, y: 14 }, { x: centerX, y: 14 }, 2, STONE_FLOOR, true);
@@ -390,9 +652,7 @@ function buildCathedral(theme: ExpeditionTheme, random: SeededRandom): LayoutCan
 function buildUniversity(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
   const layout = createBaseLayout();
   const auxiliaryCampus = withRotSeed(random.uint32(), () => {
-    const raw = Array.from({ length: MAP_HEIGHT }, () =>
-      Array.from({ length: MAP_WIDTH }, () => 1)
-    );
+    const raw = Array.from({ length: MAP_HEIGHT }, () => Array.from({ length: MAP_WIDTH }, () => 1));
     const uniform = new RotMap.Uniform(MAP_WIDTH, MAP_HEIGHT, {
       roomWidth: [4, 9],
       roomHeight: [4, 7],
@@ -421,12 +681,19 @@ function buildUniversity(theme: ExpeditionTheme, random: SeededRandom): LayoutCa
 
   const courtyardCenter = { x: 25 + random.int(-1, 1), y: 25 + random.int(-1, 1) };
   const courtyardHalf = random.int(5, 6);
-  const courtyard = addRectZone(layout, theme.id, theme.roomNames[7], 'courtyard', {
-    x1: courtyardCenter.x - courtyardHalf,
-    y1: courtyardCenter.y - courtyardHalf,
-    x2: courtyardCenter.x + courtyardHalf,
-    y2: courtyardCenter.y + courtyardHalf,
-  }, GRASS_FLOOR);
+  const courtyard = addRectZone(
+    layout,
+    theme.id,
+    theme.roomNames[7],
+    'courtyard',
+    {
+      x1: courtyardCenter.x - courtyardHalf,
+      y1: courtyardCenter.y - courtyardHalf,
+      x2: courtyardCenter.x + courtyardHalf,
+      y2: courtyardCenter.y + courtyardHalf,
+    },
+    GRASS_FLOOR,
+  );
 
   const arcade = {
     x1: courtyard.bounds.x1 - 3,
@@ -440,13 +707,62 @@ function buildUniversity(theme: ExpeditionTheme, random: SeededRandom): LayoutCa
   carveRect(layout, { x1: arcade.x2 - 2, y1: arcade.y1, x2: arcade.x2, y2: arcade.y2 }, STONE_FLOOR);
 
   const rooms = [
-    addRectZone(layout, theme.id, theme.roomNames[0], 'lecture-hall', { x1: 4, y1: 4, x2: 15 + random.int(-1, 1), y2: 13 }, WOOD_FLOOR),
-    addRectZone(layout, theme.id, theme.roomNames[1], 'laboratory', { x1: 34 + random.int(-1, 1), y1: 4, x2: 45, y2: 13 }, STONE_FLOOR),
-    addRectZone(layout, theme.id, theme.roomNames[2], 'registrar', { x1: 4, y1: 18, x2: 13, y2: 30 }, WOOD_FLOOR),
-    addRectZone(layout, theme.id, theme.roomNames[3], 'special-collections', { x1: 36, y1: 18, x2: 45, y2: 30 }, WOOD_FLOOR),
-    addRectZone(layout, theme.id, theme.roomNames[4], 'dormitory', { x1: 4, y1: 36, x2: 15, y2: 45 }, WOOD_FLOOR),
-    addRectZone(layout, theme.id, theme.roomNames[5], 'commons', { x1: 34, y1: 36, x2: 45, y2: 45 }, STONE_FLOOR),
-    addRectZone(layout, theme.id, theme.roomNames[6], 'observatory', { x1: 20, y1: 5, x2: 29, y2: 12 }, STONE_FLOOR),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[0],
+      'lecture-hall',
+      { x1: 4, y1: 4, x2: 15 + random.int(-1, 1), y2: 13 },
+      WOOD_FLOOR,
+    ),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[1],
+      'laboratory',
+      { x1: 34 + random.int(-1, 1), y1: 4, x2: 45, y2: 13 },
+      STONE_FLOOR,
+    ),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[2],
+      'registrar',
+      { x1: 4, y1: 18, x2: 13, y2: 30 },
+      WOOD_FLOOR,
+    ),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[3],
+      'special-collections',
+      { x1: 36, y1: 18, x2: 45, y2: 30 },
+      WOOD_FLOOR,
+    ),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[4],
+      'dormitory',
+      { x1: 4, y1: 36, x2: 15, y2: 45 },
+      WOOD_FLOOR,
+    ),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[5],
+      'commons',
+      { x1: 34, y1: 36, x2: 45, y2: 45 },
+      STONE_FLOOR,
+    ),
+    addRectZone(
+      layout,
+      theme.id,
+      theme.roomNames[6],
+      'observatory',
+      { x1: 20, y1: 5, x2: 29, y2: 12 },
+      STONE_FLOOR,
+    ),
   ];
 
   for (const [index, room] of rooms.entries()) {
@@ -473,15 +789,13 @@ function buildUniversity(theme: ExpeditionTheme, random: SeededRandom): LayoutCa
 function buildGardens(
   theme: ExpeditionTheme,
   random: SeededRandom,
-  includeCellularField: boolean
+  includeCellularField: boolean,
 ): LayoutCandidate {
   const layout = createBaseLayout();
 
   if (includeCellularField) {
     const raw = withRotSeed(random.uint32(), () => {
-      const cells = Array.from({ length: MAP_HEIGHT }, () =>
-        Array.from({ length: MAP_WIDTH }, () => 1)
-      );
+      const cells = Array.from({ length: MAP_HEIGHT }, () => Array.from({ length: MAP_WIDTH }, () => 1));
       const cellular = new RotMap.Cellular(MAP_WIDTH, MAP_HEIGHT, { topology: 8 });
       cellular.randomize(0.49);
       for (let iteration = 0; iteration < 4; iteration += 1) cellular.create();
@@ -515,8 +829,8 @@ function buildGardens(
       center,
       index % 2 === 0 ? 5 : 4,
       index % 2 === 0 ? 4 : 5,
-      styles[index]
-    )
+      styles[index],
+    ),
   );
 
   for (let index = 1; index < centers.length; index += 1) {
@@ -529,11 +843,14 @@ function buildGardens(
     for (let x = floodedPavilion.bounds.x1; x <= floodedPavilion.bounds.x2; x += 1) {
       const cell = layout.cells[y][x];
       if (cell.zoneId === floodedPavilion.id && random.chance(0.28)) {
-        layout.cells[y][x] = floorCell({
-          terrain: 'water',
-          surface: 'water',
-          renderRole: 'water',
-        }, floodedPavilion.id);
+        layout.cells[y][x] = floorCell(
+          {
+            terrain: 'water',
+            surface: 'water',
+            renderRole: 'water',
+          },
+          floodedPavilion.id,
+        );
       }
     }
   }
@@ -543,14 +860,11 @@ function buildGardens(
   return layout;
 }
 
-export function buildFallbackLayout(
-  theme: ExpeditionTheme,
-  random: SeededRandom
-): LayoutCandidate {
+export function buildFallbackLayout(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
   if (theme.id === 'scriptorium') return buildFallbackScriptorium(theme);
   if (theme.id === 'gardens') return buildGardens(theme, random, false);
   if (theme.id === 'cathedral') return buildCathedral(theme, new SeededRandom('fallback-cathedral'));
-  return buildUniversity(theme, new SeededRandom('fallback-university'));
+  return buildLayout(theme, new SeededRandom('fallback-' + theme.id));
 }
 
 function buildFallbackScriptorium(theme: ExpeditionTheme): LayoutCandidate {
@@ -564,7 +878,7 @@ function buildFallbackScriptorium(theme: ExpeditionTheme): LayoutCandidate {
     { bounds: { x1: 35, y1: 34, x2: 44, y2: 43 }, kind: 'archives', name: theme.roomNames[5] },
   ];
   const zones = specs.map((spec, index) =>
-    addRectZone(layout, theme.id, spec.name, spec.kind, spec.bounds, index % 2 ? STONE_FLOOR : WOOD_FLOOR)
+    addRectZone(layout, theme.id, spec.name, spec.kind, spec.bounds, index % 2 ? STONE_FLOOR : WOOD_FLOOR),
   );
   carveRect(layout, { x1: 8, y1: 23, x2: 41, y2: 26 }, STONE_FLOOR);
   for (const zone of zones) {
@@ -575,10 +889,7 @@ function buildFallbackScriptorium(theme: ExpeditionTheme): LayoutCandidate {
   return layout;
 }
 
-export function decorateLayout(
-  layout: LayoutCandidate,
-  random: SeededRandom
-): LayoutCandidate {
+export function decorateLayout(layout: LayoutCandidate, random: SeededRandom): LayoutCandidate {
   const cells = layout.cells.map((row) => row.map((cell) => ({ ...cell })));
   for (let y = 1; y < MAP_HEIGHT - 1; y += 1) {
     for (let x = 1; x < MAP_WIDTH - 1; x += 1) {

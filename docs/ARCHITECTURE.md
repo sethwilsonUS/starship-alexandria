@@ -1,6 +1,6 @@
 # Architecture
 
-Starship Alexandria is a client-side desktop web game inside a Next.js application. React provides the accessible document interface; Phaser renders and presents the spatial world. A pure expedition domain sits between content and rendering so procedural behavior can be tested without a browser or canvas.
+Starship Alexandria is a client-side desktop web game inside a Next.js application. React provides the accessible document interface. Phaser renders the ship and the surface. A pure expedition domain sits between content and rendering so procedural behavior can be tested without a browser or canvas.
 
 ## System map
 
@@ -27,25 +27,29 @@ The arrows describe data flow, not import permission. In particular, the generat
 
 ### React
 
-React owns the parts of the experience that are documents rather than places:
+React manages the document interface, keyboard focus and accessible alternatives to the canvas.
 
-- first-run How to Play, the returning-player audio gate, and persistent player options;
-- destination selection;
-- dialogue choices and explicit close controls;
-- the library and reading view;
-- the visual and textual maps;
-- focus trapping, focus return, tabs, and keyboard behavior inside overlays;
-- the ARIA live event log and other non-canvas equivalents.
+- First-run How to Play, the returning-player audio gate and persistent player options
+- Destination selection and field notes
+- Dialogue choices and explicit close controls
+- The searchable library, Curiosities and reading view
+- The visual and textual maps
+- Focus trapping, focus return, tabs and keyboard behavior inside overlays
+- The ARIA live event log
 
 The game canvas remains mounted behind these overlays. `GameContainer` marks the world inert while a modal is open so canvas input and background controls cannot compete with the active dialog.
 
 ### Phaser
 
-Phaser owns the 1024×768 world and uses `FIT` scaling with centered, nearest-neighbor pixel art. Its three active scenes are:
+Phaser centers an antialiased 1440×864 canvas with `FIT` scaling. Its three scenes share the [Lamplight artwork and effects](../src/game/lamplight/).
 
-- `BootScene`: preload local assets and typed content catalogs;
-- `ShipScene`: present the Alexandria, its library terminal, and transporter;
-- `ExploreScene`: render an expedition and coordinate FOV, movement, interactions, footsteps, and scene effects.
+- `BootScene` preloads local assets and typed content catalogs.
+- `ShipScene` lets the archivist walk freely within the deck bounds. The reading desk and shelves open the archive. The pad opens the mission picker. A click on a station walks to it and uses it. `L` opens the library directly and `Enter` or `Space` opens the picker.
+- `ExploreScene` renders the expedition on an 80-pixel grid. It coordinates field of view, movement, interactions, footsteps and scene effects.
+
+`Bearer` anchors the archivist’s shadow to the feet and the lantern glow to a hand position recorded for each animation frame. Stride follows distance traveled. `createRuins` places the floor, inlays, shadows, furnishings, walls and pools of light using the generated layout and a separate decoration seed. WebGL adds normal-mapped lighting with one moving lantern and up to seven nearby lights. Canvas retains the painted lighting and contact shadows.
+
+`transport` runs in both scenes. It crops the archivist against a moving scan line and computes the paths of 205 sparks from elapsed scene time, including a damped bounce. Reduced motion bypasses this sequence. The [asset credits](../ASSET_CREDITS.md) link to the source and reproduction steps for each environment.
 
 Phaser is a presentation and spatial-runtime layer. It must not decide persistent progression or parse narrative YAML.
 
@@ -57,7 +61,7 @@ The store deliberately contains both durable and expedition-scoped data. The per
 
 ### Event bridge and input
 
-`src/game/EventBridge.ts` is the typed boundary for named React ↔ Phaser events. The browser-level keyboard listener first converts a key into a semantic action in `InputActionRouter`; the dispatcher then routes that action to React state or the game scene. Native HTML controls are excluded from global game input.
+`src/game/EventBridge.ts` is the typed boundary for named React ↔ Phaser events. `InputActionRouter` converts each initial key press into an action, which the dispatcher sends to React state or to the game scene. Native controls retain browser keyboard behavior. The router ignores browser auto-repeat. `ShipScene` and `GridMovement` track held directions until release, blur or an overlay interrupts them. On Earth, each step finishes before the next begins. In reduced motion, a tap moves immediately while held directions and guided walks keep the normal surface cadence.
 
 Subscribers must remove the exact listener they registered. This is important in development, where React Strict Mode mounts effects twice to reveal unsafe subscriptions.
 
@@ -104,7 +108,7 @@ The generator owns topology, zones, spawn/extraction, NPCs, fragments, journals,
 
 All generation decisions use seeded random substreams for layout, content, NPCs, vaults, and decoration. A content-catalog change can change which excerpt appears without moving the vault or rebuilding the topology. rot.js exposes a singleton RNG, so `withRotSeed` saves and restores both its seed and state around map-building calls.
 
-Generation validates each candidate and retries deterministically up to 20 times. If no candidate satisfies the contract, it uses a small theme-specific fallback layout. The result records whether that fallback was necessary.
+Generation validates each candidate and retries deterministically up to 20 times. If no candidate satisfies the contract, it uses a deterministic fallback for that theme. The result records whether that fallback was necessary.
 
 Never use `Math.random()` or wall-clock time inside `src/game/expeditions/`. Create another named `SeededRandom` stream if a new concern must vary independently.
 
@@ -116,60 +120,72 @@ Never use `Math.random()` or wall-clock time inside `src/game/expeditions/`. Cre
 | `cathedral` | custom cross-plan with nave, transepts, chapels, cloister, narthex, and crypt |
 | `university` | rot.js-assisted academic rooms connected around a traversable courtyard loop |
 | `gardens` | rot.js Cellular field with named clearings, connected paths, and a flooded pavilion |
+| `harbor` | Finger piers, a cross pier and a shallow crossing to the lighthouse |
+| `theatre` | Horseshoe aisles around the stalls, with backstage passages and a prompter’s booth |
+| `observatory` | Domes linked by ridge paths and an ice bridge |
+| `caravan` | A tiled court, market stalls and offset lanes through the inn |
+
+The mission picker groups registry entries into pages of four. Page changes move focus to the first destination on the new page. In the four later destinations, `workplaces` maps each survivor ID to a room name. The generator leaves space to approach a vault when the keeper works in the same room.
 
 The semantic adapter in `semanticTilemap.ts` converts this output to the compatibility shape used by Phaser systems. Rendering code should consume `renderRole` and `surface`; it should not infer collision or audio behavior from a tile-frame number.
 
 ## Content pipeline
 
-`public/content/` is the only source of narrative data. The browser fetches its YAML and excerpt files from stable `/content/...` URLs; typed adapters turn them into game records. A root-level `content/` directory is forbidden because it would create a second, build-time-only truth.
+`public/content/` holds the narrative catalogs, dialogue data and literary excerpts. Typed adapters turn YAML and excerpt files fetched from stable `/content/...` URLs into game records. A root-level `content/` directory is forbidden because it would create a second, build-time-only truth.
 
 `scripts/validate-content.js` checks required fields, unique IDs, text paths, source metadata, allowed theme IDs, one vault and two NPCs per theme, and Project Gutenberg boilerplate. The production build runs content validation first.
+
+The [static text route](../src/app/content/fragment-texts/route.ts) reads each listed file at build time. On startup, `getAllFragments` fills its text cache from a single `/content/fragment-texts` response and requests any missing file separately. The game supplies this catalog to the generator. Callers without a catalog use `DEFAULT_FRAGMENT_CATALOG`.
+
+[The index generator](../scripts/refresh-game-index.mjs) reads `sites.yaml` for `EXPEDITION_THEMES` and `books.yaml` for the fallback fragment IDs and affinities. It writes [contentIndex.ts](../src/game/expeditions/contentIndex.ts) so generation remains synchronous. It runs at the start of development and production builds. Run `node scripts/refresh-game-index.mjs` to refresh it independently. The catalog tests verify both exports against the YAML.
 
 See [Content authoring](CONTENT_AUTHORING.md) for exact schemas and [Theme authoring](THEME_AUTHORING.md) for registry wiring.
 
 ## Save v7
 
-The Zustand persistence key is `starship-alexandria-save`; schema version 7 stores only:
+Zustand writes the following fields to `starship-alexandria-save` under schema version 7.
 
-- player identity;
-- collected fragment IDs;
-- visited maps, discovered NPCs, read non-vault journals, and collected artifacts;
-- whether How to Play onboarding has been completed;
-- narration, SFX, ambience, master-volume, and motion preferences;
-- the previously selected destination.
+- Player identity
+- Collected fragment IDs
+- Visited maps, discovered NPCs, read non-vault journals and collected artifacts
+- Completion of How to Play onboarding
+- Narration, SFX, ambience, music, master volume and motion preferences
+- The previously selected destination
 
-It does not store excerpt bodies, player coordinates, an active procedural map, modal state, or an expedition clue. On hydration, every historical save shape migrates to v7 and the player safely returns to the ship. The v6 welcome flag maps to the onboarding flag so established players are not forced through the new guide. After content loads, fragment IDs are resolved against the canonical catalog; unknown IDs are ignored.
+It does not store excerpt bodies, player coordinates, an active procedural map, modal state, or an expedition clue. On hydration, every historical save shape migrates to v7 and the player safely returns to the ship. The v6 welcome flag maps to the onboarding flag so established players are not forced through the new guide. After content loads, the game resolves fragment IDs against the canonical catalog and skips unknown IDs.
 
 Vault clues are scoped to the active expedition and vault ID. They are never migrated into durable journal progress, so one discovered combination cannot unlock a future vault.
 
-This refresh intentionally has no mid-expedition resume.
+### The archive on return
+
+`LibraryShelf` uses acquisition order to assign each fragment a position in a bay of 21 bindings. Only the displayed bay needs sprites. A selector appears on deck when more than one bay is occupied. The searchable catalog groups fragments by work and can change sort order without moving a binding. Closing a reading view restores the previous catalog selection and filters. On the final recovery the epilogue waits for shelving and can be replayed on deck.
+
+`GameContainer` pairs each vault opening with the first uncollected keepsake for its site, if any. The [site assignments](../src/game/lamplight/keepsakes.ts) cover only the Scriptorium, Cathedral, Collegium and Athenaeum. The Curiosities tab displays the site and catalog description for each collected ID. A visit can award at most one keepsake. The epilogue depends only on recovered fragments.
 
 ## Audio and motion policy
 
-Every page load begins behind an HTML launch gate. New players receive How to Play; returning players receive a compact Resume gate. Content and core assets must be ready before its action is enabled. Begin/Resume supplies the fresh browser gesture needed to unlock game audio. The first-run guide's explicit Play narrated guide control may unlock only its prerecorded briefing; Phaser audio remains gated until Begin.
+Every page load begins behind an HTML launch gate. New players receive How to Play. Returning players see a Resume button and their collection progress. Begin and Resume stay disabled until content and core assets are ready. Activating either button unlocks game audio. New players may listen to the prerecorded guide before unlocking the rest of the audio.
 
-Narration and game sound are coordinated but distinct:
-
-- Phaser owns local SFX, footsteps, and ambience;
-- the React narration layer owns committed voice clips plus optional browser speech synthesis for runtime-generated text;
-- settings and the global audio lock gate both systems;
-- footsteps occur only after a successful move and use the destination cell's semantic surface;
-- hidden pages pause ambience;
-- reduced-motion behavior is shared by CSS and Phaser through `system | reduce | full`.
+- Phaser plays local sound effects, footsteps and ambience.
+- React plays recorded voices and can use browser speech synthesis for runtime text.
+- Both systems respect the player's settings and the global audio lock.
+- Footsteps occur after a successful move and use the destination cell’s surface.
+- Hidden pages pause ambience.
+- CSS and Phaser share the `system | reduce | full` motion preference.
 
 ## Accessibility boundary
 
-Canvas pixels are never the sole carrier of essential information. The HTML layer supplies:
+Every essential cue has an alternative outside the canvas. The HTML layer provides these controls and updates.
 
-- a focusable game-controls region and centralized keyboard routing;
-- a single scrolling How to Play document and persistent, labeled utility controls with discoverable keyboard shortcuts;
-- modal focus trap and return, inert backgrounds, and explicit Close buttons;
-- ARIA live updates for movement, discoveries, and status;
-- semantic tabs and tab panels in the ship library;
-- a textual map with current location, discovered zones, approximate direction/distance, and known contents;
-- visible equivalents for sound cues and motion-free alternatives for effects.
+- A focusable game region and centralized keyboard routing
+- A scrolling How to Play guide and labeled utility controls with discoverable shortcuts
+- Focus trapping and return, inert backgrounds and explicit Close buttons for overlays
+- ARIA live updates for movement, discoveries and status
+- Semantic tabs and tab panels in the ship library
+- A text map with location, room names, landmarks, compass bearings and walking distances
+- Visible equivalents for sound cues and reduced-motion alternatives for effects
 
-Automated accessibility checks are useful but incomplete. The browser suite runs axe against the major overlays; the release checklist also includes a documented keyboard-only screen-reader pass.
+The browser suite runs axe against major overlays. The release checklist also includes a manual keyboard and screen-reader pass.
 
 ## Testing layers
 
@@ -187,18 +203,18 @@ Playwright derives routes through the semantic map with BFS and sends real keybo
 
 Automated checks cannot judge whether the canvas/HTML handoff forms a coherent screen-reader experience. Before a showcase release, test a production build in Safari with macOS VoiceOver, using a temporary browser profile or known fixture save:
 
-1. Traverse the first-run How to Play guide without a pointer. Confirm its heading structure, reading order, loading status, non-dismissible Escape behavior, and disabled/enabled Begin state are announced sensibly. Play and stop its prerecorded narration; verify the visible status changes and no browser speech voice replaces the committed clip.
-2. Begin, confirm focus moves to the game-controls region, open Options with both its HUD button and `O`, and turn narration off for one pass so VoiceOver and browser speech do not talk over one another. Close Options after each route, confirm focus returns to its invoking button or the game-controls region, and request the `I` status summary.
-3. From the ship, open the destination picker with the keyboard. Read all four destination cards, choose one, and confirm the transition is announced once.
-4. Move, encounter a blocked tile, collect the area map, speak to an NPC, read a journal and excerpt, discover the expedition clue, open its vault, and return to extraction without using a pointer.
-5. Open the textual map with `M`. Confirm current zone, discovered zones, approximate directions/distances, known contents, and the return route are understandable without the canvas.
+1. Traverse the first-run How to Play guide without a pointer. Confirm its heading structure, reading order, loading status, non-dismissible Escape behavior, and disabled/enabled Begin state are announced sensibly. Play and stop its prerecorded narration. Verify the visible status changes and no browser speech voice replaces the committed clip.
+2. Begin, confirm focus moves to the game-controls region, open Options with both its HUD button and `O`, and turn narration off for one pass so VoiceOver and browser speech do not talk over one another. Close Options after each route and confirm focus returns to its invoking button or the game-controls region.
+3. Walk to the reading desk and use `E`. Browse by title, filter the catalog, open a recovered fragment if available and check focus on return. Visit Curiosities, close the archive and reopen it with `L`. Close it and press `Enter` to choose a destination. Press `Page Down` to reach **Sites 5–8** and check focus on the Drowned Quay. Use `Page Up` to return. Choose a destination and confirm the transition is announced once.
+4. On Earth, request the `I` status summary. Move, encounter a blocked tile, collect the area map, speak to a survivor, read a journal and excerpt, discover the expedition clue and open its vault. If the site has a keepsake left, check that its description is announced.
+5. Open the textual map with `M`. Use the arrows to check room names, bearings, step counts and known landmarks. Walk to the pad with `Enter`, stop partway using `Escape`, then reopen the map and finish the walk. Confirm that the return trip and shelf update are understandable without the canvas.
 6. Open How to Play with both its HUD button and `?`. Play and stop the same prerecorded guide narration. At each guide, dialogue, map, reader, mission picker, and Options view, verify focus enters the overlay, stays inside it, and returns to the invoking control/region after Close or `Escape`. Confirm closing the guide stops narration and neither utility shortcut stacks a dialog over another overlay.
-7. Reload into the compact Resume gate and repeat one full interaction with narration on; confirm no audio begins before Resume.
+7. Reload into the Resume gate and repeat one full interaction with narration on. Confirm no audio begins before Resume.
 8. Repeat the guide, Options, and other major overlays at 200% browser zoom and with Reduce Motion enabled. Check that text is not clipped, focus remains visible, and motion-free state changes carry the same information.
 
 Record the date, macOS/Safari versions, input commands used, save/seed, failures, and any intentionally deferred issue in the release notes. A pass is incomplete if essential state is available only through canvas position, color, animation, or sound.
 
-Run the complete local gate with:
+Use both commands for a full local check.
 
 ```bash
 npm run check
@@ -207,6 +223,8 @@ npm run test:e2e
 
 ### Recovered chart and guided walking
 
-Picking up the area map unlocks the chart for that expedition. A single breadth-first traversal from the current tile supplies the distances, route preview, and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid characters and vaults are obstacles, including before discovery.
+Picking up the area map unlocks the chart for that expedition. A breadth-first traversal from the current tile supplies the distances, route preview and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid characters and vaults are obstacles, including before discovery.
 
 Arrow keys preview a destination. Enter starts a walk using the same movement controller, collision checks, field of view and footstep rules as manual movement. It never interacts automatically. Escape, a manual direction, loss of window focus or opening another overlay cancels the remaining steps. The current step finishes on its tile. Landmark and route data stay out of the save.
+
+On Earth, a click on explored ground or a visible landmark also uses the route planner, even before the chart is found. The player can interact once in range using the action prompt. Pickups and the transporter require standing on the target. Survivors and vaults require standing beside them. The route planner checks the same interaction priority as the E key when choosing an approach, so it can steer around a competing pickup or a nearby keeper.

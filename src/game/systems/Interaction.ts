@@ -4,7 +4,7 @@ import { useGameStore } from '@/store/gameStore';
 import type { IControllablePlayer, Interactive } from '@/types/game';
 import { speak, playDiscoveryChime } from '@/utils/speech';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
-import { resolveInteractionTarget } from '@/game/player/playerContract';
+import { asPlayerInteractive, resolveInteractionTarget } from '@/game/player/playerContract';
 
 const INTERACTION_BLOCKED_PHASES: readonly string[] = ['dialogue', 'reading', 'viewing-map'];
 
@@ -27,7 +27,7 @@ export class InteractionSystem {
   private currentInteractive: Interactive | null = null;
   private boundKeyHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
   private isPlayerMoving = false;
-  private lastInteractionTime = 0;
+  private readonly pickupCooldowns = new WeakMap<Interactive, number>();
   private interactionInFlight = false;
   private announcementsReady = false; // Wait for room announcements before announcing interactives
   private lastAnnouncedId: string | null = null; // Prevent double-announcing same interactive
@@ -78,9 +78,6 @@ export class InteractionSystem {
     this.boundKeyHandler = ({ action }: { action: GameInputAction }) => {
       if (action !== 'interact') return;
 
-      const now = Date.now();
-      if (now - this.lastInteractionTime < 300) return;
-
       const gamePhase = useGameStore.getState().session.gamePhase;
       if (INTERACTION_BLOCKED_PHASES.includes(gamePhase)) return;
       if (this.interactionInFlight || this.isPlayerMoving) return;
@@ -88,7 +85,13 @@ export class InteractionSystem {
       const target = this.currentInteractive;
       if (!target) return;
 
-      this.lastInteractionTime = now;
+      // Pickups linger briefly while the scene removes them. Suppress only
+      // that pickup, so a fresh prompt or a reopened vault works immediately.
+      if (target.type === 'book' || target.type === 'journal' || target.type === 'map') {
+        const now = Date.now();
+        if (now < (this.pickupCooldowns.get(target) ?? 0)) return;
+        this.pickupCooldowns.set(target, now + 300);
+      }
       this.interactionInFlight = true;
       EventBridge.emit('interaction-triggered', {
         type: target.type,
@@ -128,6 +131,9 @@ export class InteractionSystem {
     if (!this.player) return;
 
     if (this.isPlayerMoving) {
+      // Movement clears the prompt before the new tile is evaluated. A return
+      // to this tile is a fresh discovery cue, even after crossing empty floor.
+      this.lastAnnouncedId = null;
       if (this.currentInteractive) {
         this.currentInteractive = null;
         EventBridge.emit('interaction-available', { type: '', label: undefined });
@@ -139,13 +145,7 @@ export class InteractionSystem {
 
     const targetResult = resolveInteractionTarget(
       pos,
-      this.interactives.map((interactive) => ({
-        id: interactive.id,
-        type: interactive.type,
-        label: interactive.label,
-        position: { x: interactive.gridX, y: interactive.gridY },
-        range: interactive.interactionRange ?? 'on',
-      })),
+      this.interactives.map(asPlayerInteractive),
     );
     const found = targetResult.type === 'interaction.available'
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)
@@ -172,7 +172,8 @@ export class InteractionSystem {
 
   private announceInteractive(interactive: Interactive): void {
     // Don't announce during startup (wait for room-announcements-complete event)
-    if (!this.announcementsReady) return;
+    const { session } = useGameStore.getState();
+    if (!this.announcementsReady || session.gamePhase !== 'exploring' || session.activeUtility) return;
     
     // Don't re-announce the same interactive
     if (interactive.id === this.lastAnnouncedId) return;

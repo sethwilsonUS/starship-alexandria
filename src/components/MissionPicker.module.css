@@ -1,0 +1,327 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  overflow: auto;
+  background: radial-gradient(ellipse at 45% 0, #133455a8, transparent 70%), #050e1cf7;
+  backdrop-filter: blur(8px);
+}
+.panel {
+  --gap: clamp(0.85rem, 2svh, 1.6rem);
+  box-sizing: border-box;
+  width: min(100%, 146svh, 90rem);
+  min-height: 100svh;
+  padding: var(--gap) clamp(1.25rem, 3vw, 3rem);
+  margin-inline: auto;
+  display: grid;
+  align-content: center;
+  gap: var(--gap);
+  color: #f7f0e4;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 1.6vw, 1.5rem);
+}
+.crest {
+  width: 4.2rem;
+  height: 4.2rem;
+  flex: none;
+  background: center / contain no-repeat url('/lamplight/emblem.svg');
+}
+.header p {
+  margin: 0;
+  color: #95e5df;
+  font: 700 0.92rem/1.2 var(--font-ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.header h2 {
+  margin: 0.25rem 0;
+  color: #ffebbd;
+  font: 510 clamp(1.65rem, 3vw, 2.55rem)/1.25 var(--font-reading);
+}
+.panel button {
+  cursor: pointer;
+}
+.close,
+.surprise {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #b49f78;
+  border-radius: 0.5rem;
+  background: #132139;
+  color: #fff2cb;
+  font-weight: 700;
+}
+.pages {
+  margin-left: auto;
+  display: flex;
+  border-radius: 0.55rem;
+  border: 1px solid #88bfcd;
+  background: #132139;
+  flex: none;
+}
+.pages button {
+  margin: 0;
+  border: 0;
+  padding: 0.55rem clamp(0.65rem, 1.4vw, 1.4rem);
+  font: 700 1.05rem/1.35 var(--font-ui);
+  background: transparent;
+  border-radius: 0.45rem;
+  color: #aae9f1;
+  min-height: 2.8rem;
+}
+.pages button:hover {
+  background: #2f4464;
+}
+.pages button[aria-pressed='true'] {
+  color: #092039;
+  background: #98ede4;
+  box-shadow: inset 0 -4px #55afa7;
+}
+.pages button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.close:hover,
+.surprise:hover {
+  background: #2f4464;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.card {
+  --edge: color-mix(in srgb, var(--mission-accent) 68%, #152940);
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  border-radius: 0.85rem;
+  border: 1px solid var(--edge);
+  background: #0f2034;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.23);
+}
+.art {
+  min-height: clamp(10rem, calc(42svh - 8rem), 18rem);
+  background: center 56% / cover no-repeat;
+  border-radius: 0.8rem 0.8rem 0 0;
+}
+.card[aria-labelledby='destination-observatory'] .art,
+.card[aria-labelledby='destination-gardens'] .art {
+  background-position: center 3%;
+}
+.index,
+.notesButton {
+  position: absolute;
+  top: 0.75rem;
+  border: 1px solid #ccb57fa3;
+  background: #061328ed;
+  border-radius: 0.45rem;
+  font: 700 0.98rem/1.25 var(--font-ui);
+  color: #fff0bf;
+  padding: 0.5rem 0.7rem;
+}
+.notesButton {
+  z-index: 1;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.notesButton[aria-expanded='false'] {
+  grid-area: 1 / 1 / 2 / 2;
+  top: auto;
+  bottom: 0.65rem;
+}
+.index {
+  left: 0.75rem;
+}
+.notesButton:hover,
+.notesButton[aria-expanded='true'] {
+  background: #284b69;
+  color: #fff0bf;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem 1.2rem;
+  border-top: 1px solid var(--edge);
+}
+.caption h3 {
+  color: #ffefd0;
+  font: 560 clamp(1.15rem, 1.65vw, 1.5rem)/1.25 var(--font-reading);
+  margin: 0;
+  text-wrap: balance;
+}
+.caption .depart {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+  padding: 0.35rem 0.2rem;
+  margin: 0;
+  color: #a2efec;
+  font: 700 1.03rem/1.2 var(--font-ui);
+  background: none;
+  border: 0;
+  min-height: 2.8rem;
+}
+.caption .depart:hover {
+  filter: none;
+}
+.depart::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0.8rem;
+}
+.caption .depart:focus-visible {
+  outline: 0;
+}
+.depart:focus-visible::after {
+  outline: 3px solid #88f5e9;
+  outline-offset: 3px;
+}
+.card:has(.depart:hover, .depart:focus-visible) {
+  background: #15445b;
+  border-color: #8fe0e2;
+}
+.notes {
+  grid-row: 1;
+  grid-column: 1;
+  padding: 3.75rem 1.3rem 1rem;
+  background: #11283f;
+  border-radius: 0.85rem 0.85rem 0 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  position: relative;
+}
+.card:has(.notes:not([hidden])) .art {
+  display: none;
+}
+.card:has(.notes:not([hidden])) .depart::after {
+  inset: auto 0 0;
+  height: 4rem;
+}
+.notes h4 {
+  margin: 0;
+  font: 550 1.1rem/1.35 var(--font-reading);
+  color: #ffecbe;
+}
+.notes p {
+  margin: 0.5rem 0;
+}
+.notes dl {
+  margin: 0;
+}
+.notes dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+}
+.notes dt {
+  min-width: 4.5rem;
+  color: #98ece8;
+  font-weight: 700;
+}
+.notes dd {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+.panel .footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+.footer p {
+  max-width: none;
+  margin: 0;
+  color: #c9ddeb;
+  font: 400 1.05rem/1.4 var(--font-ui);
+}
+.surprise {
+  flex: none;
+  font-size: 1.08rem;
+}
+@media (max-width: 70rem), (max-height: 46rem) {
+  .panel {
+    width: min(100%, 74rem);
+    --gap: 0.95rem;
+  }
+  .caption {
+    padding: 0.65rem 0.9rem;
+  }
+  .caption .depart {
+    font-size: 1rem;
+  }
+  .caption .depart svg {
+    display: none;
+  }
+  .art {
+    min-height: clamp(9rem, calc(40svh - 6rem), 16rem);
+  }
+  .crest {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+@media (max-width: 53rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .caption {
+    flex-wrap: wrap;
+  }
+  .caption h3 {
+    font-size: 1.3rem;
+  }
+  .header {
+    flex-wrap: wrap;
+  }
+  .header > div:nth-child(2) {
+    flex: 1;
+  }
+  .pages {
+    order: 2;
+    margin: 0;
+    width: 100%;
+  }
+  .pages button {
+    flex: 1;
+  }
+  .header h2 {
+    font-size: 1.55rem;
+  }
+  .header p {
+    font-size: 0.8rem;
+  }
+  .crest,
+  .close span {
+    display: none;
+  }
+  .close {
+    padding: 0.5rem;
+  }
+  .panel .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (forced-colors: active) {
+  .pages button[aria-pressed='true'] {
+    border: 3px solid Highlight;
+  }
+  .depart:focus-visible::after {
+    outline-color: Highlight;
+  }
+}

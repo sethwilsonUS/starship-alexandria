@@ -8,12 +8,14 @@ import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { useGameStore } from '@/store/gameStore';
 import { getFragmentById, getBookCatalogSync } from '@/data/books';
 import { getNPCById, getMarthaBookHint } from '@/data/npcs';
+import { getAllArtifacts } from '@/data/artifacts';
+import { nextKeepsake } from '@/game/lamplight/keepsakes';
 import { getJournalById } from '@/data/journalEntries';
 import { getGameloopCacheSync } from '@/utils/contentLoaderSync';
 import { unlockInteractions } from '@/game/systems/Interaction';
 import HUD from './HUD';
 import AccessibleLog from './AccessibleLog';
-import LibraryShelf from './LibraryShelf';
+import LibraryShelf, { ArchiveModal } from './LibraryShelf';
 import MapOverlay from './MapOverlay';
 import {
   getTransporterDialogue as getTransporterDialogueFromContent,
@@ -29,16 +31,16 @@ import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
 import SettingsModal from './SettingsModal';
 import { getTotalFragments } from '@/utils/library';
+import { pendingVaultFragment, remainingFragments } from '@/game/expeditions/recovery';
 
 function handleHudSummaryAction(): void {
   const state = useGameStore.getState();
-  const { booksRemainingOnThisMap, exploredTiles, explorableTileCount } = state.session;
+  const { exploredTiles, explorableTileCount } = state.session;
+  const booksRemainingOnThisMap = remainingFragments(state);
   const fragmentCount = state.library.length;
 
   const discoveryPercent =
-    explorableTileCount > 0
-      ? Math.round((exploredTiles.length / explorableTileCount) * 100)
-      : 0;
+    explorableTileCount > 0 ? Math.round((exploredTiles.length / explorableTileCount) * 100) : 0;
 
   const parts: string[] = [];
 
@@ -50,6 +52,13 @@ function handleHudSummaryAction(): void {
     parts.push(`${booksRemainingOnThisMap} book fragments remaining.`);
   }
 
+  if (pendingVaultFragment(state)) {
+    parts.push(
+      state.session.vaultOpened
+        ? 'A recovered fragment is waiting in the open vault.'
+        : 'One fragment is inside the vault.',
+    );
+  }
   const totalFragments = getTotalFragments();
   parts.push(`Collection progress: ${fragmentCount} of ${totalFragments} total.`);
   parts.push(`Area explored: ${discoveryPercent} percent.`);
@@ -66,11 +75,14 @@ export default function GameContainer() {
   const motionPreference = useGameStore((state) => state.settings.motionPreference);
   const gamePhase = useGameStore((state) => state.session.gamePhase);
   const activeUtility = useGameStore((state) => state.session.activeUtility);
-  const modalOpen = activeUtility !== null
-    || gamePhase === 'mission-select'
-    || gamePhase === 'dialogue'
-    || gamePhase === 'reading'
-    || gamePhase === 'viewing-map';
+  const [transporting, setTransporting] = useState(false);
+  useEffect(() => EventBridge.subscribe('transport', ({ active }) => setTransporting(active)), []);
+  const modalOpen =
+    activeUtility !== null ||
+    gamePhase === 'mission-select' ||
+    gamePhase === 'dialogue' ||
+    gamePhase === 'reading' ||
+    gamePhase === 'viewing-map';
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyboardInput);
@@ -90,202 +102,211 @@ export default function GameContainer() {
   }, []);
 
   useEffect(() => {
-    const onInteractionTriggered = async (payload?: {
-      type?: string;
-      id?: string;
-    }) => {
+    const onInteractionTriggered = async (payload?: { type?: string; id?: string }) => {
       try {
-      const { type, id } = payload ?? {};
-      if (!type) {
-        unlockInteractions();
-        return;
-      }
+        const { type, id } = payload ?? {};
+        if (!type) {
+          unlockInteractions();
+          return;
+        }
 
-      if (type === 'book' && id) {
-        const fragment = await getFragmentById(id);
-        if (fragment) {
-          useGameStore.getState().actions.collectFragment(fragment);
-          EventBridge.emit('book-found', { fragmentId: id, bookId: fragment.bookId });
-          // Delay consumed event to ensure React has rendered
-          setTimeout(() => {
-            EventBridge.emit('interactive-consumed', { type: 'book', id });
-          }, 100);
-        } else {
-          unlockInteractions();
-        }
-      } else if (type === 'npc' && id) {
-        const npc = await getNPCById(id);
-        if (npc) {
-          const discovered = useGameStore.getState().exploration.discoveredNPCs.includes(id);
-          const roomNames = useGameStore.getState().session.roomsWithBooksOnMap;
-          const npcRooms = useGameStore.getState().session.npcRoomsOnMap;
-          // First-meet greetings have committed recordings; templated or
-          // dynamically assembled lines stay on browser speech synthesis.
-          const greetings = npc.firstMeet.map((line, index) => ({
-            ...line,
-            voiceLineId: `npc.${npc.id}.first-meet.${index}`,
-          }));
-          const session = useGameStore.getState().session;
-          const clueInHand = Boolean(
-            session.vaultInfo
-            && !session.vaultOpened
-            && session.discoveredClueIds.includes(session.vaultInfo.clueId),
-          );
-          let lines: { speaker?: string; text: string; voiceLineId?: string }[];
-          if (session.vaultOpened) {
-            lines = npc.postVault;
-          } else if (!discovered) {
-            // Introductions come first, even with a clue in hand.
-            lines = npc.id === 'martha'
-              ? [...greetings, { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }]
-              : greetings;
-          } else if (clueInHand && npc.returnWithClue.length > 0) {
-            lines = npc.returnWithClue;
-          // Martha: contextual hint based on actual rooms with books this map
-          } else if (npc.id === 'martha') {
-            lines = [npc.return[0], { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }];
-          } else {
-            lines = npc.return;
-          }
-          // Substitute dynamic templates (e.g., {{martha_room}})
-          lines = substituteDialogueTemplates(lines, npcRooms);
-          useGameStore.getState().actions.discoverNPC(id);
-          const survivor = { id: npc.id, name: npc.name, role: npc.role };
-          useGameStore.getState().actions.openDialogue(lines.map(line => ({ ...line, survivor })));
-        } else {
-          unlockInteractions();
-        }
-      } else if (type === 'journal' && id) {
-        const state = useGameStore.getState();
-        const vaultInfo = state.session.vaultInfo;
-        // Clues are namespaced to this generated vault and never persisted.
-        if (vaultInfo && id === vaultInfo.clueId) {
-          const vault = state.session.activeThemeId
-            ? getVaultByThemeSync(state.session.activeThemeId)
-            : undefined;
-          if (!vault || vault.id !== vaultInfo.contentId || vault.clue.id !== vaultInfo.clueContentId) {
-            unlockInteractions();
-            return;
-          }
-          state.actions.discoverVaultClue(vaultInfo.clueId);
-          state.actions.openDialogue(vault.clue.lines.map((line) => ({
-            text: line.text.replaceAll('{code}', vaultInfo.code.split('').join('-')),
-            voiceLineId: line.voiceLineId,
-          })));
-          setTimeout(() => {
-            EventBridge.emit('interactive-consumed', { type: 'journal', id });
-          }, 100);
-        } else {
-          const journal = await getJournalById(id);
-          if (journal) {
-            useGameStore.getState().actions.readJournal(id);
-            useGameStore.getState().actions.openDialogue(journal.lines);
+        if (type === 'book' && id) {
+          const fragment = await getFragmentById(id);
+          if (fragment) {
+            useGameStore.getState().actions.collectFragment(fragment);
+            EventBridge.emit('book-found', { fragmentId: id, bookId: fragment.bookId });
+            // Delay consumed event to ensure React has rendered
             setTimeout(() => {
-              EventBridge.emit('interactive-consumed', { type: 'journal', id });
+              EventBridge.emit('interactive-consumed', { type: 'book', id });
             }, 100);
           } else {
             unlockInteractions();
           }
-        }
-      } else if (type === 'transporter') {
-        const state = useGameStore.getState();
-        const newFragmentsThisTrip = state.library.length - state.session.fragmentsAtExpeditionStart;
-        const fragmentsRemaining = state.session.booksRemainingOnThisMap;
-        
-        const lines = await getTransporterDialogueFromContent(newFragmentsThisTrip, fragmentsRemaining);
-        useGameStore.getState().actions.openDialogue(lines);
-      } else if (type === 'map' && id) {
-        useGameStore.getState().actions.collectMap();
-        useGameStore.getState().actions.openDialogue([
-          { text: 'You picked up the map.' }
-        ]);
-        setTimeout(() => {
-          EventBridge.emit('interactive-consumed', { type: 'map', id });
-        }, 100);
-      } else if (type === 'vault') {
-        const state = useGameStore.getState();
-        const vaultInfo = state.session.vaultInfo;
-        const vault = state.session.activeThemeId
-          ? getVaultByThemeSync(state.session.activeThemeId)
-          : undefined;
-        const hasReadHint = vaultInfo
-          ? state.actions.hasDiscoveredVaultClue(vaultInfo.clueId)
-          : false;
-        const vaultOpened = state.session.vaultOpened;
-        
-        if (!vaultInfo || !vault || vaultInfo.vaultId !== id || vault.id !== vaultInfo.contentId) {
-          unlockInteractions();
-        } else if (vaultOpened) {
-          const openedLines = vault.dialogue.opened.map((line) => ({ text: line.text }));
-          const pendingFragmentId = vaultInfo.reward.kind === 'fragment'
-            && !state.savedFragmentIds.includes(vaultInfo.reward.fragmentId)
-            ? vaultInfo.reward.fragmentId
-            : null;
-          if (pendingFragmentId) {
-            const pendingFragment = await getFragmentById(pendingFragmentId);
-            const pendingBook = pendingFragment
-              ? getBookCatalogSync().find((item) => item.id === pendingFragment.bookId)
-              : undefined;
-            state.actions.openDialogue([
-              ...openedLines,
-              {
-                text: `The recovered ${pendingBook?.title ?? 'excerpt'} is still waiting inside.`,
-                choices: [{
-                  label: 'Read recovered excerpt',
-                  key: 'r',
-                  action: `vault-reward-fragment:${pendingFragmentId}`,
-                }],
-              },
-            ]);
+        } else if (type === 'npc' && id) {
+          const npc = await getNPCById(id);
+          if (npc) {
+            const discovered = useGameStore.getState().exploration.discoveredNPCs.includes(id);
+            const roomNames = useGameStore.getState().session.roomsWithBooksOnMap;
+            const npcRooms = useGameStore.getState().session.npcRoomsOnMap;
+            const session = useGameStore.getState().session;
+            const clueInHand = Boolean(
+              session.vaultInfo &&
+              !session.vaultOpened &&
+              session.discoveredClueIds.includes(session.vaultInfo.clueId),
+            );
+            let lines: { speaker?: string; text: string; voiceLineId?: string }[];
+            if (session.vaultOpened) {
+              // Meeting the keeper at an already-open vault should still
+              // introduce them, without sending us back to look for its clue.
+              lines = discovered ? npc.postVault : [...npc.firstMeet.slice(0, 1), ...npc.postVault];
+            } else if (!discovered) {
+              // Introductions come first, even with a clue in hand.
+              lines =
+                npc.id === 'martha'
+                  ? [...npc.firstMeet, { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }]
+                  : npc.firstMeet;
+            } else if (clueInHand && npc.returnWithClue.length > 0) {
+              lines = npc.returnWithClue;
+              // Martha: contextual hint based on actual rooms with books this map
+            } else if (npc.id === 'martha') {
+              lines = [npc.return[0], { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }];
+            } else {
+              lines = npc.return;
+            }
+            // Substitute dynamic templates (e.g., {{martha_room}})
+            lines = substituteDialogueTemplates(lines, npcRooms);
+            useGameStore.getState().actions.discoverNPC(id);
+            const survivor = { id: npc.id, name: npc.name, role: npc.role };
+            useGameStore.getState().actions.openDialogue(lines.map((line) => ({ ...line, survivor })));
           } else {
-            state.actions.openDialogue(openedLines);
+            unlockInteractions();
           }
-        } else if (hasReadHint) {
-          const formattedCode = vaultInfo.code.split('').join('-');
-          state.actions.openVault();
-          EventBridge.emit('vault-opened', { vaultId: vaultInfo.vaultId });
-          const opening = vault.dialogue.opening.map((line) => ({
-            text: line.text.replaceAll('{code}', formattedCode),
-          }));
-
-          if (vaultInfo.reward.kind === 'fragment') {
-            const fragment = await getFragmentById(vaultInfo.reward.fragmentId);
-            if (!fragment) {
-              state.actions.openDialogue(opening);
+        } else if (type === 'journal' && id) {
+          const state = useGameStore.getState();
+          const vaultInfo = state.session.vaultInfo;
+          // Clues are namespaced to this generated vault and never persisted.
+          if (vaultInfo && id === vaultInfo.clueId) {
+            const vault = state.session.activeThemeId
+              ? getVaultByThemeSync(state.session.activeThemeId)
+              : undefined;
+            if (!vault || vault.id !== vaultInfo.contentId || vault.clue.id !== vaultInfo.clueContentId) {
+              unlockInteractions();
               return;
             }
-            const book = getBookCatalogSync().find((item) => item.id === fragment.bookId);
-            state.actions.openDialogue([
-              ...opening,
-              {
-                text: `Inside is ${book?.title ?? 'a recovered text'}: ${fragment.label}.`,
-                choices: [{
-                  label: 'Read recovered excerpt',
-                  key: 'r',
-                  action: `vault-reward-fragment:${fragment.id}`,
-                }],
-              },
-            ]);
-          } else {
-            state.actions.readJournal(
-              vaultInfo.reward.loreJournalId ?? `lore-${vaultInfo.contentId}`,
+            state.actions.discoverVaultClue(vaultInfo.clueId);
+            state.actions.openDialogue(
+              vault.clue.lines.map((line) => ({
+                text: line.text.replaceAll('{code}', vaultInfo.code.split('').join('-')),
+                voiceLineId: line.voiceLineId,
+              })),
             );
-            state.actions.openDialogue([
-              ...opening,
-              { text: vault.exhaustedReward.journalText },
-            ]);
+            setTimeout(() => {
+              EventBridge.emit('interactive-consumed', { type: 'journal', id });
+            }, 100);
+          } else {
+            const journal = await getJournalById(id);
+            if (journal) {
+              useGameStore.getState().actions.readJournal(id);
+              useGameStore.getState().actions.openDialogue(journal.lines);
+              setTimeout(() => {
+                EventBridge.emit('interactive-consumed', { type: 'journal', id });
+              }, 100);
+            } else {
+              unlockInteractions();
+            }
+          }
+        } else if (type === 'transporter') {
+          const state = useGameStore.getState();
+          const newFragmentsThisTrip = state.library.length - state.session.fragmentsAtExpeditionStart;
+          const fragmentsRemaining = remainingFragments(state);
+
+          const lines = await getTransporterDialogueFromContent(newFragmentsThisTrip, fragmentsRemaining);
+          useGameStore.getState().actions.openDialogue(lines);
+        } else if (type === 'map' && id) {
+          useGameStore.getState().actions.collectMap();
+          useGameStore.getState().actions.openDialogue([
+            {
+              text: 'You picked up the map. Press M to open it. Choose a room or a discovery, then press Enter to walk there.',
+            },
+          ]);
+          setTimeout(() => {
+            EventBridge.emit('interactive-consumed', { type: 'map', id });
+          }, 100);
+        } else if (type === 'vault') {
+          const state = useGameStore.getState();
+          const vaultInfo = state.session.vaultInfo;
+          const vault = state.session.activeThemeId
+            ? getVaultByThemeSync(state.session.activeThemeId)
+            : undefined;
+          const hasReadHint = vaultInfo ? state.actions.hasDiscoveredVaultClue(vaultInfo.clueId) : false;
+          const vaultOpened = state.session.vaultOpened;
+
+          if (!vaultInfo || !vault || vaultInfo.vaultId !== id || vault.id !== vaultInfo.contentId) {
+            unlockInteractions();
+          } else if (vaultOpened) {
+            const pendingFragmentId = pendingVaultFragment(state);
+            if (pendingFragmentId) {
+              const pendingFragment = await getFragmentById(pendingFragmentId);
+              const pendingBook = pendingFragment
+                ? getBookCatalogSync().find((item) => item.id === pendingFragment.bookId)
+                : undefined;
+              state.actions.openDialogue([
+                {
+                  text: pendingBook
+                    ? `Your excerpt from ${pendingBook.title} is still waiting inside.`
+                    : 'Your excerpt is still waiting inside.',
+                  choices: [
+                    {
+                      label: 'Read recovered excerpt',
+                      key: 'r',
+                      action: `vault-reward-fragment:${pendingFragmentId}`,
+                    },
+                  ],
+                },
+              ]);
+            } else {
+              state.actions.openDialogue(vault.dialogue.opened.map((line) => ({ text: line.text })));
+            }
+          } else if (hasReadHint) {
+            const formattedCode = vaultInfo.code.split('').join('-');
+            state.actions.openVault();
+            const keepsake = state.session.activeThemeId
+              ? nextKeepsake(
+                  state.session.activeThemeId,
+                  getAllArtifacts(),
+                  state.exploration.collectedArtifacts,
+                )
+              : null;
+            if (keepsake) state.actions.collectArtifact(keepsake.id);
+            EventBridge.emit('vault-opened', { vaultId: vaultInfo.vaultId });
+            const opening = vault.dialogue.opening.map((line) => ({
+              text: line.text.replaceAll('{code}', formattedCode),
+            }));
+
+            if (keepsake)
+              opening.push({
+                text:
+                  keepsake.name +
+                  '. ' +
+                  keepsake.description +
+                  ' Filed under Curiosities aboard the Alexandria.',
+              });
+
+            if (vaultInfo.reward.kind === 'fragment') {
+              const fragment = await getFragmentById(vaultInfo.reward.fragmentId);
+              if (!fragment) {
+                state.actions.openDialogue(opening);
+                return;
+              }
+              const book = getBookCatalogSync().find((item) => item.id === fragment.bookId);
+              state.actions.openDialogue([
+                ...opening,
+                {
+                  text: `Inside is ${book?.title ?? 'a recovered text'}: ${fragment.label}.`,
+                  choices: [
+                    {
+                      label: 'Read recovered excerpt',
+                      key: 'r',
+                      action: `vault-reward-fragment:${fragment.id}`,
+                    },
+                  ],
+                },
+              ]);
+            } else {
+              state.actions.readJournal(vaultInfo.reward.loreJournalId ?? `lore-${vaultInfo.contentId}`);
+              state.actions.openDialogue([...opening, { text: vault.exhaustedReward.journalText }]);
+            }
+          } else {
+            state.actions.openDialogue(vault.dialogue.locked.map((line) => ({ text: line.text })));
           }
         } else {
-          state.actions.openDialogue(vault.dialogue.locked.map((line) => ({ text: line.text })));
+          const lines = getDialogueForInteraction(type, id);
+          if (lines.length > 0) {
+            useGameStore.getState().actions.openDialogue(lines);
+          } else {
+            unlockInteractions();
+          }
         }
-      } else {
-        const lines = getDialogueForInteraction(type, id);
-        if (lines.length > 0) {
-          useGameStore.getState().actions.openDialogue(lines);
-        } else {
-          unlockInteractions();
-        }
-      }
       } catch (error) {
         console.error('Failed to handle interaction', error);
         unlockInteractions();
@@ -327,7 +348,7 @@ export default function GameContainer() {
   useEffect(() => {
     const onShowVictory = () => {
       const gameloop = getGameloopCacheSync();
-      const victoryLines = gameloop.victory.lines.map(line => ({ text: line.text, choices: line.choices }));
+      const victoryLines = gameloop.victory.lines.map((line) => ({ text: line.text, choices: line.choices }));
       useGameStore.getState().actions.openDialogue(victoryLines);
     };
     EventBridge.on('show-victory', onShowVictory);
@@ -342,10 +363,15 @@ export default function GameContainer() {
         id="game-controls"
         className="game-shell"
         tabIndex={launchGateOpen ? -1 : 0}
-        aria-label="Game controls. Use arrow keys or W A S D to move, E to interact, M for the map, I for status, O for Options, and question mark for How to Play."
+        aria-label="Game controls. Use arrow keys or W A S D to move, E to interact, L for the ship library, M for the map, I for status, O for Options, and question mark for How to Play."
         inert={launchGateOpen}
       >
-        <div className="game-world" inert={modalOpen} aria-hidden={modalOpen || undefined}>
+        <div
+          className="game-world"
+          data-transport={transporting}
+          inert={modalOpen || transporting}
+          aria-hidden={modalOpen || undefined}
+        >
           <PhaserGame />
           <HUD />
           <AccessibleLog />
@@ -354,6 +380,7 @@ export default function GameContainer() {
           <HintBar />
           <DebugPanel />
         </div>
+        <ArchiveModal />
         <MissionPicker />
         <MapOverlay />
         <DialogueBox />
@@ -366,10 +393,7 @@ export default function GameContainer() {
   );
 }
 
-function getDialogueForInteraction(
-  type: string,
-  _id?: string
-): { text: string }[] {
+function getDialogueForInteraction(type: string, _id?: string): { text: string }[] {
   switch (type) {
     default:
       return [];
@@ -383,7 +407,7 @@ function getDialogueForInteraction(
  */
 function substituteDialogueTemplates(
   lines: { speaker?: string; text: string }[],
-  npcRooms: Record<string, string>
+  npcRooms: Record<string, string>,
 ): { speaker?: string; text: string }[] {
   return lines.map((line) => {
     let text = line.text;

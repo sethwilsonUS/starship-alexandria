@@ -16,7 +16,7 @@ artifacts:
     name: Music Box
     description: >-
       A small wooden box with a brass mechanism. When you turn the key, it plays a
-      melody you almost recognize—something your grandmother might have hummed.
+      melody you almost recognize. Maybe your grandmother used to hum it.
 
   - id: artifact-glasses
     name: Reading Glasses

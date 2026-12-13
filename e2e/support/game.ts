@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
-export type ThemeId = 'scriptorium' | 'cathedral' | 'university' | 'gardens';
+export type ThemeId = 'scriptorium' | 'cathedral' | 'university' | 'gardens' | 'harbor' | 'theatre' | 'observatory' | 'caravan';
 export type EntityKind = 'fragment' | 'npc' | 'journal' | 'map' | 'clue' | 'prop';
 
 export interface Point {
@@ -14,6 +14,7 @@ export interface E2ESnapshot {
   inputReady: boolean;
   motionEnabled: boolean;
   playerMidStep: boolean;
+  animatedStepsCompleted: number;
   seed: string;
   themeId: ThemeId;
   cells: Array<Array<{ walkable: boolean; surface: string; zoneId: string | null }>>;
@@ -33,6 +34,10 @@ const themeTitles: Record<ThemeId, string> = {
   cathedral: 'Cathedral of the Last Canticle',
   university: 'The Shattered Collegium',
   gardens: 'The Overgrown Athenaeum',
+  harbor: 'The Drowned Quay',
+  theatre: 'The Last Opera House',
+  observatory: 'The Aurora Observatory',
+  caravan: 'The House of Caravans',
 };
 
 export async function expectAxeClean(page: Page, surface: string): Promise<void> {
@@ -79,6 +84,10 @@ export async function openMissionPicker(page: Page): Promise<Locator> {
 
 export async function chooseTheme(page: Page, picker: Locator, themeId: ThemeId): Promise<E2ESnapshot> {
   const heading = picker.getByRole('heading', { name: themeTitles[themeId] });
+  if (!(await heading.isVisible())) {
+    const secondPage = ['harbor', 'theatre', 'observatory', 'caravan'].includes(themeId);
+    await picker.getByRole('button', { name: secondPage ? 'Sites 5–8' : 'Sites 1–4' }).click();
+  }
   await expect(heading).toBeVisible();
   const card = picker.getByRole('article').filter({ hasText: themeTitles[themeId] });
   const depart = card.getByRole('button', { name: /Lock coordinates/ });
@@ -141,6 +150,8 @@ export async function moveToPoint(page: Page, target: Point, range: 'on' | 'adja
         return current?.x === x && current?.y === y;
       },
       step.to,
+      // Detect a stuck input promptly, even on a long software-rendered walk.
+      { timeout: 10_000 },
     );
   }
 }

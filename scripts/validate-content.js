@@ -14,7 +14,7 @@ const { parse: parseYaml } = require('yaml');
 const CONTENT_DIR = path.join(process.cwd(), 'public', 'content');
 const TEXTS_DIR = path.join(CONTENT_DIR, 'texts');
 const LEGACY_CONTENT_DIR = path.join(process.cwd(), 'content');
-const THEME_IDS = ['scriptorium', 'cathedral', 'university', 'gardens'];
+const THEME_IDS = ['scriptorium', 'cathedral', 'university', 'gardens', 'harbor', 'theatre', 'observatory', 'caravan'];
 const THEME_ID_SET = new Set(THEME_IDS);
 
 const errors = [];
@@ -75,6 +75,37 @@ function loadYaml(filename) {
 // Validators
 // ─────────────────────────────────────────────────────────────────────────────
 
+function validateSites() {
+  const file = 'sites.yaml';
+  const sites = loadYaml(file);
+  if (!sites) return;
+  for (const id of Object.keys(sites)) {
+    if (!THEME_ID_SET.has(id)) addError(file, 'Unknown site "' + id + '"');
+  }
+  for (const id of THEME_IDS) {
+    const site = sites[id];
+    if (!site || site.id !== id) {
+      addError(file, 'Missing or mismatched record for "' + id + '"');
+      continue;
+    }
+    for (const key of ['title', 'kicker', 'description', 'environment', 'hazard', 'objective']) {
+      if (!isNonEmptyString(site[key])) addError(file, id + ': Missing ' + key);
+    }
+    if (!Array.isArray(site.roomNames) || !site.roomNames.length || !site.roomNames.every(isNonEmptyString)) {
+      addError(file, id + ': Missing room names');
+      continue;
+    }
+    if (!site.roomNames.includes(site.vault?.preferredZoneName)) {
+      addError(file, id + ': Vault must refer to a named room');
+    }
+    for (const [person, room] of Object.entries(site.workplaces ?? {})) {
+      if (!site.npcIds?.includes(person) || !site.roomNames.includes(room)) {
+        addError(file, id + ': Invalid workplace for ' + person);
+      }
+    }
+  }
+}
+
 function validateNPCs() {
   const data = loadYaml('npcs.yaml');
   if (!data) return;
@@ -91,6 +122,9 @@ function validateNPCs() {
     const prefix = `npcs[${index}]`;
 
     if (!isNonEmptyString(npc.id)) addError('npcs.yaml', `${prefix}: Missing required field "id"`);
+    if (npc.recordedGreeting !== undefined && typeof npc.recordedGreeting !== 'boolean') {
+      addError('npcs.yaml', `${prefix}: recordedGreeting must be boolean`);
+    }
     if (!isNonEmptyString(npc.name)) addError('npcs.yaml', `${prefix}: Missing required field "name"`);
     if (!isNonEmptyString(npc.role)) addError('npcs.yaml', `${prefix}: Missing required field "role"`);
 
@@ -500,6 +534,16 @@ function validateGameloop() {
     voiceLineIds.set(line.voiceLineId, location);
   }
 
+  for (const speaker of ['narrator', 'readingRoom', 'alexandria']) {
+    if (!isNonEmptyString(data.prologue?.[speaker])) {
+      addError('gameloop.yaml', `prologue.${speaker}: Expected a non-empty string`);
+    }
+  }
+
+  if (!isNonEmptyString(data.archive?.emptyCuriosities)) {
+    addError('gameloop.yaml', 'archive.emptyCuriosities: Expected a non-empty string');
+  }
+
   // Validate victory
   if (!data.victory) {
     addError('gameloop.yaml', 'Missing "victory" section');
@@ -537,6 +581,7 @@ function main() {
   }
 
   // Run all validators
+  validateSites();
   validateNPCs();
   validateJournals();
   validateBooks();

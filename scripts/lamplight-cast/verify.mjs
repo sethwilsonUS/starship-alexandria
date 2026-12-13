@@ -81,5 +81,5 @@ for (const [row, direction] of ['down', 'left', 'right', 'up'].entries()) {
   }
 }
 console.log(
-  'Lamplight • 9 portraits, 9 sheets, 128 hand offsets, 4 walk / idle cycles and 8 survivor loops verified.'
+  `Lamplight • ${catalog.length + 1} portraits, ${catalog.length + 1} sheets, 128 hand offsets, 4 walk / idle cycles and ${catalog.length} survivor loops verified.`
 );

@@ -32,29 +32,41 @@ export default function DialogueBox() {
   const openedAtRef = useRef<number>(0);
   const typewriterRef = useRef<NodeJS.Timeout | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const firstChoice = useRef<HTMLButtonElement>(null);
 
   const lines = currentDialogue ?? [];
   const currentLine = lines[lineIndex];
   const isOpen = lines.length > 0;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const hasRecordedNarration = Boolean(currentLine?.voiceLineId && !hasChoices);
-  
+
   const survivor = currentLine?.survivor;
-  const fullText = currentLine?.speaker && !survivor
-    ? `${currentLine.speaker}: ${currentLine.text}`
-    : (currentLine?.text ?? '');
+  const fullText =
+    currentLine?.speaker && !survivor
+      ? `${currentLine.speaker}: ${currentLine.text}`
+      : (currentLine?.text ?? '');
   const displayedText = fullText.slice(0, displayedChars);
   const isFullyRevealed = displayedChars >= fullText.length;
+  const showChoices = Boolean(hasChoices && (reducedMotion || isFullyRevealed));
 
   const close = useCallback(() => {
     cancelSpeech();
     closeDialogue();
     unlockInteractions();
+    setDisplayedChars(0);
     setLineIndex(0);
     if (hasChoices) EventBridge.emit('dialogue-choice', { action: 'cancel' });
   }, [closeDialogue, hasChoices]);
 
   useModalFocus(isOpen, dialogRef, close);
+
+  // Revealing a choice line removes the focused skip button. Move to the first
+  // choice only when focus was lost, preserving a deliberate focus on Close.
+  useEffect(() => {
+    if (showChoices && !dialogRef.current?.contains(document.activeElement)) {
+      firstChoice.current?.focus();
+    }
+  }, [showChoices]);
 
   // Clear typewriter timer without touching React state; callers decide state.
   const clearTypewriter = useCallback(() => {
@@ -79,7 +91,7 @@ export default function DialogueBox() {
       setIsTyping(true);
 
       typewriterRef.current = setInterval(() => {
-        setDisplayedChars(prev => {
+        setDisplayedChars((prev) => {
           const next = prev + 1;
           if (next >= fullText.length) {
             clearTypewriter();
@@ -108,31 +120,37 @@ export default function DialogueBox() {
     // Advance to next line
     if (hasChoices) return;
     if (lineIndex < lines.length - 1) {
+      setDisplayedChars(0);
       setLineIndex((i) => i + 1);
     } else {
       cancelSpeech();
       closeDialogue();
       unlockInteractions();
+      setDisplayedChars(0);
       setLineIndex(0);
     }
   }, [isTyping, clearTypewriter, fullText.length, hasChoices, lineIndex, lines.length, closeDialogue]);
 
   const advance = useCallback(() => {
     const timeSinceOpen = Date.now() - openedAtRef.current;
-    
-    // Ignore advances within 300ms of opening (prevents accidental instant close)
-    if (timeSinceOpen < 300) return;
-    
-    skipOrAdvance();
-  }, [skipOrAdvance]);
 
-  const handleChoice = useCallback((action: string) => {
-    cancelSpeech();
-    closeDialogue();
-    unlockInteractions();
-    setLineIndex(0);
-    EventBridge.emit('dialogue-choice', { action });
-  }, [closeDialogue]);
+    // Ignore advances within 300ms of opening (prevents accidental instant close)
+    if (timeSinceOpen < 300 && !isTyping) return;
+
+    skipOrAdvance();
+  }, [skipOrAdvance, isTyping]);
+
+  const handleChoice = useCallback(
+    (action: string) => {
+      cancelSpeech();
+      closeDialogue();
+      unlockInteractions();
+      setDisplayedChars(0);
+      setLineIndex(0);
+      EventBridge.emit('dialogue-choice', { action });
+    },
+    [closeDialogue],
+  );
 
   const playRecordedNarration = useCallback(() => {
     if (!currentLine?.voiceLineId) return;
@@ -160,7 +178,7 @@ export default function DialogueBox() {
       const choiceText = currentLine.choices
         .map((c) => `Press ${c.key.toUpperCase()} for ${c.label}`)
         .join('. ');
-      text += `. ${choiceText}`;
+      text += /[.!?…]$/.test(text) ? ` ${choiceText}` : `. ${choiceText}`;
     } else if (currentLine.voiceLineId && (survivor || text === currentLine.text)) {
       text = currentLine.text;
       voiceLineId = currentLine.voiceLineId;
@@ -187,21 +205,19 @@ export default function DialogueBox() {
       event.stopImmediatePropagation();
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      if (isNativeInteractiveTarget(e.target)) return;
-      
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+
       // Handle choice selection
       if (hasChoices && currentLine?.choices) {
-        const choice = currentLine.choices.find(
-          (c) => c.key.toLowerCase() === e.key.toLowerCase()
-        );
+        const choice = currentLine.choices.find((c) => c.key.toLowerCase() === e.key.toLowerCase());
         if (choice) {
           consumeDialogKey(e);
           handleChoice(choice.action);
           return;
         }
       }
-      
+
+      if (isNativeInteractiveTarget(e.target)) return;
       if (e.code === 'Space' || e.code === 'Enter') {
         consumeDialogKey(e);
         advance();
@@ -238,25 +254,36 @@ export default function DialogueBox() {
       tabIndex={-1}
     >
       <div className="dialogue-box__inner">
-        <button type="button" className="modal-close dialogue-box__close" onClick={close} aria-label="Close dialogue">
+        <button
+          type="button"
+          className="modal-close dialogue-box__close"
+          onClick={close}
+          aria-label="Close dialogue"
+        >
           <span aria-hidden="true">×</span>
         </button>
         {survivor && (
           <div className="speaker">
             <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id)} />
-            <div><strong>{survivor.name}</strong><span>{survivor.role}</span></div>
-            <span>{lineIndex+1} / {lines.length}</span>
+            <div>
+              <strong>{survivor.name}</strong>
+              <span>{survivor.role}</span>
+            </div>
+            <span>
+              {lineIndex + 1} / {lines.length}
+            </span>
           </div>
         )}
         <p id="dialogue-text" className="dialogue-box__text">
           {displayedText}
           {isTyping && <span className="dialogue-box__cursor">▌</span>}
         </p>
-        {hasChoices && currentLine?.choices && isFullyRevealed ? (
+        {showChoices && currentLine?.choices ? (
           <div className="dialogue-box__choices" role="group" aria-label="Choices">
             {currentLine.choices.map((choice, index) => (
               <button
                 key={choice.key}
+                ref={index === 0 ? firstChoice : undefined}
                 type="button"
                 className="dialogue-box__choice"
                 onClick={() => handleChoice(choice.action)}
@@ -269,16 +296,10 @@ export default function DialogueBox() {
         ) : null}
         {hasRecordedNarration && ttsEnabled ? (
           <div className="dialogue-box__voice-controls">
-            <button
-              type="button"
-              className="dialogue-box__voice-btn"
-              onClick={playRecordedNarration}
-            >
+            <button type="button" className="dialogue-box__voice-btn" onClick={playRecordedNarration}>
               Play narration
             </button>
-            <span className="dialogue-box__voice-note">
-              AI-generated voice clip
-            </span>
+            <span className="dialogue-box__voice-note">AI-generated voice clip</span>
           </div>
         ) : null}
         {hintText ? (
@@ -286,9 +307,9 @@ export default function DialogueBox() {
             {hintText}
           </p>
         ) : null}
-        {!hasChoices ? (
+        {!showChoices ? (
           <button type="button" className="dialogue-box__advance" onClick={advance} data-autofocus>
-            {isTyping ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
+            {!isFullyRevealed ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
           </button>
         ) : null}
       </div>

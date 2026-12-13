@@ -38,20 +38,17 @@ test.describe('animated transitions @motion', () => {
     const step = firstRouteStep(snapshot);
     await page.locator('#game-controls').focus();
 
-    // Arm the mid-step observer before pressing so the 150ms tween cannot
-    // finish before we start watching for it.
-    const midStepSeen = page.waitForFunction(
-      () => (window as E2EWindow).__STARSHIP_E2E__?.playerMidStep === true,
-    );
+    // A software-rendered frame can last longer than the whole step. Check
+    // the real tween completion callback, even if no poll saw the midpoint.
+    expect(snapshot.animatedStepsCompleted).toBe(0);
     await page.keyboard.press(step.key);
-    await midStepSeen;
-
     await page.waitForFunction(({ x, y }) => {
-      const player = (window as E2EWindow).__STARSHIP_E2E__?.player;
-      return player?.x === x && player?.y === y;
-    }, step.to);
+      const world = (window as E2EWindow).__STARSHIP_E2E__;
+      return world?.animatedStepsCompleted === 1 && world.player.x === x && world.player.y === y;
+    }, step.to, { timeout: 15_000 });
 
     const after = await readSnapshot(page);
+    expect(after.playerMidStep).toBe(false);
     expect(after.player).toEqual(step.to);
   });
 });

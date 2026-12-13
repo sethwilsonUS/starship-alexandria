@@ -149,6 +149,18 @@ describe('speak', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
+  it('keeps unrecorded and recorded greetings silent when narration is off', () => {
+    const synth = installBrowserSpeech();
+    const fetchMock = installManifestFetch();
+    setTTSEnabledGlobal(false);
+
+    speak('Nell, a lighthouse keeper.');
+    speak('Hello from the library.', { voiceLineId: 'npc.martha.first-meet.0' });
+
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('uses browser TTS for dynamic text without a voice line id', () => {
     const synth = installBrowserSpeech();
 

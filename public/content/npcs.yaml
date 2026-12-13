@@ -3,6 +3,7 @@ npcs:
     name: Martha Penrose
     role: Head librarian
     themeIds: [scriptorium]
+    recordedGreeting: true
     firstMeet:
       - speaker: Martha
         text: "Oh! A visitor. I didn’t think anyone would find this place."
@@ -21,7 +22,7 @@ npcs:
         text: "Paper remembers every indignity, but it remembers kindness longer. Shelve gently, wherever you are."
     returnWithClue:
       - speaker: Martha
-        text: "That is my catalog card—the shelf mark that never existed. I filed the safe's figures where only a librarian would think to look."
+        text: "That’s my catalog card! I made up the shelf mark. Where else would a librarian hide the combination to a safe?"
       - speaker: Martha
         text: "The archive safe sits in the sealed archives. Speak the numbers gently; that lock has opinions about being rushed."
     postVault:
@@ -34,6 +35,7 @@ npcs:
     name: Eli Ward
     role: Scavenger and book runner
     themeIds: [scriptorium]
+    recordedGreeting: true
     firstMeet:
       - speaker: Eli
         text: "You with the Alexandria? Saw the beam. Hard entrance to miss."
@@ -63,6 +65,7 @@ npcs:
     name: Imani Vale
     role: Choral historian
     themeIds: [cathedral]
+    recordedGreeting: true
     firstMeet:
       - speaker: Imani
         text: "Careful on the nave stones. The rain has been rehearsing here longer than the choir ever did."
@@ -92,6 +95,7 @@ npcs:
     name: Brother Anselm
     role: Stone-and-manuscript conservator
     themeIds: [cathedral]
+    recordedGreeting: true
     firstMeet:
       - speaker: Anselm
         text: "Welcome, Librarian. Forgive the dust; the west window has become enthusiastic about ventilation."
@@ -121,6 +125,7 @@ npcs:
     name: Cora Bell
     role: Former student guide
     themeIds: [university]
+    recordedGreeting: true
     firstMeet:
       - speaker: Cora
         text: "You’re not campus security. Better posture, less clipboard."
@@ -130,7 +135,7 @@ npcs:
         text: "Special Collections used a separate lockbox. The registrar’s office kept the access memo because bureaucracy survives everything."
     return:
       - speaker: Cora
-        text: "Still at it. I admire that—and resent how much it resembles thesis research."
+        text: "Still at it? I admire your persistence. It’s giving me unpleasant memories of my thesis."
       - speaker: Cora
         text: "Try the lecture hall before the laboratory. The faculty hid answers in the place students were least likely to look: the syllabus."
       - speaker: Cora
@@ -139,7 +144,7 @@ npcs:
       - speaker: Cora
         text: "The registrar's memo! I filed three requests for that clearance and got two rejections and a parking fine."
       - speaker: Cora
-        text: "Special Collections is off the quadrangle. The lockbox takes the accession mark exactly—bureaucracy's one virtue is precision."
+        text: "Special Collections is off the quadrangle. Use the accession mark exactly as it’s written. Even now, they’re sticklers for paperwork."
     postVault:
       - speaker: Cora
         text: "You cracked Special Collections. Somewhere, a registrar has felt a disturbance in the paperwork."
@@ -150,6 +155,7 @@ npcs:
     name: Dr. Rowan Reyes
     role: Former lecturer in experimental cognition
     themeIds: [university]
+    recordedGreeting: true
     firstMeet:
       - speaker: Rowan
         text: "The laboratory is closed. That statement is twenty years late, but I find it comforting."
@@ -171,7 +177,7 @@ npcs:
         text: "Enter the sequence and take the books. If the terminal offers commentary, decline it."
     postVault:
       - speaker: Rowan
-        text: "The lockbox is open. Good. Let the Alexandria keep the books—and let the failed proposals stay buried."
+        text: "The lockbox is open. Good. Take the books. If you find my grant proposals, do me a favor and leave them buried."
       - speaker: Rowan
         text: "Knowledge is not absolution, but honest records are a beginning."
 
@@ -179,6 +185,7 @@ npcs:
     name: Noor Sen
     role: Botanical archivist
     themeIds: [gardens]
+    recordedGreeting: true
     firstMeet:
       - speaker: Noor
         text: "Stay on the pale stones unless you enjoy negotiating with nettles."
@@ -195,7 +202,7 @@ npcs:
         text: "Something new germinated by the pavilion. I haven't told it about the world yet; let it settle in first."
     returnWithClue:
       - speaker: Noor
-        text: "The greenhouse log—my own handwriting from the last week. The specimen tags it cites still hang in the seed bank."
+        text: "The greenhouse log! I wrote that last entry myself. The specimen tags should still be hanging in the seed bank."
       - speaker: Noor
         text: "Count the figures twice before you try the cache. Seeds forgive nearly everything; that lock forgives nothing."
     postVault:
@@ -208,6 +215,7 @@ npcs:
     name: Theo Moss
     role: Ecological groundskeeper
     themeIds: [gardens]
+    recordedGreeting: true
     firstMeet:
       - speaker: Theo
         text: "Mind that vine. It has annexed three benches and is considering a fourth."
@@ -232,3 +240,219 @@ npcs:
         text: "Cache is open? Excellent. I was running out of dignified ways to call it a very stubborn cupboard."
       - speaker: Theo
         text: "Send the writing skyward. The garden can keep revising itself down here."
+
+  - id: nell
+    name: Nell Byrne
+    role: Lighthouse keeper
+    themeIds: [harbor]
+    firstMeet:
+      - speaker: Nell
+        text: "Cover that lamp a moment, love. I’m counting the lights across the water."
+      - speaker: Nell
+        text: "Five. That’ll be the island school. Tomás takes them a sack of books every Friday, weather permitting. He’s very generous about the weather."
+      - speaker: Nell
+        text: "I hauled the oldest ones up here to the tide chest in the lantern room. Find my tide table. The combination’s along the fold."
+    return:
+      - speaker: Nell
+        text: "A wave took half the lens and we lost the beam. Now I crank the good half back and forth by hand."
+      - speaker: Nell
+        text: "Still looking for that tide table? It’s the one with a little fleet of boats drawn in the margins."
+    returnWithClue:
+      - speaker: Nell
+        text: "There’s my tide table. That smudge at the end is a thumbprint. All four figures are clear."
+      - speaker: Nell
+        text: "Try them on the tide chest in the lantern room. I greased the wheels this morning."
+    postVault:
+      - speaker: Nell
+        text: "All dry in there? Oh, thank heavens. I’ve been listening to that roof drip for weeks."
+      - speaker: Nell
+        text: "Give us a blink when you pass over the island, will you? The children have a chart of all the ships."
+
+  - id: tomas
+    name: Tomás Flores
+    role: Ferryman
+    themeIds: [harbor]
+    firstMeet:
+      - speaker: Tomás
+        text: "You’re early for the ferry. By about six feet of water."
+      - speaker: Tomás
+        text: "I run the school library out of her. Used to take a whole class across. Now we take the books to the class."
+      - speaker: Tomás
+        text: "Nell keeps the rare ones in the tide chest in the lantern room. Her tide table has the four numbers you need."
+    return:
+      - speaker: Tomás
+        text: "The little ones draw me a boat for every book they finish. We ran out of paper halfway through the summer."
+      - speaker: Tomás
+        text: "So we borrowed the back of Nell’s tide table. The combination’s on the other side."
+    returnWithClue:
+      - speaker: Tomás
+        text: "See that one with the wings? That’s my daughter’s idea for the ferry. Says it’ll save all this waiting about."
+      - speaker: Tomás
+        text: "Take those numbers up to the lantern room. The tide chest’s got a wheel for each one."
+    postVault:
+      - speaker: Tomás
+        text: "You got it open! I’d have come along, only I’m a little funny about heights."
+      - speaker: Tomás
+        text: "Between us, I’ve yet to break that news to my daughter."
+
+  - id: bea
+    name: Beatrice Okafor
+    role: Costume mistress
+    themeIds: [theatre]
+    firstMeet:
+      - speaker: Bea
+        text: "Turn round, darling. Oh, I could get two splendid waistcoats out of that cloak."
+      - speaker: Bea
+        text: "Your cloak’s safe. I blunted my scissors cutting the curtain into sandbags to save the touring company’s library."
+      - speaker: Bea
+        text: "We hid our oldest scripts in the prompt box in the prompter’s booth. Look for Lucien’s marked score. I sewed the combination into its spine."
+    return:
+      - speaker: Bea
+        text: "They gave us ten minutes to clear the wardrobe. I took the wedding dress. Six months of beading, you understand."
+      - speaker: Bea
+        text: "Lucien came back for the train. We’re still picking little pearls out of the mud."
+    returnWithClue:
+      - speaker: Bea
+        text: "Ah, my handiwork. See how the gold stitches make four numbers? Try those in the prompter’s booth."
+      - speaker: Bea
+        text: "There’s a catch on that prompt box that cost me a perfectly good thumbnail. Mind yours."
+    postVault:
+      - speaker: Bea
+        text: "How many thumbs have we got? Two? Excellent."
+      - speaker: Bea
+        text: "If you find a pearl in the binding, you have my blessing to wear it."
+
+  - id: lucien
+    name: Lucien Tran
+    role: Opera prompter
+    themeIds: [theatre]
+    firstMeet:
+      - speaker: Lucien
+        text: "Psst. Your line is “I have come for the books.”"
+      - speaker: Lucien
+        text: "Splendid. We toured with trunks of books and libretti. I saved a few in the prompt box here in the prompter’s booth."
+      - speaker: Lucien
+        text: "Bea stitched the code into the spine of my marked score in gold thread. I put it somewhere terribly safe."
+    return:
+      - speaker: Lucien
+        text: "I sat under that stage for twenty years, feeding people the words to tell each other they were in love."
+      - speaker: Lucien
+        text: "Last week I tried to ask Bea to supper and stood there opening and closing my mouth like a carp."
+    returnWithClue:
+      - speaker: Lucien
+        text: "My score! See those four gold figures on the spine? They’ll open the prompt box in my booth."
+      - speaker: Lucien
+        text: "I did try to memorise them. Unfortunately I can only do it if somebody sings the overture."
+    postVault:
+      - speaker: Lucien
+        text: "Something fell out when you opened the box. Oh, it’s a note. For me. From Bea."
+      - speaker: Lucien
+        text: "“Supper at eight. Bring two spoons.”"
+
+  - id: yuna
+    name: Dr. Yuna Park
+    role: Astronomer
+    themeIds: [observatory]
+    firstMeet:
+      - speaker: Yuna
+        text: "Would you settle a small bet? Does the Alexandria still have a dent under her bow?"
+      - speaker: Yuna
+        text: "I photographed her crossing the moon. Ivo insists the little nick is a flaw in my glass."
+      - speaker: Yuna
+        text: "The best books from our winter reading room are in the plate case in the plate library. The number circled in the night log opens it."
+    return:
+      - speaker: Yuna
+        text: "Some winters we were snowed in for months. By March we could tell who’d had a book last by the crumbs in the spine."
+      - speaker: Yuna
+        text: "My sister used to sneak a book into the dome on long exposures. That’s who I was trying to photograph aboard your ship."
+    returnWithClue:
+      - speaker: Yuna
+        text: "There’s my night log. See the exposure I circled? My sister’s flight."
+      - speaker: Yuna
+        text: "Use all four digits on the plate case in the plate library. The latch should spring right up."
+    postVault:
+      - speaker: Yuna
+        text: "You got the case open. Good. There’s a print in there for my sister."
+      - speaker: Yuna
+        text: "She always wanted a photograph of herself on the moon."
+
+  - id: ivo
+    name: Ivo Kovač
+    role: Telescope mechanic
+    themeIds: [observatory]
+    firstMeet:
+      - speaker: Ivo
+        text: "Any chance you’ve got a spare bicycle up there? I need a chain for the dome."
+      - speaker: Ivo
+        text: "Worth a try. The winter reading room lost its roof. I stashed the books in the plate case in the plate library."
+      - speaker: Ivo
+        text: "Yuna circled the combination in the night log. Four digits, right by a sketch of your ship."
+    return:
+      - speaker: Ivo
+        text: "See those little crescents on the glass? Grains of ice under the polishing cloth. Ruined a week’s work."
+      - speaker: Ivo
+        text: "Yuna thinks one of them is a dent in your hull. Got a month of washing up riding on that."
+    returnWithClue:
+      - speaker: Ivo
+        text: "There’s our number. See the greasy mark where I tried to turn the page with a glove on?"
+      - speaker: Ivo
+        text: "Take the circled number to the plate case in the plate library. I’ve set the wheels wide enough to turn in mittens."
+    postVault:
+      - speaker: Ivo
+        text: "When you opened the case, did you see that little nick on the photograph?"
+      - speaker: Ivo
+        text: "I washed up anyway. You get the hot water all to yourself."
+
+  - id: zahra
+    name: Zahra Haddad
+    role: Indigo dyer
+    themeIds: [caravan]
+    firstMeet:
+      - speaker: Zahra
+        text: "Careful with the cloth. You’ll spend a fortnight explaining why one of your ears is blue."
+      - speaker: Zahra
+        text: "We wrapped the inn’s books in linen when the dust came through. Samir locked them in the merchant’s coffer in the counting house."
+      - speaker: Zahra
+        text: "Find the weaver’s tally. The four numbers on the blue thread will open it."
+    return:
+      - speaker: Zahra
+        text: "The cloth comes out of the vat yellow-green. Then the air gets at it. Blue, right before your eyes."
+      - speaker: Zahra
+        text: "My mother used to do that trick for every caravan. I was seventeen before I found out she charged admission."
+    returnWithClue:
+      - speaker: Zahra
+        text: "There, that’s my mother’s tally. She tied a tag to the thread for each bolt she finished."
+      - speaker: Zahra
+        text: "Read the blue ones from the knot outwards. Samir set the coffer in the counting house to those numbers."
+    postVault:
+      - speaker: Zahra
+        text: "You got through the lock. How’s the linen holding up?"
+      - speaker: Zahra
+        text: "If you find a blue thumbprint in the back of a book, I borrowed that one. I read it in bed."
+
+  - id: samir
+    name: Samir Darzi
+    role: Caravan clerk
+    themeIds: [caravan]
+    firstMeet:
+      - speaker: Samir
+        text: "How many nights? We have a room in the guest hall. Excellent view of the sky since the last dust storm."
+      - speaker: Samir
+        text: "Ah, the books. You’ll find them in the merchant’s coffer in the counting house, each in its own little linen coat."
+      - speaker: Samir
+        text: "I borrowed the combination from the weaver’s tally. Look for four tags on a blue thread."
+    return:
+      - speaker: Samir
+        text: "People used to leave a book here to pay for a bed. You could follow a whole trade route by the languages on my shelf."
+      - speaker: Samir
+        text: "The last caravan brought a dictionary. I finally found out what the cook wrote about me in the guest register."
+    returnWithClue:
+      - speaker: Samir
+        text: "A word of advice about that tally. Start at the knot in the blue thread. I spent a long afternoon learning that."
+      - speaker: Samir
+        text: "Those four tags give you the combination to the coffer in the counting house."
+    postVault:
+      - speaker: Samir
+        text: "I’ll enter the books in the ledger as a loan to the Alexandria. What shall we say, a hundred years?"
+      - speaker: Samir
+        text: "You can renew by post."

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { GET as bundledTexts } from '@/app/content/fragment-texts/route';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   loadBookCatalog,
@@ -83,6 +85,23 @@ describe('loadBookCatalog', () => {
   afterEach(() => {
     clearContentCache();
     vi.unstubAllGlobals();
+  });
+
+  it('syncs the shipped catalog in two requests and preserves every source file', async () => {
+    const fetch = vi.fn(async (url: string) => {
+      if (url === '/content/books.yaml') return new Response(readFileSync('public/content/books.yaml', 'utf8'));
+      if (url === '/content/fragment-texts') return bundledTexts();
+      throw new Error('Unexpected request ' + url);
+    });
+    vi.stubGlobal('fetch', fetch);
+    const books = await loadBookCatalog();
+    expect(books.length).toBeGreaterThanOrEqual(32);
+    expect(await loadBookCatalog()).toEqual(books);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const texts = await bundledTexts().json();
+    for (const [name, text] of Object.entries(texts)) {
+      expect(text).toBe(readFileSync('public/content/texts/' + name, 'utf8'));
+    }
   });
 
   it('derives includedFragmentCount instead of trusting a stored total', async () => {

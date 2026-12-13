@@ -21,6 +21,8 @@ export interface NPCYaml {
   name: string;
   role: string;
   themeIds: ContentThemeId[];
+  /** Opt into committed first-meet recordings. Other lines use browser narration. */
+  recordedGreeting?: boolean;
   firstMeet: DialogueLineYaml[];
   return: DialogueLineYaml[];
   /** Spoken while the vault clue is in hand and the vault is still sealed. */
@@ -96,6 +98,12 @@ export interface GameloopDialogueLineYaml {
 }
 
 export interface GameloopYaml {
+  prologue: {
+    narrator: string;
+    readingRoom: string;
+    alexandria: string;
+  };
+  archive: { emptyCuriosities: string };
   victory: {
     lines: GameloopDialogueLineYaml[];
   };
@@ -271,8 +279,28 @@ export async function getFragmentById(id: string): Promise<FragmentWithText | un
   return undefined;
 }
 
+// Bundling cuts a full catalog sync from one round trip per leaf to one
+// request. An older deployment or a custom catalog can still serve loose pages.
+async function warmFragmentCache(books: BookYaml[]) {
+  const files = books.flatMap((book) => book.fragments.map((page) => page.textFile));
+  if (files.every((file) => textFileCache.has(file))) return;
+  try {
+    const response = await fetch('/content/fragment-texts');
+    if (!response.ok) return;
+    const bundle = await response.json();
+    for (const file of files) {
+      if (typeof bundle?.[file] === 'string' && bundle[file].trim()) {
+        textFileCache.set(file, bundle[file]);
+      }
+    }
+  } catch {
+    // loadFragmentText will surface failures for any missing individual file.
+  }
+}
+
 export async function getAllFragments(): Promise<FragmentWithText[]> {
   const books = await loadBooks();
+  await warmFragmentCache(books);
   const fragments: FragmentWithText[] = [];
   for (const book of books) {
     for (const fragment of book.fragments) {

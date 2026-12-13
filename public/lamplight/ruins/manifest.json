@@ -1,0 +1,56 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
+  "renderer": "Blender 5.3.0 Cycles, 32 samples for materials and 8 samples for raw world normals",
+  "recipe": [
+    "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/bake.py",
+    "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/journeys.py"
+  ],
+  "sources": [
+    {
+      "file": "scripts/lamplight-ruins/bake.py",
+      "sha256": "0d3ee7b343876ec3cb196f949e8487aa6799dc64844c92ac8d4613dc78b47fd5"
+    },
+    {
+      "file": "scripts/lamplight-ruins/journeys.py",
+      "sha256": "09cd158c6fc558fb41e1e8e51437d0dd50de62ae351fc98124513b7f2cd23961"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/ruins/archive.png",
+      "sha256": "d2a5ba1b7f9fa828d014aedefa08c522e25cdbc8a87603012e4a981d12ecbd7c",
+      "width": 2048,
+      "height": 1600
+    },
+    {
+      "file": "public/lamplight/ruins/archive-normal.png",
+      "sha256": "3e954bbe141c2d0402fdc78250ad3c368c9d55fbbd0c0167f205f4e654effb70",
+      "width": 2048,
+      "height": 1600
+    },
+    {
+      "file": "public/lamplight/ruins/frames.json",
+      "sha256": "023f763f180bc60813681871db6d895ecfdb99a677722d05edc5dc7c5b18df3b",
+      "frames": 119
+    },
+    {
+      "file": "public/lamplight/ruins/journeys.png",
+      "sha256": "cb6af4dd334b4a4057fb1772fe56d214e64f1faa710792fd5ce076a623505808",
+      "width": 2048,
+      "height": 1408
+    },
+    {
+      "file": "public/lamplight/ruins/journeys-normal.png",
+      "sha256": "b6ab815653913f04028c08c5de01d9f72ff2790ae7281af6ac012a7fa2a71fa8",
+      "width": 2048,
+      "height": 1408
+    },
+    {
+      "file": "public/lamplight/ruins/journeys.json",
+      "sha256": "388bdf6026d88d1a73bd1fa50a77335271a5ff7e5c9cc661dfc0e62886103e4f",
+      "frames": 95
+    }
+  ]
+}

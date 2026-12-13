@@ -1,3 +1,4 @@
+import { SHIP_BAY_SIZE } from '../src/game/lamplight/ship';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import YAML from 'yaml';
@@ -12,6 +13,10 @@ import {
   readSnapshot,
 } from './support/game';
 
+// Exercise the real Canvas fallback with a fully populated ship. The
+// screenshot, motion and standard expedition projects still cover WebGL.
+test.use({ launchOptions: { args: ['--disable-webgl'] } });
+
 interface BooksYaml {
   books: Array<{ fragments: Array<{ id: string }> }>;
 }
@@ -22,40 +27,65 @@ const catalog = YAML.parse(
 const allFragmentIds = catalog.books.flatMap((book) => book.fragments.map((fragment) => fragment.id));
 
 test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
-  expect(allFragmentIds).toHaveLength(21);
-  await page.addInitScript((fragmentIds) => {
-    localStorage.setItem('starship-alexandria-save', JSON.stringify({
-      version: 6,
-      state: {
-        schemaVersion: 6,
-        player: {
-          id: 'complete-archivist',
-          name: 'Complete Archivist',
-        },
-        collectedFragmentIds: fragmentIds,
-        exploration: {
-          visitedMaps: [],
-          discoveredNPCs: [],
-          readJournals: [],
-          totalFragmentsFound: fragmentIds.length,
-          collectedArtifacts: [],
-        },
-        hasSeenWelcome: true,
-        settings: {
-          narrationEnabled: false,
-          sfxEnabled: false,
-          ambienceEnabled: false,
-          masterVolume: 0.7,
-          motionPreference: 'reduce',
-        },
-        previousThemeId: null,
-      },
-    }));
-  }, allFragmentIds);
+  if (process.env.CI) test.setTimeout(300_000);
+  // A returning archivist found Chaucer last, after filling several bays.
+  const oldShelf = allFragmentIds.filter((id) => id !== 'canterbury-millers-tale');
+  const bay = Math.floor(oldShelf.length / SHIP_BAY_SIZE);
+  await page.addInitScript(
+    (fragmentIds) => {
+      localStorage.setItem(
+        'starship-alexandria-save',
+        JSON.stringify({
+          version: 6,
+          state: {
+            schemaVersion: 6,
+            player: {
+              id: 'complete-archivist',
+              name: 'Complete Archivist',
+            },
+            collectedFragmentIds: fragmentIds,
+            exploration: {
+              visitedMaps: [],
+              discoveredNPCs: [],
+              readJournals: [],
+              totalFragmentsFound: fragmentIds.length,
+              collectedArtifacts: [],
+            },
+            hasSeenWelcome: true,
+            settings: {
+              narrationEnabled: false,
+              sfxEnabled: false,
+              ambienceEnabled: false,
+              masterVolume: 0.7,
+              motionPreference: 'reduce',
+            },
+            previousThemeId: null,
+          },
+        }),
+      );
+    },
+    [...oldShelf, 'canterbury-millers-tale'],
+  );
 
-  await launchToShip(page, { seed: 'exhausted-catalog', returning: true });
+  // A compact clue-to-vault route leaves room for the dialogue on software rendering.
+  await launchToShip(page, { seed: 'lamplight-332', returning: true });
+  await expect
+    .poll(() =>
+      page
+        .locator('#game-container canvas')
+        .evaluate((canvas: HTMLCanvasElement) => Boolean(canvas.getContext('2d'))),
+    )
+    .toBe(true);
   const library = page.getByRole('region', { name: 'Library Collection' });
   await expect(library).toContainText('Mission Complete');
+  await expect(library.getByRole('combobox', { name: 'Shelf on display' })).toHaveValue(String(bay));
+  await page.keyboard.press('l');
+  const archive = page.getByRole('dialog', { name: /Alexandria Archives/ });
+  await expect(archive.getByRole('button', { name: /Read The Miller’s Tale/ })).toHaveAccessibleDescription(
+    `Shelf ${bay + 1} · Volume ${(oldShelf.length % SHIP_BAY_SIZE) + 1}`,
+  );
+  await page.keyboard.press('Escape');
+  await expect(archive).toBeHidden();
   const newExpedition = library.getByRole('button', { name: 'Begin another expedition to Earth' });
   await expect(newExpedition).toBeVisible();
   await newExpedition.focus();
@@ -80,22 +110,31 @@ test('an exhausted catalog still allows expeditions and grants the vault lore re
   await expect(vault).toContainText(/complete catalogue|leave room for what comes next/i);
 });
 
-async function advanceDialogueUntil(dialog: import('@playwright/test').Locator, target: RegExp): Promise<void> {
+async function advanceDialogueUntil(
+  dialog: import('@playwright/test').Locator,
+  target: RegExp,
+): Promise<void> {
   const text = dialog.locator('#dialogue-text');
   for (let line = 0; line < 6; line += 1) {
     const before = (await text.textContent()) ?? '';
     if (target.test(before)) return;
-    await expect.poll(async () => {
-      const current = (await text.textContent()) ?? '';
-      if (current !== before) return true;
-      const advance = dialog.getByRole('button', { name: /Continue|Show full line/ });
-      if (await advance.isVisible()) await advance.click();
-      return false;
-    }, {
-      timeout: 5_000,
-      intervals: [50, 100],
-      message: 'Dialogue did not advance to the exhausted-catalog lore reward',
-    }).toBe(true);
+    await expect
+      .poll(
+        async () => {
+          const current = (await text.textContent()) ?? '';
+          if (current && current !== before) return true;
+          if (!current) return false;
+          const advance = dialog.getByRole('button', { name: /Continue|Show full line/ });
+          if (await advance.isVisible()) await advance.press('Enter');
+          return false;
+        },
+        {
+          timeout: 20_000,
+          intervals: [50, 100],
+          message: 'Dialogue did not advance to the exhausted-catalog lore reward',
+        },
+      )
+      .toBe(true);
   }
   throw new Error('Exhausted-catalog lore reward never appeared in the vault dialogue');
 }

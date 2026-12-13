@@ -25,6 +25,19 @@ describe('InputActionRouter', () => {
     expect(MOVE_KEYS.ArrowLeft).toBe('move.left');
   });
 
+  it('lets the same movement keys walk the library deck and scopes the archive shortcut to the ship', () => {
+    const router = new InputActionRouter();
+    for (const code of Object.keys(MOVE_KEYS)) {
+      expect(router.actionFromKeyboard(keyboard(code), context({phase:'ship'}))).toBe(MOVE_KEYS[code]);
+      expect(router.actionFromKeyboard(keyboard(code), context({phase:'departing'}))).toBeNull();
+    }
+    expect(router.actionFromKeyboard(keyboard('KeyL'), context({phase:'ship'}))).toBe('openArchive');
+    expect(router.actionFromKeyboard(keyboard('KeyE'), context({phase:'ship'}))).toBe('interact');
+    expect(router.actionFromKeyboard(keyboard('KeyL'), context({phase:'ship',utilityOpen:true}))).toBeNull();
+    expect(router.actionFromKeyboard(keyboard('KeyL'), context())).toBeNull();
+    expect(router.actionFromKeyboard(keyboard('Enter'), context())).toBe('interact');
+  });
+
   it('maps movement keys to movement actions', () => {
     const router = new InputActionRouter();
 

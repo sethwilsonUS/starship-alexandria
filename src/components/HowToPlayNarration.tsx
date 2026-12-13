@@ -64,6 +64,7 @@ export default function HowToPlayNarration() {
     <div className="how-to-guide__voice-controls">
       <button
         type="button"
+        tabIndex={0}
         className="dialogue-box__voice-btn"
         onClick={toggle}
         aria-pressed={playback === 'loading' || playback === 'playing'}

@@ -60,3 +60,59 @@ journals:
     lines:
       - text: "Seeds are not tiny promises. Promises expect fulfillment; seeds wait without demanding it."
       - text: "Packet 41: milkweed. Packet 88: amaranth. Packet 103: lavender from the old reading court. Plant when there is somewhere safe to bloom."
+
+  - id: journal-harbor-crossings
+    title: Friday ferry manifest
+    themeIds: [harbor]
+    lines:
+      - text: "Outward cargo, one sack of schoolbooks, two sacks of potatoes, one stowaway mouse. Inward cargo, seventeen library returns and a model ferry made of cork."
+      - text: "Passengers, one. The mouse came back."
+
+  - id: journal-harbor-lens
+    title: A letter to the light
+    themeIds: [harbor]
+    lines:
+      - text: "Dear Miss Byrne, we have put a lamp in each of the five windows so you can find us too."
+      - text: "Please excuse the one on the end going out sometimes. We need it to go to the privy."
+
+  - id: journal-theatre-programme
+    title: A programme folded into a fan
+    themeIds: [theatre]
+    lines:
+      - text: "The house regrets that tonight’s performance must end here. Ushers will lead patrons in the stalls to the upper circle."
+      - text: "Someone added in pencil, “The soprano came up and finished the aria on the stairs. I was close enough to see her ribs move.”"
+
+  - id: journal-theatre-stitches
+    title: Wardrobe alterations
+    themeIds: [theatre]
+    lines:
+      - text: "Take six inches off the king. Let the moon out at the waist. Sew a pocket in Death for his spectacles."
+      - text: "Mend the straps on the library trunk. Find out whether Lucien likes onions."
+
+  - id: journal-observatory-plates
+    title: Instructions for printing the lunar transit
+    themeIds: [observatory]
+    lines:
+      - text: "Keep the entire moon in the frame. On the first print I enlarged the ship until it filled the page. All I could see was grain."
+      - text: "On the small one, there she is. You can even tell which end is going first."
+
+  - id: journal-observatory-repairs
+    title: Workshop requisition
+    themeIds: [observatory]
+    lines:
+      - text: "Wanted, one bicycle chain, any length. Can collect at the foot of the mountain. Will pay in books from the winter reading room."
+      - text: "Second request. Please stop sending me photographs of bicycles."
+
+  - id: journal-caravan-recipe
+    title: A dyer’s recipe, written on linen
+    themeIds: [caravan]
+    lines:
+      - text: "Lift one corner of the cloth and sing the song about the seven brothers. When the youngest gets married, lift the rest."
+      - text: "Zahra, I know how you skip the verses about the goats. Sing them all."
+
+  - id: journal-caravan-ledger
+    title: A cook’s note in the guest register
+    themeIds: [caravan]
+    lines:
+      - text: "The clerk speaks three languages and snores in a fourth."
+      - text: "A careful translation runs beneath the original, with a question mark under “snores.”"

@@ -1,9 +1,17 @@
-# Ship-level completion dialogue. Destination vault copy lives in vaults.yaml.
+# Ship-level opening and completion dialogue. Destination vault copy lives in vaults.yaml.
+
+prologue:
+  narrator: Most of us made it to the colony. Our libraries were still on Earth.
+  readingRoom: “Alexandria? Alexandria, do you copy? There are pages all over the floor. I can’t save them all.”
+  alexandria: “Reading room, we hear you. Keep that light on. We’re coming down.”
+
+archive:
+  emptyCuriosities: The vaults at Sites 1–4 each hold two keepsakes. Open the same vault on two separate visits to bring both home.
 
 victory:
   lines:
     - text: "The final fragment is aboard. The transporter room is quiet in a way it has never been."
-    - text: "Twenty-one recoveries. Four ruins. Every survivor you met is still down there, keeping their corner of the dark shelved and swept."
+    - text: "Somewhere below us, a librarian is still sweeping the floor. Tomorrow she’ll open the doors again."
     - text: "The Alexandria was launched to save what people wrote. Somewhere along the way, the writing kept the people carrying it. The mission plan never mentioned that part."
     - text: "The archive is complete, Librarian. But an archive is not a vault, and it was never meant to stay shut. It is meant to be read."
     - text: "Begin where every library begins. With a page."

@@ -1,0 +1,307 @@
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  background: #030917;
+  color: #f3f5f5;
+}
+.panel {
+  margin: auto;
+  height: 100svh;
+  max-width: 120rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(26rem, 1fr);
+  background: #081224;
+  line-height: 1.5;
+}
+.poster {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 22%, #16345373, transparent 55%),
+    radial-gradient(ellipse at 50% 85%, #12305580, transparent 45%), #040b1a;
+}
+.poster::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(1px 1px at 29% 31%, #ffe2a7, transparent) 0 0 / 137px 153px,
+    radial-gradient(1.5px 1.5px at 73% 15%, #c5ebff, transparent) 0 0 / 201px 177px,
+    radial-gradient(1px 1px at 55% 17%, #779fce, transparent) 0 0 / 77px 69px,
+    radial-gradient(1px 1px at 13% 47%, #bedfe6, transparent) 0 0 / 91px 114px;
+}
+.ship {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-47%);
+  height: min(62svh, 70cqw);
+  background: center / cover no-repeat url('/lamplight/dawn.webp');
+  mask-image: linear-gradient(transparent, black 24% 66%, transparent 100%);
+  z-index: -1;
+}
+.masthead {
+  margin-top: auto;
+  margin-bottom: 42svh;
+  text-shadow:
+    0 3px 18px #030918,
+    0 0 46px #061225;
+  color: #ffe9b7;
+  font-family: var(--font-reading);
+  line-height: 1;
+}
+.crest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 70%;
+  height: min(10svh, 13cqw);
+  margin: 0 auto min(1.75svh, 2cqw);
+  background: center / contain no-repeat url('/lamplight/emblem.svg');
+}
+.crest::before,
+.crest::after {
+  content: '';
+  width: 36%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #edc574c9);
+}
+.crest::after {
+  transform: rotate(180deg);
+}
+.shipClass {
+  display: block;
+  font: 700 min(3.3svh, 4.5cqw)/1 var(--font-ui);
+  color: #a4ece9;
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+  padding-inline-start: 0.5em;
+}
+.shipName {
+  display: block;
+  font-size: min(10svh, 10cqw);
+  font-weight: 460;
+  letter-spacing: 0.015em;
+  margin-top: 0.05em;
+  padding: 0 0.1em 0.19em;
+  background: linear-gradient(#ffffee 18%, #f7d486 75%, #da9b47 100%);
+  color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+.launch {
+  margin: 0 1rem auto;
+  color: #e3eef9;
+  font-size: 1rem;
+}
+.status {
+  color: #a7eee9;
+  font-size: 1rem;
+  margin: 0 auto 1rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.status::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.65rem 0.1rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 11px #83fdea9e;
+}
+.status[role='alert'] {
+  max-width: 39ch;
+  color: #ffb6a6;
+  overflow-wrap: anywhere;
+}
+.begin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 3.65rem;
+  padding: 0.7rem clamp(1rem, 4cqw, 2rem);
+  border-radius: 0.55rem;
+  cursor: pointer;
+  border: 1px solid #ffedc4;
+  background: linear-gradient(167deg, #ffe9af 7%, #ffcf76 95%);
+  box-shadow:
+    0 0 0 3px #071222,
+    0 0 0 4px #9e8054,
+    0 8px 48px #ffb4532b;
+  font: 700 clamp(1.125rem, 3cqw, 1.4rem)/1.3 var(--font-ui);
+  color: #0a1528;
+}
+.begin:focus-visible {
+  outline-offset: 0.5rem;
+}
+.begin:hover:enabled {
+  background: #fff1c9;
+}
+.begin:disabled {
+  cursor: wait;
+  background: #d9d9c7;
+}
+.audio {
+  margin: 1.3rem 0 0;
+  color: #bfd0e4;
+}
+.guide,
+.welcome {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-color: #759695 #08172a;
+  border-left: 1px solid #b69c65;
+  background: linear-gradient(155deg, #152d43 0%, #0a1c30 38%, #081628 100%);
+  padding: clamp(1.65rem, 5vh, 4rem) clamp(1.45rem, 3.25vw, 4rem);
+  font-size: clamp(1rem, 1.25vw, 1.22rem);
+}
+.guide:focus-visible {
+  outline-offset: -5px;
+}
+.guide :global(.how-to-guide) {
+  color: #f2f4f9;
+}
+.guide :global(.how-to-guide__eyebrow),
+.eyebrow {
+  color: #9ae6e3;
+  font: 700 0.85rem/1.6 var(--font-ui);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+}
+.guide h1,
+.welcome h1 {
+  color: #ffebbe;
+  font: 520 clamp(2.25rem, 3.6vw, 3.8rem)/1.15 var(--font-reading);
+  margin: 0;
+  width: fit-content;
+}
+.guide h1:focus-visible {
+  outline: none;
+  text-decoration: underline 0.05em #89e5de;
+  text-underline-offset: 0.19em;
+}
+.guide :global(.how-to-guide__intro) {
+  font-size: inherit;
+  margin: 1.2rem 0;
+}
+.guide :global(.how-to-guide__voice-controls) {
+  gap: 0.65rem;
+}
+.guide :global(.how-to-guide__voice-note) {
+  color: #c5d8e6;
+  font-size: 0.95rem;
+}
+.guide button {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #8cd9da;
+  color: #aefffa;
+  background: #0b3546;
+  border-radius: 0.45rem;
+  padding: 0.6rem 0.85rem;
+  font: 700 1rem/1.4 var(--font-ui);
+}
+.guide button::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-block: 0.38rem solid transparent;
+  border-left: 0.6rem solid currentColor;
+  margin-right: 0.65rem;
+}
+.guide button[aria-pressed='true']::before {
+  border: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  background: currentColor;
+}
+.guide button:hover {
+  background: #225670;
+  color: white;
+}
+.guide h2 {
+  color: #ffe6ac;
+  font-size: 1.35em;
+}
+.guide ol {
+  padding-left: 1.35em;
+}
+.guide li {
+  padding-left: 0.4em;
+  margin-block: 0.5em;
+}
+.guide li::marker {
+  color: #ffdf99;
+  font-weight: 700;
+}
+.guide :global(.how-to-guide__controls) > div {
+  display: block;
+  padding: 0.75rem 0;
+}
+.guide dd {
+  color: #d1e2eb;
+  padding-top: 0.3rem;
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.welcome p {
+  max-width: 35ch;
+}
+@media (max-width: 52rem), (max-height: 36rem) {
+  .panel {
+    display: block;
+    height: auto;
+  }
+  .poster {
+    gap: clamp(8rem, 36vw, 18rem);
+    padding: 1.6rem 0;
+  }
+  .masthead {
+    margin: 0;
+  }
+  .crest {
+    height: 3.8rem;
+  }
+  .ship {
+    height: min(27rem, 66cqw);
+    transform: translateY(-52%);
+  }
+  .shipClass {
+    font-size: clamp(1rem, 4cqw, 1.8rem);
+  }
+  .shipName {
+    font-size: min(12cqw, 4rem);
+  }
+  .launch {
+    margin: 0 1rem;
+  }
+  .guide,
+  .welcome {
+    overflow: visible;
+    border-left: none;
+    border-top: 1px solid #b69c65;
+  }
+}
+@media (forced-colors: active) {
+  .shipName {
+    color: CanvasText;
+  }
+  .guide h1:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

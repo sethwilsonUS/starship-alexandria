@@ -1,3 +1,4 @@
+import { asPlayerInteractive, resolveInteractionTarget } from './playerContract';
 import type { Interactive, Position } from '@/types/game';
 import type { MapRoom } from '@/types/store';
 import { TILE } from '@/data/tilesets';
@@ -15,6 +16,7 @@ const distance = (a: Position, b: Position) => Math.abs(a.x - b.x) + Math.abs(a.
  * A path excludes its origin. An empty path means we are already there.
  */
 export function routesFrom(origin: Position, walls: number[][], landmarks: Interactive[]) {
+  const interactions = landmarks.map(asPlayerInteractive);
   const solid = new Set(
     landmarks.filter((i) => i.interactionRange === 'adjacent').map((i) => coord({ x: i.gridX, y: i.gridY })),
   );
@@ -57,13 +59,13 @@ export function routesFrom(origin: Position, walls: number[][], landmarks: Inter
     landmark(item: Interactive) {
       const target = { x: item.gridX, y: item.gridY };
       if (item.interactionRange !== 'adjacent') return route(target);
-      // Interaction gives an on-tile pickup priority over the neighbor. Prefer
-      // an approach from which pressing E will actually select this target.
+      // A keeper can share the vault room. Resolve the E prompt in gameplay
+      // order, including on-tile pickups and other neighboring interactives.
       const options = queue.filter((p) => distance(p, target) === 1);
-      const open = options.find(
-        (p) =>
-          !landmarks.some((i) => i.interactionRange !== 'adjacent' && i.gridX === p.x && i.gridY === p.y),
-      );
+      const open = options.find((p) => {
+        const result = resolveInteractionTarget(p, interactions);
+        return result.type === 'interaction.available' && result.target.id === item.id;
+      });
       return route(open ?? options[0]);
     },
   };

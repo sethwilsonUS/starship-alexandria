@@ -1,17 +1,50 @@
 # Asset credits and provenance
 
 Starship Alexandria's code is MIT-licensed. Runtime art and audio are either
-CC0 1.0 or project-original; bundled fonts are licensed under the SIL Open Font
+CC0 1.0 or project-original. Bundled fonts use the SIL Open Font
 License 1.1. Attribution is recorded even when CC0 does not require it.
 
-`public/game-assets/manifest.json` is the machine-readable authority for exact
-runtime SHA-256 hashes, source IDs, dimensions, and transformations. Runtime
-files are committed and the game makes no asset-host requests.
+The game loads its media locally. The [game assets manifest](public/game-assets/manifest.json)
+records the original pixel assets and sounds. The Lamplight artwork has its own
+inventories and build recipes below.
+
+## Lamplight artwork
+
+The project MIT license covers the original character drawings, models,
+illustrations and rendering code. The game uses the finished files in
+[`public/lamplight/`](public/lamplight/). No art tools are required to play.
+
+| Artwork | Source and reproduction | Runtime inventory |
+| --- | --- | --- |
+| Archivist and sixteen survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
+| Walkable library deck, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) |
+| Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
+| Destination paintings, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
+
+Oxford’s Radcliffe Camera inspired the ribbed dome of the Overgrown Athenaeum.
+Each of the 32 [bookplates](public/lamplight/plates/) is an original SVG keyed by the work ID in [books.yaml](public/content/books.yaml). Run `node scripts/lamplight-books/bookplates.mjs` from the repository root to regenerate the 22 additional illustrations. The ten earlier drawings remain in place. The reading view keeps the passage, editorial notes and edition links in HTML.
+
+The [keepsakes](public/lamplight/keepsakes/) and [ship emblem](public/lamplight/emblem.svg)
+are original SVGs. The [artifact catalog](public/content/artifacts.yaml) supplies
+the keepsakes’ names, descriptions and inscriptions.
+
+The [orbital renderer](scripts/lamplight-orbit/README.md) builds the title scene
+from an original ship model and a procedural Earth with imagined coastlines.
+To reproduce the cover, render `hero-4k.png` in `scripts/lamplight-orbit/` as
+instructed there. Then run this command at the repository root after `npm ci`.
+
+```sh
+node -e "require('sharp')('scripts/lamplight-orbit/hero-4k.png').webp({quality:93,effort:4}).toFile('public/lamplight/dawn.webp')"
+```
+
+The reference 3840×2160 WebP has SHA-256
+`461442d3c8cfea7c7977802f5f2c335096ceaa9011c001a6c263afcd0c904ac0`.
+GPU and encoder versions can affect the rendered bytes.
 
 ## Pixel art
 
-The four theme atlases and several silhouettes use selected cells from these
-Kenney CC0 packs:
+The original four theme atlases and several silhouettes use selected cells
+from these Kenney CC0 packs.
 
 - [Roguelike/RPG Pack](https://www.kenney.nl/assets/roguelike-rpg-pack)
 - [Roguelike Caves & Dungeons](https://www.kenney.nl/assets/roguelike-caves-dungeons)
@@ -32,14 +65,20 @@ images are included.
 
 `public/images/starship-alexandria-key-art.png` was generated with OpenAI image
 generation through Codex on 2026-07-21. The selected “Celestial Acropolis”
-composition is both the README hero and the source for `public/images/og.png`;
-run `npm run generate:social-preview` to reproduce its 1200×630 social crop.
-The images are showcase artwork only: no generated image controls collision,
-navigation, or tile semantics. `public/images/manifest.json` records the
+composition supplies `public/images/og.png`. Run `npm run generate:social-preview`
+to reproduce its 1200×630 social crop. Collision, navigation and tile behavior
+come from the expedition generator. `public/images/manifest.json` records the
 generation prompt, dimensions, transformation, SHA-256 hashes, and visible AI
 disclosure.
 
 ## Audio
+
+The game ships local AI narration for the guide and first meetings with the eight survivors at sites 1–4. Sites 5–8 use browser speech synthesis when available and enabled.
+The [voice manifest](public/audio/voices/manifest.json) records the OpenAI
+model, voice, text hash and disclosure for each clip. The [music generator](scripts/generate-music.mjs)
+creates the ship’s ambient score.
+
+The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes four original 24-second loops. Listen for a buoy bell, a resonating string in the orchestra pit, mountain wind and brass chimes in the guest hall. To rebuild the [OGG and MP3 pairs](public/lamplight/ambience/), run `python3 scripts/lamplight-ambience/bake.py` with NumPy and FFmpeg on the path. The reference build used NumPy 2.5.5 and FFmpeg 9.0.2 with `libvorbis` and `libmp3lame`.
 
 Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [Sci-fi Sounds](https://www.kenney.nl/assets/sci-fi-sounds), and
@@ -71,7 +110,7 @@ OGG/MP3 library:
   [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves)
   — the garden ambience, looped with Beowulf's 600 ms end-to-start crossfade.
 
-Every logical sound ships as an OGG/MP3 pair. The Kenney MP3 fallbacks are
+Each game sound cue ships as an OGG/MP3 pair. The Kenney MP3 fallbacks are
 deterministically transcoded from pinned OGG inputs with metadata removed.
 
 ## Fonts
@@ -87,11 +126,8 @@ The complete OFL texts are committed next to the font files in `public/fonts/`.
 
 ## Refreshing assets
 
-Run `npm run import-external-assets` with pinned local Kenney and Beowulf source
-collections, then `node scripts/validate-assets.mjs`. The importer stops rather
-than accepting an unexpected input hash. Review visual diffs intentionally and
-commit the regenerated outputs together with `manifest.json`.
-
-## Lamplight cast
-
-[Original vector art and reproduction steps](scripts/lamplight-cast/README.md) · [Sprite and portrait inventory](public/lamplight/cast/manifest.json). The game uses the four-direction archivist sheet and eight individual survivor sheets. Their high-resolution portraits appear in conversation. No images or audio are fetched from third-party services.
+For imported assets, run `npm run import-external-assets` with pinned local
+Kenney and Beowulf source collections. The importer rejects unexpected hashes.
+For Lamplight art, follow the matching recipe above. Run `npm run validate-assets`
+to check the original and Lamplight inventories. Review visual changes before
+committing the outputs and their manifests together.
