@@ -33,7 +33,15 @@ import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
 import SettingsModal from './SettingsModal';
 import { getTotalFragments } from '@/utils/library';
-import { pendingVaultFragment, remainingFragments } from '@/game/expeditions/recovery';
+import { pendingVaultFragment, recoveryEvent, remainingFragments } from '@/game/expeditions/recovery';
+import type { BookFragment } from '@/types/books';
+
+function recoverFragment(fragment: BookFragment): void {
+  const state = useGameStore.getState();
+  const event = recoveryEvent(state, fragment);
+  state.actions.collectFragment(fragment);
+  if (event) EventBridge.emit('book-found', event);
+}
 
 function handleHudSummaryAction(): void {
   const state = useGameStore.getState();
@@ -115,8 +123,7 @@ export default function GameContainer() {
         if (type === 'book' && id) {
           const fragment = await getFragmentById(id);
           if (fragment) {
-            useGameStore.getState().actions.collectFragment(fragment);
-            EventBridge.emit('book-found', { fragmentId: id, bookId: fragment.bookId });
+            recoverFragment(fragment);
             // Delay consumed event to ensure React has rendered
             setTimeout(() => {
               EventBridge.emit('interactive-consumed', { type: 'book', id });
@@ -321,10 +328,7 @@ export default function GameContainer() {
       } else if (action.startsWith('vault-reward-fragment:')) {
         const fragmentId = action.slice('vault-reward-fragment:'.length);
         const fragment = await getFragmentById(fragmentId);
-        if (fragment) {
-          useGameStore.getState().actions.collectFragment(fragment);
-          EventBridge.emit('book-found', { fragmentId, bookId: fragment.bookId });
-        }
+        if (fragment) recoverFragment(fragment);
       } else if (action.startsWith('epilogue-reading:')) {
         // The completed library ends where it began: on the words themselves.
         const fragmentId = action.slice('epilogue-reading:'.length);

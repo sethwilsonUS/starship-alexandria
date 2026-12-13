@@ -6,6 +6,7 @@
  * created or used.
  */
 
+import { createRecoveryChime } from '@/game/audio/recoveryChime';
 import { findVoiceClip, loadVoiceManifest } from './voiceManifest';
 
 // Global TTS state - avoids circular import with store
@@ -29,17 +30,20 @@ export function getTTSEnabled(): boolean {
 
 export function setSfxEnabledGlobal(enabled: boolean): void {
   sfxEnabled = enabled;
+  updateChimeVolume();
 }
 
 export function setMasterVolumeGlobal(volume: number): void {
   masterVolume = Number.isFinite(volume)
     ? Math.min(1, Math.max(0, volume))
     : 0;
+  updateChimeVolume();
   if (activeVoiceAudio) activeVoiceAudio.volume = masterVolume;
 }
 
 export function setAudioUnlockedGlobal(unlocked: boolean): void {
   audioUnlocked = unlocked;
+  updateChimeVolume();
   if (!unlocked) cancelSpeech();
 }
 
@@ -252,6 +256,11 @@ function cancelCurrentPlayback(): void {
 
 // Audio context for sound effects
 let audioContext: AudioContext | null = null;
+let recoveryChime: ReturnType<typeof createRecoveryChime> | undefined;
+
+function updateChimeVolume() {
+  recoveryChime?.setVolume(audioUnlocked && sfxEnabled ? masterVolume : 0);
+}
 
 function getAudioContext(): AudioContext | null {
   if (
@@ -298,11 +307,21 @@ export function playBumpSound(): void {
   oscillator.stop(bumpEndsAt);
 }
 
+export function playRecoveryChime(areaComplete: boolean): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') void ctx.resume();
+  recoveryChime ??= createRecoveryChime(ctx);
+  updateChimeVolume();
+  recoveryChime.play(areaComplete);
+}
+
 export type DiscoveryKind = 'book' | 'journal' | 'map' | 'generic';
 
 /** Each discoverable gets its own small motif so the ear learns the difference. */
 const DISCOVERY_MOTIFS: Record<DiscoveryKind, readonly number[]> = {
-  book: [440, 554, 659],
+  // A short D on approach leaves the full melody for actually taking the fragment.
+  book: [587.33],
   journal: [392, 494, 587],
   map: [523, 659],
   generic: [440, 554, 659],
@@ -331,11 +350,16 @@ export function playDiscoveryChime(kind: DiscoveryKind = 'generic'): void {
   motif.forEach((frequency, index) => {
     oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + index * 0.1);
   });
-  const sustainEnd = motif.length * 0.1 + 0.1;
+  const sustainEnd = kind === 'book' ? 0.16 : motif.length * 0.1 + 0.1;
   
   gainNode.gain.cancelScheduledValues(ctx.currentTime);
-  gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime);
-  gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime + sustainEnd - 0.2);
+  if (kind === 'book') {
+    gainNode.gain.setValueAtTime(0, ctx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.1 * masterVolume, ctx.currentTime + 0.006);
+  } else {
+    gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime);
+    gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime + sustainEnd - 0.2);
+  }
   gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + sustainEnd);
   
   oscillator.start(ctx.currentTime);
