@@ -482,7 +482,9 @@ class SetDressing extends Scenery {
           this.place(this.walls, wall, px, py);
           if (tall && !banner && this.rng.chance(0.34))
             this.place(this.walls, 'creeper', px, py + 2, 0.68);
-          if (rail && this.rng.chance(0.5)) this.place(this.walls, 'creeper', px, py + 2, 0.8);
+          // The low balustrade sits 44px inside its tile. Root the ivy
+          // behind the stone sill so it hangs through the gaps in the posts.
+          if (rail && this.rng.chance(0.5)) this.place(this.walls, 'creeper', px, py - 44, 0.8);
           if (!tall && this.rng.chance(0.52))
             this.place(this.walls, this.variant('fallen'), px, py - 28, 0.83);
           else if (this.rng.chance(0.34)) this.place(this.walls, this.variant('vines'), px, py - 18);

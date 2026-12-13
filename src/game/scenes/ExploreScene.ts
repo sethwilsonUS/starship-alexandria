@@ -160,7 +160,7 @@ export default class ExploreScene extends Scene {
     const worldHeight = this.expedition.height * TILE_SIZE;
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.camera = this.cameras.main;
-    this.camera.setBounds(0, 0, worldWidth, worldHeight);
+    this.watchCameraBounds(worldWidth, worldHeight);
     this.camera.startFollow(this.player.getSprite(), false, 0.15, 0.15);
     this.createAtmosphere();
     this.publishE2ESnapshot();
@@ -186,6 +186,49 @@ export default class ExploreScene extends Scene {
       this.time.delayedCall(680, () => playCue(this, ASSET_KEYS.audio.cues.transporter, 0.34));
     } else ready();
     this.input.on('pointerdown', this.pointToWalk, this);
+  }
+
+  // Edge rooms can place a book one tile from the wall. Keep the raised
+  // page below the status bar and the archivist above a two-line prompt.
+  // Only the camera can travel into the surrounding fog.
+  private watchCameraBounds(width: number, height: number) {
+    const { camera } = this;
+    const canvas = this.game.canvas;
+    const world = canvas.closest('.game-world');
+    const hud = document.querySelector('.hud');
+    camera.setBackgroundColor('#060d1b');
+    let top = 0;
+    let bottom = 0;
+    let zoom = 0;
+    const fit = () => {
+      if (zoom === camera.zoom) return;
+      zoom = camera.zoom;
+      camera.setBounds(0, -top / zoom, width, height + (top + bottom) / zoom);
+    };
+    const measure = () => {
+      const view = canvas.getBoundingClientRect();
+      const shell = world?.getBoundingClientRect() ?? view;
+      const scale = camera.height / (view.height || camera.height);
+      // Account for the letterbox on narrow screens. The lifted icon can
+      // extend above the wall even when the HUD clears the canvas.
+      const covered = Math.max(0, (hud?.getBoundingClientRect().bottom ?? 0) - view.top);
+      top = Math.ceil(covered * scale) + 24;
+      // The boots clear 72 game pixels. A wrapped prompt sits 4% up the shell.
+      const promptTop = shell.bottom - shell.height * 0.04 - 76;
+      bottom = Math.max(0, Math.ceil((view.bottom - promptTop) * scale) - 72);
+      zoom = 0;
+      fit();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    if (world) observer.observe(world);
+    if (hud) observer.observe(hud);
+    this.events.on('postupdate', fit);
+    this.events.once('shutdown', () => {
+      this.events.off('postupdate', fit);
+      observer.disconnect();
+    });
   }
 
   private pointToWalk(pointer: Phaser.Input.Pointer) {
@@ -856,6 +899,9 @@ export default class ExploreScene extends Scene {
       get cameraZoom() {
         return camera.zoom;
       },
+      get playerScreenY() {
+        return (player.container.y - camera.worldView.y) * camera.zoom;
+      },
       get motionEnabled() {
         return shouldUseMotion(useGameStore.getState().settings.motionPreference);
       },
@@ -967,6 +1013,7 @@ declare global {
     __STARSHIP_E2E__?: Readonly<{
       readonly inputReady: boolean;
       readonly cameraZoom: number;
+      readonly playerScreenY: number;
       readonly guiding: boolean;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;

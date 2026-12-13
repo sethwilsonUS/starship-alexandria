@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import YAML from 'yaml';
 import { expect, test } from './fixtures';
 import { chooseTheme, interact, launchToShip, moveToEntity, openMissionPicker, planPath, readSnapshot } from './support/game';
@@ -6,7 +7,7 @@ import { chooseTheme, interact, launchToShip, moveToEntity, openMissionPicker, p
 // Advance real Phaser frames on a controlled clock, including on software CI runners.
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
-test('@motion a recovery finishes before the next step and only the last page moves the camera', async ({ page }) => {
+async function leaveTwoPages(page: Page) {
   // Leave one loose page and one unread page in the safe. Both are recovered through the UI.
   const { books } = YAML.parse(readFileSync('public/content/books.yaml', 'utf8')) as {
     books: { fragments: { id: string }[] }[];
@@ -21,7 +22,10 @@ test('@motion a recovery finishes before the next step and only the last page mo
       },
     }));
   }, ids.slice(0, -2));
+}
 
+test('@motion a recovery finishes before the next step and only the last page moves the camera', async ({ page }) => {
+  await leaveTwoPages(page);
   await page.clock.install({ time: new Date('2026-01-01T06:00:00Z') });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await launchToShip(page, { seed: 'lamplight-332', returning: true });
@@ -89,3 +93,28 @@ test('@motion a recovery finishes before the next step and only the last page mo
     animatedStepsCompleted: 1,
   });
 });
+
+for (const [seed, row] of [['salute-74', 1], ['salute-81', 48]] as const) {
+  test(`the raised page and archivist stay clear of the interface on row ${row}`, async ({ page }) => {
+    await leaveTwoPages(page);
+    await launchToShip(page, { seed, returning: true });
+    await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+    await moveToEntity(page, 'fragment');
+    expect((await readSnapshot(page)).player.y).toBe(row);
+    await expect(page.locator('.interaction-prompt')).toBeVisible();
+
+    for (const width of [620, 512]) {
+      await page.setViewportSize({ width, height: 384 });
+      await expect.poll(() => page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('#game-container canvas')!;
+        const rect = canvas.getBoundingClientRect();
+        const scale = rect.height / canvas.height;
+        const y = rect.top + window.__STARSHIP_E2E__!.playerScreenY * scale;
+        const hud = document.querySelector('.hud')!.getBoundingClientRect();
+        const prompt = document.querySelector('.interaction-prompt')!.getBoundingClientRect();
+        // Include the raised page (above the hood), boots and contact shadow.
+        return Math.min(y - 137 * scale - hud.bottom, prompt.top - y - 42 * scale);
+      })).toBeGreaterThan(0);
+    }
+  });
+}
