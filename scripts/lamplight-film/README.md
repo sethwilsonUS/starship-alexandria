@@ -86,7 +86,7 @@ node scripts/lamplight-film/capture.mjs
 python3 scripts/lamplight-film/edit.py --project "$project"
 ```
 
-Each setup uses ordinary game controls in a fresh session. These are separate expeditions. In the caravan take, the script tries the lock, obtains the weaver’s tally and opens the same coffer. It collects another fragment and the coffer reward off camera. The last page then triggers the five-note salute. Dickinson is the first recovery of a different expedition. The counter stays out of frame across that cut.
+Each setup uses ordinary game controls in a fresh session. These are separate expeditions. In the caravan take, the script tries the lock, obtains the weaver’s tally and opens the same coffer. It collects another fragment and the coffer reward off camera. The last page then triggers the five-note salute. Dickinson is the first recovery of a different expedition. The counter stays out of frame across that cut. The close-up of the weaver’s tally uses the game’s compact view at 580 CSS pixels wide. For Dickinson’s poem the camera operator presses A+ twice for the reader’s 150% type. Both shots keep the full pixel density of the display.
 
 | Setup | Seed after `alexandria-` | Goal |
 | --- | ---: | --- |
@@ -113,10 +113,10 @@ python3 scripts/lamplight-film/archive.py --project "$project"
 
 ## Picture
 
-Work at 30 fps in limited-range Rec. 709. The shot grades in `edit.py` soften saturation and compress bright highlights on the two orbital views, descent, glasshouse and binding before the transitions. The mist and clouds retain their original contrast. All gameplay keeps the game’s color. The two dialogue moves finish on the readable text panels. The final push follows the actual shelf animation.
+Work at 30 fps in limited-range Rec. 709. The shot grades in `edit.py` soften saturation and compress bright highlights on the two orbital views, descent, glasshouse and binding before the transitions. The mist and clouds retain their original contrast. All gameplay keeps the game’s color. The two dialogue moves finish on the readable text panels. The final push follows the actual shelf animation. A single white-gold glint follows the four-point star in the title emblem, rising and fading with the closing notes.
 
 ## Sound and credits
 
 The original score combines *The Call* and *A Second Page*. The approved ElevenLabs synthetic performances feature George, Laura, Chris, Lily and Bella. `radio.py` lifts receiver hiss and the handoff whistle from the isolated effects stem. Both cuts share a sample-identical first 22 seconds before the opening fades out.
 
-The trailer adds *Six Stops*, a 14-bar interlude in D-flat major. `interlude.py` uses the original score’s synthesized instruments. Every ground footstep follows a recorded movement event and the surface underfoot. Dr. Park’s first line uses the in-game recording. The locked and opening sounds come from the game’s vault effects, synchronized with the two presses of E. The browser renders the game’s three-note and five-note chimes offline. For the film they sound a semitone lower to sit in the key of the score. See [the game credits](../../ASSET_CREDITS.md) for the source recordings and artwork.
+The trailer adds *Six Stops*, a 14-bar interlude in D-flat major. `interlude.py` uses the original score’s synthesized instruments. Every ground footstep follows a recorded movement event and the surface underfoot. Dr. Park’s first line uses the in-game recording. The locked and opening sounds come from the game’s vault effects, synchronized with the two presses of E. The browser renders the game’s three-note and five-note chimes offline. For the film they sound a semitone lower to sit in the key of the score. The shelf sound is synthesized in `interlude.py`. A brief leather scrape gives way to a muted wooden knock when the book reaches the back of the case, with a quieter second touch as it settles. See [the game credits](../../ASSET_CREDITS.md) for the source recordings and artwork.

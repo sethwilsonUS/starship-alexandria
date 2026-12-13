@@ -7,11 +7,12 @@ from math import cos, pi
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from dataclasses import dataclass
 
 import numpy as np
 
-from interlude import extend, SPAN
+from interlude import extend, shelf_contact, SPAN
 from radio import radio
 
 FFMPEG = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-threads", "2"]
@@ -56,8 +57,10 @@ CUT = [
     Shot("locked", 1440, 1480, lift=-4),
     Shot("tally", 1476, 1539),
     Shot("unlocked", 1535, 1586),
-    Shot("caravan", 1570, 1633, lift=-4),
-    Shot("sinbad", 1633, 1693),
+    # Soften the cut between the golden court and the navy reading room
+    # without shortening the in-game salute or shifting the chime.
+    Shot("caravan", 1570, 1635, lift=-4, tail=2),
+    Shot("sinbad", 1630, 1698, head=3, tail=3),
     Shot("valley", 1693, 1758),
     Shot("garden", 1748, 1854, lift=-4),
     Shot("pool", 1842, 1905, lift=-3),
@@ -324,6 +327,9 @@ def mix_sound(project, work, dest, opening):
             lift = np.interp(np.arange(len(bell)) / 48000, [0.2, 1.2], [1, 1.45])
             place(frame, bell * lift[:, None], 7 if cue == "complete.wav" else 6)
         place(1977, stereo(paper / "page-turn-1.ogg"), -6)
+        # Five frames of leather sliding before the cover meets the back
+        # of the case at Blender frame 83. The settling tap follows at 88.
+        place(2222, shelf_contact(), -12.4)
     mix = radio(mix, stereo(project / "pages/Orbit-and-descent.wav"))
     if not np.max(np.abs(mix)) < 0.9:
         raise ValueError("Check film audio headroom")
@@ -354,18 +360,56 @@ def captions(dest, opening_only=False):
         "00:00:40.033 --> 00:00:41.967\n[Dr. Yuna Park] Would you settle a small bet?",
         "00:00:42.267 --> 00:00:45.200\nDoes the Alexandria still have\na dent under her bow?",
         "00:00:45.933 --> 00:00:47.967\n[Steps soften on grass.]",
-        "00:00:48.467 --> 00:00:50.967\n[A lock rattles. Paper rustles.]",
+        "00:00:48.367 --> 00:00:49.233\n[A lock rattles.]",
+        "00:00:49.233 --> 00:00:51.300\n[Paper rustles.]\n[Weaver’s tally] 1-9-0-0.",
         "00:00:51.433 --> 00:00:53.750\n[Four clicks and a latch sliding open.]",
         "00:00:54.433 --> 00:00:57.250\n[A book opens. Five notes chime.]",
         "00:00:58.833 --> 00:01:01.200\n[The strings rise.]",
-        "00:01:03.400 --> 00:01:06.300\n[The chime returns. A page turns.]",
+        "00:01:03.400 --> 00:01:05.900\n[Chimes. On the page]\nHope is the thing with feathers",
+        "00:01:05.900 --> 00:01:07.200\n[A page turns.]",
         "00:01:09.067 --> 00:01:12.133\n[A rush of air, then the piano returns.]",
-        "00:01:14.000 --> 00:01:16.933\n[The engine sweeps past.]",
+        "00:01:14.000 --> 00:01:16.933\n[A soft thud. The engine sweeps past.]",
         "00:01:18.300 --> 00:01:20.367\n[Narrator] Starship Alexandria.",
         "00:01:20.433 --> 00:01:22.000\n[Final chime fades.]",
     ]
     for name in ("Trailer", "Share"):
         sidecars(dest, name, blocks)
+
+
+def glint(title, target):
+    """One soft, local glint in the star, cued to the last two celesta notes."""
+    rgb = ffmpeg(
+        "-i",
+        title,
+        "-vf",
+        "crop=320:256:800:156",
+        "-pix_fmt",
+        "rgb24",
+        "-f",
+        "rawvideo",
+        "-",
+        stdout=subprocess.PIPE,
+    ).stdout
+    color = np.frombuffer(rgb, "u1").reshape(256, 320, 3).astype("f4")
+    y, x = np.mgrid[-127.5:128, -159.5:160].astype("f4")
+    radius = np.hypot(x, y)
+    # Sample the turquoise fill from the actual four-point mark. The mask
+    # confines the gold to the same outline, leaving the book untouched.
+    star = np.clip((color[:, :, 1] - color[:, :, 0] - 29) / 57, 0, 1) * (radius < 59)
+    with target.open("wb") as output:
+        for i in range(42):
+            # D-flat 80.04 opens into A-flat at 80.29. A single slow release.
+            t = i / 9 if i <= 9 else 1 - (i - 9) / 32
+            light = t * t * (3 - 2 * t)
+            r = radius / (0.58 + 0.42 * light)
+            halo = np.exp(-0.5 * (r / 30) ** 2)
+            ray = np.exp(-abs(x) / 2.2 - abs(y) / 42) + np.exp(-abs(y) / 1.65 - abs(x) / 40)
+            ray *= np.exp(-((x / 110) ** 6 + (y / 90) ** 6))
+            relief = star * np.exp(-0.5 * (r / 36) ** 2)
+            alpha = light * np.clip(0.37 * halo + 0.82 * relief + 0.92 * ray * light, 0, 1)
+            core = np.exp(-0.5 * (r / 16) ** 2)
+            rgba = np.stack([np.full_like(r, 255), 225 + 30 * core, 137 + 114 * core, 255 * alpha], axis=-1)
+            output.write(np.rint(rgba).astype("u1").tobytes())
 
 
 def master(project, base, audio, dest, opening):
@@ -385,44 +429,63 @@ def master(project, base, audio, dest, opening):
         sources += ["-loop", "1", "-framerate", "30", "-i", project / "cut/title.png"]
         reveal = TRAILER - 123
         filters.append(f"[{n + 3}:v]format=rgba,fade=t=in:s={reveal}:n=34:alpha=1[title]")
+        filters.append(f"[{last}][title]overlay=shortest=1:enable='gte(n,{reveal})'[card]")
         filters.append(
-            f"[{last}][title]overlay=shortest=1:enable='gte(n,{reveal})',fade=t=out:s={TRAILER - 18}:n=17[v]"
+            f"[card][{n + 4}:v]overlay=800:156:eof_action=pass,fade=t=out:s={TRAILER - 18}:n=17[v]"
         )
-    ffmpeg(
-        "-filter_complex_threads",
-        "3",
-        *sources,
-        "-filter_complex",
-        ";".join(filters),
-        "-map",
-        "[v]",
-        "-map",
-        "1:a",
-        "-t",
-        str(length),
-        "-pix_fmt",
-        "yuv420p",
-        *H264,
-        *COLOR,
-        "-crf",
-        "16",
-        "-preset",
-        "fast",
-        "-level:v",
-        "4.1",
-        "-threads",
-        "5",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        *(["-af", "afade=t=out:st=21.2:d=0.8"] if opening else []),
-        "-metadata",
-        "title=Starship Alexandria — Keep That Light On",
-        "-metadata",
-        "artist=Seth Wilson",
-        dest,
-    )
+    with TemporaryDirectory() as temp:
+        if not opening:
+            sparkle = Path(temp) / "glint.rgba"
+            glint(project / "cut/title.png", sparkle)
+            sources += [
+                "-itsoffset",
+                str(length - 2),
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgba",
+                "-s",
+                "320x256",
+                "-framerate",
+                "30",
+                "-i",
+                sparkle,
+            ]
+        ffmpeg(
+            "-filter_complex_threads",
+            "3",
+            *sources,
+            "-filter_complex",
+            ";".join(filters),
+            "-map",
+            "[v]",
+            "-map",
+            "1:a",
+            "-t",
+            str(length),
+            "-pix_fmt",
+            "yuv420p",
+            *H264,
+            *COLOR,
+            "-crf",
+            "16",
+            "-preset",
+            "fast",
+            "-level:v",
+            "4.1",
+            "-threads",
+            "5",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            *(["-af", "afade=t=out:st=21.2:d=0.8"] if opening else []),
+            "-metadata",
+            "title=Starship Alexandria — Keep That Light On",
+            "-metadata",
+            "artist=Seth Wilson",
+            dest,
+        )
 
 
 def application(base, audio, dest):

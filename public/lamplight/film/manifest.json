@@ -19,15 +19,15 @@
     },
     {
       "file": "scripts/lamplight-film/capture.mjs",
-      "sha256": "5b594f165603aaa3c61bb63602419af6329cfd44f93958fabae0878af5bc5ea2"
+      "sha256": "937720b930ac39f0c28586a24b2c553a86905d993231a06fa0f71c9cc345b3ce"
     },
     {
       "file": "scripts/lamplight-film/edit.py",
-      "sha256": "706ee2701a8dfa38625d3dad9593b344df99d0ed543c0ce54ac87d854b4f6f5c"
+      "sha256": "6a2f9e9320a981aa57b7aeb47d6149ddaf0dcd554f58c62fc685d53e1a522c40"
     },
     {
       "file": "scripts/lamplight-film/interlude.py",
-      "sha256": "36fab86bd2de0e843e6f672079f84fa16fa3b96a9499db1a8ef6f2379e7098b2"
+      "sha256": "9b542ba5e60cf9177860b1e61f036056b378ed2643e980c6bdc421ea84355c42"
     },
     {
       "file": "scripts/lamplight-film/radio.py",

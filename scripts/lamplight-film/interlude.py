@@ -180,3 +180,29 @@ def extend(project, original):
         + original[join - before : join + after] * right
     )
     return out
+
+
+def shelf_contact():
+    """Leather on wood. A quiet scrape, the resonant board and a softer settling tap."""
+    rng = np.random.default_rng(2145)
+    t = np.arange(RATE) / RATE - 5 / 30
+    u = np.maximum(t, 0)
+    # The room takes the edge off the impact. The short rubbing sound
+    # leads contact by five frames as the leather slides into the gap.
+    f = np.fft.rfftfreq(len(t), 1 / RATE)
+
+    def grain(cutoff):
+        white = np.fft.rfft(rng.standard_normal(len(t)))
+        noise = np.fft.irfft(white * (f / (f + 250)) / (1 + (f / cutoff) ** 3))
+        return noise / noise.std()
+
+    press = 1 - np.exp(-u / 0.0015)
+    body = sum(
+        gain * np.sin(2 * np.pi * hz * u) * np.exp(-u / decay)
+        for gain, hz, decay in [(1, 121, 0.051), (0.62, 208, 0.047), (0.43, 319, 0.027), (0.22, 572, 0.019)]
+    )
+    sound = press * (body + 0.62 * grain(1320) * np.exp(-u / 0.027))
+    sound += 0.145 * grain(2290) * np.exp(-(((t + 0.047) / 0.044) ** 2))
+    sound += 0.13 * np.roll(sound, round(RATE * 0.146))
+    stereo = np.column_stack([sound + 0.14 * np.roll(sound, 1163), sound + 0.12 * np.roll(sound, 1649)])
+    return stereo / np.max(abs(stereo))

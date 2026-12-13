@@ -48,11 +48,11 @@ Footsteps soften on grass. At the Shattered Collegium, the Archivist finds lectu
 
 ## 0:48 · The merchant’s coffer
 
-A heavy lock rattles and stops. In the dye yard of the House of Caravans, the Archivist reads four digits from a weaver’s tally. One, nine, zero, zero. Back at the coffer we hear four clicks and a latch release. Blue light shines through the open lid. He lifts his lantern.
+A heavy lock rattles and stops. In the dye yard of the House of Caravans, the Archivist reads a weaver’s tally. Four digits stand out in gold on the screen. One, nine, zero, zero. Back at the coffer we hear four clicks and a latch release. Blue light shines through the open lid. He lifts his lantern.
 
 ## 0:52 · The last page in the court
 
-A book lies on the patterned tiles by the fountain. The Archivist opens “The Valley of Diamonds” from the second voyage of Sinbad the Sailor. The illustration shows a flying carpet suspended among stars. Five bell notes mark the last find at this site. He raises the page high beside his lantern.
+A book lies on the patterned tiles by the fountain. The Archivist opens “The Valley of Diamonds” from the second voyage of Sinbad the Sailor. The illustration shows a flying carpet suspended among stars. Five bell notes mark the last find at this site. The view moves closer as he raises the page above his head, then widens as he lowers it.
 
 ## 0:58 · Hope
 
@@ -64,13 +64,15 @@ Three notes chime. Paper rustles. He brings the page close and shuts his eyes.
 
 A rush of air. The beam carries the Archivist back to the ship. His lantern is stowed. A teal volume flies from the platform and settles on the shelf in a little burst of gold light.
 
-In close-up, the wren reappears on a gold-trimmed cover. The book turns into place between its neighbors. As we pull back, the tiny gold compass on its spine is still visible. Two stories of books surround us. Lamps hang from the balcony and a ladder leans against the gallery rail. The engine sweeps past as we emerge above Earth again.
+## 1:12 · The gallery
+
+In close-up, the wren reappears on a gold-trimmed cover. The book turns sideways and settles between its neighbors with a soft tap. As we pull back, the tiny gold compass on its spine is still visible. Two stories of books surround us. Lamps hang from the balcony and a ladder leans against the gallery rail. The engine sweeps past as we emerge above Earth again.
 
 ## 1:18 · Title
 
 **Narrator** “Starship Alexandria.”
 
-An open book and a star appear above the gold title. A final chime fades. The screen reads [starship-alexandria.vercel.app](https://starship-alexandria.vercel.app).
+An open book and a star appear above the gold title. On the last chime, the star catches the light, turning from blue to white gold and back. The screen reads [starship-alexandria.vercel.app](https://starship-alexandria.vercel.app).
 
 ## Credits
 

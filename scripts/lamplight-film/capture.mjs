@@ -85,12 +85,12 @@ const takes = {
     // A wider, static crop leaves the whole move to the game's camera.
     ['valley', 65, 'crop=896:504:272:152,' + wide],
     ['locked', 40, chest],
-    ['tally', 63, 'crop=1024:576:208:272,' + wide, { first: 17 }],
+    ['tally', 63, 'crop=1740:978:0:1120,' + wide, { first: 17 }],
     ['unlocked', 51, chest, { first: 4 }],
   ],
   gardens: [
     ['pool', 63, expedition],
-    ['poem', 81, full, { still: true }],
+    ['poem', 81, 'crop=2240:1260:250:190,' + wide, { still: true }],
     ['prize', 62, close],
     ['home', 138, shelving, { first: 6 }],
   ],
@@ -241,7 +241,12 @@ async function prepareValley(p, roll) {
   await interact('Escape');
   await walk('a w a7 w6 a3 w25 d', 26, 9);
   await walk('a5 s3 a16 s2 a', 4, 14);
+  // The actual narrow layout gives the four digits their own line.
+  await p.setViewportSize({ width: 580, height: 864 });
+  await wait(350);
   await reveal('tally', 80);
+  await p.setViewportSize({ width: 1440, height: 864 });
+  await wait(350);
   await interact('Escape');
   await walk('d10 s14 d7 s d7 s5 d2 s4 d5 w', 35, 37);
   await interact('e');
@@ -263,7 +268,7 @@ async function capture(browser, site) {
   const p = await browser.newPage({
     viewport: { width: 1440, height: 864 },
     reducedMotion: 'no-preference',
-    deviceScaleFactor: 1,
+    deviceScaleFactor: site === 'caravan' ? 3 : site === 'gardens' ? 2 : 1,
   });
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -318,6 +323,7 @@ async function capture(browser, site) {
       if (values.preview && i % 12 && i !== frames - 1) continue;
       await p.screenshot({
         path: resolve(output, name, String(i).padStart(4, '0') + '.jpg'),
+        scale: name === 'tally' || name === 'poem' ? 'device' : 'css',
         type: 'jpeg',
         quality: 97,
         timeout: 12000,
@@ -382,6 +388,12 @@ async function capture(browser, site) {
       if (!(await page.innerText()).includes(title)) throw new Error('Missed ' + title);
       if (site === 'caravan' && !(await p.locator('#area-complete').count()))
         throw new Error('The Valley must be the last page');
+      if (pageName === 'poem') {
+        const increase = page.getByRole('button', { name: 'Increase reading text size' });
+        for (let i = 0; i < 2; i++) await increase.click({ force: true });
+        await p.clock.runFor(180);
+        if (!(await page.innerText()).includes('150%')) throw new Error('Missed the reader close-up');
+      }
       await roll(pageName, 1);
       await p.clock.runFor(2400);
       await key('Escape');
