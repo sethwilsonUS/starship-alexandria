@@ -27,7 +27,7 @@ export class InteractionSystem {
   private currentInteractive: Interactive | null = null;
   private boundKeyHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
   private isPlayerMoving = false;
-  private lastInteractionTime = 0;
+  private readonly pickupCooldowns = new WeakMap<Interactive, number>();
   private interactionInFlight = false;
   private announcementsReady = false; // Wait for room announcements before announcing interactives
   private lastAnnouncedId: string | null = null; // Prevent double-announcing same interactive
@@ -78,9 +78,6 @@ export class InteractionSystem {
     this.boundKeyHandler = ({ action }: { action: GameInputAction }) => {
       if (action !== 'interact') return;
 
-      const now = Date.now();
-      if (now - this.lastInteractionTime < 300) return;
-
       const gamePhase = useGameStore.getState().session.gamePhase;
       if (INTERACTION_BLOCKED_PHASES.includes(gamePhase)) return;
       if (this.interactionInFlight || this.isPlayerMoving) return;
@@ -88,7 +85,13 @@ export class InteractionSystem {
       const target = this.currentInteractive;
       if (!target) return;
 
-      this.lastInteractionTime = now;
+      // Pickups linger briefly while the scene removes them. Suppress only
+      // that pickup, so a fresh prompt or a reopened vault works immediately.
+      if (target.type === 'book' || target.type === 'journal' || target.type === 'map') {
+        const now = Date.now();
+        if (now < (this.pickupCooldowns.get(target) ?? 0)) return;
+        this.pickupCooldowns.set(target, now + 300);
+      }
       this.interactionInFlight = true;
       EventBridge.emit('interaction-triggered', {
         type: target.type,

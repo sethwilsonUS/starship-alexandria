@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type { IControllablePlayer } from '@/types/game';
 import { speak } from '@/utils/speech';
 import { EventBridge } from '../../EventBridge';
-import { InteractionSystem } from '../Interaction';
+import { InteractionSystem, unlockInteractions } from '../Interaction';
 
 vi.mock('@/store/gameStore', () => ({
   useGameStore: { getState: () => ({ session: { gamePhase: 'exploring', activeUtility: null } }) },
@@ -32,6 +32,40 @@ it('announces the pad again after crossing empty floor but stays quiet while sta
     expect(speak).toHaveBeenCalledTimes(2);
     expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Transporter pad'));
   } finally {
+    interaction.detach();
+  }
+});
+
+it('accepts the next prompt immediately while suppressing duplicate pickups', () => {
+  const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
+  const position = { x: 3, y: 5 };
+  const player = { getGridPosition: () => position } as IControllablePlayer;
+  const interaction = new InteractionSystem();
+  const triggered = vi.fn();
+  const press = () => EventBridge.emit('input-action', { action: 'interact' });
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+  interaction.attach(scene, player);
+  EventBridge.on('interaction-triggered', triggered);
+  try {
+    interaction.register({ id: 'clue', type: 'journal', gridX: 3, gridY: 5 });
+    interaction.register({ id: 'pad', type: 'transporter', gridX: 4, gridY: 5 });
+    interaction.update();
+    press();
+    unlockInteractions();
+    press(); // The clue is still waiting to be removed from the scene.
+    expect(triggered).toHaveBeenCalledTimes(1);
+
+    EventBridge.emit('player-moving');
+    position.x = 4;
+    EventBridge.emit('player-moved', { ...position, surface: 'stone' });
+    clock.mockReturnValue(1209);
+    press();
+    expect(triggered).toHaveBeenLastCalledWith({ type: 'transporter', id: 'pad' });
+    press(); // The transporter dialogue is still loading.
+    expect(triggered).toHaveBeenCalledTimes(2);
+  } finally {
+    clock.mockRestore();
+    EventBridge.off('interaction-triggered', triggered);
     interaction.detach();
   }
 });
