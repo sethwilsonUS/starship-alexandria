@@ -8,6 +8,7 @@ export type { RuinLight } from './scenery';
 
 export interface RuinLayer {
   images: Phaser.GameObjects.Image[];
+  furniture: Phaser.GameObjects.Image[];
   lights: RuinLight[];
   update?(time: number, reduced: boolean): void;
   destroy(): void;
@@ -578,9 +579,11 @@ class SetDressing extends Scenery {
     for (const entity of this.world.entities) {
       if (entity.kind !== 'prop') continue;
       const { x, y } = entity.position;
-      const u = center(x), v = center(y);
+      const u = center(x),
+        v = center(y);
       const name = furniture[entity.propId] ?? entity.propId;
-      const scale = entity.scale ?? (name === 'cabinet' ? 0.48 : ['desk', 'lab'].includes(name) ? 0.43 : 0.62);
+      const scale =
+        entity.scale ?? (name === 'cabinet' ? 0.48 : ['desk', 'lab'].includes(name) ? 0.43 : 0.62);
       if (entity.rug) {
         this.place(this.inlay, entity.rug, u, v, 0.78);
         this.place(this.details, this.variant('folio'), u + 45, v + 34, 0.63);
@@ -593,7 +596,7 @@ class SetDressing extends Scenery {
         this.place(this.details, 'ferns', u - 31, v + 40, 0.83);
         if (x < spawn.x) this.feature('lamp', u - 62, v + 36, 0.82);
       }
-      this.feature(name, u, name === 'cabinet' ? v + 14 : v, scale);
+      this.feature(name, u, name === 'cabinet' ? v + 14 : v, scale, entity.blocksMovement);
     }
     if (themeId === 'gardens' || themeId === 'scriptorium') {
       for (const dir of [-1, 1]) {
@@ -628,6 +631,7 @@ export function createRuins(
   tileSize: number,
 ): RuinLayer {
   const images: Phaser.GameObjects.Image[] = [];
+  const furniture: Phaser.GameObjects.Image[] = [];
   const ratio = tileSize / STEP;
   const webgl = 'gl' in scene.game.renderer;
   const theme = expedition.themeId;
@@ -636,7 +640,7 @@ export function createRuins(
   createWashes(scene);
   const art = buildScenery(expedition);
   const paint = (stamps: Stamp[]) => {
-    for (const { name, x, y, scale, alpha } of stamps) {
+    for (const { name, x, y, scale, alpha, solid } of stamps) {
       const frame = frames[name] ?? journeys?.[name];
       if (!frame) throw new Error(`Unknown ruins frame ${name}`);
       const image = scene.add
@@ -645,6 +649,7 @@ export function createRuins(
         .setScale(scale * ratio)
         .setAlpha(alpha);
       if (webgl) image.setLighting(true);
+      if (solid) furniture.push(image);
       images.push(image);
     }
   };
@@ -675,11 +680,13 @@ export function createRuins(
   return {
     update: weather?.update,
     images,
+    furniture,
     lights,
     destroy() {
       weather?.destroy();
       for (const image of images) if (image.scene) image.destroy();
       images.length = 0;
+      furniture.length = 0;
       lights.length = 0;
     },
   };

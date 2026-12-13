@@ -4,12 +4,16 @@ import { playDiscoveryChime, speak } from '@/utils/speech';
 import { EventBridge } from '../../EventBridge';
 import { InteractionSystem, unlockInteractions } from '../Interaction';
 
+const session = vi.hoisted(() => ({ gamePhase: 'exploring', activeUtility: null as string | null }));
 vi.mock('@/store/gameStore', () => ({
-  useGameStore: { getState: () => ({ session: { gamePhase: 'exploring', activeUtility: null } }) },
+  useGameStore: { getState: () => ({ session }) },
 }));
 vi.mock('@/utils/speech', () => ({ speak: vi.fn(), playDiscoveryChime: vi.fn() }));
 
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  session.activeUtility = null;
+});
 
 it('announces the pad again after crossing empty floor but stays quiet while standing still', () => {
   const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
@@ -22,7 +26,11 @@ it('announces the pad again after crossing empty floor but stays quiet while sta
     interaction.register({ id: 'pad', type: 'transporter', gridX: 3, gridY: 5 });
     interaction.update();
     expect(speak).not.toHaveBeenCalled();
+    session.activeUtility = 'options';
     roomPending = false;
+    interaction.update();
+    expect(speak).not.toHaveBeenCalled();
+    session.activeUtility = null;
     interaction.update();
     expect(speak).toHaveBeenCalledTimes(1);
 

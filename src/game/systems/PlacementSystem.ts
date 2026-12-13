@@ -27,26 +27,26 @@ export function createRoomContentSummary(): RoomContentSummary {
 
 export function summarizeRoomContent(
   summaries: Map<string, RoomContentSummary>,
-  roomName: string,
+  zoneId: string,
   type: NonNpcRoomContentType
 ): void;
 export function summarizeRoomContent(
   summaries: Map<string, RoomContentSummary>,
-  roomName: string,
+  zoneId: string,
   type: 'npc',
   npcName: string
 ): void;
 export function summarizeRoomContent(
   summaries: Map<string, RoomContentSummary>,
-  roomName: string,
+  zoneId: string,
   type: RoomContentType,
   npcName?: string
 ): void {
-  if (!summaries.has(roomName)) {
-    summaries.set(roomName, createRoomContentSummary());
+  if (!summaries.has(zoneId)) {
+    summaries.set(zoneId, createRoomContentSummary());
   }
 
-  const summary = summaries.get(roomName)!;
+  const summary = summaries.get(zoneId)!;
   if (type === 'book') summary.books += 1;
   if (type === 'journal') summary.journals += 1;
   if (type === 'map') summary.maps += 1;

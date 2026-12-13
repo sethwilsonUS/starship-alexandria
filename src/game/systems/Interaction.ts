@@ -165,7 +165,6 @@ export class InteractionSystem {
 
     // While room narration plays, only the current target is eligible to speak.
     if (found && found.id !== this.lastAnnouncedId && !this.roomPending()) {
-      this.lastAnnouncedId = found.id;
       this.announceInteractive(found);
     }
   }
@@ -174,6 +173,7 @@ export class InteractionSystem {
     const { session } = useGameStore.getState();
     if (session.gamePhase !== 'exploring' || session.activeUtility || this.interactionInFlight) return;
     
+    this.lastAnnouncedId = interactive.id;
     // Build announcement based on type
     const keyHint = interactive.type === 'npc' ? 'E or Space to talk' : 'E or Space to interact';
     let announcement = '';

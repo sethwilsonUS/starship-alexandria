@@ -229,6 +229,17 @@ export default class ExploreScene extends Scene {
     const reduced = !this.shouldAnimate();
     this.player.update(delta, reduced);
     this.ruins.update?.(time, reduced);
+    // A desk can cover the boots one row behind it. Only raise its painted
+    // face where it overlaps the player, leaving shadows and rugs on the floor.
+    const actor = this.player.container;
+    for (const item of this.ruins.furniture) {
+      const behind =
+        actor.y < item.y &&
+        Math.abs(actor.x - item.x) < TILE_SIZE &&
+        actor.y + TILE_SIZE * 0.6 > item.y - item.displayOriginY * item.scaleY;
+      const depth = behind ? actor.depth + 0.25 : 0;
+      if (item.depth !== depth) item.setDepth(depth);
+    }
     this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
     if (this.lamp) {
       const { x, y } = this.player.bearer.lamp;
@@ -393,7 +404,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: `${content.book.title}: ${content.fragment.label}`,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'book');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'book');
           break;
         }
         case 'npc': {
@@ -419,7 +430,7 @@ export default class ExploreScene extends Scene {
             y: entity.position.y,
             roomName,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'npc', npc.name);
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'npc', npc.name);
           break;
         }
         case 'journal': {
@@ -440,7 +451,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: journal.title,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'journal');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'journal');
           break;
         }
         case 'clue': {
@@ -459,7 +470,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: entity.label,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'journal');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'journal');
           break;
         }
         case 'map': {
@@ -477,7 +488,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: `Map of ${this.theme.title}`,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'map');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'map');
           break;
         }
         case 'prop':
@@ -660,7 +671,7 @@ export default class ExploreScene extends Scene {
       this.announcementQueue.announce(isInitialSpawn ? 1200 : 250, () => {
         if (!this.canAnnounce()) return;
         this.announcedRooms.add(zone.id);
-        return roomAnnouncement(name, this.roomContents.get(name));
+        return roomAnnouncement(name, this.roomContents.get(zone.id));
       });
     }
   }

@@ -24,12 +24,13 @@ export interface RenderedExpeditionMap {
   spawnX: number;
   spawnY: number;
   floodedTiles: Set<string>;
+  /** Floor seen through the fog, including the bases of transparent obstacles. */
   reachableTiles: Set<string>;
 }
 
 /**
- * Thin rendering adapter. Gameplay continues to use semantic cells; these
- * numeric layers only select compatible 16px atlas frames for Phaser.
+ * Keep the floor under each prop visible. Only the chart treats a solid
+ * furnishing as a wall. Manual movement checks the entity on that floor.
  */
 export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedExpeditionMap {
   const ground = expedition.cells.map((row) => row.map(groundTile));

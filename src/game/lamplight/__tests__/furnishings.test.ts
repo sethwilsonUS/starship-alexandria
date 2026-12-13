@@ -37,6 +37,12 @@ describe('surface furniture', () => {
       'waterJar',
       'stove',
     ]);
+    const drawn = new Set(
+      art.details
+        .filter((stamp) => stamp.solid)
+        .map(({ x, y }) => coord({ x: Math.floor(x / STEP), y: Math.floor(y / STEP) })),
+    );
+    expect(drawn).toEqual(bases);
     const stamps = art.details.filter(({ name }) => solidFrames.has(name));
     expect(stamps.length).toBeGreaterThan(0);
     for (const stamp of stamps) {
@@ -61,7 +67,8 @@ describe('surface furniture', () => {
     });
     const props = world.entities.filter((e) => e.kind === 'prop');
     for (const propId of ['writing-desk', 'desk', 'paper-debris']) {
-      const target = props.find((e) => e.propId === propId)!;
+      const target = props.find((e) => e.propId === propId);
+      if (!target) throw new Error('Expected ' + propId + ' on this seed');
       const from = neighbors(target.position);
       const index = from.findIndex(
         (p) =>
@@ -69,6 +76,7 @@ describe('surface furniture', () => {
           coord(world.vault.position) !== coord(p) &&
           !world.entities.some((e) => e.blocksMovement && coord(e.position) === coord(p)),
       );
+      expect(index).toBeGreaterThanOrEqual(0);
       const direction = (['down', 'left', 'up', 'right'] as const)[index];
       const result = resolveDirectionalMove(
         { position: from[index], direction },

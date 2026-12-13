@@ -9,7 +9,7 @@ export interface RuinLight {
   color: number;
 }
 
-export type Stamp = { name: string; x: number; y: number; scale: number; alpha: number };
+export type Stamp = { name: string; x: number; y: number; scale: number; alpha: number; solid?: boolean };
 export type Wash = { name: string; x: number; y: number; w: number; h: number; alpha: number; tint: number };
 export const STEP = 80;
 export const BRASS = 0xff983f;
@@ -74,10 +74,10 @@ export abstract class Scenery {
     }
   }
 
-  protected feature(name: string, x: number, y: number, scale = 1): void {
+  protected feature(name: string, x: number, y: number, scale = 1, solid = false): void {
     const wide = ['desk', 'lab', 'pew', 'seedbank', 'sphere', 'telescope'].includes(name);
     this.shade(x + 3, y + 8, (wide ? 210 : 108) * scale, (wide ? 110 : 67) * scale, 0.81);
-    this.place(this.details, name, x, y, scale);
+    this.details.push({ name, x, y, scale, alpha: 1, solid });
     switch (name) {
       case 'broken':
         this.fire(x + 21 * scale, y - 28 * scale, BRASS, 112, 0.53);

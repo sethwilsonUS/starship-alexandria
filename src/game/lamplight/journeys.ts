@@ -50,10 +50,15 @@ export class JourneyScenery extends Scenery {
       if (entity.kind !== 'prop') continue;
       const { x, y } = entity.position;
       const name = props[entity.propId] ?? entity.propId;
-      const u = center(x), v = center(y);
+      const u = center(x),
+        v = center(y);
       if (entity.rug) this.place(this.inlay, entity.rug, u, v, 0.71);
-      this.fitting(name, u, v, entity.scale ?? (name === 'telescope' ? 0.36 : 0.69));
-      if (entity.scale && ['desk', 'score', 'harp', 'bookBox', 'stove', 'telescope', 'sphere', 'glassRack'].includes(name)) {
+      const scale = entity.scale ?? (name === 'telescope' ? 0.36 : 0.69);
+      this.fitting(name, u, v, scale, entity.blocksMovement);
+      if (
+        entity.scale &&
+        ['desk', 'score', 'harp', 'bookBox', 'stove', 'telescope', 'sphere', 'glassRack'].includes(name)
+      ) {
         const side = x < (this.byId.get(entity.zoneId)?.center.x ?? x) ? -1 : 1;
         this.place(this.details, this.variant('vellum', 2), u - side * 33, v + 23, 0.59);
       }
@@ -61,8 +66,8 @@ export class JourneyScenery extends Scenery {
     this.sortByDepth();
   }
 
-  private fitting(name: string, x: number, y: number, scale = 1) {
-    this.feature(name, x, y, scale);
+  private fitting(name: string, x: number, y: number, scale = 1, solid = false) {
+    this.feature(name, x, y, scale, solid);
     switch (name) {
       case 'mooring':
         this.fire(x, y - 34 * scale, FOOTLIGHT, 147, 0.64);
@@ -371,8 +376,13 @@ export class JourneyScenery extends Scenery {
           for (let row = y1 + 1; row < y2 - 1; row += 3) {
             for (const side of [-1, 1]) {
               const col = x + side * 9;
-              if (this.open(col, row) && !this.occupied.has(col + ',' + row) && this.world.cells[row][col].zoneId === zone.id)
+              if (
+                this.open(col, row) &&
+                !this.occupied.has(col + ',' + row) &&
+                this.world.cells[row][col].zoneId === zone.id
+              ) {
                 this.fitting(this.rng.chance(0.5) ? 'lamp' : 'books2', center(col), center(row), 0.85);
+              }
             }
             this.place(this.inlay, 'petals', px + (row % 2 ? 1 : -1) * 81, center(row), 0.71);
           }
