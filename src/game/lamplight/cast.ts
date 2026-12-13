@@ -28,12 +28,12 @@ export function npcPortrait(id: string): string {
 /** All 192px squares share a foot pivot at (96, 172). */
 export function preloadCast(scene: Scene): void {
   if (!scene.textures.exists(DECK_ARCHIVIST_KEY)) {
-    scene.load.spritesheet(DECK_ARCHIVIST_KEY, ROOT + 'deck-archivist.png', { frameWidth: 192, frameHeight: 192 });
+    scene.load.spritesheet(DECK_ARCHIVIST_KEY, ROOT + 'deck-archivist.webp', { frameWidth: 192, frameHeight: 192 });
   }
   for (const id of ['archivist', ...SURVIVORS]) {
     const key = npcKey(id);
     if (!scene.textures.exists(key)) {
-      scene.load.spritesheet(key, ROOT + id + '-sheet.png', { frameWidth: 192, frameHeight: 192 });
+      scene.load.spritesheet(key, ROOT + id + '-sheet.webp', { frameWidth: 192, frameHeight: 192 });
     }
   }
 }
@@ -61,9 +61,33 @@ export function archivistFrame(
   return offset + 64 + (Math.floor(Math.max(0, idleMs) / 225) % 16);
 }
 
+const VICTORIES = {
+  fragment: { firstFrame: 128, beat: 60, hold: 420 },
+  vault: { firstFrame: 160, beat: 60, hold: 360 },
+  complete: { firstFrame: 192, beat: 75, hold: 930 },
+};
+export type Victory = keyof typeof VICTORIES;
+
+export function victoryPeakMs(kind: Victory) {
+  return 7 * VICTORIES[kind].beat;
+}
+
+/** Earth only. Rise through 0–6, settle at 7, then return through 5–1.
+ * The overshoot in 6 belongs to the lift. Reduced motion holds just the peak. */
+export function victoryFrame(kind: Victory, facing: Direction, elapsedMs: number, reduced: boolean) {
+  const { firstFrame, beat, hold } = VICTORIES[kind];
+  const base = firstFrame + ROW[facing] * 8;
+  const release = victoryPeakMs(kind) + hold;
+  if (elapsedMs >= release + 5 * beat) return null;
+  if (reduced) return base + 7;
+  if (elapsedMs < release) return base + Math.min(7, Math.floor(elapsedMs / beat));
+  return base + 5 - Math.floor((elapsedMs - release) / beat);
+}
+
 // Baked from scripts/lamplight-cast/archivist.mjs. Offsets from the soles (48, 86) in logical pixels.
 // Rows 0–3 are down, left, right, up. Columns are rest, 12 walking poses, blink, half-blink, inhale.
 // Rows 4–7 follow the same directions. All 16 poses form a single breathing cycle.
+// Rows 8–13 hold three gestures, each with 8 poses per direction in the same order.
 export const lanternOffsets: readonly (readonly [number, number])[] = [
   [30, -30],
   [27.629, -28.618],
@@ -193,4 +217,103 @@ export const lanternOffsets: readonly (readonly [number, number])[] = [
   [-28.485, -29.233],
   [-28.504, -29.352],
   [-28.695, -29.539],
+  // Fragment
+  [30, -29.355],
+  [29.29, -28.894],
+  [28.933, -30.018],
+  [29.061, -31.342],
+  [29.683, -32.468],
+  [29.857, -32.962],
+  [29.262, -33.123],
+  [29, -33],
+  [-30, -29.355],
+  [-29.29, -28.894],
+  [-28.933, -30.018],
+  [-29.061, -31.342],
+  [-29.683, -32.468],
+  [-29.857, -32.962],
+  [-29.262, -33.123],
+  [-29, -33],
+  [30, -29.355],
+  [29.29, -28.894],
+  [28.933, -30.018],
+  [29.061, -31.342],
+  [29.683, -32.468],
+  [29.857, -32.962],
+  [29.262, -33.123],
+  [29, -33],
+  [-30, -29.355],
+  [-29.29, -28.894],
+  [-28.933, -30.018],
+  [-29.061, -31.342],
+  [-29.683, -32.468],
+  [-29.857, -32.962],
+  [-29.262, -33.123],
+  [-29, -33],
+  // Vault
+  [30, -29.476],
+  [29.187, -29.817],
+  [29.344, -34.075],
+  [30.482, -40.228],
+  [32.31, -46.414],
+  [33.076, -49.639],
+  [32.482, -50.805],
+  [32, -50],
+  [-30, -29.476],
+  [-29.187, -29.817],
+  [-29.344, -34.075],
+  [-30.482, -40.228],
+  [-32.31, -46.414],
+  [-33.076, -49.639],
+  [-32.482, -50.805],
+  [-32, -50],
+  [30, -29.476],
+  [29.187, -29.817],
+  [29.344, -34.075],
+  [30.482, -40.228],
+  [32.31, -46.414],
+  [33.076, -49.639],
+  [32.482, -50.805],
+  [32, -50],
+  [-30, -29.476],
+  [-29.187, -29.817],
+  [-29.344, -34.075],
+  [-30.482, -40.228],
+  [-32.31, -46.414],
+  [-33.076, -49.639],
+  [-32.482, -50.805],
+  [-32, -50],
+  // Final fragment
+  [30, -29.194],
+  [29.29, -28.784],
+  [28.933, -30.994],
+  [29.061, -33.886],
+  [29.683, -36.568],
+  [29.857, -37.862],
+  [29.262, -38.323],
+  [29, -38],
+  [-30, -29.194],
+  [-29.37, -28.404],
+  [-29.393, -28.809],
+  [-30.101, -28.946],
+  [-31.323, -28.778],
+  [-31.817, -28.552],
+  [-31.342, -28.443],
+  [-31, -28.5],
+  [30, -29.194],
+  [29.37, -28.404],
+  [29.393, -28.809],
+  [30.101, -28.946],
+  [31.323, -28.778],
+  [31.817, -28.552],
+  [31.342, -28.443],
+  [31, -28.5],
+  [-30, -29.194],
+  [-29.29, -28.784],
+  [-28.933, -30.994],
+  [-29.061, -33.886],
+  [-29.683, -36.568],
+  [-29.857, -37.862],
+  [-29.262, -38.323],
+  [-29, -38],
 ];
