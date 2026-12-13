@@ -45,6 +45,7 @@ export type EventBridgeEvents = {
   'debug-despawn-all-books': void;
   /** Vault interaction - player attempts to open vault */
   'vault-interaction': { vaultId: string; code: string; roomName: string };
+  'vault-locked': { vaultId: string };
   'vault-opened': { vaultId: string };
 };
 

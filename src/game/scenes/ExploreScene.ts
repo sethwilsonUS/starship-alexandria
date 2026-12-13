@@ -39,6 +39,7 @@ import type { FootstepSurface } from '@/game/expeditions';
 import {
   playCue,
   playFootstep,
+  playVaultLatch,
   startAmbience,
   stopMusic,
 } from '@/game/audio/AudioDirector';
@@ -353,10 +354,17 @@ export default class ExploreScene extends Scene {
     EventBridge.on('interactive-consumed', onInteractiveConsumed);
     this.events.once('shutdown', () => EventBridge.off('interactive-consumed', onInteractiveConsumed));
 
+    this.events.once(
+      'shutdown',
+      EventBridge.subscribe('vault-locked', ({ vaultId }) => {
+        if (vaultId === this.expedition.vault.id) playVaultLatch(this, 'locked');
+      }),
+    );
+
     const onVaultOpened = ({ vaultId }: { vaultId: string }) => {
       if (vaultId !== this.expedition.vault.id || !this.vaultContainer) return;
       this.player.celebrate('vault', this.expedition.vault.position);
-      playCue(this, ASSET_KEYS.audio.cues.vaultOpen, 0.55);
+      playVaultLatch(this, 'open');
       const vault = this.vaultContainer.getByName('object') as Phaser.GameObjects.Sprite;
       vault.setTexture(objectKey('vault', this.expedition.themeId, true));
     };

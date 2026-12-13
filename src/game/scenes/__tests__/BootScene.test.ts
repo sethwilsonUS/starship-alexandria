@@ -93,6 +93,15 @@ describe('BootScene loading lifecycle', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each(['vault-locked', 'vault-open'])('allows a silent fallback if %s cannot load', async (key) => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('content unavailable'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', fetchMock);
+    const { bootScene } = createBootHarness(key, 'audio');
+    await bootScene.create();
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
   it('does not start a playable scene when content loading fails', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('content unavailable'));
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

@@ -3,6 +3,7 @@ import { useGameStore } from '@/store/gameStore';
 import {
   playCue,
   playFootstep,
+  playVaultLatch,
   resolveAudioPolicy,
   startAmbience,
   stopAmbience,
@@ -72,6 +73,7 @@ function createAudioHarness(options: { deferFades?: boolean; soundCount?: number
     return {};
   });
   const scene = {
+    cache: { audio: { exists: vi.fn(() => true) } },
     sound: {
       add: vi.fn(() => sounds[soundIndex++] ?? sounds.at(-1)),
       play: vi.fn(),
@@ -366,6 +368,47 @@ describe('active ambience policy', () => {
 
     expect(addCallCount).toBe(2);
     expect(replacementPlayCallCount).toBe(1);
+  });
+});
+
+describe('vault latch', () => {
+  beforeEach(() => {
+    const { settings, session } = useGameStore.getState();
+    useGameStore.setState({
+      settings: { ...settings, narrationEnabled: false, sfxEnabled: true, masterVolume: 0.5 },
+      session: { ...session, audioUnlocked: true },
+    });
+    return () => useGameStore.setState({ settings, session });
+  });
+
+  it('distinguishes a blocked handle from a release and leaves space for speech', () => {
+    const { scene } = createAudioHarness();
+    playVaultLatch(scene, 'locked');
+    playVaultLatch(scene, 'open');
+    useGameStore.getState().actions.setNarrationEnabled(true);
+    playVaultLatch(scene, 'open');
+    expect(vi.mocked(scene.sound.play).mock.calls).toEqual([
+      ['vault-locked', { volume: 0.3 }],
+      ['vault-open', { volume: 0.3 }],
+      ['vault-open', { volume: 0.24 }],
+    ]);
+  });
+
+  it('stays silent when muted or missing and tolerates a lost device', () => {
+    const { scene } = createAudioHarness();
+    const { actions } = useGameStore.getState();
+    actions.setSfxEnabled(false);
+    playVaultLatch(scene, 'locked');
+    actions.setSfxEnabled(true);
+    actions.setMasterVolume(0);
+    playVaultLatch(scene, 'open');
+    actions.setMasterVolume(1);
+    vi.mocked(scene.cache.audio.exists).mockReturnValueOnce(false);
+    playVaultLatch(scene, 'open');
+    expect(scene.sound.play).not.toHaveBeenCalled();
+    vi.mocked(scene.sound.play).mockImplementationOnce(() => { throw new Error('Device unavailable'); });
+    expect(() => playVaultLatch(scene, 'locked')).not.toThrow();
+    expect(scene.sound.play).toHaveBeenCalledTimes(1);
   });
 });
 
