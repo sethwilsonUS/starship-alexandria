@@ -11,7 +11,7 @@ import { EventBridge } from '../EventBridge';
 import { Player } from '../entities/Player';
 import { GridMovement, isPlayerMidStep } from '../systems/GridMovement';
 import { InteractionSystem } from '../systems/Interaction';
-import { AnnouncementQueue, createSceneAnnouncementScheduler } from '../systems/AnnouncementQueue';
+import { AnnouncementQueue, createSceneAnnouncementScheduler, roomAnnouncement } from '../systems/AnnouncementQueue';
 import { FxController } from '../systems/FxController';
 import { FogRenderer } from '../systems/FogRenderer';
 import { summarizeRoomContent, type RoomContentSummary } from '../systems/PlacementSystem';
@@ -20,7 +20,7 @@ import { createRuins, type RuinLayer } from '../lamplight/ruins';
 import { transport } from '../lamplight/transport';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
-import { playBumpSound, speak } from '@/utils/speech';
+import { playBumpSound } from '@/utils/speech';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { transitionGuard } from '@/game/input/gameInput';
 import {
@@ -38,7 +38,7 @@ import {
 import type { FootstepSurface } from '@/game/expeditions';
 import {
   playCue,
-  playFootstep as playFootstepSound,
+  playFootstep,
   startAmbience,
   stopMusic,
 } from '@/game/audio/AudioDirector';
@@ -88,7 +88,6 @@ export default class ExploreScene extends Scene {
   private roomContents = new Map<string, RoomContentSummary>();
   private announcedRooms = new Set<string>();
   private isBeamingUp = false;
-  private footstepIndex = 0;
 
   constructor() {
     super({ key: 'ExploreScene' });
@@ -134,23 +133,24 @@ export default class ExploreScene extends Scene {
       getSemanticCell: (x, y) => this.expedition.cells[y]?.[x] ?? null,
     });
 
-    this.interactionSystem = new InteractionSystem();
-    this.interactionSystem.attach(this, this.player);
     this.announcementQueue = new AnnouncementQueue(createSceneAnnouncementScheduler(this));
+    this.interactionSystem = new InteractionSystem(() => this.announcementQueue.pending);
+    // Check the room before interaction prompts on the same player-moved event.
+    this.bindRuntimeEvents();
+    this.interactionSystem.attach(this, this.player);
     this.events.once('shutdown', () => this.cleanupOnShutdown());
     this.placeGeneratedInteractives();
 
     state.actions.startExpedition();
     state.actions.setMapLayoutData(
       this.mapData.rooms,
-      this.mapData.walls,
+      this.mapData.navigation,
       this.expedition.extraction,
       this.interactionSystem.getLandmarks(),
     );
     state.actions.clearExploredTiles();
     state.actions.setExplorableTileCount(this.mapData.reachableTiles.size);
     state.actions.movePlayer({ x: spawnX, y: spawnY });
-    this.bindRuntimeEvents();
     this.checkRoomEntry(spawnX, spawnY, true);
     this.updateFOV(spawnX, spawnY);
 
@@ -229,6 +229,17 @@ export default class ExploreScene extends Scene {
     const reduced = !this.shouldAnimate();
     this.player.update(delta, reduced);
     this.ruins.update?.(time, reduced);
+    // A desk can cover the boots one row behind it. Only raise its painted
+    // face where it overlaps the player, leaving shadows and rugs on the floor.
+    const actor = this.player.container;
+    for (const item of this.ruins.furniture) {
+      const behind =
+        actor.y < item.y &&
+        Math.abs(actor.x - item.x) < TILE_SIZE &&
+        actor.y + TILE_SIZE * 0.6 > item.y - item.displayOriginY * item.scaleY;
+      const depth = behind ? actor.depth + 0.25 : 0;
+      if (item.depth !== depth) item.setDepth(depth);
+    }
     this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
     if (this.lamp) {
       const { x, y } = this.player.bearer.lamp;
@@ -294,7 +305,7 @@ export default class ExploreScene extends Scene {
     const onPlayerMoved = ({ x, y, surface }: { x: number; y: number; surface: FootstepSurface }) => {
       const actions = useGameStore.getState().actions;
       actions.movePlayer({ x, y });
-      this.playFootstep(surface);
+      playFootstep(this, surface);
       if (this.shouldAnimate()) {
         this.fx.playStepDust(
           { x: this.player.container.x, y: this.player.container.y + this.player.bearer.feet - 10 },
@@ -318,16 +329,7 @@ export default class ExploreScene extends Scene {
     EventBridge.on('book-found', onBookFound);
     this.events.once('shutdown', () => EventBridge.off('book-found', onBookFound));
 
-    const onMovementBlocked = ({ reason }: { reason: string }) => {
-      playBumpSound();
-      speak(
-        { edge: 'Edge of the site', terrain: 'Blocked passage', entity: 'Someone or something is here' }[
-          reason
-        ] ?? 'Blocked',
-      );
-    };
-    EventBridge.on('movement-blocked', onMovementBlocked);
-    this.events.once('shutdown', () => EventBridge.off('movement-blocked', onMovementBlocked));
+    this.events.once('shutdown', EventBridge.subscribe('movement-blocked', playBumpSound));
 
     const onInteractiveConsumed = ({ type, id }: { type: string; id?: string }) => {
       this.time.delayedCall(50, () => this.removeConsumedInteractive(type, id));
@@ -402,7 +404,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: `${content.book.title}: ${content.fragment.label}`,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'book');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'book');
           break;
         }
         case 'npc': {
@@ -428,7 +430,7 @@ export default class ExploreScene extends Scene {
             y: entity.position.y,
             roomName,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'npc', npc.name);
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'npc', npc.name);
           break;
         }
         case 'journal': {
@@ -449,7 +451,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: journal.title,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'journal');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'journal');
           break;
         }
         case 'clue': {
@@ -468,7 +470,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: entity.label,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'journal');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'journal');
           break;
         }
         case 'map': {
@@ -486,7 +488,7 @@ export default class ExploreScene extends Scene {
             gridY: entity.position.y,
             label: `Map of ${this.theme.title}`,
           });
-          summarizeRoomContent(this.roomContents, roomName, 'map');
+          summarizeRoomContent(this.roomContents, entity.zoneId, 'map');
           break;
         }
         case 'prop':
@@ -637,7 +639,7 @@ export default class ExploreScene extends Scene {
       .getState()
       .actions.setMapLayoutData(
         this.mapData.rooms,
-        this.mapData.walls,
+        this.mapData.navigation,
         this.expedition.extraction,
         this.interactionSystem.getLandmarks(),
       );
@@ -654,6 +656,11 @@ export default class ExploreScene extends Scene {
     const zone = this.zoneAt(x, y);
     const zoneId = zone?.id ?? 'corridor';
     if (zoneId === this.lastZoneId) return;
+    // Crossing a doorway mid-sentence shouldn't count as hearing the room.
+    if (this.lastZoneId && this.announcementQueue.pending) {
+      this.announcedRooms.delete(this.lastZoneId);
+      this.announcementQueue.cancel();
+    }
     this.lastZoneId = zoneId;
     useGameStore.getState().actions.setCurrentZone(zone?.id ?? null);
     const name = zone?.name ?? this.corridorLabel();
@@ -661,45 +668,17 @@ export default class ExploreScene extends Scene {
     if (zone) useGameStore.getState().actions.visitRoom(`${zone.bounds.x1},${zone.bounds.y1}`);
 
     if (zone && !this.announcedRooms.has(zone.id)) {
-      this.announcedRooms.add(zone.id);
-      this.announceRoomEntry(name, isInitialSpawn ? 1200 : 250);
-    } else if (isInitialSpawn) {
-      this.announcementQueue.play([
-        { delayMs: 1600, run: () => EventBridge.emit('room-announcements-complete') },
-      ]);
+      this.announcementQueue.announce(isInitialSpawn ? 1200 : 250, () => {
+        if (!this.canAnnounce()) return;
+        this.announcedRooms.add(zone.id);
+        return roomAnnouncement(name, this.roomContents.get(zone.id));
+      });
     }
   }
 
   private canAnnounce() {
     const { session } = useGameStore.getState();
     return !this.isBeamingUp && session.gamePhase === 'exploring' && !session.activeUtility;
-  }
-
-  private announceRoomEntry(roomName: string, initialDelay: number): void {
-    this.announcementQueue.play([
-      {
-        delayMs: initialDelay,
-        run: () => {
-          if (this.canAnnounce()) speak(roomName);
-        },
-      },
-      { delayMs: 900, run: () => this.announceRoomContents(roomName) },
-      { delayMs: 1200, run: () => EventBridge.emit('room-announcements-complete') },
-    ]);
-  }
-
-  private announceRoomContents(roomName: string): void {
-    if (!this.canAnnounce()) return;
-    const contents = this.roomContents.get(roomName);
-    if (!contents) return;
-    const parts: string[] = [];
-    if (contents.books)
-      parts.push(`${contents.books} book ${contents.books === 1 ? 'fragment' : 'fragments'}`);
-    if (contents.journals)
-      parts.push(`${contents.journals} ${contents.journals === 1 ? 'journal or clue' : 'journals or clues'}`);
-    if (contents.npcs.length) parts.push(contents.npcs.join(' and '));
-    if (contents.maps) parts.push('area map');
-    if (parts.length) speak(`Contains: ${parts.join(', ')}.`);
   }
 
   private updateFOV(originX: number, originY: number): void {
@@ -785,10 +764,6 @@ export default class ExploreScene extends Scene {
     this.events.once('shutdown', () => this.events.off('update', drift));
   }
 
-  private playFootstep(surface: FootstepSurface): void {
-    this.footstepIndex = playFootstepSound(this, surface, this.footstepIndex);
-  }
-
   private zoneAt(x: number, y: number) {
     const id = this.expedition.cells[y]?.[x]?.zoneId;
     return id ? (this.expedition.zones.find((zone) => zone.id === id) ?? null) : null;
@@ -809,6 +784,7 @@ export default class ExploreScene extends Scene {
   private playBeamUpAnimation(): void {
     if (this.isBeamingUp) return;
     this.isBeamingUp = true;
+    this.announcementQueue.cancel();
     transitionGuard.beginTransition(Date.now(), Infinity);
     EventBridge.emit('transport', { active: true });
     this.gridMovement.detach();
@@ -899,7 +875,6 @@ export default class ExploreScene extends Scene {
     this.mapContainer = null;
     this.vaultContainer = null;
     this.isBeamingUp = false;
-    this.footstepIndex = 0;
   }
 
   private cleanupOnShutdown(): void {

@@ -70,6 +70,22 @@ describe('generated game assets', () => {
     }
   });
 
+  test('loads four distinct footfalls per material in both formats', () => {
+    const banks = ASSET_KEYS.audio.footsteps;
+    const keys = Object.values(banks).flat();
+    expect(keys).toHaveLength(24);
+    for (const [surface, bank] of Object.entries(banks)) {
+      expect(bank).toHaveLength(4);
+      for (const key of bank) expect(key).toMatch(new RegExp(`^footstep-${surface}-`));
+    }
+    const files = AUDIO_ASSETS.filter(({ key }) => keys.includes(key));
+    expect(files).toHaveLength(keys.length);
+    for (const codec of [0, 1]) {
+      const sounds = files.map(({ paths }) => fs.readFileSync(path.join(PUBLIC_ROOT, paths[codec])).toString('base64'));
+      expect(new Set(sounds).size).toBe(keys.length);
+    }
+  });
+
   test('ships local OGG/MP3 pairs and self-hosted fonts', () => {
     expect(new Set(AUDIO_ASSETS.map((asset) => asset.key)).size).toBe(AUDIO_ASSETS.length);
     for (const asset of AUDIO_ASSETS) {

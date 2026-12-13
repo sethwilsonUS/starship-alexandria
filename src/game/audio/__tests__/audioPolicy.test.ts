@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
 import {
   playCue,
@@ -370,32 +370,44 @@ describe('active ambience policy', () => {
 });
 
 describe('surface-aware footsteps', () => {
-  it('uses the destination surface bank and advances only after an audible step', () => {
-    const originalSettings = useGameStore.getState().settings;
-    const originalAudioUnlocked = useGameStore.getState().session.audioUnlocked;
+  beforeEach(() => {
+    const { settings, session } = useGameStore.getState();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    useGameStore.setState({
+      settings: { ...settings, sfxEnabled: true, masterVolume: 0.5 },
+      session: { ...session, audioUnlocked: true },
+    });
+    return () => {
+      random.mockRestore();
+      useGameStore.setState({ settings, session });
+    };
+  });
+
+  it('draws every take before refilling without echoing the last landing across a refill', () => {
     const { scene } = createAudioHarness();
-    useGameStore.setState((state) => ({
-      settings: {
-        ...state.settings,
-        sfxEnabled: true,
-        masterVolume: 0.5,
-      },
-      session: { ...state.session, audioUnlocked: true },
-    }));
+    const { stone } = ASSET_KEYS.audio.footsteps;
+    for (let i = 0; i < stone.length; i++) playFootstep(scene, 'stone');
+    // Try to draw the same final take again, even after crossing another surface.
+    vi.mocked(Math.random).mockReturnValue(0.999);
+    playFootstep(scene, 'grass');
+    playFootstep(scene, 'stone');
+    const keys = vi.mocked(scene.sound.play).mock.calls.map(([key]) => key);
+    expect(keys.slice(0, stone.length)).toEqual(stone);
+    expect(keys.at(-2)).toBe(ASSET_KEYS.audio.footsteps.grass.at(-1));
+    expect(keys.at(-1)).toBe(stone.at(-2));
+  });
 
-    expect(playFootstep(scene, 'water', 0)).toBe(1);
-    expect(scene.sound.play).toHaveBeenLastCalledWith(
-      ASSET_KEYS.audio.footsteps.water[0],
-      { volume: 0.21 },
-    );
-
+  it('varies weight and rate at contact and leaves muted steps out of the draw', () => {
+    const { scene } = createAudioHarness();
+    const { water } = ASSET_KEYS.audio.footsteps;
+    playFootstep(scene, 'water');
+    expect(scene.sound.play).toHaveBeenLastCalledWith(water[0], { volume: 0.195, rate: 0.97 });
     useGameStore.getState().actions.setSfxEnabled(false);
-    expect(playFootstep(scene, 'stone', 1)).toBe(1);
-    expect(scene.sound.play).toHaveBeenCalledTimes(1);
-
-    useGameStore.setState((state) => ({
-      settings: originalSettings,
-      session: { ...state.session, audioUnlocked: originalAudioUnlocked },
-    }));
+    playFootstep(scene, 'water');
+    useGameStore.getState().actions.setSfxEnabled(true);
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    playFootstep(scene, 'water');
+    expect(scene.sound.play).toHaveBeenCalledTimes(2);
+    expect(scene.sound.play).toHaveBeenLastCalledWith(water[2], { volume: expect.closeTo(0.21), rate: 1 });
   });
 });

@@ -15,22 +15,32 @@ export interface RenderedExpeditionRoom {
 
 export interface RenderedExpeditionMap {
   ground: number[][];
+  /** Opaque terrain used by lighting and fog. */
   walls: number[][];
+  /** Impassable terrain and solid furniture used by the chart and its routes. */
+  navigation: number[][];
   decoration: number[][];
   rooms: RenderedExpeditionRoom[];
   spawnX: number;
   spawnY: number;
   floodedTiles: Set<string>;
+  /** Floor seen through the fog, including the bases of transparent obstacles. */
   reachableTiles: Set<string>;
 }
 
 /**
- * Thin rendering adapter. Gameplay continues to use semantic cells; these
- * numeric layers only select compatible 16px atlas frames for Phaser.
+ * Keep the floor under each prop visible. Only the chart treats a solid
+ * furnishing as a wall. Manual movement checks the entity on that floor.
  */
 export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedExpeditionMap {
   const ground = expedition.cells.map((row) => row.map(groundTile));
   const walls = expedition.cells.map((row) => row.map(wallTile));
+  const navigation = walls.map((row) => [...row]);
+  for (const entity of expedition.entities) {
+    if (entity.kind === 'prop' && entity.blocksMovement) {
+      navigation[entity.position.y][entity.position.x] = TILE.WALL;
+    }
+  }
   const decoration = expedition.cells.map((row) => row.map(decorationTile));
   const zoneTiles = new Map(expedition.zones.map(zone => [zone.id, [] as {x:number; y:number}[]]));
   const floodedTiles = new Set<string>();
@@ -47,6 +57,7 @@ export function expeditionToTilemap(expedition: GeneratedExpedition): RenderedEx
   return {
     ground,
     walls,
+    navigation,
     decoration,
     rooms: expedition.zones.map((zone) => ({
       id: zone.id,

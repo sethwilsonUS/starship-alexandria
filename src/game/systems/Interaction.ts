@@ -29,7 +29,6 @@ export class InteractionSystem {
   private isPlayerMoving = false;
   private readonly pickupCooldowns = new WeakMap<Interactive, number>();
   private interactionInFlight = false;
-  private announcementsReady = false; // Wait for room announcements before announcing interactives
   private lastAnnouncedId: string | null = null; // Prevent double-announcing same interactive
   private onPlayerMoving = () => {
     this.isPlayerMoving = true;
@@ -39,14 +38,8 @@ export class InteractionSystem {
   private onInteractionUnlocked = () => {
     this.interactionInFlight = false;
   };
-  private onAnnouncementsComplete = () => {
-    const wasReady = this.announcementsReady;
-    this.announcementsReady = true;
-    // Only announce on first completion (initial spawn), not subsequent room entries
-    if (!wasReady && this.currentInteractive) {
-      this.announceInteractive(this.currentInteractive);
-    }
-  };
+
+  constructor(private readonly roomPending: () => boolean = () => false) {}
 
   /** Register an interactive object (called when entities spawn) */
   register(interactive: Interactive): void {
@@ -63,6 +56,7 @@ export class InteractionSystem {
     this.interactives = this.interactives.filter((i) => i.id !== id);
     if (this.currentInteractive?.id === id) {
       this.currentInteractive = null;
+      this.lastAnnouncedId = null;
       EventBridge.emit('interaction-available', { type: '', label: undefined });
     }
   }
@@ -71,7 +65,6 @@ export class InteractionSystem {
   attach(scene: Scene, player: IControllablePlayer): void {
     this.scene = scene;
     this.player = player;
-    this.announcementsReady = false;
     this.interactionInFlight = false;
     interactionUnlockListeners.add(this.onInteractionUnlocked);
 
@@ -101,7 +94,6 @@ export class InteractionSystem {
     EventBridge.on('input-action', this.boundKeyHandler);
     EventBridge.on('player-moving', this.onPlayerMoving);
     EventBridge.on('player-moved', this.onPlayerMoved);
-    EventBridge.on('room-announcements-complete', this.onAnnouncementsComplete);
     scene.events.once('shutdown', () => this.detach());
   }
 
@@ -111,7 +103,6 @@ export class InteractionSystem {
     }
     EventBridge.off('player-moving', this.onPlayerMoving);
     EventBridge.off('player-moved', this.onPlayerMoved);
-    EventBridge.off('room-announcements-complete', this.onAnnouncementsComplete);
     interactionUnlockListeners.delete(this.onInteractionUnlocked);
     if (this.boundKeyHandler) {
       EventBridge.off('input-action', this.boundKeyHandler);
@@ -121,7 +112,6 @@ export class InteractionSystem {
     this.interactives = [];
     this.currentInteractive = null;
     this.boundKeyHandler = null;
-    this.announcementsReady = false;
     this.lastAnnouncedId = null;
     this.interactionInFlight = false;
   }
@@ -158,9 +148,13 @@ export class InteractionSystem {
         label: found.label,
         id: found.id,
       });
-      
-      // Audio announcement for accessibility
-      this.announceInteractive(found);
+
+      // Keep the nonverbal discovery cue and keyboard interaction immediate.
+      const { session } = useGameStore.getState();
+      if (session.gamePhase === 'exploring' && !session.activeUtility &&
+          (found.type === 'book' || found.type === 'journal' || found.type === 'map')) {
+        playDiscoveryChime(found.type);
+      }
     } else if (!found && this.currentInteractive) {
       this.currentInteractive = null;
       this.lastAnnouncedId = null; // Reset so re-stepping on it will announce again
@@ -168,22 +162,18 @@ export class InteractionSystem {
     } else if (found) {
       this.currentInteractive = found;
     }
+
+    // While room narration plays, only the current target is eligible to speak.
+    if (found && found.id !== this.lastAnnouncedId && !this.roomPending()) {
+      this.announceInteractive(found);
+    }
   }
 
   private announceInteractive(interactive: Interactive): void {
-    // Don't announce during startup (wait for room-announcements-complete event)
     const { session } = useGameStore.getState();
-    if (!this.announcementsReady || session.gamePhase !== 'exploring' || session.activeUtility) return;
+    if (session.gamePhase !== 'exploring' || session.activeUtility || this.interactionInFlight) return;
     
-    // Don't re-announce the same interactive
-    if (interactive.id === this.lastAnnouncedId) return;
     this.lastAnnouncedId = interactive.id;
-    
-    // Play discovery chime for items (not transporter); each kind has a motif
-    if (interactive.type === 'book' || interactive.type === 'journal' || interactive.type === 'map') {
-      playDiscoveryChime(interactive.type);
-    }
-    
     // Build announcement based on type
     const keyHint = interactive.type === 'npc' ? 'E or Space to talk' : 'E or Space to interact';
     let announcement = '';

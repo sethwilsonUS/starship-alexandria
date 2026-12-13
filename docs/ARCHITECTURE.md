@@ -104,6 +104,8 @@ Each semantic cell records terrain, walkability, opacity, footstep surface, rend
 
 The generator owns topology, zones, spawn/extraction, NPCs, fragments, journals, the map pickup, props, clue/vault pairing, and vault reward. It is synchronous and performs no I/O.
 
+Furniture is placed after the objectives. A solid prop occupies its base tile only if the surrounding routes stay connected. Loose paper, books and petals remain walkable. The renderer and movement system read the same prop entities. The navigation grid includes solid furniture for chart distances, mouse clicks and guided walks. Visibility and lantern light still use the wall grid.
+
 ### Determinism
 
 All generation decisions use seeded random substreams for layout, content, NPCs, vaults, and decoration. A content-catalog change can change which excerpt appears without moving the vault or rebuilding the topology. rot.js exposes a singleton RNG, so `withRotSeed` saves and restores both its seed and state around map-building calls.
@@ -169,7 +171,9 @@ Every page load begins behind an HTML launch gate. New players receive How to Pl
 - Phaser plays local sound effects, footsteps and ambience.
 - React plays local audio for survivor dialogue and the radio exchange. Martha’s room list plays as one cancellable sequence. Automatic narration and deliberate replay share one speech channel, so a new line or closing a dialog cancels the previous recording. Browser speech covers dynamic text and unavailable recordings.
 - Both systems respect the player's settings and the global audio lock.
-- Footsteps occur after a successful move and use the destination cell’s surface.
+- Each successful step draws from four shuffled sounds for the landing surface, with slight variation in pitch and volume. Each surface remembers its last sound across shuffles. The ship uses the wood set.
+- A blocked move plays one short impact through the effects channel. Holding the direction against a wall does not repeat it or interrupt narration.
+- The browser reads a room name and its contents as one utterance. Interaction chimes and controls work immediately. The current spoken prompt waits for the utterance to end. Leaving early cancels that introduction and allows a new attempt on return.
 - Hidden pages pause ambience.
 - CSS and Phaser share the `system | reduce | full` motion preference.
 
@@ -223,7 +227,7 @@ npm run test:e2e
 
 ### Recovered chart and guided walking
 
-Picking up the area map unlocks the chart for that expedition. A breadth-first traversal from the current tile supplies the distances, route preview and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid characters and vaults are obstacles, including before discovery.
+Picking up the area map unlocks the chart for that expedition. A breadth-first traversal from the current tile supplies the distances, route preview and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid furniture, characters and vaults are obstacles, including before discovery.
 
 Arrow keys preview a destination. Enter starts a walk using the same movement controller, collision checks, field of view and footstep rules as manual movement. It never interacts automatically. Escape, a manual direction, loss of window focus or opening another overlay cancels the remaining steps. The current step finishes on its tile. Landmark and route data stay out of the save.
 

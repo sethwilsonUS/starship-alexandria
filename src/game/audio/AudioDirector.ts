@@ -65,16 +65,34 @@ export function playCue(scene: Phaser.Scene, key: string, baseVolume = 1): void 
   scene.sound.play(key, { volume });
 }
 
-export function playFootstep(
-  scene: Phaser.Scene,
-  surface: FootstepSurface,
-  sequenceIndex: number,
-): number {
-  const volume = currentPolicy().sfxVolume * 0.42;
-  if (volume <= 0) return sequenceIndex;
-  const keys = footstepKeys(surface);
-  scene.sound.play(keys[sequenceIndex % keys.length], { volume });
-  return sequenceIndex + 1;
+interface StepBag {
+  remaining: string[];
+  last: string;
+}
+
+const footstepBags = new WeakMap<Phaser.Scene, Partial<Record<FootstepSurface, StepBag>>>();
+
+/** Draw each take once per surface, keeping the last one out of the next draw even after a refill. */
+export function playFootstep(scene: Phaser.Scene, surface: FootstepSurface): void {
+  const volume = currentPolicy().sfxVolume;
+  if (volume <= 0) return;
+
+  let bags = footstepBags.get(scene);
+  if (!bags) {
+    bags = {};
+    footstepBags.set(scene, bags);
+  }
+  const bag = bags[surface] ??= { remaining: [], last: '' };
+  if (!bag.remaining.length) bag.remaining = [...ASSET_KEYS.audio.footsteps[surface]];
+  const choices = bag.remaining.filter((key) => key !== bag.last);
+  bag.last = choices[Math.floor(Math.random() * choices.length)];
+  bag.remaining.splice(bag.remaining.indexOf(bag.last), 1);
+
+  // Vary the weight of the landing without moving it off the animation's contact frame.
+  scene.sound.play(bag.last, {
+    volume: volume * (0.39 + Math.random() * 0.06),
+    rate: 0.97 + Math.random() * 0.06,
+  });
 }
 
 /**
@@ -303,17 +321,6 @@ export function setNarrationDucking(active: boolean): void {
 }
 
 onNarrationActivity(setNarrationDucking);
-
-function footstepKeys(surface: FootstepSurface): readonly string[] {
-  switch (surface) {
-    case 'stone': return ASSET_KEYS.audio.footsteps.stone;
-    case 'water': return ASSET_KEYS.audio.footsteps.water;
-    case 'sand': return ASSET_KEYS.audio.footsteps.sand;
-    case 'wood': return ASSET_KEYS.audio.footsteps.gear;
-    case 'grass':
-    case 'dirt': return ASSET_KEYS.audio.footsteps.dirt;
-  }
-}
 
 function fadeSound(
   scene: Phaser.Scene,

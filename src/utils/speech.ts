@@ -109,6 +109,22 @@ export function speak(text: string, options: SpeakOptions = {}): void {
   }
 }
 
+/** Track just this utterance, including the wait for the browser to start it. */
+export function speakAnnouncement(text: string) {
+  const previous = speechRequestId;
+  let finished = false;
+  const finish = () => { finished = true; };
+  speak(text, { onEnd: finish, onError: finish });
+  const id = speechRequestId;
+  // Disabling speech or starting dialogue invalidates the request. Browsers
+  // don't reliably fire an end event for cancelled utterances.
+  const pending = () => previous !== id && !finished && id === speechRequestId;
+  return {
+    pending,
+    cancel: () => { if (pending()) cancelSpeech(); },
+  };
+}
+
 async function speakLocalVoiceLine(
   ids: readonly string[],
   fallbackText: string,
@@ -254,36 +270,32 @@ function getAudioContext(): AudioContext | null {
   return audioContext;
 }
 
-/**
- * Play a short "bump" sound when hitting a wall or obstacle.
- * Uses Web Audio API for low latency.
- */
+let bumpEndsAt = 0;
+
+/** One soft contact per impact. Leave the speech channel alone. */
 export function playBumpSound(): void {
   const ctx = getAudioContext();
-  if (!ctx) return;
-  
-  // Resume context if suspended (browser autoplay policy)
-  if (ctx.state === 'suspended') {
-    ctx.resume();
-  }
-  
+  if (!ctx || ctx.currentTime < bumpEndsAt) return;
+  if (ctx.state === 'suspended') void ctx.resume();
+
+  const now = ctx.currentTime;
+  bumpEndsAt = now + 0.1;
   const oscillator = ctx.createOscillator();
   const gainNode = ctx.createGain();
-  
   oscillator.connect(gainNode);
   gainNode.connect(ctx.destination);
-  
-  // Low, dull thud sound
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(80, ctx.currentTime);
-  oscillator.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.1);
-  
-  gainNode.gain.cancelScheduledValues(ctx.currentTime);
-  gainNode.gain.setValueAtTime(0.3 * masterVolume, ctx.currentTime);
-  gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.1);
-  
-  oscillator.start(ctx.currentTime);
-  oscillator.stop(ctx.currentTime + 0.1);
+
+  // A short attack keeps the contact audible on small speakers without a click.
+  oscillator.type = 'triangle';
+  oscillator.frequency.setValueAtTime(165, now);
+  oscillator.frequency.exponentialRampToValueAtTime(72, now + 0.085);
+  gainNode.gain.cancelScheduledValues(now);
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(0.1 * masterVolume, now + 0.003);
+  gainNode.gain.linearRampToValueAtTime(0.028 * masterVolume, now + 0.032);
+  gainNode.gain.linearRampToValueAtTime(0, bumpEndsAt);
+  oscillator.start(now);
+  oscillator.stop(bumpEndsAt);
 }
 
 export type DiscoveryKind = 'book' | 'journal' | 'map' | 'generic';
