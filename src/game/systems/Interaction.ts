@@ -31,8 +31,11 @@ export class InteractionSystem {
   private interactionInFlight = false;
   private announcementsReady = false; // Wait for room announcements before announcing interactives
   private lastAnnouncedId: string | null = null; // Prevent double-announcing same interactive
-  private onPlayerMoving = () => { this.isPlayerMoving = true; };
-  private onPlayerMoved = () => { this.isPlayerMoving = false; };
+  private onPlayerMoving = () => {
+    this.isPlayerMoving = true;
+    this.update();
+  };
+  private onPlayerMoved = () => { this.isPlayerMoving = false; this.update(); };
   private onInteractionUnlocked = () => {
     this.interactionInFlight = false;
   };
@@ -50,6 +53,10 @@ export class InteractionSystem {
     if (!this.interactives.some((i) => i.id === interactive.id)) {
       this.interactives.push(interactive);
     }
+  }
+
+  getLandmarks(): Interactive[] {
+    return this.interactives.map(entry => ({ ...entry }));
   }
 
   unregister(id: string): void {
@@ -76,7 +83,7 @@ export class InteractionSystem {
 
       const gamePhase = useGameStore.getState().session.gamePhase;
       if (INTERACTION_BLOCKED_PHASES.includes(gamePhase)) return;
-      if (this.interactionInFlight) return;
+      if (this.interactionInFlight || this.isPlayerMoving) return;
 
       const target = this.currentInteractive;
       if (!target) return;

@@ -1,3 +1,4 @@
+import type {Position} from '@/types/game';
 import { EventEmitter } from 'events';
 import type { GameInputAction } from './input/InputActionRouter';
 import type { SavedThemeId } from '@/store/saveMigration';
@@ -8,6 +9,9 @@ import type { FootstepSurface } from './expeditions';
  * Add new events here as the game grows.
  */
 export type EventBridgeEvents = {
+  'walk-to': { point: Position; label: string };
+  'walk-status': { label: string; remaining: number; stopped?: boolean };
+  'cancel-walk': void;
   'player-moving': void;
   'player-moved': { x: number; y: number; surface: FootstepSurface };
   'movement-blocked': { reason: string };
@@ -50,6 +54,8 @@ type MessageUnion<Keys extends keyof EventBridgeEvents> = {
 }[Keys];
 
 export type GameCommand = MessageUnion<
+  | 'walk-to'
+  | 'cancel-walk'
   | 'input-action'
   | 'beam-down-requested'
   | 'beam-up-confirmed'

@@ -2,13 +2,19 @@ import { Scene } from 'phaser';
 import { EventBridge } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import type { MovementController, MovementContext, Direction } from '@/types/game';
-import type { IControllablePlayer } from '@/types/game';
+import type { IControllablePlayer, Position } from '@/types/game';
 import { TILE_SIZE, PLAYER_MOVE_DURATION, PLAYER_MOVE_DURATION_SLOW } from '@/config/gameConfig';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { resolveDirectionalMove } from '@/game/player/playerContract';
 import { shouldUseMotion } from '@/game/motionPolicy';
 
-const MOVEMENT_BLOCKED_PHASES: readonly string[] = ['dialogue', 'reading', 'viewing-map'];
+import { routesFrom } from '../player/routes';
+import { MOVE_KEYS } from '../input/InputActionRouter';
+
+function canMove() {
+  const s = useGameStore.getState().session;
+  return !s.launchGateOpen && !s.activeUtility && s.gamePhase === 'exploring';
+}
 
 let playerMidStep = false;
 
@@ -29,21 +35,85 @@ export class GridMovement implements MovementController {
   private isMoving = false;
   private boundHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
 
-  attach(
-    scene: Scene,
-    player: IControllablePlayer,
-    context: MovementContext
-  ): void {
+  private held: Direction | null = null;
+  private queued: Direction | null = null;
+  private guide: { point: Position; label: string; path?: Position[] } | null = null;
+  private cleanup: Array<() => void> = [];
+  get guiding() { return this.guide !== null; }
+  private release = (event: KeyboardEvent) => {
+    if (MOVE_KEYS[event.code] === 'move.' + this.held) this.held = null;
+  };
+  private stop = () => {
+    if (this.guide) EventBridge.emit('walk-status', { label: this.guide.label, remaining: 0, stopped: true });
+    this.guide = null;
+    this.held = this.queued = null;
+  };
+  private onWalk = (target: { point: Position; label: string }) => {
+    if (!canMove() || !useGameStore.getState().session.hasAreaMap) return;
+    this.stop();
+    this.guide = { ...target };
+  };
+
+  /** Start another step only once the last one has actually landed. */
+  update(): void {
+    if (!this.player) return;
+    if (!canMove()) {
+      this.stop();
+      return;
+    }
+    if (this.isMoving) return;
+    const manual = this.queued ?? this.held;
+    this.queued = null;
+    if (manual) {
+      if (!this.tryMove(manual)) this.stop();
+      return;
+    }
+    const walk = this.guide;
+    if (!walk) return;
+    const from = this.player.getGridPosition();
+    const { mapWalls, landmarks } = useGameStore.getState().session;
+    if (!walk.path) {
+      const path = routesFrom(from, mapWalls, landmarks).to(walk.point);
+      if (!path) {
+        this.stop();
+        return;
+      }
+      walk.path = path;
+    }
+    EventBridge.emit('walk-status', { label: walk.label, remaining: walk.path.length });
+    const next = walk.path.shift();
+    if (!next) {
+      this.guide = null;
+      return;
+    }
+    const direction = next.x > from.x ? 'right' : next.x < from.x ? 'left' : next.y > from.y ? 'down' : 'up';
+    if (!this.tryMove(direction)) this.stop();
+  }
+
+  attach(scene: Scene, player: IControllablePlayer, context: MovementContext): void {
     this.scene = scene;
     this.player = player;
     this.context = context;
 
+    this.cleanup = [
+      EventBridge.subscribe('walk-to', this.onWalk),
+      EventBridge.subscribe('cancel-walk', this.stop),
+      useGameStore.subscribe((state) => {
+        if (state.session.activeUtility || state.session.gamePhase !== 'exploring') this.stop();
+      }),
+    ];
+    window.addEventListener('keyup', this.release);
+    window.addEventListener('blur', this.stop);
     this.boundHandler = this.handleKeyDown.bind(this);
     EventBridge.on('input-action', this.boundHandler);
     scene.events.once('shutdown', () => this.detach());
   }
 
   detach(): void {
+    this.cleanup.splice(0).forEach((fn) => fn());
+    window.removeEventListener('keyup', this.release);
+    window.removeEventListener('blur', this.stop);
+    this.stop();
     if (this.boundHandler) {
       EventBridge.off('input-action', this.boundHandler);
     }
@@ -57,22 +127,30 @@ export class GridMovement implements MovementController {
   }
 
   private handleKeyDown({ action }: { action: GameInputAction }): void {
-    if (!this.scene || !this.player || !this.context || this.isMoving) return;
-
-    const gamePhase = useGameStore.getState().session.gamePhase;
-    if (MOVEMENT_BLOCKED_PHASES.includes(gamePhase)) return;
-
-    if (action === 'move.up') this.tryMove('up');
-    if (action === 'move.down') this.tryMove('down');
-    if (action === 'move.left') this.tryMove('left');
-    if (action === 'move.right') this.tryMove('right');
+    if (!this.player || !canMove()) return;
+    if (action === 'interact') {
+      this.stop();
+      return;
+    }
+    if (!action.startsWith('move.')) return;
+    const dir =
+      action === 'move.up'
+        ? 'up'
+        : action === 'move.down'
+          ? 'down'
+          : action === 'move.left'
+            ? 'left'
+            : 'right';
+    this.stop();
+    this.held = dir;
+    this.queued = dir;
+    this.update();
   }
 
   private tryMove(direction: Direction): boolean {
     if (!this.scene || !this.player || !this.context) return false;
     if (this.isMoving) return false;
-    const gamePhase = useGameStore.getState().session.gamePhase;
-    if (MOVEMENT_BLOCKED_PHASES.includes(gamePhase)) return false;
+    if (!canMove()) return false;
 
     const pos = this.player.getGridPosition();
     const result = resolveDirectionalMove(
@@ -87,8 +165,9 @@ export class GridMovement implements MovementController {
           if (semanticCell) return semanticCell;
           const tile = this.context?.wallLayer.getTileAt(x, y);
           const isBlocked = Boolean(tile && [4, 5].includes(tile.index));
-          const surface = this.context?.getSurfaceAt?.(x, y)
-            ?? (this.context?.getFloodedTiles?.().has(`${x},${y}`) ? 'water' : 'stone');
+          const surface =
+            this.context?.getSurfaceAt?.(x, y) ??
+            (this.context?.getFloodedTiles?.().has(`${x},${y}`) ? 'water' : 'stone');
           return { walkable: !isBlocked, surface };
         },
       },
@@ -120,8 +199,9 @@ export class GridMovement implements MovementController {
       duration,
       ease: 'Linear',
       onComplete: () => {
-        this.player!.endStep?.();
-        this.player!.setGridPosition(targetX, targetY);
+        if (!this.player) return;
+        this.player.endStep?.();
+        this.player.setGridPosition(targetX, targetY);
         this.isMoving = false;
         playerMidStep = false;
         EventBridge.emit('player-moved', { x: targetX, y: targetY, surface: result.surface });
@@ -130,5 +210,4 @@ export class GridMovement implements MovementController {
 
     return true;
   }
-
 }

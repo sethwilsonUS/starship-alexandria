@@ -137,7 +137,8 @@ export default class ExploreScene extends Scene {
     state.actions.setMapLayoutData(
       this.mapData.rooms,
       this.mapData.walls,
-      { x: spawnX, y: spawnY },
+      this.expedition.extraction,
+      this.interactionSystem.getLandmarks(),
     );
     state.actions.clearExploredTiles();
     state.actions.setExplorableTileCount(this.mapData.reachableTiles.size);
@@ -525,6 +526,9 @@ export default class ExploreScene extends Scene {
     this.interactiveContainers.delete(id);
     if (this.highlightedInteractiveId === id) this.highlightedInteractiveId = null;
     this.interactionSystem.unregister(id);
+    useGameStore.getState().actions.setMapLayoutData(
+      this.mapData.rooms, this.mapData.walls, this.expedition.extraction, this.interactionSystem.getLandmarks(),
+    );
 
     if (type === 'book') {
       this.bookToRoomMap.delete(id);
@@ -720,7 +724,9 @@ export default class ExploreScene extends Scene {
 
   private publishE2ESnapshot(): void {
     if (process.env.NEXT_PUBLIC_E2E !== '1' || typeof window === 'undefined') return;
+    const movement = this.gridMovement;
     window.__STARSHIP_E2E__ = Object.freeze({
+      get guiding() { return movement.guiding; },
       get inputReady() {
         return transitionGuard.canAcceptAction();
       },
@@ -785,6 +791,7 @@ export default class ExploreScene extends Scene {
   }
 
   update(): void {
+    this.gridMovement?.update();
     this.interactionSystem?.update();
   }
 }
@@ -823,6 +830,7 @@ declare global {
   interface Window {
     __STARSHIP_E2E__?: Readonly<{
       readonly inputReady: boolean;
+      readonly guiding: boolean;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;
       seed: string;
