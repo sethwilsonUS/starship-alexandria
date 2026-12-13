@@ -36,8 +36,11 @@ test('@visual launch, ship, and destination registry remain visually stable', as
     .poll(() =>
       page.locator('#game-container canvas').evaluate((canvas) => {
         const parent = canvas.parentElement!.getBoundingClientRect();
-        const { width, height } = canvas.getBoundingClientRect();
-        return Math.max(Math.abs(parent.width - width), Math.abs(parent.height - height));
+        const rect = canvas.getBoundingClientRect();
+        return Math.max(
+          Math.abs(parent.width - rect.width), Math.abs(parent.height - rect.height),
+          Math.abs(parent.x - rect.x), Math.abs(parent.y - rect.y),
+        );
       }),
     )
     .toBeLessThan(3);
@@ -115,8 +118,13 @@ test('@visual textual map and reader remain stable and operable at 200% zoom', a
   const increase = reader.getByRole('button', { name: 'Increase reading text size' });
   await increase.click();
   await expect(reader.getByText('125%')).toBeVisible();
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     document.documentElement.style.zoom = '2';
+    // Let Chromium paint the reflowed reader before End chooses a scroll
+    // destination. The first layout can still have the old line breaks.
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await nextFrame();
+    await nextFrame();
   });
   const pageRegion = reader.getByRole('region');
   expect(await pageRegion.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);

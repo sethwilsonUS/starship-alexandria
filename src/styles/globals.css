@@ -455,6 +455,8 @@ kbd {
   }
 }
 
+/* Phaser measures the resized shell and canvas in the same frame. Even a
+   0.01ms CSS transition would give it the old dimensions when centering. */
 @media (prefers-reduced-motion: reduce) {
   [data-motion='system'] *,
   [data-motion='system'] *::before,
@@ -462,7 +464,7 @@ kbd {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
 
@@ -472,7 +474,7 @@ kbd {
   scroll-behavior: auto !important;
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
 }
 
 /* Masthead and on-foot controls */
