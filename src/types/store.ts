@@ -3,7 +3,7 @@
  */
 
 import type { BookFragment } from './books';
-import type { Position } from './game';
+import type { Position, Interactive } from './game';
 import type { MotionPreference, SaveV7, SavedThemeId } from '@/store/saveMigration';
 import type { VaultReward } from '@/game/expeditions';
 
@@ -37,6 +37,7 @@ export interface MapRoom {
   y2: number;
   centerX: number;
   centerY: number;
+  tiles: Position[];
 }
 
 export interface SessionVaultInfo {
@@ -97,6 +98,7 @@ export interface SessionState {
   /** Room data for the current area (for map display) */
   mapRooms: MapRoom[];
   /** Wall data for the current area (for ASCII map display) - 2D array [y][x], non-zero = wall */
+  landmarks: Interactive[];
   mapWalls: number[][];
   /** Player spawn position for the current area */
   mapSpawn: { x: number; y: number };
@@ -180,7 +182,7 @@ export interface GameActions {
   /** Reset all game state for "New Game" */
   resetGame: () => void;
   /** Store the map layout data when scene is created (before map is found) */
-  setMapLayoutData: (rooms: MapRoom[], walls: number[][], spawn: { x: number; y: number }) => void;
+  setMapLayoutData: (rooms: MapRoom[], walls: number[][], spawn: Position, landmarks?: Interactive[]) => void;
   setCurrentZone: (zoneId: string | null) => void;
   /** Mark the area map as collected (enables viewing) */
   collectMap: () => void;
