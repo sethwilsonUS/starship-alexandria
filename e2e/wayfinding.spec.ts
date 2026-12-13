@@ -39,7 +39,8 @@ test('the recovered map guides a real walk, stops on request, and returns to the
     .toBe(false);
   const stopped = (await readSnapshot(page)).player;
   expect(stopped).not.toEqual(start.extraction);
-  await page.waitForTimeout(420);
+  // No queued steps remain and the current step has finished.
+  await expect.poll(() => page.evaluate(() => window.__STARSHIP_E2E__?.guiding)).toBe(false);
   expect((await readSnapshot(page)).player).toEqual(stopped);
   await route();
   await expectInteractionPrompt(page, /Transporter pad/i);
