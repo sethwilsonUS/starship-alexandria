@@ -29,7 +29,7 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 - Twenty-one sourced excerpts across ten public-domain works, including *Paradise Lost*, *The Canterbury Tales*, *The Faerie Queene*, *Frankenstein*, *A Vindication of the Rights of Woman*, and Frederick Douglass's *Narrative*.
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
-- Open a vault to find a keepsake alongside its usual reward. Each place holds two. The Curiosities tab shows where you found each one.
+- Each destination holds two keepsakes. Open its vault on separate visits to find both alongside the usual rewards. The Curiosities tab shows where you found each one.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. Search by title, author or fragment label and filter for works with missing pieces.
 - Eight survivors with recorded greetings, dialogue that responds to the vault clue, an archivist's note for every recovered work and a replayable epilogue once all fragments are home.
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
