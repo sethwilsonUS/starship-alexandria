@@ -72,6 +72,7 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
     const { position, propId } = prop;
     const tile = key(position);
     if (occupied.has(tile) || keepClear.has(tile) || !open(position)) return;
+    if (propId === 'lamp' && cells[position.y][position.x].surface === 'water') return;
     const blocksMovement = !loose.has(propId);
     if (blocksMovement) {
       if (!canWalkAround(position, open)) return;

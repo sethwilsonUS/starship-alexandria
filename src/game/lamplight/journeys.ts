@@ -432,7 +432,8 @@ export class JourneyScenery extends Scenery {
                 !this.occupied.has(col + ',' + row) &&
                 this.world.cells[row][col].zoneId === zone.id
               ) {
-                this.fitting(this.rng.chance(0.5) ? 'lamp' : 'books2', center(col), center(row), 0.85);
+                if (this.rng.chance(0.5)) this.floorLight('lamp', center(col), center(row), 0.85);
+                else this.fitting('books2', center(col), center(row), 0.85);
               }
             }
             this.place(this.inlay, 'petals', px + (row % 2 ? 1 : -1) * 81, center(row), 0.71);

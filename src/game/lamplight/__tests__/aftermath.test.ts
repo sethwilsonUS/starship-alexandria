@@ -45,6 +45,27 @@ describe('damaged architecture', () => {
     }
   });
 
+  it.each(EXPEDITION_THEME_IDS)('sets loose lights on clear dry tiles in %s', (themeId) => {
+    for (const seed of ['winter', 'salvage', 'qa31', 'qa46', 'qa59', 'qa63']) {
+      const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+      const { details } = buildScenery(world);
+      const taken = new Set(
+        [...world.entities, world.vault]
+          .filter((p) => !('propId' in p) || p.propId !== 'lamp')
+          .map(({ position }) => position.x + ',' + position.y),
+      );
+      for (const { x, y } of details.filter((p) => p.name === 'lamp' || p.name === 'candles0')) {
+        const u = Math.floor(x / STEP);
+        const v = Math.floor(y / STEP);
+        const cell = world.cells[v][u];
+        expect(cell.walkable && cell.surface !== 'water', seed).toBe(true);
+        expect(taken.has(u + ',' + v), seed).toBe(false);
+        taken.add(u + ',' + v);
+        expect(details.some((p) => p.x === x && p.y === y && p.name.startsWith('flowers'))).toBe(false);
+      }
+    }
+  });
+
   it('reserves the Athenaeum rotunda and keeps a path around the masonry', () => {
     for (const seed of ['theme-gardens', 'winter', 'salvage']) {
       const world = generateExpedition({ themeId: 'gardens', seed, collectedFragmentIds: [] });

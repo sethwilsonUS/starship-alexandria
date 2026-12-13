@@ -266,7 +266,7 @@ class SetDressing extends Scenery {
       this.place(this.details, this.variant('leaves'), u, v, 0.7, 0.8);
     }
     if (!north && edge && this.rng.chance(0.066) && this.open(x - 1, y) && this.open(x + 1, y)) {
-      this.feature(theme === 'cathedral' ? 'candles0' : 'lamp', edgeX, edgeY, 0.8);
+      this.floorLight(theme === 'cathedral' ? 'candles0' : 'lamp', edgeX, edgeY, 0.8);
     }
   }
 
@@ -294,7 +294,7 @@ class SetDressing extends Scenery {
           for (const side of [-1, 1]) {
             const col = side < 0 ? x1 : x2;
             if (!this.occupied.has(col + ',' + y2) && !this.open(col, y2 + 1)) {
-              this.feature('candles0', center(col) - side * 9, center(y2) + 16, 0.91);
+              this.floorLight('candles0', center(col) - side * 9, center(y2) + 16, 0.91);
               this.place(
                 this.details,
                 this.variant('books'),
@@ -326,7 +326,7 @@ class SetDressing extends Scenery {
           else this.place(this.inlay, 'sky', px, py, 0.53);
           this.place(this.details, this.variant('flowers'), px + sx * 17, py + sy * 83, 0.72);
           if ((sx < 0 || sy > 0) && !this.occupied.has(x + sx + ',' + y))
-            this.feature('lamp', px + sx * 82, py + 24, 0.91);
+            this.floorLight('lamp', px + sx * 82, py + 24, 0.91);
           this.place(this.details, this.variant('folio'), px + sx * 36, py + 62, 0.67);
         }
       for (const sx of [-1, 1]) {
@@ -613,7 +613,7 @@ class SetDressing extends Scenery {
           px,
           bottom,
         );
-        if (this.rng.chance(0.32)) this.feature('candles0', px + 5, bottom + 38, 0.76);
+        if (this.rng.chance(0.32)) this.floorLight('candles0', px + 5, bottom + 38, 0.76);
       }
     }
   }
@@ -639,13 +639,13 @@ class SetDressing extends Scenery {
         this.place(this.inlay, entity.rug, u, v, 0.78);
         this.place(this.details, this.variant('folio'), u + 45, v + 34, 0.63);
       } else if (entity.scale && ['books1', 'telescope', 'sphere'].includes(name)) {
-        this.feature('candles0', u + 57, v - 14, 0.89);
+        this.floorLight('candles0', u + 57, v - 14, 0.89);
         this.place(this.details, this.variant('folio'), u - 54, v + 16, 0.82);
       }
       if (themeId === 'gardens' && entity.scale && y === spawn.y - 2 && Math.abs(x - spawn.x) === 3) {
         this.place(this.details, this.variant('flowers'), u + 41, v + 29, 0.97);
         this.place(this.details, 'ferns', u - 31, v + 40, 0.83);
-        if (x < spawn.x) this.feature('lamp', u - 62, v + 36, 0.82);
+        if (x < spawn.x) this.floorLight('lamp', u - 62, v + 36, 0.82);
       }
       this.feature(name, u, name === 'cabinet' ? v + 14 : v, scale, entity.blocksMovement);
     }
@@ -653,7 +653,7 @@ class SetDressing extends Scenery {
       for (const dir of [-1, 1]) {
         const x = spawn.x + dir * 2;
         if (this.open(x, spawn.y + 1) && !this.occupied.has(x + ',' + (spawn.y + 1)))
-          this.feature('lamp', center(spawn.x) + dir * 178, center(spawn.y) + 97, 1.03);
+          this.floorLight('lamp', center(spawn.x) + dir * 178, center(spawn.y) + 97, 1.03);
       }
     }
   }

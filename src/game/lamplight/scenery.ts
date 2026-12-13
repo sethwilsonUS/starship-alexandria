@@ -80,6 +80,7 @@ export abstract class Scenery {
   readonly lights: RuinLight[] = [];
   protected readonly rng: SeededRandom;
   protected readonly occupied = new Set<string>();
+  private readonly floorLightTiles = new Set<string>();
   protected readonly byId = new Map<string, Zone>();
 
   constructor(protected readonly world: GeneratedExpedition) {
@@ -139,6 +140,21 @@ export abstract class Scenery {
     if (!this.lights.some((light) => Math.hypot(x - light.x, y - light.y) < 71)) {
       this.lights.push({ x, y, color, radius, intensity });
     }
+  }
+
+  /** Check the actual base after any offsets from a wall or table. Reject the
+   * entire fitting, including its glow, before drawing anything. Don't reserve
+   * new gameplay cells or consume random numbers when a spot is unsuitable. */
+  protected floorLight(name: 'lamp' | 'candles0', x: number, y: number, scale: number): void {
+    const col = Math.floor(x / STEP);
+    const row = Math.floor(y / STEP);
+    const cell = this.world.cells[row]?.[col];
+    const tile = col + ',' + row;
+    if (!cell?.walkable || cell.surface === 'water' || this.occupied.has(tile) || this.floorLightTiles.has(tile))
+      return;
+    if (this.details.some((p) => Math.abs(p.x - x) < 26 && Math.abs(p.y - y) < 24)) return;
+    this.floorLightTiles.add(tile);
+    this.feature(name, x, y, scale);
   }
 
   protected feature(name: string, x: number, y: number, scale = 1, solid = false): void {
