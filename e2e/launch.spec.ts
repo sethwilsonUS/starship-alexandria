@@ -163,6 +163,13 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
   await expect(picker.getByRole('heading', { name: 'The Shattered Collegium' })).toBeVisible();
   await expect(picker.getByRole('heading', { name: 'The Overgrown Athenaeum' })).toBeVisible();
   await expectAxeClean(page, 'mission picker');
+  await picker.getByRole('button', { name: 'Sites 5–8' }).click();
+  await expect(picker.getByRole('button', { name: /Lock coordinates for The Drowned/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(picker.getByRole('button', { name: /Lock coordinates for The Aurora/ })).toBeFocused();
+  await expectAxeClean(page, 'second destination page');
+  await page.keyboard.press('PageUp');
+  await expect(picker.getByRole('button', { name: /Lock coordinates for The Ruined/ })).toBeFocused();
 
   for (let index = 0; index < 10; index += 1) {
     await page.keyboard.press(index % 2 === 0 ? 'Tab' : 'Shift+Tab');
@@ -274,7 +281,7 @@ test('legacy saves are migrated and recalled safely to the ship', async ({ page 
   await launchToShip(page, { seed: 'legacy-save', returning: true });
   const library = page.getByRole('region', { name: 'Library Collection' });
   await expect(library).toBeVisible();
-  await expect(library.getByRole('tab', { name: 'Library 0/22' })).toBeVisible();
+  await expect(library.getByRole('tab', { name: /^Library 0\/\d+$/ })).toBeVisible();
   await expect(page.getByRole('banner', { name: 'Game status' })).toContainText('Starship Alexandria - Library Deck');
 });
 

@@ -1549,7 +1549,7 @@ stamp("cabinet", monastic_shelf)
 stamp("broken", aisle_pier)
 
 
-def atlas():
+def atlas(file="archive", metadata="frames"):
     # Bin pack by descending height with generous gutters for accurate per-asset
     # bounce and extra space under tall arches for their shadow.
     global H
@@ -1568,7 +1568,7 @@ def atlas():
         raise ValueError("Atlas too high")
     camera.ortho_scale = W / 64
     scene.render.resolution_x, scene.render.resolution_y = W, H
-    (args.out / "frames.json").write_text(json.dumps(records, separators=(",", ":")) + "\n")
+    (args.out / f"{metadata}.json").write_text(json.dumps(records, separators=(",", ":")) + "\n")
     if args.layout:
         return
     for key, (w, h, ox, oy, s, x, y, data, lum) in pieces.items():
@@ -1581,6 +1581,7 @@ def atlas():
         # ray. No neighboring tree or pier can cast a shadow on a repeat tile.
         if key.startswith(
             (
+                "tile",
                 "flag",
                 "plank",
                 "pearl",
@@ -1651,7 +1652,7 @@ def atlas():
             modifier.segments = 2
             modifier.use_clamp_overlap = False
 
-    scene.render.filepath = str(args.out / "archive.png")
+    scene.render.filepath = str(args.out / f"{file}.png")
     bpy.ops.render.render(write_still=True)
     if args.preview:
         return
@@ -1678,8 +1679,9 @@ def atlas():
     scene.cycles.samples = 8
     scene.cycles.max_bounces = 0
     scene.cycles.use_denoising = False
-    scene.render.filepath = str(args.out / "archive-normal.png")
+    scene.render.filepath = str(args.out / f"{file}-normal.png")
     bpy.ops.render.render(write_still=True)
 
 
-atlas()
+if __name__ == "__main__":
+    atlas()

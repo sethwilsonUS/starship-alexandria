@@ -26,6 +26,16 @@ test('walk to the desk, browse the archive and walk to the transporter', async (
   await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await filter.fill('poker');
   await expect(library.getByText(/The Miller’s Tale/)).toBeVisible();
+  for (const [query, id] of [
+    ["the miller's tale", 'canterbury'],
+    ['bronte', 'jane-eyre'],
+    ['moby dick', 'moby-dick'],
+    ['rubaiyat', 'rubaiyat'],
+    ["alice's adventures", 'alice'],
+  ]) {
+    await filter.fill(query);
+    await expect(cover).toHaveAttribute('src', '/lamplight/plates/' + id + '.svg');
+  }
   await filter.fill('Dickinson');
   await expect(cover).toHaveAttribute('src', '/lamplight/plates/dickinson.svg');
   await page.keyboard.press('Escape');

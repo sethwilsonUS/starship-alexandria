@@ -7,6 +7,7 @@ const { Resvg } = require('@resvg/resvg-js');
 const resvgVersion = require('@resvg/resvg-js/package.json').version;
 assert.equal(resvgVersion, '2.6.2');
 const { portrait, sheet } = require('./archivist.mjs');
+const { travelers } = require('./travelers.mjs');
 const { survivor, survivorIds } = require('./survivors.mjs');
 const root = path.join(__dirname, '../..'),
   out = path.join(root, 'public/lamplight/cast');
@@ -14,18 +15,20 @@ const hash = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const verify = process.argv.includes('--check');
 const { parse } = require('yaml');
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
-const sourceFiles = [
-  'scripts/lamplight-cast/archivist.mjs',
-  'scripts/lamplight-cast/survivors.mjs',
-  'scripts/lamplight-cast/build.cjs',
-];
+const sourceFiles = {
+  archivist: 'scripts/lamplight-cast/archivist.mjs',
+  survivors: 'scripts/lamplight-cast/survivors.mjs',
+  travelers: 'scripts/lamplight-cast/travelers.mjs',
+  brush: 'scripts/lamplight-cast/brush.mjs',
+  build: 'scripts/lamplight-cast/build.cjs',
+};
 const manifest = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
   origin: 'Original Lamplight vector characters for Starship Alexandria',
   renderer: '@resvg/resvg-js@' + resvgVersion,
   recipe: 'node scripts/lamplight-cast/build.cjs',
-  sources: sourceFiles.map((file) => ({ file, sha256: hash(source(file)) })),
+  sources: Object.values(sourceFiles).map((file) => ({ file, sha256: hash(source(file)) })),
   assets: [],
 };
 fs.mkdirSync(out, { recursive: true });
@@ -38,11 +41,11 @@ function raster(art, size) {
   const config = size ? { fitTo: { mode: 'width', value: size } } : {};
   return new Resvg(art, config).render();
 }
-function writeImage(name, image, frames, isPlayer) {
+function writeImage(name, image, frames, sourceFile) {
   const png = image.asPng();
   manifest.assets.push({
     file: name,
-    source: sourceFiles[isPlayer ? 0 : 1],
+    source: sourceFile,
     width: image.width,
     height: image.height,
     frames,
@@ -127,8 +130,13 @@ function paint(id) {
       assert(pixels[pos + 3] === 255 && pixels[pos] > 200, 'Missed lantern at ' + i);
     }
   } else inspectIdle(id, img);
-  writeImage(id + '.png', raster(face, 480), 1, hero);
-  writeImage(id + '-sheet.png', img, hero ? 128 : 24, hero);
+  const sourceFile = hero
+    ? sourceFiles.archivist
+    : Object.hasOwn(travelers, id)
+      ? sourceFiles.travelers
+      : sourceFiles.survivors;
+  writeImage(id + '.png', raster(face, 480), 1, sourceFile);
+  writeImage(id + '-sheet.png', img, hero ? 128 : 24, sourceFile);
   console.log(id, img.width, img.height);
 }
 

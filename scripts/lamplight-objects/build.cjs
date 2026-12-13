@@ -13,7 +13,15 @@ const check = process.argv.includes('--check');
 const out = path.resolve(__dirname, '../../public/lamplight/objects');
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const source = (file) => 'scripts/lamplight-objects/' + file;
-const sources = ['brush.mjs', 'pickups.mjs', 'vaults.mjs', 'sites.mjs', 'build.cjs'];
+const sources = [
+  'brush.mjs',
+  'pickups.mjs',
+  'vaults.mjs',
+  'sites.mjs',
+  'landscape.mjs',
+  'voyages.mjs',
+  'build.cjs',
+];
 const manifest = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
@@ -39,7 +47,7 @@ function save(name, bytes) {
 }
 
 function render(id, svg, script) {
-  const painting = script === 'sites.mjs';
+  const painting = id.startsWith('site-');
   const file = id + '.png';
   const image = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
   const { width, height, pixels } = image;
@@ -77,7 +85,11 @@ for (const theme of Object.keys(vistas)) {
     vault = 'vault-' + theme;
   render(clue, objectArt(clue), 'pickups.mjs');
   for (const state of [vault, vault + '-open']) render(state, objectArt(state), 'vaults.mjs');
-  render('site-' + theme, siteArt(theme), 'sites.mjs');
+  render(
+    'site-' + theme,
+    siteArt(theme),
+    ['harbor', 'theatre', 'observatory', 'caravan'].includes(theme) ? 'voyages.mjs' : 'sites.mjs',
+  );
 }
 save('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 console.log((check ? 'Verified ' : 'Wrote ') + manifest.assets.length + ' object and destination images.');

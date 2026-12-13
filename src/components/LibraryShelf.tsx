@@ -196,14 +196,23 @@ export default function LibraryShelf() {
 type Section = 'library' | 'curiosities';
 type Filter = 'all' | 'recovered' | 'missing';
 
+// Search with ordinary keyboard spellings while keeping the printed title intact.
+function searchKey(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
 function indexLibrary(library: BookFragment[]) {
   const recovered = new Map(library.map((fragment, index) => [fragment.id, { fragment, index }]));
   const works = getBookCatalogSync().map((book, order) => {
     const pages = book.fragments.map((page) => recovered.get(page.id)).filter((item) => item !== undefined);
     const latest = pages.reduce((last, page) => Math.max(last, page.index), -1);
-    const search = [book.title, book.author, ...book.fragments.map((page) => page.label)]
-      .join(' ')
-      .toLowerCase();
+    const search = searchKey([book.title, book.author, ...book.fragments.map((page) => page.label)].join(' '));
     return { book, order, count: pages.length, latest, search };
   });
   works.sort((a, b) => b.latest - a.latest);
@@ -303,7 +312,7 @@ function Catalog({ archive }: { archive: Archive }) {
   const [selected, setSelected] = useState<string>();
   const [lastRead, setLastRead] = useState<string | null>(null);
   const openLibraryBook = useGameStore((s) => s.actions.openLibraryBook);
-  const term = query.toLowerCase().trim();
+  const term = searchKey(query);
   const matches = archive.works.filter(
     ({ book, count, search }) =>
       search.includes(term) &&

@@ -3,11 +3,18 @@
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
   "renderer": "Blender 5.3.0 Cycles, 32 samples for materials and 8 samples for raw world normals",
-  "recipe": "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/bake.py",
+  "recipe": [
+    "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/bake.py",
+    "blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruins/journeys.py"
+  ],
   "sources": [
     {
       "file": "scripts/lamplight-ruins/bake.py",
-      "sha256": "d4e7d0759b3d0ff8998edb0671854e69cbbbcadb5320f965fec01ae68ce63816"
+      "sha256": "0d3ee7b343876ec3cb196f949e8487aa6799dc64844c92ac8d4613dc78b47fd5"
+    },
+    {
+      "file": "scripts/lamplight-ruins/journeys.py",
+      "sha256": "09cd158c6fc558fb41e1e8e51437d0dd50de62ae351fc98124513b7f2cd23961"
     }
   ],
   "assets": [
@@ -27,6 +34,23 @@
       "file": "public/lamplight/ruins/frames.json",
       "sha256": "023f763f180bc60813681871db6d895ecfdb99a677722d05edc5dc7c5b18df3b",
       "frames": 119
+    },
+    {
+      "file": "public/lamplight/ruins/journeys.png",
+      "sha256": "cb6af4dd334b4a4057fb1772fe56d214e64f1faa710792fd5ce076a623505808",
+      "width": 2048,
+      "height": 1408
+    },
+    {
+      "file": "public/lamplight/ruins/journeys-normal.png",
+      "sha256": "b6ab815653913f04028c08c5de01d9f72ff2790ae7281af6ac012a7fa2a71fa8",
+      "width": 2048,
+      "height": 1408
+    },
+    {
+      "file": "public/lamplight/ruins/journeys.json",
+      "sha256": "388bdf6026d88d1a73bd1fa50a77335271a5ff7e5c9cc661dfc0e62886103e4f",
+      "frames": 95
     }
   ]
 }

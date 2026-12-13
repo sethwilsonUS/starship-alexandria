@@ -141,8 +141,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await page.keyboard.press('KeyL');
   const curiosities = page.getByRole('tab', { name: /Curiosities 1\/8/ });
   await expect(curiosities).toBeVisible();
-  await curiosities.focus();
-  await page.keyboard.press('Enter');
+  await curiosities.press('Enter');
   const treasure = page
     .getByRole('tabpanel', { name: /Curiosities/ })
     .getByRole('heading')
@@ -151,7 +150,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   const name = await treasure.innerText();
   await launchToShip(page, { returning: true });
   await page.keyboard.press('KeyL');
-  await curiosities.focus();
-  await page.keyboard.press('Enter');
+  await expect(curiosities).toBeVisible();
+  await curiosities.press('Enter');
   await expect(treasure).toHaveText(name);
 });

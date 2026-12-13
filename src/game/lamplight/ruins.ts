@@ -1,37 +1,35 @@
 import type Phaser from 'phaser';
-import { SeededRandom } from '@/game/expeditions/rng';
-import type { GeneratedExpedition, SemanticCell, Zone } from '@/game/expeditions/types';
+import type { GeneratedExpedition, SemanticCell } from '@/game/expeditions/types';
+import { BRASS, STEP, Scenery, center, type RuinLight, type Stamp, type Wash } from './scenery';
+import { isJourney, JourneyScenery } from './journeys';
+import { journeyWeather } from './journeyWeather';
 
-export interface RuinLight {
-  x: number;
-  y: number;
-  radius: number;
-  intensity: number;
-  color: number;
-}
+export type { RuinLight } from './scenery';
 
 export interface RuinLayer {
   images: Phaser.GameObjects.Image[];
   lights: RuinLight[];
+  update?(time: number, reduced: boolean): void;
   destroy(): void;
 }
 
 const ATLAS = 'lamplight-ruins';
-const RECTANGLES = 'lamplight-ruin-rectangles';
+const JOURNEYS = 'lamplight-journeys';
 
 export function preloadRuins(scene: Phaser.Scene): void {
-  if (scene.textures.exists(ATLAS)) return;
-  scene.load.image(ATLAS, ['/lamplight/ruins/archive.png', '/lamplight/ruins/archive-normal.png']);
-  scene.load.json(RECTANGLES, '/lamplight/ruins/frames.json');
+  for (const [key, texture, data] of [
+    [ATLAS, 'archive', 'frames'],
+    [JOURNEYS, 'journeys', 'journeys'],
+  ]) {
+    if (scene.textures.exists(key)) continue;
+    scene.load.image(key, [`/lamplight/ruins/${texture}.png`, `/lamplight/ruins/${texture}-normal.png`]);
+    scene.load.json(key, `/lamplight/ruins/${data}.json`);
+  }
 }
 
 type Frame = { left: number; top: number; w: number; h: number; ox: number; oy: number };
 type Rectangles = Record<string, Frame>;
-type Stamp = { name: string; x: number; y: number; scale: number; alpha: number };
-type Wash = { name: string; x: number; y: number; w: number; h: number; alpha: number; tint: number };
-const STEP = 80;
 const WASHES = 'lamplight-ruin-washes';
-const BRASS = 0xff983f;
 const ICE = 0x88d8ff;
 const PINK = 0xff7cda;
 
@@ -105,31 +103,9 @@ function createWashes(scene: Phaser.Scene): void {
   texture.refresh();
 }
 
-function center(index: number): number {
-  return STEP * (index + 0.5);
-}
-
-/** Draw from the semantic map, never from collision tile numbers. This seeded
- * scenery stream does not consume or change any of the generator's streams. */
-class SetDressing {
-  readonly floors: Stamp[] = [];
-  readonly inlay: Stamp[] = [];
-  readonly shadow: Wash[] = [];
-  readonly details: Stamp[] = [];
-  readonly walls: Stamp[] = [];
-  readonly glow: Wash[] = [];
-  readonly lights: RuinLight[] = [];
-  private readonly rng: SeededRandom;
-  private readonly occupied = new Set<string>();
-  private readonly byId = new Map<string, Zone>();
-
-  constructor(private readonly world: GeneratedExpedition) {
-    this.rng = new SeededRandom(world.seed + '|' + world.themeId + '|lamplight');
-    for (const z of world.zones) this.byId.set(z.id, z);
-    for (const {
-      position: { x, y },
-    } of [...world.entities, world.vault])
-      this.occupied.add(x + ',' + y);
+class SetDressing extends Scenery {
+  constructor(world: GeneratedExpedition) {
+    super(world);
     for (let y = 0; y < world.height; y++) {
       for (let x = 0; x < world.width; x++) {
         const cell = world.cells[y][x];
@@ -139,68 +115,7 @@ class SetDressing {
     this.rooms();
     this.frameRooms();
     this.props();
-    this.details.sort((a, b) => a.y - b.y);
-    this.walls.sort((a, b) => a.y - b.y);
-  }
-
-  private open(x: number, y: number): boolean {
-    return this.world.cells[y]?.[x]?.walkable ?? false;
-  }
-
-  private variant(name: string, n = 3): string {
-    return name + this.rng.int(0, n - 1);
-  }
-
-  private place(list: Stamp[], name: string, x: number, y: number, scale = 1, alpha = 1): void {
-    list.push({ name, x, y, scale, alpha });
-  }
-
-  private shade(x: number, y: number, w: number, h: number, alpha: number): void {
-    this.shadow.push({ name: 'shade', x, y, w, h, alpha, tint: 0xffffff });
-  }
-
-  private halo(x: number, y: number, w: number, h: number, tint: number, alpha: number): void {
-    this.glow.push({ name: 'glow', x, y, w, h, tint, alpha });
-  }
-
-  private fire(x: number, y: number, color = BRASS, radius = 166, intensity = 0.67): void {
-    this.halo(x, y, radius * 1.65, radius * 1.52, color, 0.23);
-    this.halo(x, y, radius * 0.45, radius * 0.43, color, 0.32);
-    if (!this.lights.some((light) => Math.hypot(x - light.x, y - light.y) < 71)) {
-      this.lights.push({ x, y, color, radius, intensity });
-    }
-  }
-
-  private feature(name: string, x: number, y: number, scale = 1): void {
-    const wide = ['desk', 'lab', 'pew', 'seedbank', 'sphere', 'telescope'].includes(name);
-    this.shade(x + 3, y + 8, (wide ? 210 : 108) * scale, (wide ? 110 : 67) * scale, 0.81);
-    this.place(this.details, name, x, y, scale);
-    switch (name) {
-      case 'broken':
-        this.fire(x + 21 * scale, y - 28 * scale, BRASS, 112, 0.53);
-        break;
-      case 'seedbank':
-        this.fire(x + 6 * scale, y - 69 * scale, 0x6ae7c0, 174, 0.58);
-        break;
-      case 'stand':
-        this.fire(x, y - 78 * scale, BRASS, 184);
-        break;
-      case 'lamp':
-        this.fire(x, y - 16 * scale, BRASS, 167);
-        break;
-      case 'candles0':
-        this.fire(x + 4 * scale, y - 28 * scale, BRASS, 145);
-        break;
-      case 'lab':
-        this.fire(x - 40 * scale, y - 68 * scale, 0x73fae5, 155);
-        break;
-      case 'desk':
-        this.fire(x - 70 * scale, y - 91 * scale, BRASS, 175);
-        break;
-      case 'sphere':
-        this.fire(x, y - 89 * scale, 0xffb15b, 158, 0.42);
-        break;
-    }
+    this.sortByDepth();
   }
 
   private ground(x: number, y: number, cell: SemanticCell): void {
@@ -481,13 +396,6 @@ class SetDressing {
         }
       }
     }
-  }
-
-  /** Depth available for a north wall before it would overpaint another passage. */
-  private headroom(x: number, y: number): number {
-    let count = 0;
-    while (count < 5 && !this.open(x, y - count)) count++;
-    return count;
   }
 
   private frameRooms(): void {
@@ -791,7 +699,16 @@ class SetDressing {
   }
 }
 
-/** Reuse a single pair of GPU textures across all maps. A static world-sized
+function registerFrames(scene: Phaser.Scene, key: string): Rectangles {
+  const frames: Rectangles = scene.cache.json.get(key);
+  const atlas = scene.textures.get(key);
+  for (const [name, frame] of Object.entries(frames)) {
+    if (!atlas.has(name)) atlas.add(name, 0, frame.left, frame.top, frame.w, frame.h);
+  }
+  return frames;
+}
+
+/** Reuse compact GPU texture pairs across all maps. A static world-sized
  * albedo + normal + upload buffer would cost >180 MiB at 50 × 50 tiles.
  * Sharing atlas frames instead lets Phaser cull and batch only visible art. */
 export function createRuins(
@@ -802,20 +719,17 @@ export function createRuins(
   const images: Phaser.GameObjects.Image[] = [];
   const ratio = tileSize / STEP;
   const webgl = 'gl' in scene.game.renderer;
-  const frames: Rectangles = scene.cache.json.get(RECTANGLES);
-  const atlas = scene.textures.get(ATLAS);
-  if (!atlas.has('return')) {
-    for (const [name, frame] of Object.entries(frames)) {
-      atlas.add(name, 0, frame.left, frame.top, frame.w, frame.h);
-    }
-  }
+  const theme = expedition.themeId;
+  const frames = registerFrames(scene, ATLAS);
+  const journeys = isJourney(theme) ? registerFrames(scene, JOURNEYS) : undefined;
   createWashes(scene);
-  const art = new SetDressing(expedition);
+  const art = isJourney(theme) ? new JourneyScenery(expedition, theme) : new SetDressing(expedition);
   const paint = (stamps: Stamp[]) => {
     for (const { name, x, y, scale, alpha } of stamps) {
-      const frame = frames[name];
+      const frame = frames[name] ?? journeys?.[name];
+      if (!frame) throw new Error(`Unknown ruins frame ${name}`);
       const image = scene.add
-        .image(x * ratio, y * ratio, ATLAS, name)
+        .image(x * ratio, y * ratio, frames[name] ? ATLAS : JOURNEYS, name)
         .setOrigin(frame.ox / frame.w, frame.oy / frame.h)
         .setScale(scale * ratio)
         .setAlpha(alpha);
@@ -846,10 +760,13 @@ export function createRuins(
     y: light.y * ratio,
     radius: light.radius * ratio,
   }));
+  const weather = isJourney(theme) ? journeyWeather(scene, expedition, theme, ratio) : undefined;
   return {
+    update: weather?.update,
     images,
     lights,
     destroy() {
+      weather?.destroy();
       for (const image of images) if (image.scene) image.destroy();
       images.length = 0;
       lights.length = 0;

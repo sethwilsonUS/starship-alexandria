@@ -3,7 +3,16 @@ import type { Direction } from '@/types/game';
 
 const ROOT = '/lamplight/cast/';
 export const ARCHIVIST_KEY = 'lamplight-archivist';
-export const SURVIVORS = ['martha', 'eli', 'imani', 'anselm', 'cora', 'rowan', 'noor', 'theo'] as const;
+export const SURVIVORS = [
+  'martha', 'eli',
+  'imani', 'anselm',
+  'cora', 'rowan',
+  'noor', 'theo',
+  'nell', 'tomas',
+  'bea', 'lucien',
+  'yuna', 'ivo',
+  'zahra', 'samir',
+] as const;
 const IDLE_MS = new Map<string, number>(SURVIVORS.map((id, i) => [id, 125 + ((i * 11) % 34)]));
 const ROW: Record<Direction, number> = { down: 0, left: 1, right: 2, up: 3 };
 

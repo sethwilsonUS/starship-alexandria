@@ -6,8 +6,8 @@
  * ffmpeg, and clips merged into the shared voice disclosure manifest keyed
  * by lineId + textHash so unchanged lines are never re-billed.
  *
- * Only static firstMeet lines are recorded; templated or dynamically
- * assembled dialogue keeps using browser speech synthesis at runtime.
+ * Set recordedGreeting to true in npcs.yaml to record static firstMeet
+ * lines for a character. Other dialogue uses browser speech synthesis.
  */
 
 import crypto from 'node:crypto';
@@ -54,6 +54,7 @@ function collectGreetingLines(document) {
   if (!Array.isArray(npcs) || npcs.length === 0) throw new Error('npcs.yaml must contain a non-empty npcs array.');
   const lines = [];
   for (const npc of npcs) {
+    if (npc.recordedGreeting !== true) continue;
     const character = CHARACTER_VOICES[npc.id];
     if (!character) throw new Error(`No voice assigned for NPC "${npc.id}" — add it to CHARACTER_VOICES.`);
     if (!Array.isArray(npc.firstMeet) || npc.firstMeet.length === 0) {

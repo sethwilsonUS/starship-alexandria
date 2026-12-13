@@ -25,14 +25,14 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 
 ## What is in the game
 
-- Four illustrated destinations with distinct layouts, architecture, survivors and vault stories. A cel-shaded archivist carries a swaying lantern through the ruins.
-- Twenty-two sourced excerpts across ten public-domain works, including *Paradise Lost*, *The Canterbury Tales*, *The Faerie Queene*, *Frankenstein*, *A Vindication of the Rights of Woman*, and Frederick Douglass's *Narrative*.
+- Eight illustrated destinations with distinct layouts, architecture, soundscapes and vault stories. A cel-shaded archivist carries a swaying lantern through the ruins.
+- 155 excerpts from 32 works in the US public domain, including *The Canterbury Tales*, *Frankenstein*, *The Odyssey*, *Gitanjali*, *The Souls of Black Folk* and *The Wind in the Willows*. Each passage has an edition and a source link.
 - Each work has an illustrated bookplate. In the reader, use A− and A+ to set the text size from 100% to 200%. At high browser zoom the illustration moves above the text.
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
-- Each destination holds two keepsakes. Open its vault on separate visits to find both alongside the usual rewards. The Curiosities tab shows where you found each one.
-- Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. Search by title, author or fragment label and filter for works with missing pieces.
-- Eight survivors with recorded greetings, dialogue that responds to the vault clue, an archivist's note for every recovered work and a replayable epilogue once all fragments are home.
+- The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
+- Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
+- Sixteen survivors remember your visits and respond to what you find. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
 - A reusable How to Play guide with deterministic prerecorded narration, plus sound-effects, ambience, music, volume, and motion preferences available from both ship and surface. Audio never starts without the player's gesture.
 - Visible game-event announcements and a textual map equivalent for information that would otherwise exist only on the canvas.
@@ -40,12 +40,18 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 
 ## Destinations
 
-| Destination | Topology | Notable spaces | Vault thread |
-| --- | --- | --- | --- |
-| The Ruined Scriptorium | rot.js Digger rooms and corridors | chained stacks, reading room, refectory, manuscript workshop | catalog card and archive safe |
-| Cathedral of the Last Canticle | custom ruined cross-plan | nave, transepts, chapels, cloister, crypt | annotated hymnal and reliquary |
-| The Shattered Collegium | academic rooms around a courtyard loop | lecture hall, laboratory, dormitory, special collections | registrar memo and lockbox |
-| The Overgrown Athenaeum | cellular clearings connected by paths | conservatory, sculpture garden, flooded pavilion, seed bank | greenhouse log and seed cache |
+At the transporter, press `Page Down` or choose **Sites 5–8** to reach the second page. Use `Page Up` to go back. Open **Field notes** on a card for the terrain, hazards and recovery objective.
+
+| Destination | Where the books came from | Vault thread |
+| --- | --- | --- |
+| The Ruined Scriptorium | Monastic scribes copied manuscripts beside the chained stacks. | Catalog card and archive safe |
+| Cathedral of the Last Canticle | The choir kept hymnals and memorial verses in the chapels. | Annotated hymnal and reliquary |
+| The Shattered Collegium | The university kept its rare books in special collections across the quadrangle. | Registrar memo and lockbox |
+| The Overgrown Athenaeum | Seed keepers tended an outdoor archive among the greenhouses and reading pavilions. | Greenhouse log and seed bank |
+| The Drowned Quay | The ferry crew carried the island school’s lending library up the lighthouse stairs as the water rose. | Tide table and tide chest |
+| The Last Opera House | A touring company left its traveling library, scripts and libretti in the wings. | Marked score and prompt box |
+| The Aurora Observatory | Crews stocked a winter reading room before snow closed the mountain pass. | Night log and plate case |
+| The House of Caravans | Travelers could pay for a bed with a book. The inn built up a library in a dozen languages. | Weaver’s tally and merchant’s coffer |
 
 “Surprise me” avoids sending you straight back to the last site.
 
@@ -58,7 +64,8 @@ The game supports desktop keyboard and mouse play. Focus the game controls to us
 | Arrow keys or `W` `A` `S` `D` | Walk on deck or on Earth. Tap for one tile on Earth or hold to keep walking. |
 | `E` on deck | Use the nearby reading desk, shelves or transporter |
 | `L` on deck | Open the library from anywhere on deck |
-| `Space` or `Enter` on deck | Choose a destination. Use the arrows to move between destination cards. |
+| `Space` or `Enter` on deck | Open the destination picker |
+| `Page Up` / `Page Down` in the picker | Change pages. Use the arrows to choose a site, then press `Enter` to beam down. |
 | `E`, `Space` or `Enter` on Earth | Stand on a pickup or pad, or next to a survivor or vault, and interact |
 | `Space` or `Enter` in dialogue | Advance the conversation. Press the indicated letter to make a choice. |
 | `M` on Earth | Open or close the area map once you have found it |
@@ -101,6 +108,7 @@ Open [http://localhost:8080](http://localhost:8080).
 | `npm run lint` | Check source files with ESLint |
 | `npm run typecheck` | Run strict TypeScript checks without emitting files |
 | `npm run validate-content` | Validate YAML, text paths, metadata, theme references, and catalog invariants |
+| `node scripts/refresh-game-index.mjs` | Regenerate the destination registry and fallback fragment index from the YAML catalogs |
 | `npm run validate-assets` | Verify local runtime assets, hashes, formats, dimensions, and licenses |
 | `npm run build` | Validate content and create a production Next.js build |
 | `npm run refresh-assets` | Rebuild the original pixel art and audio from pinned sources |
@@ -167,4 +175,4 @@ The [MIT License](LICENSE) covers project code. Each bundled literary work has i
 
 The game loads art and sound locally. [Asset credits](ASSET_CREDITS.md) cover the original Lamplight artwork and the CC0 assets from Kenney and OpenGameArt contributors. Atkinson Hyperlegible and Literata are self-hosted under the SIL Open Font License. The license files ship beside the fonts.
 
-How to Play includes an OpenAI-generated `marin` recording of the core guide. The opening radio exchange and extra library and mouse tips appear as text. Each survivor's first greeting uses a recorded OpenAI voice. The visible AI disclosure and model, voice, and text hash for every recording live with the local files in [`public/audio/voices/manifest.json`](public/audio/voices/manifest.json). Dynamic room, status, templated dialogue, and reading narration may still use browser speech synthesis because those combinations are generated at runtime. Essential information always remains available as visible text. The ship's ambient score comes from [`scripts/generate-music.mjs`](scripts/generate-music.mjs). The [game assets manifest](public/game-assets/manifest.json) records its provenance.
+How to Play includes an OpenAI-generated `marin` recording of the core guide. The opening radio exchange and extra library and mouse tips appear as text. The eight survivors at sites 1–4 have prerecorded OpenAI greetings. With narration enabled, the eight at sites 5–8 use browser speech synthesis where available. The visible AI disclosure and model, voice, and text hash for every recording live with the local files in [`public/audio/voices/manifest.json`](public/audio/voices/manifest.json). Dynamic room, status, templated dialogue, and reading narration may still use browser speech synthesis because those combinations are generated at runtime. Essential information always remains available as visible text. The ship's ambient score comes from [`scripts/generate-music.mjs`](scripts/generate-music.mjs). The [game assets manifest](public/game-assets/manifest.json) records its provenance.

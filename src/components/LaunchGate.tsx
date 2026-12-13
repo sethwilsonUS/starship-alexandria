@@ -34,7 +34,11 @@ export default function LaunchGate() {
     unlockAudioSystem();
     actions.acceptLaunchGate();
     EventBridge.emit('launch-accepted');
-    requestAnimationFrame(() => document.getElementById('game-controls')?.focus());
+    requestAnimationFrame(() => {
+      // Modal cleanup can already have returned focus. A fast reader may
+      // even have opened the archive and selected a tab by the next frame.
+      if (document.activeElement === document.body) document.getElementById('game-controls')?.focus();
+    });
   };
 
   return (

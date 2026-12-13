@@ -1,5 +1,5 @@
 import type { FootstepSurface } from '@/game/expeditions';
-import type { Direction, InteractiveType, Position } from '@/types/game';
+import type { Direction, Interactive, InteractiveType, Position } from '@/types/game';
 
 export type MovementBlockReason = 'edge' | 'terrain' | 'entity';
 
@@ -77,6 +77,16 @@ export function resolveDirectionalMove(
     from: { ...from },
     to: attempted,
     surface: cell.surface,
+  };
+}
+
+export function asPlayerInteractive(interactive: Interactive): PlayerInteractive {
+  return {
+    id: interactive.id,
+    type: interactive.type,
+    label: interactive.label,
+    position: { x: interactive.gridX, y: interactive.gridY },
+    range: interactive.interactionRange ?? 'on',
   };
 }
 

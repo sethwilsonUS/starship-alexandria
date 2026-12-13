@@ -232,7 +232,95 @@ function cache(open, sticker) {
     l('M19 36Q4 45 19 69M78 66Q92 52 81 42', '#68af54', 2.6);
   return sticker([form, rim, plant], lower + (open ? opened : packed) + sprout + root);
 }
+// Banded sea chest, velvet prompt box, bevelled plate case and cedar coffer.
+// The four locks follow the same dial convention as their printed clues.
+function travellingChest(theme, open, sticker) {
+  const [main, lit, side, lid, crest] = {
+    harbor: [
+      '#147386',
+      '#62d7d2',
+      '#15455e',
+      'M11 40Q10 14 29 14H67Q86 14 85 40Z',
+      l('M0-8V8M-6-3H6M-9 0Q-6 8 0 8Q6 8 9 0', cream, 2.6) + disk(0, -8, 3, 'none', 3, cream, 2),
+    ],
+    theatre: [
+      '#992044',
+      '#f05a58',
+      '#521637',
+      'M10 38L12 17Q24 7 39 17L48 9L57 17Q71 7 84 17L86 38Z',
+      l('M-4 4V-6L7-9V2', cream, 3) + disk(-7, 5, 4, snow, 3) + disk(4, 3, 4, snow, 3),
+    ],
+    observatory: [
+      '#3a5582',
+      '#8abfea',
+      '#212f59',
+      'M10 39V25L20 13H76L86 25V39Z',
+      disk(0, 0, 8, 'none', 8, mint, 1.3) +
+        spin(-28, 0, 0, disk(0, 0, 13, 'none', 3, gold, 1.5)) +
+        gleam(0, 0, 9),
+    ],
+    caravan: [
+      '#9c4627',
+      '#ffab49',
+      '#5b2334',
+      'M10 40V29Q22 27 24 19H35L48 8L61 19H72Q74 27 86 29V40Z',
+      cut('M0-10L9 0L0 10L-9 0Z', gold, 1.6) + p('M0-6L5 0L0 6L-5 0Z', green),
+    ],
+  }[theme];
+  const base = 'M9 37H87V78H80V84H68V78H28V84H16V78H9Z';
+  const raised = 'M11 42V15Q11 7 19 7H77Q85 7 85 15V42Z';
+  const casework =
+    cut(base, main, 2.4) +
+    p('M11 40H84V47H11Z M69 47H85V76H22Z', side) +
+    r(8, 70, 80, 7, brass, 2, ink, 2) +
+    l('M11 72H85', gold, 1.6) +
+    rep(2, (i) =>
+      at(
+        13 + i * 61,
+        0,
+        r(0, 40, 9, 37, gold, 1.7, ink, 1.4) + r(1, 43, 3, 29, brass) + rivet(5, 51) + rivet(5, 70),
+      ),
+    ) +
+    r(26, 51, 44, 16, side, 2, ink, 2) +
+    slots(32, 59, 10.5, open);
+  const unlatched =
+    cut(raised, brass, 2.4) +
+    r(15, 11, 66, 23, side, 3, gold, 2) +
+    r(19, 15, 58, 16, main, 2, ink, 1.4) +
+    r(36, 12, 24, 6, gold, 2, ink, 1.2) +
+    cut('M8 33H88V47H8Z', gold) +
+    r(13, 35, 70, 10, ink, 2) +
+    disk(48, 39, 31, url('beam'), 5) +
+    cut('M41 45H55V52H41Z', brass, 1.4) +
+    rivet(48, 49);
+  const closed =
+    cut(lid, lit, 2.5) +
+    p('M13 30H83L85 38H11Z', main) +
+    rep(2, (i) => at(14 + i * 59, 0, cut('M0 38L3 21L10 17L8 38Z', gold, 1.5) + rivet(6, 27))) +
+    r(8, 36, 80, 8, brass, 2, ink, 2) +
+    l('M11 38H85', gold, 2) +
+    disk(48, 30, 15, ink, 15, gold, 2.6) +
+    at(48, 30, crest) +
+    gleam(62, 21, 7) +
+    cut('M43 41H53V49H43Z', gold, 1.2) +
+    disk(48, 45, 2, ink);
+  const trim = {
+    harbor:
+      l('M9 50Q-1 61 13 67M87 51Q96 61 84 67', brown, 4) + l('M9 50Q-1 61 13 67M87 51Q96 61 84 67', gold, 2),
+    theatre: rep(2, (i) =>
+      at(15 + i * 66, 46, cut('M0 0Q1 12 7 16L0 21L-7 16Q-1 12 0 0', lit, 1.5) + rivet(0, 4)),
+    ),
+    observatory: p(
+      'M9 41H32L26 44L23 55L21 45L17 49L13 44H9Z M89 41H63L67 46L71 44L76 60L78 45L83 50L86 45Z',
+      snow,
+    ),
+    caravan: rep(2, (i) => at(17 + i * 62, 60, cut('M0-9L6 0L0 9L-6 0Z', '#5959c1', 1.4) + gleam(0, 0, 5))),
+  }[theme];
+  return sticker([base, open ? raised : lid], casework + (open ? unlatched : closed) + trim);
+}
 export function vault(theme, open, sticker) {
+  if (['harbor', 'theatre', 'observatory', 'caravan'].includes(theme))
+    return travellingChest(theme, open, sticker);
   const kinds = { scriptorium: safe, cathedral: reliquary, university: lockbox, gardens: cache };
   return kinds[theme](open, sticker);
 }

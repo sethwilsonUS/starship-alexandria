@@ -8,7 +8,7 @@ prologue:
 victory:
   lines:
     - text: "The final fragment is aboard. The transporter room is quiet in a way it has never been."
-    - text: "Four ruins below us. Every survivor you met is still down there, keeping their corner of the dark shelved and swept."
+    - text: "Somewhere below us, a librarian is still sweeping the floor. Tomorrow she’ll open the doors again."
     - text: "The Alexandria was launched to save what people wrote. Somewhere along the way, the writing kept the people carrying it. The mission plan never mentioned that part."
     - text: "The archive is complete, Librarian. But an archive is not a vault, and it was never meant to stay shut. It is meant to be read."
     - text: "Begin where every library begins. With a page."

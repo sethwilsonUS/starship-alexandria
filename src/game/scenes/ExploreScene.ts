@@ -228,6 +228,7 @@ export default class ExploreScene extends Scene {
   private animateCast(time: number, delta: number) {
     const reduced = !this.shouldAnimate();
     this.player.update(delta, reduced);
+    this.ruins.update?.(time, reduced);
     this.camera.setLerp(reduced ? 1 : 0.15, reduced ? 1 : 0.15);
     if (this.lamp) {
       const { x, y } = this.player.bearer.lamp;
@@ -259,7 +260,12 @@ export default class ExploreScene extends Scene {
 
   private createTilemap(): void {
     const lit = 'gl' in this.game.renderer;
-    if (lit) this.lights.enable().setAmbientColor(0x91a5ce);
+    if (lit) {
+      const ambient: Partial<Record<ExpeditionTheme['id'], number>> = {
+        harbor: 0xa2c9e6, theatre: 0xeebab0, observatory: 0x9fcedf, caravan: 0xffe1b8,
+      };
+      this.lights.enable().setAmbientColor(ambient[this.theme.id] ?? 0x91a5ce);
+    }
     this.ruins = createRuins(this, this.expedition, TILE_SIZE);
     if (lit) {
       this.lamp = this.lights.addLight(0, 0, 233, 0xffb764, 1.36, 66);

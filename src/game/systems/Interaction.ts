@@ -4,7 +4,7 @@ import { useGameStore } from '@/store/gameStore';
 import type { IControllablePlayer, Interactive } from '@/types/game';
 import { speak, playDiscoveryChime } from '@/utils/speech';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
-import { resolveInteractionTarget } from '@/game/player/playerContract';
+import { asPlayerInteractive, resolveInteractionTarget } from '@/game/player/playerContract';
 
 const INTERACTION_BLOCKED_PHASES: readonly string[] = ['dialogue', 'reading', 'viewing-map'];
 
@@ -145,13 +145,7 @@ export class InteractionSystem {
 
     const targetResult = resolveInteractionTarget(
       pos,
-      this.interactives.map((interactive) => ({
-        id: interactive.id,
-        type: interactive.type,
-        label: interactive.label,
-        position: { x: interactive.gridX, y: interactive.gridY },
-        range: interactive.interactionRange ?? 'on',
-      })),
+      this.interactives.map(asPlayerInteractive),
     );
     const found = targetResult.type === 'interaction.available'
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)

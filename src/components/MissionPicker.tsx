@@ -15,10 +15,16 @@ import { resolveRovingTarget } from '@/utils/rovingFocus';
 import { useModalFocus } from './useModalFocus';
 import styles from './MissionPicker.module.css';
 
+const pageSize = 4;
+const pageCount = Math.ceil(EXPEDITION_THEME_IDS.length / pageSize);
+
 export default function MissionPicker() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const cardButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [page, setPage] = useState(0);
+  const start = page * pageSize;
+  const focusAfterTurn = useRef(false);
   const phase = useGameStore((state) => state.session.gamePhase);
   const previousThemeId = useGameStore((state) => state.previousThemeId);
   const actions = useGameStore((state) => state.actions);
@@ -29,7 +35,20 @@ export default function MissionPicker() {
   useEffect(() => {
     if (open) playUiCue('select');
   }, [open]);
+  useEffect(() => {
+    if (open && focusAfterTurn.current) {
+      focusAfterTurn.current = false;
+      cardButtonRefs.current[0]?.focus();
+    }
+  }, [open, page]);
   if (!open) return null;
+
+  const showPage = (to: number) => {
+    if (to < 0 || to >= pageCount || to === page) return;
+    focusAfterTurn.current = true;
+    playUiCue('select');
+    setPage(to);
+  };
 
   const depart = (themeId: ThemeId) => {
     playUiCue('confirm');
@@ -43,6 +62,11 @@ export default function MissionPicker() {
    * visual order, and focus on other controls (close, surprise) is left alone.
    */
   const onGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'PageDown' || event.key === 'PageUp') {
+      event.preventDefault();
+      if (!event.repeat) showPage(page + (event.key === 'PageDown' ? 1 : -1));
+      return;
+    }
     if (event.repeat) return;
 
     const buttons = cardButtonRefs.current.filter(Boolean) as HTMLButtonElement[];
@@ -80,6 +104,19 @@ export default function MissionPicker() {
             <p>Alexandria &nbsp; / &nbsp; Transporter</p>
             <h2 id="mission-picker-title">Choose the next recovery site</h2>
           </div>
+          <div role="group" aria-label="Destination pages" className={styles.pages}>
+            {Array.from({ length: pageCount }, (_, n) => (
+              <button
+                type="button"
+                key={n}
+                aria-pressed={page === n}
+                aria-controls="mission-sites"
+                onClick={() => showPage(n)}
+              >
+                Sites {n * pageSize + 1}–{Math.min((n + 1) * pageSize, EXPEDITION_THEME_IDS.length)}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             tabIndex={0}
@@ -94,12 +131,12 @@ export default function MissionPicker() {
           </button>
         </header>
 
-        <div className={styles.grid} ref={gridRef}>
-          {EXPEDITION_THEME_IDS.map((themeId, index) => (
+        <div id="mission-sites" className={styles.grid} ref={gridRef}>
+          {EXPEDITION_THEME_IDS.slice(start, start + pageSize).map((themeId, index) => (
             <Destination
               key={themeId}
               id={themeId}
-              index={index}
+              index={start + index}
               previous={themeId === previousThemeId}
               onDepart={() => depart(themeId)}
               assign={(element) => {
@@ -111,7 +148,7 @@ export default function MissionPicker() {
 
         <footer className={'mission-picker__footer ' + styles.footer}>
           <p id="mission-picker-description">
-            Use the arrow keys to choose a site. Press <kbd>Enter</kbd> to beam down.
+            Arrow keys choose a site. Page Up and Page Down turn pages. <kbd>Enter</kbd> beams down.
           </p>
           <button type="button" tabIndex={0} className={styles.surprise} onClick={surprise}>
             <svg aria-hidden="true" viewBox="0 0 26 24" width="26" height="24" fill="currentColor">
@@ -157,7 +194,7 @@ function Destination({ id, index, previous, onDepart, assign }: DestinationProps
           className={'mission-card__button ' + styles.depart}
           onClick={onDepart}
           ref={assign}
-          data-autofocus={index === 0 ? '' : undefined}
+          data-autofocus={index % pageSize === 0 ? '' : undefined}
           aria-label={'Lock coordinates for ' + theme.title + (previous ? ', last visited' : '')}
         >
           Lock coordinates

@@ -38,6 +38,26 @@ describe('recovered field chart', () => {
     expect(r.to({ x: 4, y: 0 })).toBeNull();
     expect(r.to({ x: -1, y: 0 })).toBeNull();
   });
+  it('approaches a chest where the keeper cannot intercept the interaction', () => {
+    const vault: Interactive = {
+      id: 'tide-chest',
+      type: 'vault',
+      gridX: 1,
+      gridY: 1,
+      interactionRange: 'adjacent',
+    };
+    const index = routesFrom(
+      origin,
+      [
+        [f, f, f],
+        [f, f, f],
+        [f, f, f],
+      ],
+      [npc, vault],
+    );
+    expect(index.landmark(vault)?.at(-1)).toEqual({ x: 0, y: 1 });
+    expect(index.landmark(npc)?.at(-1)).toEqual({ x: 1, y: 0 });
+  });
   it('routes around survivors and avoids stopping on a pickup to speak', () => {
     const r = routesFrom(
       origin,

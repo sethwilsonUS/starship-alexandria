@@ -6,7 +6,7 @@ import {
   type ThemeId,
 } from './support/game';
 
-const themes: ThemeId[] = ['scriptorium', 'cathedral', 'university', 'gardens'];
+const themes: ThemeId[] = ['scriptorium', 'cathedral', 'university', 'gardens', 'harbor', 'theatre', 'observatory', 'caravan'];
 
 for (const themeId of themes) {
   test(`@visual ${themeId} launches a deterministic semantic expedition`, async ({ page }) => {

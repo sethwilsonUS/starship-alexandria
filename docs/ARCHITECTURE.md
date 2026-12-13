@@ -108,7 +108,7 @@ The generator owns topology, zones, spawn/extraction, NPCs, fragments, journals,
 
 All generation decisions use seeded random substreams for layout, content, NPCs, vaults, and decoration. A content-catalog change can change which excerpt appears without moving the vault or rebuilding the topology. rot.js exposes a singleton RNG, so `withRotSeed` saves and restores both its seed and state around map-building calls.
 
-Generation validates each candidate and retries deterministically up to 20 times. If no candidate satisfies the contract, it uses a small theme-specific fallback layout. The result records whether that fallback was necessary.
+Generation validates each candidate and retries deterministically up to 20 times. If no candidate satisfies the contract, it uses a deterministic fallback for that theme. The result records whether that fallback was necessary.
 
 Never use `Math.random()` or wall-clock time inside `src/game/expeditions/`. Create another named `SeededRandom` stream if a new concern must vary independently.
 
@@ -120,6 +120,12 @@ Never use `Math.random()` or wall-clock time inside `src/game/expeditions/`. Cre
 | `cathedral` | custom cross-plan with nave, transepts, chapels, cloister, narthex, and crypt |
 | `university` | rot.js-assisted academic rooms connected around a traversable courtyard loop |
 | `gardens` | rot.js Cellular field with named clearings, connected paths, and a flooded pavilion |
+| `harbor` | Finger piers, a cross pier and a shallow crossing to the lighthouse |
+| `theatre` | Horseshoe aisles around the stalls, with backstage passages and a prompter’s booth |
+| `observatory` | Domes linked by ridge paths and an ice bridge |
+| `caravan` | A tiled court, market stalls and offset lanes through the inn |
+
+The mission picker groups registry entries into pages of four. Page changes move focus to the first destination on the new page. In the four later destinations, `workplaces` maps each survivor ID to a room name. The generator leaves space to approach a vault when the keeper works in the same room.
 
 The semantic adapter in `semanticTilemap.ts` converts this output to the compatibility shape used by Phaser systems. Rendering code should consume `renderRole` and `surface`; it should not infer collision or audio behavior from a tile-frame number.
 
@@ -128,6 +134,10 @@ The semantic adapter in `semanticTilemap.ts` converts this output to the compati
 `public/content/` holds the narrative catalogs, dialogue data and literary excerpts. Typed adapters turn YAML and excerpt files fetched from stable `/content/...` URLs into game records. A root-level `content/` directory is forbidden because it would create a second, build-time-only truth.
 
 `scripts/validate-content.js` checks required fields, unique IDs, text paths, source metadata, allowed theme IDs, one vault and two NPCs per theme, and Project Gutenberg boilerplate. The production build runs content validation first.
+
+The [static text route](../src/app/content/fragment-texts/route.ts) reads each listed file at build time. On startup, `getAllFragments` fills its text cache from a single `/content/fragment-texts` response and requests any missing file separately. The game supplies this catalog to the generator. Callers without a catalog use `DEFAULT_FRAGMENT_CATALOG`.
+
+[The index generator](../scripts/refresh-game-index.mjs) reads `sites.yaml` for `EXPEDITION_THEMES` and `books.yaml` for the fallback fragment IDs and affinities. It writes [contentIndex.ts](../src/game/expeditions/contentIndex.ts) so generation remains synchronous. It runs at the start of development and production builds. Run `node scripts/refresh-game-index.mjs` to refresh it independently. The catalog tests verify both exports against the YAML.
 
 See [Content authoring](CONTENT_AUTHORING.md) for exact schemas and [Theme authoring](THEME_AUTHORING.md) for registry wiring.
 
@@ -150,7 +160,7 @@ Vault clues are scoped to the active expedition and vault ID. They are never mig
 
 `LibraryShelf` uses acquisition order to assign each fragment a position in a bay of 21 bindings. Only the displayed bay needs sprites. A selector appears on deck when more than one bay is occupied. The searchable catalog groups fragments by work and can change sort order without moving a binding. Closing a reading view restores the previous catalog selection and filters. On the final recovery the epilogue waits for shelving and can be replayed on deck.
 
-`GameContainer` pairs each vault opening with the first uncollected keepsake for its site, if any. The [site assignments](../src/game/lamplight/keepsakes.ts) use the existing artifact IDs. The Curiosities tab displays the site and catalog description for each collected ID. A visit can award at most one keepsake. The epilogue depends only on recovered fragments.
+`GameContainer` pairs each vault opening with the first uncollected keepsake for its site, if any. The [site assignments](../src/game/lamplight/keepsakes.ts) cover only the Scriptorium, Cathedral, Collegium and Athenaeum. The Curiosities tab displays the site and catalog description for each collected ID. A visit can award at most one keepsake. The epilogue depends only on recovered fragments.
 
 ## Audio and motion policy
 
@@ -195,7 +205,7 @@ Automated checks cannot judge whether the canvas/HTML handoff forms a coherent s
 
 1. Traverse the first-run How to Play guide without a pointer. Confirm its heading structure, reading order, loading status, non-dismissible Escape behavior, and disabled/enabled Begin state are announced sensibly. Play and stop its prerecorded narration. Verify the visible status changes and no browser speech voice replaces the committed clip.
 2. Begin, confirm focus moves to the game-controls region, open Options with both its HUD button and `O`, and turn narration off for one pass so VoiceOver and browser speech do not talk over one another. Close Options after each route and confirm focus returns to its invoking button or the game-controls region.
-3. Walk to the reading desk and use `E`. Browse by title, filter the catalog, open a recovered fragment if available and check focus on return. Visit Curiosities, close the archive and reopen it with `L`. Close it and press `Enter` to choose a destination. Read all four destination cards, choose one and confirm the transition is announced once.
+3. Walk to the reading desk and use `E`. Browse by title, filter the catalog, open a recovered fragment if available and check focus on return. Visit Curiosities, close the archive and reopen it with `L`. Close it and press `Enter` to choose a destination. Press `Page Down` to reach **Sites 5–8** and check focus on the Drowned Quay. Use `Page Up` to return. Choose a destination and confirm the transition is announced once.
 4. On Earth, request the `I` status summary. Move, encounter a blocked tile, collect the area map, speak to a survivor, read a journal and excerpt, discover the expedition clue and open its vault. If the site has a keepsake left, check that its description is announced.
 5. Open the textual map with `M`. Use the arrows to check room names, bearings, step counts and known landmarks. Walk to the pad with `Enter`, stop partway using `Escape`, then reopen the map and finish the walk. Confirm that the return trip and shelf update are understandable without the canvas.
 6. Open How to Play with both its HUD button and `?`. Play and stop the same prerecorded guide narration. At each guide, dialogue, map, reader, mission picker, and Options view, verify focus enters the overlay, stays inside it, and returns to the invoking control/region after Close or `Escape`. Confirm closing the guide stops narration and neither utility shortcut stacks a dialog over another overlay.
@@ -217,4 +227,4 @@ Picking up the area map unlocks the chart for that expedition. A breadth-first t
 
 Arrow keys preview a destination. Enter starts a walk using the same movement controller, collision checks, field of view and footstep rules as manual movement. It never interacts automatically. Escape, a manual direction, loss of window focus or opening another overlay cancels the remaining steps. The current step finishes on its tile. Landmark and route data stay out of the save.
 
-On Earth, a click on explored ground or a visible landmark also uses the route planner, even before the chart is found. The player can interact once in range using the action prompt. Pickups and the transporter require standing on the target. Survivors and vaults require standing beside them.
+On Earth, a click on explored ground or a visible landmark also uses the route planner, even before the chart is found. The player can interact once in range using the action prompt. Pickups and the transporter require standing on the target. Survivors and vaults require standing beside them. The route planner checks the same interaction priority as the E key when choosing an approach, so it can steer around a competing pickup or a nearby keeper.

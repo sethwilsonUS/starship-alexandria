@@ -16,13 +16,13 @@ illustrations and rendering code. The game uses the finished files in
 
 | Artwork | Source and reproduction | Runtime inventory |
 | --- | --- | --- |
-| Archivist and eight survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
+| Archivist and sixteen survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
 | Walkable library deck, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 
 Oxford’s Radcliffe Camera inspired the ribbed dome of the Overgrown Athenaeum.
-The ten original [bookplates](public/lamplight/plates/) are SVG illustrations keyed by the work IDs in [books.yaml](public/content/books.yaml). The text, editorial notes and edition links remain in the HTML reading view.
+Each of the 32 [bookplates](public/lamplight/plates/) is an original SVG keyed by the work ID in [books.yaml](public/content/books.yaml). Run `node scripts/lamplight-books/bookplates.mjs` from the repository root to regenerate the 22 additional illustrations. The ten earlier drawings remain in place. The reading view keeps the passage, editorial notes and edition links in HTML.
 
 The [keepsakes](public/lamplight/keepsakes/) and [ship emblem](public/lamplight/emblem.svg)
 are original SVGs. The [artifact catalog](public/content/artifacts.yaml) supplies
@@ -73,10 +73,12 @@ disclosure.
 
 ## Audio
 
-The game ships local AI narration for the guide and survivor greetings.
+The game ships local AI narration for the guide and first meetings with the eight survivors at sites 1–4. Sites 5–8 use browser speech synthesis when available and enabled.
 The [voice manifest](public/audio/voices/manifest.json) records the OpenAI
 model, voice, text hash and disclosure for each clip. The [music generator](scripts/generate-music.mjs)
 creates the ship’s ambient score.
+
+The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes four original 24-second loops. Listen for a buoy bell, a resonating string in the orchestra pit, mountain wind and brass chimes in the guest hall. To rebuild the [OGG and MP3 pairs](public/lamplight/ambience/), run `python3 scripts/lamplight-ambience/bake.py` with NumPy and FFmpeg on the path. The reference build used NumPy 2.5.5 and FFmpeg 9.0.2 with `libvorbis` and `libmp3lame`.
 
 Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [Sci-fi Sounds](https://www.kenney.nl/assets/sci-fi-sounds), and

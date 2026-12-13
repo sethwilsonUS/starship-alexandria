@@ -74,6 +74,11 @@ test('@visual launch, ship, and destination registry remain visually stable', as
   }
   await expect(picker.locator('.mission-picker__footer')).toBeInViewport({ ratio: 1 });
   await expect(page).toHaveScreenshot('mission-picker.png', { fullPage: true });
+  await missionButtons.first().focus();
+  await page.keyboard.press('PageDown');
+  await expect(picker.getByRole('button', { name: /Lock coordinates for The Drowned/ })).toBeFocused();
+  await expect(picker.locator('.mission-picker__footer')).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveScreenshot('mission-picker-second.png', { fullPage: true });
   await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();
 });

@@ -168,6 +168,76 @@ function clue(theme) {
   let outline, layers;
   const filigree = rep(4, (i) => at(21 + i * 9, 56, disk(0, 0, 3, ink)));
   switch (theme) {
+    case 'harbor': {
+      outline = 'M9 21L29 13L52 20L73 13L78 68L54 77L32 70L11 77Z';
+      layers =
+        cut(outline, cream) +
+        p('M30 15L51 21L54 74L32 68Z', '#f2b462') +
+        l('M13 29L29 23L52 30L70 24M13 37L30 31L52 38L70 32M14 45L30 39L53 46L71 40', brass, 1.5) +
+        l('M13 48Q21 28 30 45T47 40T66 34L71 38', sea, 4) +
+        p('M12 58Q20 49 28 58T43 58T59 57L62 68L53 74L32 68L13 74Z', sea) +
+        l('M16 64Q22 60 28 64T39 64T52 63', mint, 2) +
+        at(-3, -28, filigree) +
+        disk(66, 19, 10, gold, 10, ink, 1.75) +
+        gleam(66, 19, 9);
+      break;
+    }
+    case 'theatre': {
+      outline = 'M7 15Q25 10 42 19Q59 8 77 12L80 69Q58 65 45 77Q33 69 10 74Z';
+      layers =
+        cut(outline, '#9e203f') +
+        cut('M10 11Q28 7 42 16Q59 4 74 8L77 62Q58 58 44 69Q31 60 14 65Z', snow) +
+        p('M34 14L42 17L52 11L44 68Z', '#e5ad7a') +
+        l('M42 17L44 68', brass, 2) +
+        rep(5, (i) => at(0, i * 5, l('M15 25Q28 21 38 26M48 26Q57 17 71 19', '#82404c', 1.35))) +
+        l('M25 39V21L34 20V35M60 34V16', ink, 3) +
+        disk(22, 39, 4, ink, 3) +
+        disk(31, 35, 4, ink, 3) +
+        disk(57, 34, 4, ink, 3) +
+        at(-2, -1, filigree) +
+        l('M41 16L40 9L42 5L45 10L43 17L46 71L51 80L44 77L39 81L42 71Z', ruby, 2);
+      break;
+    }
+    case 'observatory': {
+      outline = 'M17 10H73V74H15Q8 74 8 67V17Q8 10 17 10Z';
+      layers =
+        cut(outline, '#2a377a') +
+        r(18, 14, 51, 46, ink, 4, gold, 1.5) +
+        l('M24 42L33 25L46 34L55 20L61 43L43 51L24 42', '#80e4fc', 2) +
+        [
+          [24, 42],
+          [33, 25],
+          [46, 34],
+          [55, 20],
+          [61, 43],
+          [43, 51],
+        ]
+          .map(([x, y]) => gleam(x, y, 5))
+          .join('') +
+        p('M30 19 A15 15 0 1 0 47 42 A18 18 0 0 1 30 19', gold) +
+        disk(55, 20, 9, 'none', 9, ruby, 2.2) +
+        r(11, 62, 59, 9, cream, 4, ink, 1.5) +
+        at(0, 10, filigree) +
+        rep(3, (i) => at(0, 16 + i * 16, r(6, 0, 11, 5, gold, 2, ink, 1.4)));
+      break;
+    }
+    case 'caravan': {
+      outline = 'M12 14L71 8L74 20L68 24L72 57L79 59L81 71L18 78L14 65L21 62L17 26L12 26Z';
+      layers =
+        cut(outline, brass) +
+        l('M14 17L69 11M17 68L76 62', gold, 3) +
+        cut('M15 24L69 19L75 59L21 65Z', '#312773') +
+        rep(7, (i) => at(0, i * 5.2, l('M20 27L67 23', '#7661cc', 2.4))) +
+        l('M65 21L28 63M56 21L23 58M47 22L20 53', mint, 2.2) +
+        rep(4, (i) =>
+          at(
+            11 + i * 14,
+            31 - i * 1.5,
+            cut('M0 1L5 -4L12 1V22H0Z', cream, 1.5) + disk(6, 3, 1.9, brown) + r(4, 9, 4, 8, ink, 1),
+          ),
+        );
+      break;
+    }
     case 'scriptorium': {
       outline = 'M9 24H18V15H46L51 24H78V69H9Z';
       layers =

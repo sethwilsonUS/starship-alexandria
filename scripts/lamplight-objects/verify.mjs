@@ -9,9 +9,15 @@ const root = new URL('../../', import.meta.url);
 const dir = new URL('public/lamplight/objects/', root);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8'));
 const sha = (data) => createHash('sha256').update(data).digest('hex');
-const sourceNames = ['brush.mjs', 'build.cjs', 'pickups.mjs', 'sites.mjs', 'vaults.mjs'].map(
-  (n) => 'scripts/lamplight-objects/' + n,
-);
+const sourceNames = [
+  'brush.mjs',
+  'build.cjs',
+  'landscape.mjs',
+  'pickups.mjs',
+  'sites.mjs',
+  'vaults.mjs',
+  'voyages.mjs',
+].map((n) => 'scripts/lamplight-objects/' + n);
 assert.deepEqual(manifest.sources.map((s) => s.file).sort(), sourceNames);
 for (const { file, sha256 } of manifest.sources) {
   assert.equal(

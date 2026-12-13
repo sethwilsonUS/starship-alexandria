@@ -2,12 +2,13 @@
 
 All runtime narrative content lives under `public/content/`. Edit that tree directly; do not create a second root-level `content/` directory. The validator rejects a legacy root tree so local play, tests, and production cannot read different versions of the archive.
 
-No TypeScript change is required when editing an existing excerpt, NPC line, journal, or vault line. New themed NPC, journal, and vault IDs must also be referenced by the appropriate destination registry; see [Theme authoring](THEME_AUTHORING.md). New excerpt IDs enter generation through the loaded catalog and their `themeAffinities`.
+No TypeScript change is required when editing an existing excerpt, NPC line, journal, or vault line. Reference each new NPC, journal and vault ID in its destination’s entry in [sites.yaml](../public/content/sites.yaml). See [Theme authoring](THEME_AUTHORING.md) for an example.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
+| `public/content/sites.yaml` | Destination names, field notes, room names, workplaces, vault locations and content references, keyed by site ID |
 | `public/content/books.yaml` | Work, edition, source, excerpt metadata, and the shelf's `archivistNote` |
 | `public/content/texts/<work-id>/*.txt` | Displayed public-domain excerpt bodies |
 | `public/content/npcs.yaml` | Destination NPC identity and dialogue states (`firstMeet`, `return`, `returnWithClue`, `postVault`) |
@@ -18,16 +19,22 @@ No TypeScript change is required when editing an existing excerpt, NPC line, jou
 | `public/content/how-to-play.json` | Shared visible guide copy and spoken control phrasing |
 | `public/content/artifacts.yaml` | Persistent curiosity metadata |
 
+## Refresh the game index
+
+`npm run dev` and `npm run build` generate [contentIndex.ts](../src/game/expeditions/contentIndex.ts) from the site and book catalogs. During an editing session, run `node scripts/refresh-game-index.mjs` after changing a site, an excerpt ID, the excerpt order in the YAML or any affinities. Include the regenerated file with the YAML changes. Editing the text of a passage alone needs no refresh.
+
 ## Add a public-domain excerpt
 
-An excerpt has two parts: plain text and catalog metadata.
+Each excerpt pairs a plain text file with a catalog entry.
 
 1. Confirm that the exact edition is public domain in the United States. Record the source before editing the excerpt.
 2. Copy only the intended passage into a UTF-8 `.txt` file below `public/content/texts/`. Preserve the edition's wording, spelling, capitalization, lineation, and punctuation.
 3. Remove Project Gutenberg headers, footers, transcriber boilerplate, and navigation material.
 4. Add or update the work in `public/content/books.yaml`.
-5. Write the work's `archivistNote` — one or two sentences in the ship archivist's voice, shown on the library shelf once the work has a recovered fragment.
-6. Run `npm run validate-content` and the catalog tests.
+5. For a new work, write an `archivistNote` in the ship archivist’s voice. Add its SVG under `public/lamplight/plates/` and register its ID in [bookplates.ts](../src/game/lamplight/bookplates.ts). Works without an illustration use the ship’s emblem.
+6. Refresh the game index and run `npm run validate-content` and `npm test`. The tests compare the generated data with the YAML.
+
+The production build bundles the listed text files into one static response at `/content/fragment-texts`. Keep editing the individual files. The loader can fetch any missing passage from its original URL.
 
 ```yaml
 books:
@@ -43,7 +50,7 @@ books:
     archivistNote: "Milton dictated a lost world he could not see. We carried one back to him."
     fragments:
       - id: paradise-lost-book-1
-        label: Book I — The Invocation
+        label: The Invocation (Book I)
         order: 1
         textFile: paradise-lost/book-1-invocation.txt
         sourceLocation: Book I, opening invocation
@@ -71,10 +78,10 @@ Do not add `totalFragments`. Collection progress is the number of included `frag
 - `order`: integer used to sort excerpts within the work.
 - `textFile`: path relative to `public/content/texts/`; it may not escape that directory.
 - `sourceLocation`: exact book/chapter/canto/scene/line context for the selected edition.
-- `themeAffinities`: one or more of `scriptorium`, `cathedral`, `university`, or `gardens`.
+- `themeAffinities` accepts one or more of `scriptorium`, `cathedral`, `university`, `gardens`, `harbor`, `theatre`, `observatory` and `caravan`.
 - `editorialContext`: optional concise context written by the project, clearly separate from the source text.
 
-Theme affinity affects deterministic placement and vault reward preference; it does not make an excerpt exclusive to that destination. A vault first prefers an uncollected affiliated excerpt, then any uncollected excerpt.
+Affinities guide placement without making excerpts exclusive to a site. A vault first prefers an uncollected affiliated excerpt, then any uncollected excerpt. The generator uses the listed affinities and has no genre filter.
 
 Because fragment IDs are persisted, renaming one makes an older save lose that collected reference. If a rename is unavoidable, add an explicit migration and a regression test.
 
@@ -103,12 +110,13 @@ npcs:
 ```
 
 - `firstMeet` is used before this NPC has been discovered.
+- Leave `recordedGreeting` unset for browser narration, as at sites 5–8. Use `recordedGreeting: true` only for an NPC with matching local clips for every `firstMeet` line. After editing a recorded greeting, update its clips and manifest before running `npm run validate-assets`.
 - `return` is used for later conversations before the current expedition's vault opens.
 - `returnWithClue` is used instead of `return` once the vault clue has been discovered and the vault is still sealed; it should acknowledge the clue and point toward the vault. Required.
 - `postVault` is used after the current vault opens.
 - `speaker` is optional; omit it for narration.
 
-Keep each voice distinct and useful without making one NPC mandatory. A player may receive either eligible character, so both should point toward the destination's clue in their own way. After changing the pool, keep `EXPEDITION_THEMES[themeId].npcIds` synchronized.
+Keep each voice distinct and useful without making one NPC mandatory. A player may receive either eligible character, so both should point toward the destination's clue in their own way. Keep the site’s `npcIds` in `sites.yaml` synchronized with this pool. Use `workplaces` to associate a character with a named room, such as Bea in the wardrobe.
 
 ## Add a journal
 
@@ -154,7 +162,7 @@ vaults:
 
 At least one clue line and one opening line must include `{code}`. The runtime substitutes the expedition's deterministic code. `exhaustedReward` is used after every catalog excerpt has been collected; it supplies a lore note instead of inventing another excerpt.
 
-The expedition registry also contains a structural vault definition—placement label, preferred zone, and content IDs. Keep it aligned with `vaults.yaml`.
+Keep the vault label, preferred room and content IDs in `sites.yaml` aligned with `vaults.yaml`.
 
 ## Transporter and game-loop dialogue
 

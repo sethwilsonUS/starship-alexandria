@@ -11,11 +11,19 @@
     },
     {
       "file": "scripts/lamplight-cast/survivors.mjs",
-      "sha256": "28e921803ef611b6cdff277d2b2f8d1d1af5bd931752874e29392c6ba9613b20"
+      "sha256": "e776e22def5c1b0818feb49c37cd2912560a6d56dde6f7d68cbdb351946736ea"
+    },
+    {
+      "file": "scripts/lamplight-cast/travelers.mjs",
+      "sha256": "8b62116f5514779f6fa88a7f9dc283f54f7fd9705336a89f2475844d61e658e9"
+    },
+    {
+      "file": "scripts/lamplight-cast/brush.mjs",
+      "sha256": "cb8cf33694c3ad5d3e6aeff72807e70e2fe2aa25ac76d8cc51c5b805b10cac98"
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "3ea3e414d06a218e62041880e8d656b6f9ad8bf5e26c09260fd22dc504449744"
+      "sha256": "53dd1ee0b7f72e33a13d84e46188e94482da61e05b999c7bdd0eda78434ca746"
     }
   ],
   "assets": [
@@ -180,6 +188,150 @@
       "frames": 24,
       "transform": "192px cells, 2x, pivot at (96,172)",
       "sha256": "88040fa8ee550a489d0bec4ecf93195692ba2af9230ed8091b5290339eb223bb"
+    },
+    {
+      "file": "nell.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "33902db7fad3fed8cab2808a72f8e29b7e52c4fee44a6bd8e5d85c7999d29375"
+    },
+    {
+      "file": "nell-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "a01eb7728ed80cf1434486456a2db5c21a4e8743e959634639fc8a4a82091242"
+    },
+    {
+      "file": "tomas.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "040e3f58215847fc78e5e4ed959f86b5a036f14aa119f4967528aa01066724a0"
+    },
+    {
+      "file": "tomas-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "f03dfbdbb896c8a0d06fadd4c3dd1cfa7be6d49bc293e603c8b5d61f60f10f4f"
+    },
+    {
+      "file": "bea.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "d061c622c2f362b68e0a4c2b489acaea2c938dc5cf23963d763b5bf8fd5e61ad"
+    },
+    {
+      "file": "bea-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "c5b3c6facbf495e6ca58aa271407606dec460b54bc37d3e195ccb7500d82e15c"
+    },
+    {
+      "file": "lucien.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "b13eb66b4bf54fda301bc5bf286039d8d3dae64de19e7aedb3eb47b02f179b05"
+    },
+    {
+      "file": "lucien-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "031a1b54142dbad9e86ba7db03206bd8be9a8fa3ec0096ed64f79fcbefb85296"
+    },
+    {
+      "file": "yuna.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "30a08bc1746a5f273b1b6289a6248f20a08250012e6603fbca07dd65b5e921e8"
+    },
+    {
+      "file": "yuna-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "0b9da945b7a9319fd95e16a3449acb944b063aad59af9c60cf708dc7b465662f"
+    },
+    {
+      "file": "ivo.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "a84f19a22eca01809582f995eb86bb32dc695bbc6362f8f50bddd0124212a459"
+    },
+    {
+      "file": "ivo-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "ee3ff5b0ecb3ea8bffde00d03b42213ed47f8ca88357d346b6739988786554e2"
+    },
+    {
+      "file": "zahra.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "75856b66b8f155cbc693317bab550269e579b06ee262a4e2918aa24e9116390c"
+    },
+    {
+      "file": "zahra-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "167d0158a0bd2e152d8847ce84205ffd50e2a8b090d2456dda18ec1037913a2f"
+    },
+    {
+      "file": "samir.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "394052f962bf8df71fd6f0c4a87a332dc2cbcd57ea3cd97e5979560442ad2151"
+    },
+    {
+      "file": "samir-sheet.png",
+      "source": "scripts/lamplight-cast/travelers.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "ba382a825b5807be9c8e2e39fa69d2e8b13013d36ad8ead9d275e5cf88bd63dd"
     }
   ]
 }

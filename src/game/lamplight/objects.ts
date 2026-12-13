@@ -3,7 +3,16 @@ import type { ThemeId } from '@/game/expeditions/types';
 
 const base = '/lamplight/objects/';
 const common = ['book', 'journal', 'map', 'transporter'] as const;
-const themes: Record<ThemeId, true> = { scriptorium: true, cathedral: true, university: true, gardens: true };
+const themes: Record<ThemeId, true> = {
+  scriptorium: true,
+  cathedral: true,
+  university: true,
+  gardens: true,
+  harbor: true,
+  theatre: true,
+  observatory: true,
+  caravan: true,
+};
 
 export type ObjectKind = (typeof common)[number] | 'fragment' | 'vault' | 'clue';
 

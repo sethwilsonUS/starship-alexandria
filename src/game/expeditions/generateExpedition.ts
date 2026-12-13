@@ -213,10 +213,22 @@ function populateExpedition(options: {
     layout.zones.filter((zone) => zone.id !== vaultSlot.zoneId && zone.id !== clueSlot.zoneId)
   );
   const npcZoneIds = new Set<string>();
+  if (theme.workplaces) {
+    // Reserve a full approach around the vault. The keeper's prompt must
+    // never compete with it, even when manually walking up from a side.
+    for (const approach of cardinalNeighbors(vaultSlot.position)) {
+      protectedInteractivePositions.add(pointKey(approach));
+    }
+    protectedInteractivePositions.add(pointKey(vaultSlot.position));
+    protectedInteractivePositions.add(pointKey(clueSlot.position));
+  }
   for (let index = 0; index < npcIds.length; index += 1) {
+    const workplace = theme.workplaces?.[npcIds[index]];
+    const station = workplace && layout.zones.find((zone) => zone.name === workplace);
+    const choices = rotate(npcZones, index);
     const slot = takeProtectedSlot(
       layout,
-      rotate(npcZones, index),
+      station ? [station, ...choices] : choices,
       npcRandom,
       reserved,
       protectedInteractivePositions,

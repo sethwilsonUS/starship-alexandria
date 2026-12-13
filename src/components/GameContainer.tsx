@@ -128,12 +128,6 @@ export default function GameContainer() {
             const discovered = useGameStore.getState().exploration.discoveredNPCs.includes(id);
             const roomNames = useGameStore.getState().session.roomsWithBooksOnMap;
             const npcRooms = useGameStore.getState().session.npcRoomsOnMap;
-            // First-meet greetings have committed recordings; templated or
-            // dynamically assembled lines stay on browser speech synthesis.
-            const greetings = npc.firstMeet.map((line, index) => ({
-              ...line,
-              voiceLineId: `npc.${npc.id}.first-meet.${index}`,
-            }));
             const session = useGameStore.getState().session;
             const clueInHand = Boolean(
               session.vaultInfo &&
@@ -142,13 +136,15 @@ export default function GameContainer() {
             );
             let lines: { speaker?: string; text: string; voiceLineId?: string }[];
             if (session.vaultOpened) {
-              lines = npc.postVault;
+              // Meeting the keeper at an already-open vault should still
+              // introduce them, without sending us back to look for its clue.
+              lines = discovered ? npc.postVault : [...npc.firstMeet.slice(0, 1), ...npc.postVault];
             } else if (!discovered) {
               // Introductions come first, even with a clue in hand.
               lines =
                 npc.id === 'martha'
-                  ? [...greetings, { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }]
-                  : greetings;
+                  ? [...npc.firstMeet, { speaker: 'Martha', text: await getMarthaBookHint(roomNames) }]
+                  : npc.firstMeet;
             } else if (clueInHand && npc.returnWithClue.length > 0) {
               lines = npc.returnWithClue;
               // Martha: contextual hint based on actual rooms with books this map

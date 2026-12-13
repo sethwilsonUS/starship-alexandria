@@ -53,12 +53,13 @@ function areCardinallyAdjacent(left: Point, right: Point): boolean {
 }
 
 describe('expedition theme registry', () => {
-  it('describes the four mission-picker destinations', () => {
+  it('describes the eight mission-picker destinations', () => {
     expect(EXPEDITION_THEME_IDS).toEqual([
       'scriptorium',
       'cathedral',
       'university',
       'gardens',
+      'harbor', 'theatre', 'observatory', 'caravan',
     ]);
 
     for (const id of EXPEDITION_THEME_IDS) {
@@ -308,6 +309,15 @@ function assertExpeditionContract(expedition: GeneratedExpedition, themeId: Them
   const fragments = expedition.entities.filter((entity) => entity.kind === 'fragment');
   expect(fragments.length).toBeGreaterThanOrEqual(2);
   expect(fragments.length).toBeLessThanOrEqual(4);
+  for (const npc of npcs) {
+    const room = EXPEDITION_THEMES[themeId].workplaces?.[npc.npcId];
+    if (room) {
+      expect(expedition.zones.find((zone) => zone.id === npc.zoneId)?.name).toBe(room);
+      const {x,y} = expedition.vault.position;
+      expect(Math.abs(npc.position.x - x) + Math.abs(npc.position.y - y)).toBeGreaterThan(2);
+      expect(areCardinallyAdjacent(npc.position, expedition.vault.cluePosition)).toBe(false);
+    }
+  }
   const npcZoneIds = new Set(npcs.map((npc) => npc.zoneId));
   expect(
     fragments.every((fragment) => !npcZoneIds.has(fragment.zoneId)),

@@ -1,6 +1,6 @@
 # Lamplight character art
 
-The archivist and all eight survivors are original vector artwork for Starship Alexandria, © 2025–2026 Seth Wilson, released under the [project MIT license](../../LICENSE). The character identities come from [the game catalog](../../public/content/npcs.yaml). The new art uses the Lamplight treatment from the character study.
+The archivist and all sixteen survivors are original vector artwork for Starship Alexandria, © 2025–2026 Seth Wilson, released under the [project MIT license](../../LICENSE). The character identities come from [the game catalog](../../public/content/npcs.yaml). The new art uses the Lamplight treatment from the character study.
 
 [Runtime files and SHA-256 inventory](../../public/lamplight/cast/manifest.json) · [Frame selectors](../../src/game/lamplight/cast.ts)
 
@@ -24,7 +24,7 @@ npm install --prefix "$tools_dir" --no-audit --no-fund @resvg/resvg-js@2.6.2
 NODE_PATH="$tools_dir/node_modules" node scripts/lamplight-cast/build.cjs --check
 ```
 
-After changing the source, omit `--check` to write the nine portraits, nine sprite sheets and manifest. Re-run the verification command. A change to the archivist's wrist motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
+After changing the source, omit `--check` to write the seventeen portraits, seventeen sprite sheets and manifest. Re-run the verification command. A change to the archivist's wrist motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
 
 The render pass tests the light source against painted lantern cores in all 128 player cells. It also checks that each survivor has 24 distinct frames, clear cell margins and grounded feet.
 
@@ -34,7 +34,7 @@ The art uses a 96-unit square. The transparent 480-pixel portraits use the neutr
 
 [Archivist](archivist.mjs) has 16 columns and 8 rows. Rows 0–3 face down, left, right and up. Column 0 rests. Columns 1–12 complete a stride over two footsteps. Columns 13–15 hold extra facial and breathing poses. Rows 4–7 loop over all 16 columns for breathing and lantern sway.
 
-[Survivors](survivors.mjs) have six columns and four rows. Their 24-pose idle cycles run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
+[Survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). Their sprite sheets have six columns and four rows. Their 24-pose idle cycles run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
 
 | Survivor | Distinguishing gesture |
 | --- | --- |
@@ -46,3 +46,11 @@ The art uses a 96-unit square. The transparent 480-pixel portraits use the neutr
 | Dr. Rowan Reyes | Adjusts a pair of square glasses beside a blinking terminal |
 | Noor Sen | Cradles a seedling whose leaves sway behind the pot's movement |
 | Theo Moss | Balances a watering can as a vine waves from the brim of a hat |
+| Nell Byrne | Tips a hand lamp as the light flickers behind its glass |
+| Tomás Flores | Takes up slack on a life ring while his red scarf trails behind him |
+| Beatrice Okafor | Unwinds a spool of silk between her hands |
+| Lucien Tran | Tries a line with a smiling comedy mask |
+| Dr. Yuna Park | Turns a photograph of the Alexandria crossing the moon towards the light |
+| Ivo Kovač | Tests his spanner while holding a spare nut |
+| Zahra Haddad | Airs a freshly dyed indigo shawl with a swinging fringe |
+| Samir Darzi | Raises a quill and looks over his spectacles |
