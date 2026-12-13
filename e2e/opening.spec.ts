@@ -61,16 +61,27 @@ test('@motion the film plays once and returns focus without launching a mission'
 test('@cross-browser a film delivery error leaves both the transcript and mission available', async ({
   page,
 }) => {
-  await page.route('**/lamplight/film/*.{mp4,webm}', (route) =>
-    route.fulfill({ status: 200, body: 'invalid video', contentType: 'video/mp4' }),
-  );
-  await page.goto('/?seed=third-light');
-  await page.getByRole('button', { name: /Play opening with still image/ }).click();
+  let deliver!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    deliver = resolve;
+  });
+  await page.route('**/lamplight/film/*.{mp4,webm}', async (route) => {
+    await pending;
+    await route.fulfill({ status: 200, body: 'invalid video', contentType: 'video/mp4' });
+  });
+  try {
+    await page.goto('/?seed=third-light');
+    await page.getByRole('button', { name: /Play opening with still image/ }).click();
+    await page.getByRole('button', { name: /Show motion/ }).focus();
+  } finally {
+    deliver();
+  }
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('The film could not play');
   await expect(page.getByRole('region', { name: 'Radio call transcript' })).toContainText(
     'Keep that light on',
   );
-  await page.getByRole('button', { name: /Return to title/ }).click();
+  await expect(page.getByRole('button', { name: /Return to title/ })).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.getByText(/There are pages all over the floor/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Begin recovery mission' })).toBeEnabled();
 });

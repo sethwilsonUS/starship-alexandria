@@ -32,6 +32,12 @@ export default function OpeningFilm({ still, onClose }: { still: boolean; onClos
   }, [volume]);
 
   useEffect(() => {
+    // The failed player removes Pause and the motion toggle. Keep keyboard
+    // focus on the remaining action, even when the failure arrives late.
+    if (phase === 'error') back.current?.focus();
+  }, [phase]);
+
+  useEffect(() => {
     const film = video.current;
     if (!film) return;
     const supportsMp4 = film.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"');
