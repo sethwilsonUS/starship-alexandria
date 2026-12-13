@@ -1,3 +1,5 @@
+import { npcFrame, npcKey } from '../lamplight/cast';
+import { softSpot } from '../lamplight/bearer';
 import { BlendModes, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { getBookCatalogSync } from '@/data/books';
@@ -56,6 +58,7 @@ const STEP_DUST_COLORS: Record<FootstepSurface, number> = {
 
 /** Renders and operates one pure, deterministic expedition. */
 export default class ExploreScene extends Scene {
+  private survivors = new Map<string, Phaser.GameObjects.Sprite>();
   private tilemap!: Phaser.Tilemaps.Tilemap;
   private groundLayer!: Phaser.Tilemaps.TilemapLayer;
   private wallLayer!: Phaser.Tilemaps.TilemapLayer;
@@ -115,7 +118,12 @@ export default class ExploreScene extends Scene {
     this.fogRenderer = new FogRenderer(this, this.mapData.walls);
 
     const { x: spawnX, y: spawnY } = this.expedition.spawn;
-    this.player = new Player(this, ASSET_KEYS.sprites.player, spawnX, spawnY);
+    this.player = new Player(this, spawnX, spawnY);
+    this.events.on('postupdate', this.animateCast, this);
+    this.events.once('shutdown', () => {
+      this.events.off('postupdate', this.animateCast, this);
+      this.survivors.clear();
+    });
     this.player.setDirection('down');
 
     this.gridMovement = new GridMovement();
@@ -162,6 +170,15 @@ export default class ExploreScene extends Scene {
     // The beam-down block is a ceiling for the animated transition; the scene
     // is live now, so let input through immediately (materialize is decorative).
     transitionGuard.release();
+  }
+
+  private animateCast(time: number, delta: number) {
+    const reduced = !this.shouldAnimate();
+    this.player.update(delta, reduced);
+    this.survivors.forEach((sprite, id) => {
+      const frame = npcFrame(id, time, reduced);
+      if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
+    });
   }
 
   private createTilemap(): void {
@@ -296,7 +313,7 @@ export default class ExploreScene extends Scene {
         case 'npc': {
           const npc = npcs.get(entity.npcId);
           if (!npc) break;
-          this.interactiveContainers.set(npc.id, this.addGroundedSprite(entity.position, ASSET_KEYS.sprites.npc, 0xe8a838, 'breathe'));
+          this.interactiveContainers.set(npc.id, this.addGroundedSprite(entity.position, npcKey(npc.id), 0xe8a838, 'breathe', npc.id));
           this.interactionSystem.register({
             id: npc.id,
             type: 'npc',
@@ -429,6 +446,7 @@ export default class ExploreScene extends Scene {
     texture: string,
     accentColor: number,
     style: 'float' | 'breathe' | 'static',
+    npcId?: string,
   ): Phaser.GameObjects.Container {
     const container = this.add.container(
       position.x * TILE_SIZE + TILE_SIZE / 2,
@@ -439,6 +457,14 @@ export default class ExploreScene extends Scene {
     tileContainers.push(container);
     this.containersByTile.set(pointKey(position), tileContainers);
 
+    if (npcId) {
+      const size = TILE_SIZE * 1.16;
+      const feet = TILE_SIZE * 0.38;
+      const actor = this.add.sprite(0, feet, texture, 0).setOrigin(0.5, 86/96).setDisplaySize(size, size);
+      this.survivors.set(npcId, actor);
+      container.add([softSpot(this, 0, feet, size * 0.9, size * 0.26, 0x030511, 0.94), actor]);
+      return container;
+    }
     const glow = this.add.graphics();
     glow.fillStyle(accentColor, 0.07);
     glow.fillCircle(0, 2, 19);
@@ -460,15 +486,6 @@ export default class ExploreScene extends Scene {
           targets: sprite,
           y: -2.5,
           duration: 1200,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      } else if (style === 'breathe') {
-        this.tweens.add({
-          targets: sprite,
-          scaleY: 1.03,
-          duration: 1500,
           yoyo: true,
           repeat: -1,
           ease: 'Sine.easeInOut',

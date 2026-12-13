@@ -1,0 +1,185 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "origin": "Original Lamplight vector characters for Starship Alexandria",
+  "renderer": "@resvg/resvg-js@2.6.2",
+  "recipe": "node scripts/lamplight-cast/build.cjs",
+  "sources": [
+    {
+      "file": "scripts/lamplight-cast/archivist.mjs",
+      "sha256": "6922c9e0cd13c518c68fbb17cda3317f7db901561ce3f7388d12243c2c25ff83"
+    },
+    {
+      "file": "scripts/lamplight-cast/survivors.mjs",
+      "sha256": "bd8a7c9f90febf9ebb9f72ce7df6d845b5953ebc85dea5d4e96d426306fea621"
+    },
+    {
+      "file": "scripts/lamplight-cast/build.cjs",
+      "sha256": "3ea3e414d06a218e62041880e8d656b6f9ad8bf5e26c09260fd22dc504449744"
+    }
+  ],
+  "assets": [
+    {
+      "file": "archivist.png",
+      "source": "scripts/lamplight-cast/archivist.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "fea45cc44f32e94d00224dadb0933b35d4949fdb57a5771b6f6513bff249272b"
+    },
+    {
+      "file": "archivist-sheet.png",
+      "source": "scripts/lamplight-cast/archivist.mjs",
+      "width": 3072,
+      "height": 1536,
+      "frames": 128,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "91be055761ebb68c6392fbb8ef36e6c97b32fcadb8d3eb0bedaea04969ef6142"
+    },
+    {
+      "file": "martha.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "c88278b64c1873526d01249dff66e37c6790e4de621ef1f5e1a95b5e9b0f85fa"
+    },
+    {
+      "file": "martha-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "792d0ca6daff3674fc9f16d259f2f982c5fdc2ef0f2d1073265f24a7377111e5"
+    },
+    {
+      "file": "eli.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "991692c6f86867223bc570bca9bb803cb51fdb6858ea0c046ce7345752061103"
+    },
+    {
+      "file": "eli-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "8f8372816d909bde1e88c1f4bfae955d0a2de635a5df15fbd7d64eb0ef76f5c5"
+    },
+    {
+      "file": "imani.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "94e8d4299b8fabdb62b91faed1ffebdfaf6e9c39ec702c5a901cd5cad53b9673"
+    },
+    {
+      "file": "imani-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "6b29f389dde1b67e14503d470373c9ce84f4ef319f5840419231aa52b53bbd24"
+    },
+    {
+      "file": "anselm.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "239f25daf0439755af66efecf84a4b0b32a4e5df30101af9900d29668eabec4e"
+    },
+    {
+      "file": "anselm-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "6d4871ebaa4c6ac16ec46dc0dd819bbc7448cff109bd76fbe3d3b8de4078ae9a"
+    },
+    {
+      "file": "cora.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "d2b41c2194c4aa4e51b3a0efb2f53b79eeb058c04e283368793f0f56fcae8bc9"
+    },
+    {
+      "file": "cora-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "b4351dae9f53a9e459f2a67dd65a436c7a556bbb1283904b17265c306bee7efb"
+    },
+    {
+      "file": "rowan.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "33bea1b9370a6866703c1aed70e9c7be040ce365ea4798c70a9a179d8b9fac19"
+    },
+    {
+      "file": "rowan-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "cabb36cfad30011f6faab145074305d63863156300af69a57cd2da7b53f0d6d8"
+    },
+    {
+      "file": "noor.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "db85604967654d27b1a81010a5952003be0f7f1b4f55ccec0482e5b39245a109"
+    },
+    {
+      "file": "noor-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "c18a98ba1866c87d100b83e46734d86f272de1d5fca4b34a80a75e930e67acb8"
+    },
+    {
+      "file": "theo.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "6bcc8a1e5d716c12784b2f150e5669454408498519547f48accc7bf0b18c14f3"
+    },
+    {
+      "file": "theo-sheet.png",
+      "source": "scripts/lamplight-cast/survivors.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "88040fa8ee550a489d0bec4ecf93195692ba2af9230ed8091b5290339eb223bb"
+    }
+  ]
+}

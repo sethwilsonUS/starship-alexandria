@@ -1,3 +1,4 @@
+import { preloadCast } from '../lamplight/cast';
 import { Scene } from 'phaser';
 import { useGameStore } from '@/store/gameStore';
 import { preloadAllContent, loadArtifacts, loadGameloop } from '@/utils/contentLoader';
@@ -23,6 +24,7 @@ export default class BootScene extends Scene {
   preload() {
     this.assetFailures = [];
     preloadGameAssets(this);
+    preloadCast(this);
     this.load.once('complete', () => ensureProceduralFallbackTextures(this));
     this.load.on('loaderror', (file: { key: string; src?: string }) => {
       this.assetFailures.push(file.key);
