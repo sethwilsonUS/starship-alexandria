@@ -3,7 +3,8 @@ import { EventBridge, type EventBridgeEvents } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import { transitionGuard } from '@/game/input/gameInput';
-import { MOVE_KEYS } from '../input/InputActionRouter';
+import { MovementKeys } from '../input/MovementKeys';
+import { STEP_DELTAS } from '../player/playerContract';
 import { ASSET_KEYS } from '@/game/assets/assetManifest';
 import type { SavedThemeId } from '@/store/saveMigration';
 import type { Direction, Position } from '@/types/game';
@@ -23,7 +24,7 @@ export default class ShipScene extends Scene {
   private light!: Phaser.GameObjects.Image;
   private bearer!: Bearer;
   private facing: Direction = 'down';
-  private held = new Set<Direction>();
+  private readonly keys = new MovementKeys();
   private stride = 0;
   private destination: (Position & { station: Station }) | null = null;
   private departing = false;
@@ -53,18 +54,12 @@ export default class ShipScene extends Scene {
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('beam-down-requested', ({ themeId }) => this.beamDown(themeId)),
       EventBridge.subscribe('launch-accepted', this.begin),
-      EventBridge.subscribe('input-action', ({ action }) => {
+      EventBridge.subscribe('input-action', ({ action, code }) => {
         if (!this.canWalk()) return;
         if (action.startsWith('move.')) {
           this.destination = null;
-          const dir = action.slice(5) as Direction;
-          this.held.add(dir);
-          this.facing = dir;
           // Even a press released before the next animation frame moves a little.
-          this.walk(
-            dir === 'left' ? -12 : dir === 'right' ? 12 : 0,
-            dir === 'up' ? -9 : dir === 'down' ? 9 : 0,
-          );
+          if (this.keys.press(action, code)) this.walkHeld(12);
         }
         if (action === 'interact') this.interact();
       }),
@@ -73,12 +68,12 @@ export default class ShipScene extends Scene {
       }),
     ];
     this.input.on('pointerdown', this.click, this);
-    window.addEventListener('keyup', this.release);
+    window.addEventListener('keyup', this.keys.release);
     window.addEventListener('blur', this.stop);
     this.events.once('shutdown', () => {
       listen.forEach((off) => off());
       this.input.off('pointerdown', this.click, this);
-      window.removeEventListener('keyup', this.release);
+      window.removeEventListener('keyup', this.keys.release);
       window.removeEventListener('blur', this.stop);
     });
     EventBridge.emit('area-entered', { areaName: 'Starship Alexandria - Library Deck' });
@@ -117,12 +112,8 @@ export default class ShipScene extends Scene {
     return shouldUseMotion(useGameStore.getState().settings.motionPreference);
   }
   private stop = () => {
-    this.held.clear();
+    this.keys.clear();
     this.destination = null;
-  };
-  private release = (e: KeyboardEvent) => {
-    const action = MOVE_KEYS[e.code];
-    if (action) this.held.delete(action.slice(5) as Direction);
   };
   private click(pointer: Phaser.Input.Pointer) {
     if (!this.canWalk() || !pointer.leftButtonDown()) return;
@@ -143,11 +134,19 @@ export default class ShipScene extends Scene {
     if (this.station === 'pad') useGameStore.getState().actions.openMissionPicker();
     if (this.station === 'desk' || this.station === 'shelves') useGameStore.getState().actions.openArchive();
   }
+  private walkHeld(speed: number) {
+    if (!this.keys.direction) return this.walk(0, 0);
+    const { x, y } = STEP_DELTAS[this.keys.direction];
+    const k = speed / Math.hypot(x, y);
+    return this.walk(k * x, k * y * 0.72);
+  }
   private walk(dx: number, dy: number) {
     const { x, y } = this.actor;
     const { left, right, top, bottom } = SHIP_WALK;
     this.actor.setPosition(clamp(x + dx, left, right), clamp(y + dy, top, bottom));
-    const distance = Math.hypot(this.actor.x - x, this.actor.y - y);
+    dx = this.actor.x - x;
+    dy = this.actor.y - y;
+    const distance = Math.hypot(dx, dy);
     if (distance) {
       this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
       const prev = this.stride;
@@ -190,10 +189,7 @@ export default class ShipScene extends Scene {
           if (d.station) this.interact();
         }
       } else {
-        const dx = Number(this.held.has('right')) - Number(this.held.has('left'));
-        const dy = Number(this.held.has('down')) - Number(this.held.has('up'));
-        const k = speed / Math.max(1, Math.hypot(dx, dy));
-        moving = this.walk(k * dx, k * dy * 0.72);
+        moving = this.walkHeld(speed);
       }
       this.bearer.pose(this.facing, dt, moving ? this.stride : null, !this.motion());
     }

@@ -50,10 +50,12 @@ export class Player implements IControllablePlayer {
   }
 
   update(delta: number, reduced: boolean) {
-    // Derive stride from the distance really travelled, even on flooded tiles.
+    // Each axis travels at most one tile per step. Advance one footfall per
+    // landing, including longer diagonals and slower water crossings.
     const start = this.stepStart;
     const stride = start
-      ? this.steps + Math.hypot(this.container.x - start.x, this.container.y - start.y) / TILE_SIZE
+      ? this.steps +
+        Math.max(Math.abs(this.container.x - start.x), Math.abs(this.container.y - start.y)) / TILE_SIZE
       : null;
     this.bearer.pose(this.facing, delta, stride, reduced);
   }

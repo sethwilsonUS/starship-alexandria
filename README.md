@@ -61,7 +61,7 @@ The game supports desktop keyboard and mouse play. Focus the game controls to us
 
 | Key | Action |
 | --- | --- |
-| Arrow keys or `W` `A` `S` `D` | Walk on deck or on Earth. Tap for one tile on Earth or hold to keep walking. |
+| Arrow keys or `W` `A` `S` `D` | Hold two directions together to walk diagonally. Tap for one tile on Earth or hold to keep walking. |
 | `E` on deck | Use the nearby reading desk, shelves or transporter |
 | `L` on deck | Open the library from anywhere on deck |
 | `Space` or `Enter` on deck | Open the destination picker |
