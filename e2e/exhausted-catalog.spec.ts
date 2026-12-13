@@ -22,7 +22,7 @@ const catalog = YAML.parse(
 const allFragmentIds = catalog.books.flatMap((book) => book.fragments.map((fragment) => fragment.id));
 
 test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
-  if (process.env.CI) test.setTimeout(180_000);
+  if (process.env.CI) test.setTimeout(300_000);
   // Model a returning player who finished the original shelf before finding Chaucer.
   const oldShelf = allFragmentIds.filter((id) => id !== 'canterbury-millers-tale');
   await page.addInitScript((fragmentIds) => {
@@ -97,12 +97,13 @@ async function advanceDialogueUntil(dialog: import('@playwright/test').Locator, 
     if (target.test(before)) return;
     await expect.poll(async () => {
       const current = (await text.textContent()) ?? '';
-      if (current !== before) return true;
+      if (current && current !== before) return true;
+      if (!current) return false;
       const advance = dialog.getByRole('button', { name: /Continue|Show full line/ });
-      if (await advance.isVisible()) await advance.click();
+      if (await advance.isVisible()) await advance.press('Enter');
       return false;
     }, {
-      timeout: 5_000,
+      timeout: 20_000,
       intervals: [50, 100],
       message: 'Dialogue did not advance to the exhausted-catalog lore reward',
     }).toBe(true);

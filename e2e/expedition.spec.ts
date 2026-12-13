@@ -16,7 +16,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
 }) => {
   // This seed visits all six stops in 86 steps instead of 290. Keep every
   // keyboard press and position check even on software-rendered CI workers.
-  test.setTimeout(process.env.CI ? 300_000 : 180_000);
+  test.setTimeout(process.env.CI ? 420_000 : 180_000);
 
   await launchToShip(page, { seed: 'lamplight-823' });
   const picker = await openMissionPicker(page);
