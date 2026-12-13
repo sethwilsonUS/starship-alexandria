@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { EventBridge } from '@/game/EventBridge';
+import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book, FragmentDef } from '@/types/books';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
@@ -76,7 +76,8 @@ export default function AccessibleLog() {
       };
       addEntry(labels[type] ?? `Interacted with ${type}`);
     };
-    const onBookFound = ({ fragmentId }: { fragmentId: string; bookId: string }) => {
+    const onBookFound = ({ fragmentId, areaComplete }: EventBridgeEvents['book-found']) => {
+      const completion = areaComplete ? '. All fragments recovered in this area.' : '';
       try {
         const books = getBookCatalogSync();
         let frag: FragmentDef | undefined;
@@ -84,9 +85,9 @@ export default function AccessibleLog() {
           frag = book.fragments.find((f: FragmentDef) => f.id === fragmentId);
           if (frag) break;
         }
-        if (frag) addEntry(`Recovered: ${frag.label}`);
+        addEntry((frag ? `Recovered: ${frag.label}` : 'Recovered a book fragment') + completion);
       } catch {
-        addEntry('Recovered a book fragment');
+        addEntry('Recovered a book fragment' + completion);
       }
     };
 

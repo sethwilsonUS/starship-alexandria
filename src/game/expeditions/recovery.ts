@@ -1,3 +1,4 @@
+import type { BookFragment } from '@/types/books';
 import type { SessionVaultInfo } from '@/types/store';
 
 interface Recovery {
@@ -19,4 +20,12 @@ export function pendingVaultFragment({ session, savedFragmentIds }: Recovery) {
 
 export function remainingFragments(state: Recovery) {
   return state.session.booksRemainingOnThisMap + (pendingVaultFragment(state) === null ? 0 : 1);
+}
+
+/** Snapshot before saving. Claiming a vault reward changes the remaining count as soon as it is saved. */
+export function recoveryEvent(state: Recovery, fragment: Pick<BookFragment, 'id' | 'bookId'>) {
+  if (state.savedFragmentIds.includes(fragment.id)) return null;
+  const remaining = remainingFragments(state);
+  if (remaining === 0) return null;
+  return { fragmentId: fragment.id, bookId: fragment.bookId, areaComplete: remaining === 1 };
 }

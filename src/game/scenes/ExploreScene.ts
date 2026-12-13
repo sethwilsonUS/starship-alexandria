@@ -20,7 +20,7 @@ import { createRuins, type RuinLayer } from '../lamplight/ruins';
 import { transport } from '../lamplight/transport';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
-import { playBumpSound } from '@/utils/speech';
+import { playBumpSound, playRecoveryChime } from '@/utils/speech';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { transitionGuard } from '@/game/input/gameInput';
 import {
@@ -329,11 +329,20 @@ export default class ExploreScene extends Scene {
     EventBridge.on('beam-up-confirmed', onBeamUpConfirmed);
     this.events.once('shutdown', () => EventBridge.off('beam-up-confirmed', onBeamUpConfirmed));
 
-    const onBookFound = () => {
-      if (this.shouldAnimate()) this.fx.playPickupBurst(this.player.getPixelPosition());
-    };
-    EventBridge.on('book-found', onBookFound);
-    this.events.once('shutdown', () => EventBridge.off('book-found', onBookFound));
+    this.events.once(
+      'shutdown',
+      EventBridge.subscribe('book-found', ({ fragmentId, areaComplete }) => {
+        // The reader can close before the pickup sprite disappears. Count the
+        // recovery immediately so a quick second pickup hears the right ending.
+        if (this.bookToRoomMap.delete(fragmentId)) {
+          const actions = useGameStore.getState().actions;
+          actions.setBooksRemainingOnThisMap(this.bookToRoomMap.size);
+          actions.setRoomsWithBooksOnMap([...new Set(this.bookToRoomMap.values())]);
+        }
+        if (this.shouldAnimate()) this.fx.playPickupBurst(this.player.getPixelPosition());
+        playRecoveryChime(areaComplete);
+      }),
+    );
 
     this.events.once('shutdown', EventBridge.subscribe('movement-blocked', playBumpSound));
 
@@ -644,13 +653,6 @@ export default class ExploreScene extends Scene {
         this.expedition.extraction,
         this.interactionSystem.getLandmarks(),
       );
-
-    if (type === 'book') {
-      this.bookToRoomMap.delete(id);
-      const actions = useGameStore.getState().actions;
-      actions.setBooksRemainingOnThisMap(this.bookContainers.size);
-      actions.setRoomsWithBooksOnMap([...new Set(this.bookToRoomMap.values())]);
-    }
   }
 
   private checkRoomEntry(x: number, y: number, isInitialSpawn = false): void {
