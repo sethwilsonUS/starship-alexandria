@@ -110,6 +110,28 @@ function createWashes(scene: Phaser.Scene): void {
   texture.refresh();
 }
 
+// Canvas ignores sprite tints. Multiply each requested mask once, preserving
+// the blue gradient of the windowpanes as well as the alpha of the lamp glow.
+function canvasWash(scene: Phaser.Scene, name: string, tint: number): string {
+  if (tint === 0xffffff) return WASHES;
+  const key = WASHES + '-' + name + '-' + tint;
+  if (scene.textures.exists(key)) return key;
+  const texture = scene.textures.createCanvas(key, 224, 224)!;
+  texture.add(name, 0, 0, 0, 224, 224);
+  texture.drawFrame(WASHES, name);
+  const { data } = texture.imageData;
+  const red = (tint >> 16) / 255;
+  const green = ((tint >> 8) & 255) / 255;
+  const blue = (tint & 255) / 255;
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] *= red;
+    data[i + 1] *= green;
+    data[i + 2] *= blue;
+  }
+  texture.getContext().putImageData(texture.imageData, 0, 0);
+  return key;
+}
+
 class SetDressing extends Scenery {
   private readonly steppingStones = new Set<number>();
 
@@ -720,8 +742,9 @@ export function createRuins(
   };
   const washes = (patches: Wash[], additive: boolean) => {
     for (const { name, x, y, w, h, alpha, tint } of patches) {
+      const texture = webgl ? WASHES : canvasWash(scene, name, tint);
       const image = scene.add
-        .image(x * ratio, y * ratio, WASHES, name)
+        .image(x * ratio, y * ratio, texture, name)
         .setDisplaySize(w * ratio, h * ratio)
         .setAlpha(alpha)
         .setTint(tint);

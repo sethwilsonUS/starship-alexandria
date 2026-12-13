@@ -75,7 +75,8 @@ try {
             dome: Boolean(hasLayer('crown')),
             count: children.length,
             track: books.map((b) => [b.x, b.y, b.scaleX, b.alpha, b.rotation]),
-            sparkle: children.filter((o) => o.texture?.key === 'meridian-halo' && o.alpha > 0.55).length,
+            sparkle: children.filter((o) => o.texture?.key.startsWith('meridian-halo') && o.alpha > 0.55)
+              .length,
             inFlight,
             subscriptions: this.events.listeners('update').length,
           };
@@ -117,6 +118,23 @@ try {
   assert.equal(initial.number, 0);
   assert.equal(initial.skyTexture, 'meridian-orbit-sunrise');
   assert.equal(initial.deckTexture, 'meridian-deck-sunrise');
+  const masks = await page.evaluate(() => {
+    const { scene } = window.controls;
+    const webgl = 'gl' in scene.game.renderer;
+    const lights = scene.children.list.filter((o) => o.texture?.key.startsWith('meridian-halo'));
+    const colors = new Map(lights.map((light) => [light.tint, light.texture]));
+    const samples = [...colors].map(([tint, texture]) => {
+      const { data } = texture.getContext().getImageData(64, 64, 1, 1);
+      return { rgb: [...data].slice(0, 3), expected: webgl ? 0xffffff : tint };
+    });
+    return { webgl, samples, count: new Set(lights.map((light) => light.texture)).size };
+  });
+  assert(masks.samples.length > 1);
+  assert.equal(masks.count, masks.webgl ? 1 : masks.samples.length);
+  for (const { rgb, expected } of masks.samples) {
+    // Unpremultiplying the almost opaque center can round a channel by one.
+    assert(rgb.every((value, i) => Math.abs(value - ((expected >> (16 - 8 * i)) & 255)) <= 1));
+  }
   await waitFrames();
   await shot('shelf-0');
   for (const [count, lastBay, lastFill] of [

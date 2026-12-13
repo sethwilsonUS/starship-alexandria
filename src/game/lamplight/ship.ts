@@ -139,12 +139,15 @@ export function preloadShip(scene: Scene): void {
   }
 }
 
-function prepareHalo(scene: Scene) {
-  if (scene.textures.exists(HALO)) return;
-  const t = scene.textures.createCanvas(HALO, 128, 128);
-  if (!t) return;
+function prepareHalo(scene: Scene, color: number): string {
+  // Canvas skips vertex tints, so only WebGL can share a single white mask.
+  const webgl = 'gl' in scene.game.renderer;
+  const key = webgl ? HALO : HALO + '-' + color;
+  if (scene.textures.exists(key)) return key;
+  const t = scene.textures.createCanvas(key, 128, 128)!;
   const context = t.getContext();
   const radial = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  const rgb = webgl ? '255,255,255' : [color >> 16, (color >> 8) & 255, color & 255].join(',');
   for (const [radius, alpha] of [
     [0, 1],
     [0.09, 0.91],
@@ -153,11 +156,12 @@ function prepareHalo(scene: Scene) {
     [0.69, 0.067],
     [1, 0],
   ]) {
-    radial.addColorStop(radius, 'rgba(255,255,255,' + alpha + ')');
+    radial.addColorStop(radius, 'rgba(' + rgb + ',' + alpha + ')');
   }
   context.fillStyle = radial;
   context.fillRect(0, 0, 128, 128);
   t.refresh();
+  return key;
 }
 
 export interface ShipDeck {
@@ -194,11 +198,10 @@ export function createShip(
   keep(scene.add.image(720, 432, DECK + view.phase).setDepth(-8));
   if (view.manuscript) keep(scene.add.image(836, 252, CASE).setDepth(-7));
   const fraction = total > 0 ? Math.max(0, Math.min(1, collected / total)) : 0;
-  prepareHalo(scene);
   const glow = (x: number, y: number, w: number, h: number, c: number, a: number, depth = -6) =>
     keep(
       scene.add
-        .image(x, y, HALO)
+        .image(x, y, prepareHalo(scene, c))
         .setDisplaySize(w, h)
         .setTint(c)
         .setBlendMode('ADD')
