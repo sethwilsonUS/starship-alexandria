@@ -3,7 +3,7 @@ scriptorium:
   id: scriptorium
   title: The Ruined Scriptorium
   kicker: Ink, vellum, and broken vows
-  description: A monastic library whose copy rooms and leaning stacks survived beneath the dust.
+  description: The monastery’s printing press has buckled. The last proofs lie face up in a trail of ink.
   environment: Stone corridors, timber floors, flooded stacks
   hazard: Unstable shelves and waterlogged passages
   objective: Recover leaves scattered through the old manuscript rooms.
@@ -44,7 +44,7 @@ cathedral:
   id: cathedral
   title: Cathedral of the Last Canticle
   kicker: A hymn held under fallen stone
-  description: A roofless cathedral of shattered chapels, a mossy cloister, and a sealed crypt.
+  description: The great bell lies on the cathedral floor. Someone has set two candles beside its broken yoke.
   environment: Mosaic floors, broken arches, candle soot
   hazard: Collapsed masonry and flooded undercrofts
   objective: Trace the surviving hymnals from nave to crypt.
@@ -84,7 +84,7 @@ university:
   id: university
   title: The Shattered Collegium
   kicker: Dangerous knowledge keeps office hours
-  description: Lecture halls and laboratories encircle a courtyard reclaimed by wind and weeds.
+  description: The brass rings of a model sky have come apart in the quadrangle. Weeds grow through the mosaic.
   environment: Academic halls, laboratories, open quadrangle
   hazard: Chemical spills and collapsed galleries
   objective: Search the faculties and special collections for forbidden research.
@@ -124,7 +124,7 @@ gardens:
   id: gardens
   title: The Overgrown Athenaeum
   kicker: Every archive eventually puts down roots
-  description: An outdoor archive of gardens, greenhouses, and reading pavilions beneath the stars.
+  description: A brass compass above the arch holds a lit lantern. Its reflection trembles in the flooded herbarium.
   environment: Wild paths, glasshouses, flooded garden rooms
   hazard: Deep water and dense overgrowth
   objective: Recover texts preserved by the botanical seed keepers.
@@ -163,7 +163,7 @@ harbor:
   title: The Drowned Quay
   kicker: The floating library
   description: The ferry ran a lending library for the island school. As the water rose, the crew carried the
-    books up the lighthouse stairs.
+    books up the lighthouse stairs. Three schoolbags still wait on the quay.
   environment: Plank walks, salt stores and a broken lighthouse
   hazard: Missing spans between the piers
   objective: Find the tide table and open the chest in the lantern room.
@@ -203,9 +203,9 @@ harbor:
 theatre:
   id: theatre
   title: The Last Opera House
-  kicker: A single bulb burns on the empty stage
-  description: The touring company kept its library in the wings. Rain falls through the chandelier onto a stage
-    strewn with scripts and libretti.
+  kicker: A piano in the rain
+  description: The touring company kept its library in the wings. Rain drips from a torn velvet box. The piano
+    is missing four keys, but the score is still open.
   environment: A timber stage, curved aisles and velvet boxes
   hazard: Collapsed rows divide the auditorium
   objective: Match the cues in a marked score to the prompt box.
@@ -247,7 +247,7 @@ observatory:
   title: The Aurora Observatory
   kicker: The winter reading room
   description: Before the pass closed each winter, crews hauled crates of books up the mountain. This year the
-    thaw came and nobody came to fetch them.
+    thaw came and nobody came to fetch them. Ice hangs from the face of the clock.
   environment: Snowfields, narrow bridges and a mirror workshop
   hazard: Ice cuts the ridge into isolated peaks
   objective: Use the night log to find what the crew kept between the plates.
@@ -289,7 +289,7 @@ caravan:
   title: The House of Caravans
   kicker: A book for a bed
   description: A traveler short of coin could pay for a bed with a book. The inn amassed a library in a dozen
-    languages. Now sand drifts through the guest hall.
+    languages. Sand covers the rug beneath the spice jars.
   environment: Tiled courts, awnings and a maze of sand lanes
   hazard: Buried doorways along the arcade
   objective: Follow the weaver’s tally to the coffer in the counting house.

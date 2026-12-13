@@ -5,7 +5,7 @@ import { JourneyScenery } from '../journeys';
 import { center } from '../scenery';
 
 const frames = new Set(
-  ['frames', 'journeys'].flatMap((name) =>
+  ['frames', 'journeys', 'aftermath'].flatMap((name) =>
     Object.keys(JSON.parse(readFileSync('public/lamplight/ruins/' + name + '.json', 'utf8'))),
   ),
 );

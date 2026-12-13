@@ -25,6 +25,19 @@ export function isJourney(theme: ThemeId): theme is Journey {
   return theme === 'harbor' || theme === 'theatre' || theme === 'observatory' || theme === 'caravan';
 }
 
+/** The torn right curtain drains through the broken rail of the east box.
+ * Keep this patch of floor dry if a generated prop or a pickup needs it. */
+export function stageLeak(world: GeneratedExpedition) {
+  if (world.themeId !== 'theatre') return null;
+  const col = world.spawn.x + 4;
+  const row = world.spawn.y - 2;
+  const occupied = [...world.entities, world.vault].some(
+    ({ position }) => position.x === col && position.y === row,
+  );
+  if (occupied || !world.cells[row]?.[col]?.walkable) return null;
+  return { col, row, x: center(col) - 10, y: center(row) - 3 };
+}
+
 /**
  * Keep the landing skyline, side bays and scattered objects on separate
  * passes. No scenery requests or modifies collision tiles. The four landmarks
@@ -36,6 +49,8 @@ export class JourneyScenery extends Scenery {
     private readonly theme: Journey,
   ) {
     super(world);
+    const leak = stageLeak(world);
+    if (leak) this.occupied.add(leak.col + ',' + leak.row);
     for (let y = 0; y < world.height; y++) {
       for (let x = 0; x < world.width; x++) {
         const cell = world.cells[y][x];
@@ -45,6 +60,7 @@ export class JourneyScenery extends Scenery {
     }
     this.perimeter();
     for (const zone of world.zones) this.interior(zone);
+    if (leak) this.place(this.inlay, 'tidemark1', leak.x, leak.y, 0.78, 0.74);
     this.landing();
     for (const entity of world.entities) {
       if (entity.kind !== 'prop') continue;
@@ -173,14 +189,26 @@ export class JourneyScenery extends Scenery {
         ey = v + edgeY * 23;
       this.shade(ex + edgeX * 23, ey + edgeY * 21, edgeX ? 72 : 138, edgeY ? 67 : 115, 0.43);
       if (this.theme === 'harbor' && this.rng.chance(0.22)) {
-        this.place(this.details, this.variant('flotsam', 2), ex, ey, 0.7 + this.rng.next() * 0.32);
+        // Keep every coil on the planks. The rope extends up to 61 px
+        // from the anchor at full scale.
+        const coil = this.variant('flotsam', 2);
+        const scale = 0.5 + this.rng.next() * 0.1;
+        if (!this.nearby(this.details, 'flotsam', u, v, 3)) this.place(this.details, coil, u, v, scale);
       } else if (this.theme === 'theatre' && this.rng.chance(0.17)) {
         this.place(this.details, 'petals', ex, ey, 0.69);
       } else if (this.rng.chance(0.24)) {
         const family = this.rng.pick(
           this.theme === 'caravan' ? ['leaves', 'shards', 'folio'] : ['folio', 'shards'],
         )!;
-        this.place(this.details, this.variant(family), ex, ey, 0.73);
+        // Loose pages reach 44 px above or beside the anchor. Leave space
+        // for the fog's 4 px boundary line on this side of the wall.
+        this.place(
+          this.details,
+          this.variant(family),
+          u + edgeX * 6,
+          v + edgeY * (family === 'shards' ? 16 : 6),
+          0.7,
+        );
       }
       if (this.theme === 'observatory' && cell.surface !== 'sand' && this.rng.chance(0.28))
         this.place(this.inlay, 'berg0', ex + 17 * edgeX, ey + 16 * edgeY, 0.68);
@@ -188,8 +216,8 @@ export class JourneyScenery extends Scenery {
       this.place(
         this.details,
         this.variant(this.theme === 'caravan' ? 'leaves' : 'folio'),
-        u + 24,
-        v - 27,
+        u + (this.open(x + 1, y) ? 24 : 8),
+        v - (this.open(x, y - 1) ? 27 : 8),
         0.59,
         0.81,
       );
@@ -199,18 +227,20 @@ export class JourneyScenery extends Scenery {
   /** Only the exposed rim plus two extra rows behind north walls can be
    * revealed by FogRenderer. Avoid thousands of images under permanent fog. */
   private outside(x: number, y: number) {
-    if (!(
-      this.open(x - 1, y) ||
-      this.open(x + 1, y) ||
-      this.open(x, y - 1) ||
-      this.open(x, y + 1) ||
-      this.open(x, y + 2) ||
-      this.open(x, y + 3) ||
-      this.open(x + 1, y + 1) ||
-      this.open(x - 1, y + 1) ||
-      this.open(x + 1, y - 1) ||
-      this.open(x - 1, y - 1)
-    ))
+    if (
+      !(
+        this.open(x - 1, y) ||
+        this.open(x + 1, y) ||
+        this.open(x, y - 1) ||
+        this.open(x, y + 1) ||
+        this.open(x, y + 2) ||
+        this.open(x, y + 3) ||
+        this.open(x + 1, y + 1) ||
+        this.open(x - 1, y + 1) ||
+        this.open(x + 1, y - 1) ||
+        this.open(x - 1, y - 1)
+      )
+    )
       return;
     const u = center(x),
       v = center(y);
@@ -254,9 +284,9 @@ export class JourneyScenery extends Scenery {
         ) {
           const west = x < spawn.x;
           this.shade(u + STEP, v + 24, 251, 109, 0.78);
-          this.place(this.walls, west ? 'barge' : 'cutter1', u + STEP, v, west ? 0.85 : 1.24);
+          this.place(this.walls, west ? 'barge' : 'wreck1', u + STEP, v, west ? 0.85 : 1.25);
           if (west) this.fire(u + STEP + 53, v - 38, FOOTLIGHT, 165);
-          else this.fire(u + STEP + 61, v - 21, FOOTLIGHT, 140);
+          else this.fire(u + STEP - 61, v - 34, FOOTLIGHT, 140);
           x += 2;
           continue;
         }
@@ -270,7 +300,9 @@ export class JourneyScenery extends Scenery {
           } else if (pair && this.rng.chance(0.35)) {
             const sail = this.rng.chance(0.46);
             this.shade(u + 40, v + 7, 184, 78, 0.68);
-            this.place(this.walls, sail ? 'cutter1' : 'cutter0', u + 40, v + 6, 0.94);
+            const wreck =
+              !sail && this.rng.chance(0.6) && !this.nearby(this.walls, 'wreck', u + 40, v + 6, 5);
+            this.place(this.walls, sail ? 'cutter1' : wreck ? 'wreck0' : 'cutter0', u + 40, v + 6, 0.94);
             if (sail) this.fire(u + 86, v - 11, FOOTLIGHT, 119, 0.5);
             x++;
           } else if (below || above) {
@@ -286,8 +318,14 @@ export class JourneyScenery extends Scenery {
           }
         } else if (this.theme === 'theatre') {
           if (pair && y === spawn.y - 3 && (x === spawn.x - 5 || x === spawn.x + 3)) {
-            this.place(this.walls, 'organ', u + 40, v + 1, 0.96);
-            this.fire(u + 37, v - 9, FOOTLIGHT, 148, 0.48);
+            const west = x < spawn.x;
+            this.place(this.walls, west ? 'organ' : 'boxSeat1', u + 40, v + 1, 0.96);
+            this.fire(west ? u + 37 : u - 9, west ? v - 9 : v - 35, FOOTLIGHT, 148, 0.48);
+            x++;
+          } else if (pair && this.rng.chance(0.23)) {
+            const name = this.damagedBay('boxSeat', u + 40, v + 5);
+            this.place(this.walls, name, u + 40, v + 5, 0.95);
+            this.fire(name === 'boxSeat0' ? u + 45 : u - 9, v - 30, FOOTLIGHT, 138, 0.57);
             x++;
           } else if (pair && Math.abs(x - spawn.x) > 9 && this.rng.chance(0.38)) {
             this.place(this.walls, 'wardrobe', u + 40, v + 9, 0.91);
@@ -316,8 +354,11 @@ export class JourneyScenery extends Scenery {
           const next = this.world.cells[y + 1]?.[x];
           const zone = this.byId.get(next?.zoneId ?? '');
           if (pair && zone && zone.kind !== 'bridge' && this.rng.chance(0.63)) {
-            this.place(this.walls, 'lodge', u + 40, v + 12, 0.91);
-            this.fire(u + 90, v + 4, BRASS, 172);
+            const broken = y === spawn.y - 2 ? x < spawn.x : this.rng.chance(0.46);
+            const name = broken ? this.variant('buried', 2) : 'lodge';
+            this.place(this.walls, name, u + 40, v + 12, broken ? 0.82 : 0.91);
+            if (name === 'buried0') this.fire(u, v - 20, BRASS, 133, 0.7);
+            if (!broken) this.fire(u + 90, v + 4, BRASS, 172);
             x++;
           } else if (deep && this.rng.chance(0.55)) {
             this.place(this.walls, this.variant('fir', 2), u, v + 3, 0.92);
@@ -329,7 +370,17 @@ export class JourneyScenery extends Scenery {
         } else {
           if (pair && this.rng.chance(0.71)) {
             const papers = this.byId.get(this.world.cells[y + 1][x].zoneId ?? '')?.kind === 'market';
-            const stall = papers && this.rng.chance(0.54) ? 0 : Math.abs(Math.floor((x - spawn.x) / 2)) % 3;
+            const stall =
+              papers && this.rng.chance(0.54) ? 0 : Math.abs(Math.floor((x - spawn.x) / 2)) % 3;
+            // Even a pillar between two torn canopies is too little separation
+            // for such a distinctive silhouette.
+            const adjacent = this.nearby(this.walls, 'awning', u + 40, v + 5, 5);
+            if (!adjacent && ((y === spawn.y - 3 && x > spawn.x) || this.rng.chance(0.31))) {
+              this.place(this.walls, this.variant('awning', 2), u + 40, v + 5, 0.9);
+              this.fire(u - 8, v - 16, DAY, 136, 0.68);
+              x++;
+              continue;
+            }
             this.place(this.walls, 'stall' + stall, u + 40, v + 5, 0.96);
             if (this.rng.chance(0.36)) this.place(this.walls, 'flags1', u + 40, v + 8, 0.93);
             if (this.rng.chance(0.62)) this.fire(u + 103, v + 2, DAY, 147, 0.61);

@@ -1549,7 +1549,7 @@ stamp("cabinet", monastic_shelf)
 stamp("broken", aisle_pier)
 
 
-def atlas(file="archive", metadata="frames"):
+def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False):
     # Bin pack by descending height with generous gutters for accurate per-asset
     # bounce and extra space under tall arches for their shadow.
     global H
@@ -1652,7 +1652,10 @@ def atlas(file="archive", metadata="frames"):
             modifier.segments = 2
             modifier.use_clamp_overlap = False
 
+    scene.render.resolution_percentage = 100 * supersample
     scene.render.filepath = str(args.out / f"{file}.png")
+    if save_master:
+        bpy.ops.wm.save_as_mainfile(filepath=str(args.out / f"{file}.blend"), compress=True)
     bpy.ops.render.render(write_still=True)
     if args.preview:
         return
@@ -1679,6 +1682,7 @@ def atlas(file="archive", metadata="frames"):
     scene.cycles.samples = 8
     scene.cycles.max_bounces = 0
     scene.cycles.use_denoising = False
+    scene.render.resolution_percentage = 100
     scene.render.filepath = str(args.out / f"{file}-normal.png")
     bpy.ops.render.render(write_still=True)
 
