@@ -5,6 +5,9 @@ prologue:
   readingRoom: “Alexandria? Alexandria, do you copy? There are pages all over the floor. I can’t save them all.”
   alexandria: “Reading room, we hear you. Keep that light on. We’re coming down.”
 
+archive:
+  emptyCuriosities: The vaults at Sites 1–4 each hold two keepsakes. Open the same vault on two separate visits to bring both home.
+
 victory:
   lines:
     - text: "The final fragment is aboard. The transporter room is quiet in a way it has never been."

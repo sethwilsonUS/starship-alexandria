@@ -15,7 +15,7 @@ No TypeScript change is required when editing an existing excerpt, NPC line, jou
 | `public/content/journals.yaml` | Themed environmental writing |
 | `public/content/vaults.yaml` | One clue/vault narrative loop per destination |
 | `public/content/dialogue.yaml` | Transporter choices and dynamic hint templates |
-| `public/content/gameloop.yaml` | Opening transmission and collection-completion dialogue. The final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
+| `public/content/gameloop.yaml` | Opening transmission, empty Curiosities hint and collection-completion dialogue. The final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
 | `public/content/how-to-play.json` | Shared visible guide copy and spoken control phrasing |
 | `public/content/artifacts.yaml` | Persistent curiosity metadata |
 
@@ -168,7 +168,7 @@ Keep the vault label, preferred room and content IDs in `sites.yaml` aligned wit
 
 `dialogue.yaml` contains the three transporter states: no new fragments, fragments still present, and all fragments recovered. Choice `action` values are runtime contracts; reuse existing values instead of inventing prose-like action names.
 
-`gameloop.yaml` opens with the three required fields `prologue.narrator`, `prologue.readingRoom` and `prologue.alexandria`. These lines appear on the first launch. The `victory` section follows them and plays once the last fragment reaches the ship.
+`gameloop.yaml` opens with the three required fields `prologue.narrator`, `prologue.readingRoom` and `prologue.alexandria`. These lines appear on the first launch. The required `archive.emptyCuriosities` hint appears until the first keepsake is recovered. Keep it aligned with the [sites that hold keepsakes](../src/game/lamplight/keepsakes.ts). The `victory` section plays once the last fragment reaches the ship.
 
 ```yaml
 victory:

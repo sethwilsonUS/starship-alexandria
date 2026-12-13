@@ -287,6 +287,7 @@ describe('validate-content opening and completion dialogue', () => {
 prologue:
   readingRoom: "   "
   alexandria: 42
+archive: { emptyCuriosities: "Look in the vaults." }
 victory:
   lines: [{ text: "You made it." }]
 `);
@@ -300,6 +301,7 @@ victory:
   it('rejects duplicate gameloop voiceLineId values across victory lines', () => {
     const root = createValidContentTree(`
 prologue: { narrator: "Earth.", readingRoom: "Hello?", alexandria: "We hear you." }
+archive: { emptyCuriosities: "Look in the vaults." }
 victory:
   lines:
     - text: "You made it."
@@ -319,6 +321,7 @@ victory:
 describe('validate-content literary and destination schema validation', () => {
   const validGameloop = `
 prologue: { narrator: "Earth.", readingRoom: "Hello?", alexandria: "We hear you." }
+archive: { emptyCuriosities: "Look in the vaults." }
 victory:
   lines: [{ text: "You made it." }]
 `;
@@ -329,6 +332,13 @@ victory:
 
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
     expect(result.stdout).toContain('All content files valid');
+  });
+
+  it('requires a hint for the empty Curiosities tab', () => {
+    const root = createValidContentTree(validGameloop.replace('Look in the vaults.', '  '));
+    const result = runValidator(root);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('archive.emptyCuriosities: Expected a non-empty string');
   });
 
   it('rejects a keeper assigned to an unknown room', () => {

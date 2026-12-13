@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import { flushSync } from 'react-dom';
+import { getGameloopCacheSync } from '@/utils/contentLoaderSync';
 import { bookplate } from '@/game/lamplight/bookplates';
 import { cabinetFor } from '@/game/lamplight/keepsakes';
 import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
@@ -321,10 +323,10 @@ function Catalog({ archive }: { archive: Archive }) {
   const work = matches.find((item) => item.book.id === selected) ?? matches[0];
 
   function openWork(id: string) {
-    setSelected(id);
-    // At large zoom the leaf follows the list. Move the reader to its heading
-    // on activation while leaving arrow-key browsing in the list.
-    requestAnimationFrame(() => document.getElementById('archive-work')?.focus());
+    // The keyed article is replaced on selection. Focus its new DOM node
+    // during activation, before another action can open or close a fragment.
+    flushSync(() => setSelected(id));
+    document.getElementById('archive-work')?.focus();
   }
 
   function moveSelection(event: KeyboardEvent<HTMLDivElement>) {
@@ -503,12 +505,7 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
             className={styles.curiosities}
             tabIndex={0}
           >
-            {treasures.length === 0 && (
-              <p>
-                Each site holds two keepsakes. Follow a clue to open its vault, then visit again to find the
-                second.
-              </p>
-            )}
+            {treasures.length === 0 && <p>{getGameloopCacheSync().archive.emptyCuriosities}</p>}
             {treasures.map((item) => {
               const site = cabinetFor(item.id);
               return (

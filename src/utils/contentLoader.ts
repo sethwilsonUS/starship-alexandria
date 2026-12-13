@@ -103,6 +103,7 @@ export interface GameloopYaml {
     readingRoom: string;
     alexandria: string;
   };
+  archive: { emptyCuriosities: string };
   victory: {
     lines: GameloopDialogueLineYaml[];
   };

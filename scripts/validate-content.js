@@ -540,6 +540,10 @@ function validateGameloop() {
     }
   }
 
+  if (!isNonEmptyString(data.archive?.emptyCuriosities)) {
+    addError('gameloop.yaml', 'archive.emptyCuriosities: Expected a non-empty string');
+  }
+
   // Validate victory
   if (!data.victory) {
     addError('gameloop.yaml', 'Missing "victory" section');

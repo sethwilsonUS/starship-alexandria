@@ -16,9 +16,23 @@ test('walk to the desk, browse the archive and walk to the transporter', async (
   await page.keyboard.up('a');
   await page.keyboard.press('e');
   const library = page.getByRole('dialog');
-  await expect(library.getByRole('tab', { name: /Curiosities/ })).toBeVisible();
+  await library.getByRole('tab', { name: /Curiosities/ }).click();
+  await expect(library.getByRole('tabpanel')).toContainText('Sites 1–4');
+  await library.getByRole('tab', { name: /Library/ }).click();
   await expectAxeClean(page, 'library catalog');
   const filter = library.locator('input[type="search"]');
+  // Select another volume and immediately put focus back in search. An old
+  // animation-frame callback must not steal focus after that second action.
+  const volumes = library.getByRole('toolbar', { name: 'Book collection' }).getByRole('button');
+  await volumes.nth(1).press('Enter');
+  await expect(library.locator('#archive-work')).toBeFocused();
+  await volumes.first().evaluate((button: HTMLButtonElement) => {
+    button.focus();
+    button.click();
+    document.querySelector<HTMLInputElement>('#books-panel input[type="search"]')?.focus();
+    return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  });
+  await expect(filter).toBeFocused();
   await filter.fill('Chaucer');
   await expect(library.getByText('The Canterbury Tales').first()).toBeVisible();
   const cover = library.locator('#archive-work img');

@@ -7,6 +7,8 @@ Edit the catalogs in `public/content/`. Validation rejects a second `content/` d
 
 Use [sites.yaml](public/content/sites.yaml) for the transporter’s field notes, destination names, room names, workplaces and vault locations. Keep the keys stable so existing saves still recognize each site.
 
+The [ship dialogue](public/content/gameloop.yaml) includes the opening transmission, the Curiosities hint and the epilogue.
+
 After changing a site or the list of excerpts, refresh the game index and check your edits.
 
 ```bash
