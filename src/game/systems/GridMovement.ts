@@ -137,6 +137,9 @@ export class GridMovement implements MovementController {
   private handleKeyDown = ({ action, code }: EventBridgeEvents['input-action']) => {
     if (!this.player || !canMove()) return;
     if (action === 'interact') {
+      // A move and E can arrive in the same frame. Start the pending step
+      // before InteractionSystem checks the prompt on the departure tile.
+      if (this.queued) this.update();
       this.stop();
       return;
     }

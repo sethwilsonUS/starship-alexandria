@@ -5,8 +5,11 @@ import type { IControllablePlayer } from '@/types/game';
 import { EventBridge } from '../../EventBridge';
 import { handleKeyboardInput } from '../../input/gameInput';
 import { GridMovement } from '../GridMovement';
+import { InteractionSystem } from '../Interaction';
 
-const movement = new GridMovement();
+let movement: GridMovement;
+let player: IControllablePlayer;
+let scene: Phaser.Scene;
 const actions = useGameStore.getState().actions;
 const moved = vi.fn();
 const bumped = vi.fn();
@@ -25,13 +28,14 @@ beforeEach(() => {
   actions.setMotionPreference('reduce');
   solids.clear();
   let position = { x: 4, y: 4 };
-  const player = {
+  player = {
     getGridPosition: () => position,
     setGridPosition: (x: number, y: number) => { position = { x, y }; },
     setDirection: facing,
     getSprite: () => ({}),
   } as unknown as IControllablePlayer;
-  const scene = { events: { once: vi.fn() }, tweens: { add: tween } } as unknown as Phaser.Scene;
+  scene = { events: { once: vi.fn() }, tweens: { add: tween } } as unknown as Phaser.Scene;
+  movement = new GridMovement();
   movement.attach(scene, player, {
     mapWidth: 9, mapHeight: 9,
     getBlockedTiles: () => solids,
@@ -87,6 +91,58 @@ it('adds D mid-stride to held W, then continues north on release with one tween 
   movement.update();
   expect(tween).toHaveBeenCalledTimes(3);
   expect(moved.mock.calls.map(([event]) => [event.x, event.y])).toEqual([[4, 3], [5, 2], [5, 1]]);
+});
+
+it.each(['reduce', 'full'] as const)('handles W+D then E in order before the next frame (%s)', (motion) => {
+  actions.setMotionPreference(motion);
+  const interaction = new InteractionSystem(() => true);
+  const triggered = vi.fn();
+  const unsubscribe = EventBridge.subscribe('interaction-triggered', triggered);
+  interaction.attach(scene, player);
+  try {
+    interaction.register({ id: 'pad', type: 'transporter', gridX: 4, gridY: 4 });
+    interaction.register({ id: 'book', type: 'book', gridX: 5, gridY: 3 });
+    interaction.update();
+    press('KeyW');
+    press('KeyD');
+    press('KeyE');
+    if (motion === 'full') {
+      expect(triggered).not.toHaveBeenCalled();
+      tween.mock.calls[0][0].onComplete();
+      press('KeyE');
+    }
+    expect(triggered).toHaveBeenCalledExactlyOnceWith({ type: 'book', id: 'book' });
+    vi.advanceTimersByTime(500);
+    movement.update();
+    expect(moved).toHaveBeenCalledExactlyOnceWith({ x: 5, y: 3, surface: 'stone' });
+  } finally {
+    interaction.detach();
+    unsubscribe();
+  }
+});
+
+it.each([
+  ['settings', 'KeyO', actions.closeUtility],
+  ['how to play', 'Slash', actions.closeUtility],
+  ['missing map dialogue', 'KeyM', actions.closeDialogue],
+  ['map', 'KeyM', actions.closeMap],
+] as const)('discards held and queued keys when the %s opens mid-step', (overlay, code, close) => {
+  actions.setMotionPreference('full');
+  if (overlay === 'map') actions.collectMap();
+  press('KeyW');
+  movement.update();
+  press('KeyD');
+  press(code);
+  expect(press('KeyA')).toBe(false);
+  release('KeyD');
+  tween.mock.calls[0][0].onComplete();
+  close();
+  movement.update();
+  expect(tween).toHaveBeenCalledTimes(1);
+  press('KeyD');
+  movement.update();
+  tween.mock.calls[1][0].onComplete();
+  expect(moved).toHaveBeenLastCalledWith({ x: 5, y: 3, surface: 'stone' });
 });
 
 it('honors slower diagonal water cadence and independent arrow aliases in reduced motion', () => {
