@@ -26,7 +26,7 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 ## What is in the game
 
 - Four illustrated destinations with distinct layouts, architecture, survivors and vault stories. A cel-shaded archivist carries a swaying lantern through the ruins.
-- Twenty-one sourced excerpts across ten public-domain works, including *Paradise Lost*, *The Canterbury Tales*, *The Faerie Queene*, *Frankenstein*, *A Vindication of the Rights of Woman*, and Frederick Douglass's *Narrative*.
+- Twenty-two sourced excerpts across ten public-domain works, including *Paradise Lost*, *The Canterbury Tales*, *The Faerie Queene*, *Frankenstein*, *A Vindication of the Rights of Woman*, and Frederick Douglass's *Narrative*.
 - Each work has an illustrated bookplate. In the reader, use A− and A+ to set the text size from 100% to 200%. At high browser zoom the illustration moves above the text.
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.

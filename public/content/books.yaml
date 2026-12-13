@@ -70,9 +70,19 @@ books:
         textFile: canterbury/knights-tale.txt
         sourceLocation: The Knight’s Tale, opening 13 lines
         themeAffinities: [scriptorium, cathedral]
+      - id: canterbury-millers-tale
+        label: The Miller’s Tale — The Red-Hot Poker
+        order: 3
+        textFile: canterbury/millers-tale.txt
+        sourceLocation: The Miller’s Tale, Absolon’s second visit to the window (abridged)
+        themeAffinities: [university, scriptorium]
+        editorialContext: >-
+          The first time Absolon asked for a kiss in the dark, Alison gave him
+          her backside. Now he’s back. Nicholas thinks he can improve on the joke.
+          So does Absolon.
       - id: canterbury-wife-of-bath
         label: The Wife of Bath’s Prologue — Experience
-        order: 3
+        order: 4
         textFile: canterbury/wife-of-bath-prologue.txt
         sourceLocation: The Wife of Bath’s Prologue, opening 28 lines
         themeAffinities: [university, scriptorium]

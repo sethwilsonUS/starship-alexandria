@@ -52,11 +52,17 @@ function readYaml<T>(filename: string): T {
 }
 
 describe('the shipped literary catalog', () => {
-  it('contains exactly the 21 sourced excerpts in the refresh', () => {
+  it('includes all 22 sourced excerpts', () => {
     const catalog = readYaml<Catalog>('books.yaml');
     const fragments = catalog.books.flatMap((book) => book.fragments);
 
-    expect(fragments).toHaveLength(21);
+    expect(fragments).toHaveLength(22);
+    expect(catalog.books.find((book) => book.id === 'canterbury')?.fragments.map((page) => page.id)).toEqual([
+      'canterbury-general-prologue',
+      'canterbury-knights-tale',
+      'canterbury-millers-tale',
+      'canterbury-wife-of-bath',
+    ]);
     expect(catalog.books.map((book) => book.id)).toEqual(
       expect.arrayContaining([
         'paradise-lost',

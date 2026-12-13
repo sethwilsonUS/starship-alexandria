@@ -21,6 +21,13 @@ test('walk to the desk, browse the archive and walk to the transporter', async (
   const filter = library.locator('input[type="search"]');
   await filter.fill('Chaucer');
   await expect(library.getByText('The Canterbury Tales').first()).toBeVisible();
+  const cover = library.locator('#archive-work img');
+  await expect(cover).toHaveAttribute('src', '/lamplight/plates/canterbury.svg');
+  await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await filter.fill('poker');
+  await expect(library.getByText(/The Miller’s Tale/)).toBeVisible();
+  await filter.fill('Dickinson');
+  await expect(cover).toHaveAttribute('src', '/lamplight/plates/dickinson.svg');
   await page.keyboard.press('Escape');
   await expect(library).toBeHidden();
   await expect(page.locator('#game-controls')).toBeFocused();

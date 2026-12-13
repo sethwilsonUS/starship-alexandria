@@ -23,7 +23,8 @@ const allFragmentIds = catalog.books.flatMap((book) => book.fragments.map((fragm
 
 test('an exhausted catalog still allows expeditions and grants the vault lore reward', async ({ page }) => {
   if (process.env.CI) test.setTimeout(180_000);
-  expect(allFragmentIds).toHaveLength(21);
+  // Model a returning player who finished the original shelf before finding Chaucer.
+  const oldShelf = allFragmentIds.filter((id) => id !== 'canterbury-millers-tale');
   await page.addInitScript((fragmentIds) => {
     localStorage.setItem('starship-alexandria-save', JSON.stringify({
       version: 6,
@@ -52,12 +53,19 @@ test('an exhausted catalog still allows expeditions and grants the vault lore re
         previousThemeId: null,
       },
     }));
-  }, allFragmentIds);
+  }, [...oldShelf, 'canterbury-millers-tale']);
 
   // A compact clue-to-vault route leaves room for the dialogue on software WebGL.
   await launchToShip(page, { seed: 'lamplight-332', returning: true });
   const library = page.getByRole('region', { name: 'Library Collection' });
   await expect(library).toContainText('Mission Complete');
+  await expect(library.getByRole('combobox', { name: 'Shelf on display' })).toHaveValue('1');
+  await page.keyboard.press('l');
+  const archive = page.getByRole('dialog', { name: /Alexandria Archives/ });
+  await expect(archive.getByRole('button', { name: /Read The Miller’s Tale/ }))
+    .toHaveAccessibleDescription('Shelf 2 · Volume 1');
+  await page.keyboard.press('Escape');
+  await expect(archive).toBeHidden();
   const newExpedition = library.getByRole('button', { name: 'Begin another expedition to Earth' });
   await expect(newExpedition).toBeVisible();
   await newExpedition.focus();

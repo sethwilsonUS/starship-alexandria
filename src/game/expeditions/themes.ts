@@ -158,6 +158,7 @@ export const DEFAULT_FRAGMENT_CATALOG: readonly ExpeditionFragmentRef[] = [
   { id: 'tempest-act-4', themeIds: ['university', 'cathedral'] },
   { id: 'canterbury-knights-tale', themeIds: ['scriptorium', 'cathedral'] },
   { id: 'canterbury-general-prologue', themeIds: ['gardens', 'cathedral'] },
+  { id: 'canterbury-millers-tale', themeIds: ['university', 'scriptorium'] },
   { id: 'canterbury-wife-of-bath', themeIds: ['university', 'scriptorium'] },
   { id: 'faerie-queene-1-1', themeIds: ['gardens', 'cathedral'] },
   { id: 'faerie-queene-1-2', themeIds: ['scriptorium', 'university'] },

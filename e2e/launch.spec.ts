@@ -274,7 +274,7 @@ test('legacy saves are migrated and recalled safely to the ship', async ({ page 
   await launchToShip(page, { seed: 'legacy-save', returning: true });
   const library = page.getByRole('region', { name: 'Library Collection' });
   await expect(library).toBeVisible();
-  await expect(library.getByRole('tab', { name: 'Library 0/21' })).toBeVisible();
+  await expect(library.getByRole('tab', { name: 'Library 0/22' })).toBeVisible();
   await expect(page.getByRole('banner', { name: 'Game status' })).toContainText('Starship Alexandria - Library Deck');
 });
 
