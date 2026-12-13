@@ -14,7 +14,7 @@ import {
 } from './support/game';
 
 // Exercise the real Canvas fallback with a fully populated ship. The
-// screenshot, motion and standard expedition projects still cover WebGL.
+// screenshot and motion projects still cover WebGL.
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
 interface BooksYaml {

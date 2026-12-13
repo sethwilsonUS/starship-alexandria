@@ -273,7 +273,14 @@ export default class ExploreScene extends Scene {
   private animateCast(time: number, delta: number) {
     const { settings, session } = useGameStore.getState();
     const reduced = !shouldUseMotion(settings.motionPreference);
-    const closeUpMs = this.player.update(document.hidden ? 0 : delta, reduced, session);
+    // Phaser can replace slow frames with an earlier, faster delta. Use the
+    // actual interval for the gesture that gates input, keeping idle motion smooth.
+    const closeUpMs = this.player.update(
+      document.hidden ? 0 : delta,
+      reduced,
+      session,
+      document.hidden ? 0 : this.game.loop.rawDelta,
+    );
     if (closeUpMs !== null) {
       this.preVictoryZoom ??= this.camera.zoom;
       this.camera.setZoom(this.preVictoryZoom * finalPageZoom(closeUpMs));

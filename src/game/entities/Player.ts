@@ -10,7 +10,7 @@ export class Player implements IControllablePlayer {
   private facing: Direction = 'down';
   private stepStart: Position | null = null;
   private steps = 0;
-  private readonly victories: { kind: Victory; elapsed: number }[] = [];
+  private readonly victories: { kind: Victory; elapsed: number; advancing: boolean }[] = [];
 
   get celebrating() {
     return this.victories.length > 0;
@@ -49,7 +49,7 @@ export class Player implements IControllablePlayer {
       this.facing = dx ? (dx > 0 ? 'right' : 'left') : target.y > this.gridY ? 'down' : 'up';
     }
     // Reading the reward immediately can put a page behind the vault gesture.
-    this.victories.push({ kind, elapsed: 0 });
+    this.victories.push({ kind, elapsed: 0, advancing: false });
   }
   getSprite() {
     return this.container;
@@ -65,7 +65,12 @@ export class Player implements IControllablePlayer {
     this.stepStart = null;
   }
 
-  update(delta: number, reduced: boolean, session: Pick<SessionState, 'gamePhase' | 'activeUtility'>) {
+  update(
+    delta: number,
+    reduced: boolean,
+    session: Pick<SessionState, 'gamePhase' | 'activeUtility'>,
+    elapsedMs = delta,
+  ) {
     // Each axis travels at most one tile per step. Advance one footfall per
     // landing, including longer diagonals and slower water crossings.
     const start = this.stepStart;
@@ -86,11 +91,16 @@ export class Player implements IControllablePlayer {
       if (frame === null) this.victories.shift();
       else {
         if (!reduced && pose.kind === 'complete') closeUpMs = pose.elapsed;
-        // A resumed tab can report a very long frame. Never skip a whole gesture.
+        // The first interval can include time spent reading or in Options.
+        // A static pose needs no intermediate drawings. For an animated one,
+        // never step over the entire peak hold (at least 360 ms).
         if (playing) {
-          const next = pose.elapsed + Math.min(delta, 100);
+          const active = pose.advancing ? elapsedMs : Math.min(elapsedMs, 100);
+          const next = pose.elapsed + (reduced ? active : Math.min(active, 350));
           pose.elapsed = openingVault ? Math.min(next, victoryPeakMs('vault')) : next;
         }
+        const waitingAtLatch = openingVault && pose.elapsed === victoryPeakMs('vault');
+        pose.advancing = playing && elapsedMs > 0 && !waitingAtLatch;
       }
     }
     this.bearer.pose(this.facing, delta, stride, reduced, frame);

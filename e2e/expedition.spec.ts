@@ -11,6 +11,14 @@ import {
   readSnapshot,
 } from './support/game';
 
+// Use Canvas for the long Chromium walk. SwiftShader can spend seconds
+// repainting each step. The motion and screenshot journeys still use WebGL.
+test.use({
+  launchOptions: async ({ browserName }, use) => {
+    await use(browserName === 'chromium' ? { args: ['--disable-webgl'] } : {});
+  },
+});
+
 test('@cross-browser completes a keyboard-only expedition using independently computed BFS paths', async ({
   page,
 }) => {

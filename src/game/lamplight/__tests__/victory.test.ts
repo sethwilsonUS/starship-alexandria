@@ -88,6 +88,31 @@ describe('the archivist’s victories', () => {
     expect(player.update(20, false, world)).toBe(paused);
   });
 
+  it('returns the vault prompt on a slow display even if Phaser smooths every frame to 16 ms', () => {
+    const player = archivist();
+    player.celebrate('vault');
+    for (let i = 0; i < 6; i++) player.update(16, true, dialogue, 400);
+    expect(player.celebrating).toBe(true);
+    player.update(16, true, world, 40_000);
+    expect(player.celebrating).toBe(true);
+    player.update(16, true, world, 400);
+    // A skipped gesture would have left the queue on this frame.
+    expect(player.celebrating).toBe(true);
+    player.update(16, true, world, 400);
+    player.update(16, true, world, 400);
+    expect(player.celebrating).toBe(false);
+  });
+
+  it('shows the peak of every animated victory even with half-second frame intervals', () => {
+    for (const kind of ['vault', 'fragment', 'complete'] as const) {
+      const player = archivist();
+      player.celebrate(kind);
+      for (let i = 0; i < 8; i++) player.update(16, false, world, 500);
+      expect(player.bearer.pose).toHaveBeenCalledWith('down', 16, null, false, victoryFrame(kind, 'down', 700, false));
+      expect(player.celebrating).toBe(false);
+    }
+  });
+
   it.each(['vault', 'fragment', 'complete'] as Victory[])('locks every frame of %s, including reduced motion', kind => {
     for (const reduced of [false, true]) {
       const player = archivist();
