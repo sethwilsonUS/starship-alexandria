@@ -274,7 +274,12 @@ function getAudioContext(): AudioContext | null {
     const AudioContextConstructor = window.AudioContext
       || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextConstructor) return null;
-    audioContext = new AudioContextConstructor();
+    try {
+      audioContext = new AudioContextConstructor();
+    } catch {
+      // The browser can expose Web Audio even when no device is available.
+      return null;
+    }
   }
   return audioContext;
 }
@@ -310,10 +315,14 @@ export function playBumpSound(): void {
 export function playRecoveryChime(areaComplete: boolean): void {
   const ctx = getAudioContext();
   if (!ctx) return;
-  if (ctx.state === 'suspended') void ctx.resume();
-  recoveryChime ??= createRecoveryChime(ctx);
-  updateChimeVolume();
-  recoveryChime.play(areaComplete);
+  try {
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    recoveryChime ??= createRecoveryChime(ctx);
+    updateChimeVolume();
+    recoveryChime.play(areaComplete);
+  } catch {
+    // A missing audio node must never interrupt pickup cleanup or the reader.
+  }
 }
 
 export type DiscoveryKind = 'book' | 'journal' | 'map' | 'generic';

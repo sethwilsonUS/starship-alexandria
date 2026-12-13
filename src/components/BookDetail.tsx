@@ -6,6 +6,7 @@ import styles from './BookDetail.module.css';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book } from '@/types/books';
+import { remainingFragments } from '@/game/expeditions/recovery';
 import { bookplate } from '@/game/lamplight/bookplates';
 import { speak, cancelSpeech, playUiCue } from '@/utils/speech';
 import { unlockInteractions } from '@/game/systems/Interaction';
@@ -21,6 +22,9 @@ export default function BookDetail() {
   const closeBook = useGameStore((s) => s.actions.closeBook);
   const gamePhase = useGameStore((s) => s.session.gamePhase);
 
+  const areaComplete = useGameStore((s) =>
+    s.session.isReadingBook && s.session.activeExpeditionId !== null && remainingFragments(s) === 0
+  );
   const [size, setSize] = useState(100);
   const isOpen = gamePhase === 'reading' && currentBookFragment !== null;
   const openedAtRef = useRef<number>(0);
@@ -90,16 +94,21 @@ export default function BookDetail() {
   const position = book?.fragments.findIndex((f) => f.id === currentBookFragment.id) ?? -1;
   const byline = book?.author && !book.title.includes(book.author) ? book.author : undefined;
   const plate = bookplate(book?.id);
+  const description = [byline && 'book-detail-meta', 'fragment-label', areaComplete && 'area-complete']
+    .filter(Boolean)
+    .join(' ');
   return (
     <article
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-detail-title"
-      aria-describedby={byline ? 'book-detail-meta fragment-label' : 'fragment-label'}
+      aria-describedby={description}
       className={styles.veil}
       tabIndex={-1}
     >
+      {/* The world log is inert while the reader is open. Include the final bell's meaning here. */}
+      {areaComplete && <span id="area-complete" hidden>All fragments recovered in this area.</span>}
       <div className={styles.edition}>
         <div className={styles.tools}>
           <span className={styles.folio}>

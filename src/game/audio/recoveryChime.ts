@@ -48,7 +48,8 @@ export function createRecoveryChime(ctx: BaseAudioContext) {
         for (const [ratio, weight, attack, length] of BELL) {
           const tone = ctx.createOscillator();
           const envelope = ctx.createGain();
-          tone.frequency.value = frequency * ratio;
+          // Set the pitch at the attack to preserve the demo's bell phase.
+          tone.frequency.setValueAtTime(frequency * ratio, at);
           envelope.gain.setValueAtTime(0, at);
           envelope.gain.linearRampToValueAtTime(peak * weight, at + attack);
           envelope.gain.exponentialRampToValueAtTime(0.00001, at + length);

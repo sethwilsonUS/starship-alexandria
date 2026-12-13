@@ -17,6 +17,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('lets recovery proceed if the audio device is unavailable', async () => {
+  vi.resetModules();
+  const audio = await import('@/utils/speech');
+  const unavailable = vi.fn(class {
+    constructor() { throw new Error('No output device'); }
+  });
+  vi.stubGlobal('window', { AudioContext: unavailable });
+  audio.setAudioUnlockedGlobal(true);
+  expect(() => audio.playRecoveryChime(true)).not.toThrow();
+  expect(unavailable).toHaveBeenCalledTimes(1);
+});
+
 it('rings the same three bells on every recovery and resolves the last with two more', () => {
   const attacks: { time: number; hz: number }[] = [];
   const context = vi.fn(class {
@@ -34,10 +46,15 @@ it('rings the same three bells on every recovery and resolves the last with two 
       },
     });
     createOscillator = () => {
-      const frequency = { value: 0 };
+      const frequency = { setValueAtTime: vi.fn() };
       return {
-        connect, frequency,
-        start: (time: number) => attacks.push({ time, hz: frequency.value }),
+        connect,
+        frequency,
+        start: (time: number) => {
+          const [hz, at] = frequency.setValueAtTime.mock.calls[0];
+          expect(at).toBe(time);
+          attacks.push({ time, hz });
+        },
         stop: vi.fn(),
       };
     };
