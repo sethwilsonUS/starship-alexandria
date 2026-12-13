@@ -1,5 +1,5 @@
 import { npcFrame, npcKey } from '../lamplight/cast';
-import { LitCharacter, softSpot } from '../lamplight/bearer';
+import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { getBookCatalogSync } from '@/data/books';
@@ -226,8 +226,9 @@ export default class ExploreScene extends Scene {
   }
 
   private animateCast(time: number, delta: number) {
-    const reduced = !this.shouldAnimate();
-    this.player.update(delta, reduced);
+    const { settings, session } = useGameStore.getState();
+    const reduced = !shouldUseMotion(settings.motionPreference);
+    this.player.update(delta, reduced, session);
     this.ruins.update?.(time, reduced);
     // A desk can cover the boots one row behind it. Only raise its painted
     // face where it overlaps the player, leaving shadows and rugs on the floor.
@@ -339,7 +340,7 @@ export default class ExploreScene extends Scene {
           actions.setBooksRemainingOnThisMap(this.bookToRoomMap.size);
           actions.setRoomsWithBooksOnMap([...new Set(this.bookToRoomMap.values())]);
         }
-        if (this.shouldAnimate()) this.fx.playPickupBurst(this.player.getPixelPosition());
+        this.player.celebrate(areaComplete ? 'complete' : 'fragment');
         playRecoveryChime(areaComplete);
       }),
     );
@@ -354,6 +355,7 @@ export default class ExploreScene extends Scene {
 
     const onVaultOpened = ({ vaultId }: { vaultId: string }) => {
       if (vaultId !== this.expedition.vault.id || !this.vaultContainer) return;
+      this.player.celebrate('vault', this.expedition.vault.position);
       playCue(this, ASSET_KEYS.audio.cues.vaultOpen, 0.55);
       const vault = this.vaultContainer.getByName('object') as Phaser.GameObjects.Sprite;
       vault.setTexture(objectKey('vault', this.expedition.themeId, true));
@@ -737,8 +739,9 @@ export default class ExploreScene extends Scene {
       .setDisplaySize(width, height)
       .setDepth(110)
       .setScrollFactor(0);
+    const dustColor = this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91;
     const dust = this.add
-      .particles(0, 0, 'lamplight-falloff', {
+      .particles(0, 0, falloffTexture(this, dustColor), {
         x: { min: 0, max: width },
         y: { min: 0, max: height },
         scale: { start: 0.05, end: 0.015 },
@@ -747,7 +750,7 @@ export default class ExploreScene extends Scene {
         frequency: 132,
         speedX: { min: -7, max: 7 },
         speedY: { min: -19, max: -6 },
-        tint: this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91,
+        tint: dustColor,
         blendMode: BlendModes.ADD,
       })
       .setDepth(7)

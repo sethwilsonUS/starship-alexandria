@@ -1,6 +1,8 @@
 import type { IControllablePlayer, Position, Direction } from '@/types/game';
+import type { SessionState } from '@/types/store';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { Bearer } from '../lamplight/bearer';
+import { victoryFrame, victoryPeakMs, type Victory } from '../lamplight/cast';
 
 export class Player implements IControllablePlayer {
   readonly container: Phaser.GameObjects.Container;
@@ -8,6 +10,7 @@ export class Player implements IControllablePlayer {
   private facing: Direction = 'down';
   private stepStart: Position | null = null;
   private steps = 0;
+  private victory: { kind: Victory; elapsed: number } | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -33,7 +36,17 @@ export class Player implements IControllablePlayer {
     return this.facing;
   }
   setDirection(dir: Direction): void {
+    // Every accepted move sets a direction, even a reduced-motion step.
+    this.victory = null;
     this.facing = dir;
+  }
+  celebrate(kind: Victory, target?: Position) {
+    // An adjacent vault can open to either side of the last step.
+    if (target) {
+      const dx = target.x - this.gridX;
+      this.facing = dx ? (dx > 0 ? 'right' : 'left') : target.y > this.gridY ? 'down' : 'up';
+    }
+    this.victory = { kind, elapsed: 0 };
   }
   getSprite() {
     return this.container;
@@ -49,7 +62,7 @@ export class Player implements IControllablePlayer {
     this.stepStart = null;
   }
 
-  update(delta: number, reduced: boolean) {
+  update(delta: number, reduced: boolean, session: Pick<SessionState, 'gamePhase' | 'activeUtility'>) {
     // Each axis travels at most one tile per step. Advance one footfall per
     // landing, including longer diagonals and slower water crossings.
     const start = this.stepStart;
@@ -57,6 +70,18 @@ export class Player implements IControllablePlayer {
       ? this.steps +
         Math.max(Math.abs(this.container.x - start.x), Math.abs(this.container.y - start.y)) / TILE_SIZE
       : null;
-    this.bearer.pose(this.facing, delta, stride, reduced);
+    // The page gesture waits until the reader closes. Lift the lantern on
+    // the latch cue and keep it up until the dialogue clears, even at high zoom.
+    const pose = this.victory;
+    const openingVault = pose?.kind === 'vault' && session.gamePhase === 'dialogue';
+    let frame = null;
+    if (pose && !session.activeUtility && (session.gamePhase === 'exploring' || openingVault)) {
+      frame = victoryFrame(pose.kind, this.facing, pose.elapsed, reduced);
+      if (frame === null) this.victory = null;
+      else if (openingVault && pose.elapsed <= victoryPeakMs('vault')) {
+        pose.elapsed = Math.min(pose.elapsed + delta, victoryPeakMs('vault'));
+      } else pose.elapsed += delta;
+    }
+    this.bearer.pose(this.facing, delta, stride, reduced, frame);
   }
 }

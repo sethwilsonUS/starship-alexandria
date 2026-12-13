@@ -15,6 +15,14 @@ export function softSpot(
   alpha: number,
   emit = false,
 ) {
+  const key = falloffTexture(scene, color);
+  const image = scene.add.image(x, y, key).setDisplaySize(width, height).setTint(color).setAlpha(alpha);
+  if (emit) image.setBlendMode(BlendModes.ADD);
+  return image;
+}
+
+/** Share the same radial texture between light, shadow and atmospheric particles. */
+export function falloffTexture(scene: Scene, color: number) {
   // The Canvas renderer ignores vertex tints. A white texture there turned
   // boot shadows into white glows. WebGL still shares one texture for all hues.
   const webgl = 'gl' in scene.game.renderer;
@@ -36,9 +44,7 @@ export function softSpot(
     ctx.fillRect(0, 0, 128, 128);
     texture.refresh();
   }
-  const image = scene.add.image(x, y, key).setDisplaySize(width, height).setTint(color).setAlpha(alpha);
-  if (emit) image.setBlendMode(BlendModes.ADD);
-  return image;
+  return key;
 }
 
 /** One pose-sized mask per actor, shared by all their frames. Keep the
@@ -101,7 +107,10 @@ export class Archivist extends LitCharacter {
   pose(facing: Direction, dt: number, stride: number | null, reduced: boolean) {
     this.idle = stride === null && facing === this.facing ? this.idle + dt : 0;
     this.facing = facing;
-    const frame = archivistFrame(facing, stride, this.idle, reduced);
+    this.showFrame(archivistFrame(facing, stride, this.idle, reduced));
+  }
+
+  protected showFrame(frame: number) {
     if (frame !== this.frame) this.sprite.setFrame(frame);
     this.frame = frame;
   }
@@ -125,8 +134,9 @@ export class Bearer extends Archivist {
     parent.add(this.bloom);
     this.pose('down', 0, null, true);
   }
-  override pose(facing: Direction, dt: number, stride: number | null, reduced: boolean) {
-    super.pose(facing, dt, stride, reduced);
+  override pose(facing: Direction, dt: number, stride: number | null, reduced: boolean, victory: number | null = null) {
+    if (victory === null) super.pose(facing, dt, stride, reduced);
+    else this.showFrame(victory);
     this.phase += dt;
     const [x, y] = lanternOffsets[this.frame];
     this.offset = { x: (x * this.size) / 96, y: this.feet + (y * this.size) / 96 };
