@@ -34,10 +34,19 @@ const config: Phaser.Types.Core.GameConfig = {
 // drawing buffer between that measurement and the next scene update so we
 // never clear an already rendered frame or nest resize events.
 function followDesktopWindow({ scale, events }: Game) {
-  const measure = () => {
+  let pending = false;
+  const applySize = () => {
+    pending = false;
     const { width, height } = desktopViewport(scale.parentSize.width, scale.parentSize.height);
     if (width === scale.width && height === scale.height) return;
-    events.once(Core.Events.STEP, () => scale.resize(width, height));
+    scale.resize(width, height);
+  };
+  const measure = () => {
+    // A rapid drag can return to the original size before Phaser ticks.
+    // Sample only the last measurement, once per frame.
+    if (pending) return;
+    pending = true;
+    events.once(Core.Events.STEP, applySize);
   };
   scale.on(Scale.Events.RESIZE, measure);
   measure();
