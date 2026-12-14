@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { GeneratedExpedition } from '@/game/expeditions/types';
 import { SeededRandom } from '@/game/expeditions/rng';
 import { center } from './scenery';
-import { stageLeak } from './journeys';
+import { BEACON_LIGHT, stageLeak } from './journeys';
 
 /** Beams start at the beacon glass or proscenium lamps and pass behind
  * the bearer, below the fog. */
@@ -60,15 +60,18 @@ function aurora(scene: Phaser.Scene) {
 }
 
 // Three folds in the wet velvet release drops at different intervals.
-// Offsets are relative to the wet patch directly below the broken rail.
+// Match the impact points and repeat periods in rainpool.py. The fall
+// begins at the broken rail even if the wet patch shrinks near a pickup.
 const drips = [
-  { x: -12, y: -6, interval: 1333, offset: 487 },
-  { x: 3, y: 5, interval: 873, offset: 0 },
-  { x: 22, y: 1, interval: 2017, offset: 212 },
+  { x: -12, y: -6, interval: 8000 / 6, offset: 487 },
+  { x: 3, y: 5, interval: 8000 / 9, offset: 0 },
+  { x: 22, y: 1, interval: 2000, offset: 212 },
 ];
 
-function drawRunoff(particles: Phaser.GameObjects.Graphics, time: number) {
-  for (const { x, y, interval, offset } of drips) {
+function drawRunoff(particles: Phaser.GameObjects.Graphics, time: number, scale: number) {
+  for (const { x: dx, y: dy, interval, offset } of drips) {
+    const x = dx * scale,
+      y = dy * scale;
     const age = (time + offset) % interval;
     if (age < 285) {
       const t = age / 285;
@@ -77,7 +80,7 @@ function drawRunoff(particles: Phaser.GameObjects.Graphics, time: number) {
       particles.lineBetween(x, tip - 3 - t * 8, x, tip);
     } else if (age < 745) {
       const t = (age - 285) / 460;
-      const width = 5 + 28 * t;
+      const width = (5 + 28 * t) * scale;
       particles.lineStyle(1.6, 0xc1ebff, 0.78 * (1 - t));
       particles.strokeEllipse(x, y, width, width * 0.42, 16);
     }
@@ -91,6 +94,7 @@ export function journeyWeather(
   world: GeneratedExpedition,
   theme: GeneratedExpedition['themeId'],
   ratio: number,
+  poolScale = 1,
 ) {
   const x = center(world.spawn.x) * ratio;
   const y = center(world.spawn.y) * ratio;
@@ -98,15 +102,15 @@ export function journeyWeather(
   if (theme === 'harbor') {
     shafts.push(
       beam(scene)
-        .setPosition(x, y - 312 * ratio)
+        .setPosition(x, y - BEACON_LIGHT * ratio)
         .setScale(ratio),
     );
   } else if (theme === 'theatre') {
     for (const side of [-1, 1]) {
       shafts.push(
         beam(scene)
-          .setPosition(x + side * 170 * ratio, y - 255 * ratio)
-          .setRotation(Math.atan2(240, -side * 170))
+          .setPosition(x + side * 158 * ratio, y - 267 * ratio)
+          .setRotation(Math.atan2(253, -side * 158))
           .setDisplaySize(486 * ratio, 201 * ratio)
           .setAlpha(0.35),
       );
@@ -159,7 +163,7 @@ export function journeyWeather(
     lastFrame = frame;
     particles.clear();
     if (theme === 'theatre') {
-      if (leak) drawRunoff(particles, time);
+      if (leak) drawRunoff(particles, time, poolScale);
       return;
     }
     const width = scene.cameras.main.width + 40,
