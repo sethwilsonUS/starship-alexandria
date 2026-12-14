@@ -1,20 +1,28 @@
-# Keep That Light On · The flight home
+# Keep That Light On · The late watch
 
 The 22-second opening and 82-second trailer share the call from Earth, the ship’s reply, the dive through the clouds and the landing. The trailer follows the Archivist through all eight recovery sites. Watch the wren from “Hope” reappear on the volume that takes its place in the gallery.
 
 The game loads one 720p file on request. A separate caption band remains readable against the changing light. The still version keeps the audio and WebVTT captions while showing a single illustration. Escape or Skip returns focus to the launch panel. Standalone MP4s have the radio lines burned in. Each download has matching WebVTT and SRT captions for the dialogue and sound effects. The trailer, share copy and both excerpts have selectable English captions. The [descriptive transcript](Transcript.md) includes visual action too.
 
+## The late watch
+
+A single camera move carries us from the whole ship to the lamp on the reader’s desk. At 0:05 the light on the desk becomes the lantern of a lighthouse at the same place in the frame. The radio crackles. The little blue cup on that desk has a counterpart in the game.
+
+The forward gallery uses the game’s original hull. `nocturne.py` cuts away one solid bank of five windows, opens the loft behind it, then installs the brass arches, panes, recessed shelves, a pair of rolling ladders and an aisle in front of the desk. The writer left their pen resting on the curved pages beside a cup of tea. Reflections from Earth travel along the brass as the sun slips behind the hull.
+
+For the launch, the lens tracks from the bow toward the ship’s belly. The light gathers, then we follow three fine threads through the atmosphere. The coda takes us the other way, past the lit windows and out over Earth toward sunrise. As soon as the gallery camera settles, the first light of dawn enters the room. The dissolve leads the orbital camera by four frames. The camera continues behind the title until it becomes opaque. The performances, score, title timing and final wren flight retain their original cues.
+
 ## The last recovery
 
 At 0:54 the carpet opens to a three-note phrase. The Archivist draws Sinbad’s page close. That small gesture gives the final salute somewhere to go. When the wren appears on Dickinson’s page, let the first line sit before the bells begin. Listen for the high fifth note at 1:06.8, as the page reaches the top of the lift.
 
-His three steps lead into the beam. Follow the wren as the volume rises past his shoulder. The camera follows it all the way to the shelf, with a soft knock at 1:14.23.
+His three steps lead into the beam. Follow the wren as the volume rises past his shoulder. The brass plaque above the shelves dims as the room drops out of focus, leaving the gilt on the book in full light. The camera follows it all the way to the shelf, with a soft knock at 1:14.23.
 
 ## The flight home
 
 The travelling camera runs for film frames 2123–2168 in the original gallery set. The approaching book and room meet the original shot at frame 2159. The remaining frames provide handles for checking the join. The first exposure keeps the background out of the camera rays and preserves its reflected light on the book. The second exposure includes both the book and gallery. The two share a motion path, lens, lighting and shutter. The shift in focus behind the bird is timed to the lift. The Blender frame number for both new passes is the film frame minus 2144.
 
-The original camera file is `work/bind/bind.blend`. The matching camera passes are in `work/glide/glide.blend` and `work/approach/approach.blend`. Both contain the wren artwork. The accompanying PNG sequences, crop log and render timings allow the sequence to be inspected or recomposited. See `work/render-ledger.json` for the original GPU runs. A desktop recapture reuses these passes.
+The original camera file is `work/bind/bind.blend`. The matching camera passes are in `work/glide/glide.blend` and `work/approach/approach.blend`. Both contain the wren artwork. The accompanying PNG sequences, crop log and render timings allow the sequence to be inspected or recomposited. See `work/render-ledger.json` for the original GPU runs. The new capture reuses these passes. The three new orbital takes and their full session timing are listed in `work/nocturne-ledger.json`.
 
 ## Rebuild an export offline
 
@@ -25,7 +33,7 @@ python3 scripts/lamplight-film/edit.py --project project --work work
 python3 scripts/lamplight-film/review.py --work work
 ```
 
-The 14-second flight excerpt starts on the poem. The 34-second ending starts at the vault. Open `work/release` for the standalone 1080p opening and trailer, 720p share copy, app movies and captions. Each `work/<shot>` also contains an editable Blender scene and per-frame GPU timings. The project folder contains the original mix, isolated effects, synthesized instruments, two Metal shots and title artwork. The gameplay takes, movement logs and both recovery chimes are in `work/rushes`. Rebuilding from those files requires no account, voice synthesis, GPU session or running game. The frame numbers in `edit.py` are zero-based. The original Blender scenes start at 1. The two new passes use the frame offset above.
+The 14-second flight excerpt starts on the poem. The 34-second ending starts at the vault. Both excerpts use the 48 kHz master in `work/release/soundtrack.wav`. Open `work/release` for the standalone 1080p opening and trailer, 720p share copy, app movies and captions. Each `work/<shot>` also contains an editable Blender scene and per-frame GPU timings. The project folder contains the original mix, isolated effects, synthesized instruments and title artwork. The gameplay takes, movement logs and both recovery chimes are in `work/rushes`. Rebuilding from those files requires no account, voice synthesis, GPU session or running game. The frame numbers in `edit.py` are zero-based. The original Blender scenes start at 1. The matching book passes use the frame offset above.
 
 To change the balance of the original voice performances, work in a copy of the archive. Edit `project/pages/dialogue_mix.py` and run it with Python. It rebuilds the 54-second base mix from the original recordings, effects and score. Run the editor again to add the new interlude, Dr. Park, radio treatment, footsteps and interactions. To recompose the underlying music or effects, run the following in the archive first.
 
@@ -41,12 +49,13 @@ Run commands from the checkout root. A fresh production uses the prior *Keep Tha
 `stage.sh` uses Metal on a Mac, Xcode Command Line Tools and the project’s installed Node dependencies. It transfers the actual hull, per-corner normals and material response from the orbital renderer. The half-float panorama lights the ship and reflects in the dome ribs. The book uses the same Dickinson illustration as the reading room. The Athenaeum comes from the [ruins production pass](../lamplight-ruins/README.md).
 
 ```sh
-f=.asset-cache/horizons/film/work
+f=.asset-cache/nocturne/film/work
 bash scripts/lamplight-film/stage.sh "$f/source"
 cp .asset-cache/deluge/final/orangery.blend "$f/source/orangery.blend"
-COLAB_FORCE_ALLOW_METAL=1 colab-force blender-run scripts/lamplight-film/reel.py \
-  --target local --arg dawn --arg=--frames=1,46,152 --arg=--width=800 --arg=--samples=8 \
-  --input "$f/source/hull.bin.gz" --input "$f/source/skylight.f16.gz" --out "$f/test"
+COLAB_FORCE_ALLOW_METAL=1 colab-force blender-run scripts/lamplight-film/nocturne.py \
+  --target local --arg watch --arg=--frames=1,46,152 --arg=--width=800 --arg=--samples=8 \
+  --input scripts/lamplight-film/reel.py --input "$f/source/hull.bin.gz" \
+  --input "$f/source/skylight.f16.gz" --out "$f/test"
 ```
 
 For a timing rehearsal, generate a few low-resolution PNGs for each missing scene in `$f/test`. After recording gameplay, run the editor with `--preview`. It uses new gameplay, any complete Cycles takes, and rehearsal stills for the rest. It writes `proxy/rehearsal.mp4` and rejects `--install` during rehearsal.
@@ -57,7 +66,9 @@ The production scenes use Blender 5.3.0 and Cycles. Check the available balance 
 
 | Shot | Frames at 30 fps | Samples | Action |
 | --- | ---: | ---: | --- |
-| dawn | 168 | 32 | The penumbra leaves the twin domes. |
+| watch | 168 | 64 | The ship’s silhouette resolves into an intimate look into the gallery. |
+| signal | 125 | 64 | Light gathers beneath the hull. The camera follows the beam toward Earth. |
+| evening | 78 | 64 | The illuminated ship heads toward sunrise. |
 | sound | 126 | 24 | A lighthouse beam crosses the drowned city and ferry. |
 | plunge | 42 | 24 | The transporter descends through three layers of cloud. |
 | garden | 106 | 32 | The camera sweeps in to the light beneath the broken glass. |
@@ -66,8 +77,8 @@ The production scenes use Blender 5.3.0 and Cycles. Check the available balance 
 ```sh
 (
   set -e
-  f=.asset-cache/horizons/film/work
-  session=alexandria-film
+  f=.asset-cache/nocturne/film/work
+  session=alex-nocturne-film-$(date +%H%M%S)
   colab-force usage
   colab-force session start --name "$session" --gpu L4
   trap 'colab-force session stop --name "$session" && colab-force usage' EXIT
@@ -79,22 +90,31 @@ The production scenes use Blender 5.3.0 and Cycles. Check the available balance 
       --target colab --gpu L4 --session "$session" --arg "$shot" --arg=--samples="$samples" \
       --arg=--blend --wall-timeout 14400 --idle-timeout 1250 --out "$f/$shot" "$@"
   }
-  render_shot dawn 32 --input "$f/source/hull.bin.gz" --input "$f/source/skylight.f16.gz"
-  render_shot sound 24
-  render_shot plunge 24
-  render_shot garden 32 --input "$f/source/orangery.blend"
-  render_shot bind 32 --input "$f/source/wren.png"
+  for shot in evening watch signal; do
+    colab-force blender-run scripts/lamplight-film/nocturne.py \
+      --target colab --gpu L4 --session "$session" --arg "$shot" --arg=--samples=64 \
+      --arg=--width=3200 --arg=--blend --input scripts/lamplight-film/reel.py \
+      --input "$f/source/hull.bin.gz" --input "$f/source/skylight.f16.gz" \
+      --wall-timeout 4550 --idle-timeout 1400 --out "$f/$shot"
+  done
+  # For a new render of a retained take, run only its line below.
+  # The four original movies are included in the delivery.
+
+  # render_shot sound 24
+  # render_shot plunge 24
+  # render_shot garden 32 --input "$f/source/orangery.blend"
+  # render_shot bind 32 --input "$f/source/wren.png"
 )
 ```
 
-Each run emits a full 1920 × 1080 H.264 take if FFmpeg is installed on the worker. With no FFmpeg it returns a PNG sequence the editor can encode. For isolated review stills, add `--arg=--frames=46,152` to the dawn command and change the output directory. `--arg=--no-render` with `--arg=--blend` rebuilds just the packed scene. Keep new stills, studies and production takes in separate directories.
+The three new shots render at 3200 × 1800 with 64 samples and a 0.46-frame shutter. A Lanczos filter resolves the image to the 1080p timeline. Each run emits a full 1920 × 1080 H.264 take if FFmpeg is installed on the worker. With no FFmpeg it returns a PNG sequence the editor can encode. For isolated review stills, add `--arg=--frames=46,152` to the watch command and change the output directory. `--arg=--no-render` with `--arg=--blend` rebuilds just the packed scene. Keep new stills, studies and production takes in separate directories.
 
 ### Record gameplay and finish
 
 Work from the game checkout with the Node dependencies and Playwright Chromium installed. Start `npm run dev:e2e` in a separate terminal. Set `base` to a working copy of the unpacked archive, or stage the original mix and Cycles shots there first. Pass `--url` to use another E2E server. The camera drives ordinary keyboard controls on fixed seeds and advances time independently of screenshot latency. Pause edits that could trigger a page reload. Omit the setup names to record all eight sites plus the ship.
 
 ```sh
-base=.asset-cache/horizons/film
+base=.asset-cache/nocturne/film
 f="$base/work"
 node scripts/lamplight-film/capture.mjs --work "$f" --preview
 node scripts/lamplight-film/capture.mjs --work "$f" ship gardens landing caravan
@@ -102,7 +122,7 @@ node scripts/lamplight-film/capture.mjs --work "$f" harbor cathedral theatre obs
 node scripts/lamplight-film/lift.mjs "$f"
 ```
 
-The ship and close-ups use the 1440 × 864 desktop frame. For the radio call, the camera hides the HTML masthead and dock without changing their layout. A 1376 × 774 crop leaves the hanging lamps in view. The five wider location setups use the full 1536 × 864 desktop, including the HUD. Their camera covers extra scenery on either side while retaining the same vertical framing. Check that Dr. Park’s portrait and the final line of text remain visible as the camera moves closer.
+The ship and close-ups use the 1440 × 864 desktop frame. For the radio call, the camera hides the HTML masthead and dock without changing their layout. A 1376 × 774 crop leaves both hanging lamps and the blue cup in view. Let the first cycle of the clockwork wren play for 7.75 seconds before the take. All 131 frames of the deck now move, with steps from frame 67 and the first wood contact at frame 72. The five wider location setups use the full 1536 × 864 desktop, including the HUD. At the start of each walk the camera briefly hides the offer to leave the transporter pad. The first step restores the live prompts, keeping reflections, weather and ambient animation in motion without adding a freeze at each cut. Their camera covers extra scenery on either side while retaining the same vertical framing. Check that Dr. Park’s portrait and the final line of text remain visible as the camera moves closer.
 
 Sinbad and Dickinson come from separate expeditions. At the House of Caravans, leave the loose page of Oz in place after reading the tally. Collect the coffer reward, then read Sinbad. In the garden, a temporary browser profile starts with sixteen earlier finds including Sinbad. Recover Jane Eyre and the coffer reward on the way to Dickinson’s poem. The camera script checks the game’s completion state on both pages. Only the poem gets the last-page salute.
 

@@ -38,6 +38,8 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "public/lamplight/film"
 OPENING = 660
 TRAILER = 1620 + SPAN * 30
+TITLE_AT = TRAILER - 123
+TITLE_FADE = 34
 WIDTH, HEIGHT = 1920, 1080
 LUMA = WIDTH * HEIGHT
 FRAME_SIZE = LUMA * 3 // 2
@@ -55,11 +57,11 @@ class Shot:
 
 # Fixed cuts keep the beam, landing, library conversation and title locked to the score.
 CUT = [
-    Shot("dawn", 0, 168),
+    Shot("watch", 0, 168),
     Shot("sound", 150, 276, lift=-4),
-    Shot("deck", 264, 395, 15, 5),
+    Shot("deck", 264, 395, lift=5),
     Shot("depart", 395, 450),
-    Shot("descent", 438, 563, 12, 1),
+    Shot("signal", 438, 563, lift=1),
     Shot("plunge", 553, 595, lift=2),
     Shot("arrive", 595, 667),
     Shot("martha", 667, 891),
@@ -88,16 +90,18 @@ CUT = [
     # Start the gallery camera at its original cue to keep the knock on frame 2227.
     # Keep it behind the travelling volume until the two projections coincide.
     Shot("bind", 2145, 2307, tail=18),
-    Shot("homeward", 2293, TRAILER, lift=3),
+    # Bring in the glint of dawn as soon as the gallery camera settles.
+    # Four frames of the dissolve lead the camera move. It continues
+    # until the title is opaque, with no change to the musical cues.
+    Shot("evening", 2289, TRAILER, head=4, lift=3, tail=TRAILER - TITLE_AT - TITLE_FADE),
 ]
-CYCLES = {"dawn", "sound", "garden", "bind", "plunge"}
-METAL = {"descent": "04-descent", "homeward": "16-homeward"}
+CYCLES = {"watch", "signal", "evening", "sound", "garden", "bind", "plunge"}
 # Saturation, shadow lift, highlight roll-off on limited-range Rec.709.
 # Leave gameplay, the low-chroma fog and cloud bank, and type untouched.
 GRADE = {
-    "dawn": (0.94, 3, 4),
-    "descent": (0.85, 5, 10),
-    "homeward": (0.79, 4, 10),
+    "watch": (0.93, 4, 4),
+    "signal": (0.90, 4, 6),
+    "evening": (0.91, 3, 5),
     "garden": (0.86, 7, 5),
     "bind": (0.92, 2, 3),
 }
@@ -114,10 +118,8 @@ def info(path):
     return json.loads(result)
 
 
-def source(shot, work, project, preview):
+def source(shot, work, preview):
     name = shot.name
-    if name in METAL:
-        return project / "cut" / (METAL[name] + ".mp4")
     if name == "lift":
         # Recapturing the return invalidates the previous reverse angle even
         # if that movie still has the right number of frames.
@@ -140,7 +142,7 @@ def source(shot, work, project, preview):
             raise FileNotFoundError(f"Missing rehearsal stills for {name}")
         sequence = path.with_suffix(".ffconcat")
         lines = []
-        for i in range(1, shot.end - shot.start - shot.tail + 1):
+        for i in range(1, shot.end - shot.start - shot.head - shot.tail + 1):
             frame = min(frames, key=lambda f: abs(int(f.stem[-4:]) - i))
             lines.append("file '../test/" + frame.name + "'")
             lines.append("option framerate 30")
@@ -154,7 +156,7 @@ def source(shot, work, project, preview):
         "-vf",
         "scale=896:504:flags=lanczos:out_color_matrix=bt709,format=yuv420p"
         if preview
-        else "scale=out_color_matrix=bt709,format=yuv420p",
+        else "scale=1920:1080:flags=lanczos:out_color_matrix=bt709,format=yuv420p",
         *COLOR,
         *H264,
         "-preset",
@@ -177,11 +179,6 @@ def decode(path, shot, limit, preview):
         raise ValueError(f"{path} needs {count} frames at 30 fps")
     print(f"{shot.start:4d}–{shot.end - 1:4d}  {path.name}", flush=True)
     filters = "scale=1920:1080:flags=lanczos"
-    if shot.name in {"harbor", "cathedral", "theatre", "observatory", "university", "caravan", "pool"}:
-        # Open each dissolve on the first frame facing the goal. The pad
-        # prompt disappears on that frame. Keep the footfalls locked.
-        first = 9 if shot.name == "pool" else 12
-        filters += f",trim=start_frame={first},setpts=PTS-STARTPTS,tpad=start_mode=clone:start={first}"
     if shot.name in GRADE:
         saturation, lift, roll = GRADE[shot.name]
         filters += f",eq=saturation={saturation},lutyuv=y='val+{lift}*pow(max(0,1-(val-16)/95),2)-{roll}*pow(max(0,(val-174)/61),2)'"
@@ -219,7 +216,7 @@ def decode(path, shot, limit, preview):
             raise RuntimeError(f"Could not decode {path}")
 
 
-def picture(work, project, dest, length, preview):
+def picture(work, dest, length, preview):
     command = [
         *FFMPEG,
         "-f",
@@ -243,7 +240,7 @@ def picture(work, project, dest, length, preview):
         dest,
     ]
     shots = [s for s in CUT if s.start < length]
-    readers = {s: decode(source(s, work, project, preview), s, length, preview) for s in shots}
+    readers = {s: decode(source(s, work, preview), s, length, preview) for s in shots}
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
         for index in range(length):
             active = [s for s in shots if s.start <= index < s.end]
@@ -311,7 +308,7 @@ def mix_sound(project, work, dest, opening):
         if shot.start >= length or shot.name not in levels:
             continue
         if shot.name == "deck":
-            contacts = [(frame, "wood") for frame in (57, 62, 68, 73, 79, 84)]
+            contacts = [(frame, "wood") for frame in (72, 77, 83, 88, 94, 99)]
         else:
             contacts = []
             events = json.loads((rushes / (shot.name + ".json")).read_text())
@@ -471,9 +468,8 @@ def master(project, base, audio, dest, opening):
         filters.append(f"[{last}]fade=t=out:s=645:n=15[v]")
     else:
         sources += ["-loop", "1", "-framerate", "30", "-i", project / "cut/title.png"]
-        reveal = TRAILER - 123
-        filters.append(f"[{n + 3}:v]format=rgba,fade=t=in:s={reveal}:n=34:alpha=1[title]")
-        filters.append(f"[{last}][title]overlay=shortest=1:enable='gte(n,{reveal})'[card]")
+        filters.append(f"[{n + 3}:v]format=rgba,fade=t=in:s={TITLE_AT}:n={TITLE_FADE}:alpha=1[title]")
+        filters.append(f"[{last}][title]overlay=shortest=1:enable='gte(n,{TITLE_AT})'[card]")
         filters.append(
             f"[card][{n + 4}:v]overlay=800:156:eof_action=pass,fade=t=out:s={TRAILER - 18}:n=17[v]"
         )
@@ -648,7 +644,7 @@ def verify(path, length, subtitles=None):
 def edit():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project", required=True, type=Path)
-    ap.add_argument("--work", type=Path, default=ROOT / ".asset-cache/horizons/film/work")
+    ap.add_argument("--work", type=Path, default=ROOT / ".asset-cache/nocturne/film/work")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--install", action="store_true")
     cuts = ap.add_mutually_exclusive_group()
@@ -666,7 +662,7 @@ def edit():
     audio = dest / "soundtrack.wav"
     if args.preview:
         mix_sound(project, work, audio, args.opening_only)
-        picture(work, project, base, OPENING if args.opening_only else TRAILER, True)
+        picture(work, base, OPENING if args.opening_only else TRAILER, True)
         master(project, base, audio, dest / "rehearsal.mp4", args.opening_only)
         return
     if not args.trailer_only:
@@ -674,7 +670,7 @@ def edit():
         intro = dest / "opening-picture.mp4"
         call = dest / "opening-soundtrack.wav"
         mix_sound(project, work, call, True)
-        picture(work, project, intro, OPENING, False)
+        picture(work, intro, OPENING, False)
         opening = dest / "Alexandria-Opening.mp4"
         master(project, intro, call, opening, True)
         verify(opening, OPENING)
@@ -688,7 +684,7 @@ def edit():
     if args.opening_only:
         return
     mix_sound(project, work, audio, False)
-    picture(work, project, base, TRAILER, False)
+    picture(work, base, TRAILER, False)
     trailer = dest / "Alexandria-Trailer.mp4"
     share = dest / "Alexandria-Share.mp4"
     subtitles = share.with_suffix(".srt")

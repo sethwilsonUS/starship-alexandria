@@ -4,17 +4,17 @@ A descriptive transcript for *Starship Alexandria*. The opening runs for 22 seco
 
 ## 0:00 · A library in orbit
 
-Low strings move in short, uneven strokes over a deep pulse. A ribbon of dawn sweeps along the brass ribs of a midnight-blue starship. Warm windows shine in long rows beneath two glass domes. Beyond them, the blue curve of Earth fills the sky.
+Low strings move in short, uneven strokes over a deep pulse. A ribbon of dawn sweeps along the brass ribs of a midnight-blue starship. Two glass domes rise against the blue curve of Earth. We come close enough to see a lamp burning in a library window. Someone left a pen across an open book and a little teal cup of tea beside it.
 
 **Narrator** “Most of us made it to the colony. Our libraries were still on Earth.”
 
 ## 0:05 · The call
 
-Static crackles. In a drowned city, rooftops and the broken arches of a viaduct rise out of the mist. A lighthouse casts a beam across the water. One window still glows in the little ferry tied to the pier.
+The desk lamp dissolves into a lighthouse lantern. Static crackles. In a drowned city, rooftops and the broken arches of a viaduct rise out of the mist. A lighthouse casts a beam across the water. One window still glows in the little ferry tied to the pier.
 
 **Caller on Earth** “Alexandria? Alexandria, do you copy? There are pages all over the floor. I can’t save them all.”
 
-Through two tall windows aboard Alexandria, the sun rises over Earth. Between them, a chandelier lights two stories of books. Kit Finch, the bookbinder, reads beside the desk. Felix Moss, the archive keeper, stands by the ladder with a pencil tucked behind one ear.
+Back aboard Alexandria, sunlight spills through tall arched windows onto a wooden floor. A little brass wren above a row of empty shelves dips its head, then lifts its blue wings. Kit Finch, the bookbinder, reads beside the desk. Felix Moss, the archive keeper, stands by the ladder with a pencil tucked behind one ear.
 
 A small, hooded Archivist steps off a compass rose and walks straight to a glowing blue platform. The radio whistles as the caller falls silent.
 
@@ -42,7 +42,7 @@ Strings answer the piano. At the Cathedral of the Last Canticle, the Archivist c
 
 ## 0:38 · Two days overdue
 
-Footsteps ring on stone. The Archivist hurries to the astronomer beside the snow-covered dome of the Aurora Observatory. Her portrait shows a photograph in her hand.
+Footsteps ring on stone. A broken viaduct and a red cable car flank the snow-covered Aurora Observatory. The Archivist hurries over to the astronomer. Her portrait shows a photograph in her hand.
 
 **Dr. Yuna Park** “In my defense, the book was only two days overdue when the world ended.”
 
@@ -64,11 +64,11 @@ A rust-colored wren perches on a branch beside Emily Dickinson’s poem “Hope.
 
 ## 1:08 · The return
 
-He turns and takes three quick steps back to the pad. A rush of air. A column of blue light carries him aboard Alexandria. His lantern is stowed. He stands for a moment in the fading light. A teal book rises past his shoulder between him and Felix, trailing little gold sparks.
+He turns and takes three quick steps back to the pad. A rush of air. A column of blue light carries him aboard Alexandria. His lantern is stowed. He stands for a moment in the fading light. Rows of books now fill the shelves behind Felix. A teal book rises past the Archivist’s shoulder between the two of them, trailing little gold sparks.
 
 ## 1:11 · A place on the shelf
 
-We follow the book up until the wren from the poem fills the screen, framed in gold. Behind it, rows of leather bindings come into focus. The book turns, slips between its neighbors and comes to rest with a soft wooden tap. A gold compass gleams on the teal spine. We pull back to see two stories of books, lamps hanging from the balcony and a ladder leaning against the rail. The engine sweeps past as we emerge above Earth again.
+We follow the book up until the wren from the poem fills the screen, framed in gold. Behind it, rows of leather bindings come into focus. The book turns, slips between its neighbors and comes to rest with a soft wooden tap. A gold compass gleams on the teal spine. We pull back to see two stories of books, lamps hanging from the balcony and a ladder leaning against the rail. The shelves give way to five glowing arched windows on the ship. Blue light streams from the engines as Alexandria sails toward the sunrise.
 
 ## 1:18 · Title
 
@@ -78,4 +78,4 @@ An open book and a star appear above the gold title. On the last chime, the star
 
 ## Credits
 
-The films combine desktop gameplay, Blender Cycles animation and original Metal orbital photography. The music pairs *The Call* and *A Second Page* with a new exploration interlude, *Six Stops*. The original ElevenLabs synthetic voice performances feature George as narrator, Laura in the reading room, Chris aboard Alexandria, Lily as Martha and Bella as Dr. Park.
+The films combine desktop gameplay and Blender Cycles animation. Alexandria’s hull and the sky around it come from the game’s Metal orbital renderer. The music pairs *The Call* and *A Second Page* with a new exploration interlude, *Six Stops*. The original ElevenLabs synthetic voice performances feature George as narrator, Laura in the reading room, Chris aboard Alexandria, Lily as Martha and Bella as Dr. Park.
