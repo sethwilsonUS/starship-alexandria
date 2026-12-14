@@ -23,7 +23,7 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 
 | Aboard the Alexandria | On the surface |
 | --- | --- |
-| ![The walkable library deck, with a reading desk on the left, bookcases in the middle and the transporter pad on the right.](docs/images/ship-deck.png) | ![The archivist’s lantern lights the Ruined Scriptorium. The room fades into darkness beyond the light.](docs/images/surface-scriptorium.png) |
+| ![A chandelier lights two stories of bookcases. Kit reads by the desk on the left. Felix stands by the ladder on the right, near the transporter.](docs/images/ship-deck.png) | ![The archivist’s lantern lights the Ruined Scriptorium. The room fades into darkness beyond the light.](docs/images/surface-scriptorium.png) |
 
 ## What is in the game
 
@@ -34,6 +34,8 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
 - The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
+- Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
+- Spend five minutes aboard and Captain Venn may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
 - The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. Watch a manuscript appear under glass and two reading galleries grow beyond the windows. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
 - Sixteen survivors remember your visits and respond to what you find. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
@@ -61,12 +63,12 @@ At the transporter, press `Page Down` or choose **Sites 5–8** to reach the sec
 
 ## Controls
 
-The game supports desktop keyboard and mouse play. Focus the game controls to use these shortcuts. Buttons, search fields and other browser controls keep their usual behavior.
+The game fills the desktop browser window. Resize it as you play with the keyboard or mouse. Focus the game controls to use these shortcuts. Buttons, search fields and other browser controls keep their usual behavior.
 
 | Key | Action |
 | --- | --- |
 | Arrow keys or `W` `A` `S` `D` | Hold two directions together to walk diagonally. Tap for one tile on Earth or hold to keep walking. |
-| `E` on deck | Use the nearby reading desk, shelves or transporter |
+| `E` on deck | Talk to Kit or Felix, or use the reading desk, shelves or transporter |
 | `L` on deck | Open the library from anywhere on deck |
 | `Space` or `Enter` on deck | Open the destination picker |
 | `Page Up` / `Page Down` in the picker | Change pages. Use the arrows to choose a site, then press `Enter` to beam down. |
@@ -127,7 +129,7 @@ both credentials out of the repository.
 
 ## How it is built
 
-Starship Alexandria uses Next.js 16 and React 19 for the application shell, Phaser 4 for a 1440×864 game world, Zustand 5 for state and rot.js for selected layouts. A synchronous TypeScript generator describes the terrain, rooms and landmarks independently of the renderer.
+Starship Alexandria uses Next.js 16 and React 19 for the application shell, Phaser 4 for a resizable view of the game world, Zustand 5 for state and rot.js for selected layouts. A synchronous TypeScript generator describes the terrain, rooms and landmarks independently of the renderer.
 
 - React owns documents, dialogs, focus, tabs, reading, settings, and screen-reader-facing equivalents.
 - Phaser owns world rendering, visibility, collision presentation, movement effects, and spatial sound.

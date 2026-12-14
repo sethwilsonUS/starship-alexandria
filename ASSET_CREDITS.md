@@ -16,7 +16,7 @@ illustrations and rendering code. The game uses the finished files in
 
 | Artwork | Source and reproduction | Runtime inventory |
 | --- | --- | --- |
-| Archivist and sixteen survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
+| Archivist, two crew members and sixteen survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
 | Walkable library deck, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
@@ -77,6 +77,8 @@ disclosure.
 ## Audio
 
 The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. The opening also features the original score *The Call*. The How to Play guide uses OpenAI’s `marin` voice.
+
+The archive adds 61 recorded lines. Chris returns from the radio exchange as Felix Moss, the archive keeper (36 lines). Evelyn plays Kit Finch, the bookbinder (12 lines). Janet plays Captain Venn over the intercom (13 lines). See the [literary sources for Felix’s dialogue](docs/ARCHIVE_NOTES.md) and the [local recordings](public/audio/voices/manifest.json).
 
 | Recovery site | First survivor | Second survivor |
 | --- | --- | --- |

@@ -48,11 +48,25 @@ At 4,480 × 2,520, individual cracks and ripples read clearly. At 336 × 189 the
 
 ### The orbital archive
 
-The [deck](../scripts/lamplight-ship/README.md) uses four 2,880 × 1,728 lighting renders with matching crops for the manuscript, galleries, bridge and crown. Light advances every three recoveries. Key architectural milestones occur at 7, 21, 42, 84 and 147. Today’s 155 fragments fill seven shelves and eight places on the eighth. The 1,000-fragment study exercises later lamps and paging with synthetic data.
+The original [deck](../scripts/lamplight-ship/README.md) used four 2,880 × 1,728 lighting renders with matching crops for the manuscript, galleries, bridge and crown. Light advances every three recoveries. Key architectural milestones occur at 7, 21, 42, 84 and 147. Today’s 155 fragments fill seven shelves and eight places on the eighth. The 1,000-fragment study exercises later lamps and paging with synthetic data.
 
 ### Film and motion
 
 Five new 1,920 × 1,080 Cycles shots supply 586 frames at 30 fps. The first orbit was re-rendered to keep the ship’s exhaust continuous. Six additional 3,840 × 2,160 frames preserve details of the ship, flooded city, glasshouse and binding. The cut combines Cycles, existing Metal views, recorded play, the original radio performances and an extended score. The [film guide](../scripts/lamplight-film/README.md) includes the rebuild steps. Only the on-demand 720p opening ships with the game. A browser requests one of the two formats, about 7.5 MB, after the player chooses the film. Excluding this optional film folder, the files in `public/lamplight` shrank from 28.86 MB to 26.90 MB compared with the previous release.
+
+## Follow-up renders · 14 December UTC
+
+| Pass | Job | Device | Output |
+| --- | --- | --- | --- |
+| Wren glide | `9c4be96d4f` | L4, OptiX | 46 frames |
+| Shelf approach | `cce53da27f` | L4, OptiX | 22 frames |
+| Two-story gallery | `932711551c` | L4, OptiX | Four 4,672 × 2,624 exposures and five detail layers |
+
+The two book shots shared a 397-second session, about 0.301 CU at 2.73 CU/hour. The desktop edit uses those approved frames again. All 21 game clips were recaptured, including the new crew and the handoff from the transporter to the shelf.
+
+For the gallery the L4 ran from 02:30:39 to 02:44:20 UTC. The 821-second session cost approximately 0.623 CU at the same rate, including 748.93 seconds of Cycles rendering (0.568 CU, 256 samples maximum). The immediate balance difference was 0.53 CU. Including the original sessions above gives an estimated total of 6.059 CU. Both follow-up sessions have ended.
+
+The gallery receipt verifies eleven files including the editable scene and render metadata. Four-angle inspection covered the floor extensions, ladder, dome and hanging lights. The subfloor sits below the walking plane by design. Canvas and WebGL checks covered empty shelves, a full collection, the synthetic 1,000-fragment case and paging during a book’s flight.
 
 ## Visual review
 
