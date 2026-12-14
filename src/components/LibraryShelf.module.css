@@ -147,6 +147,37 @@
 .dock .reset:hover {
   color: #ffbb9f;
 }
+/* Keyboard counterparts of clicking the two people on the canvas. Keep
+   both choices visible while tabbing between them, even at high zoom. */
+.crew {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(100% + 0.55em);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  padding: 0.45em;
+  border-radius: 0.9em;
+  border: 1px solid var(--gold);
+  background: #0c1f33;
+  box-shadow: 0 0.3em 1em #030811b3;
+}
+.crew:not(:focus-within) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.crew button:focus {
+  color: #121c2a;
+  background: var(--gold);
+}
+.crew button:focus kbd {
+  border-color: #20374b;
+}
 .veil {
   position: fixed;
   z-index: 700;
@@ -841,6 +872,36 @@
     width: 6em;
     line-height: 1.02;
     padding-block: 0;
+  }
+}
+
+/* On a short panoramic display a floating station prompt covers the
+   archivist at the top of the walk. Use the spare horizontal space. */
+@media (min-width: 56rem) and (min-aspect-ratio: 5/2) {
+  .dock:has(select) .hint:has(button),
+  .dock:has(select) .hint:has(.station) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18em;
+    gap: 0.5em;
+  }
+  .dock .hint button .mission {
+    display: none;
+  }
+  .dock:has(select) .hint .station {
+    position: static;
+    transform: none;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+}
+
+@media (max-width: 30rem) and (max-height: 21rem) {
+  .dock {
+    padding-block: 0;
+    row-gap: 0;
   }
 }
 

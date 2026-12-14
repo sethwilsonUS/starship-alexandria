@@ -43,6 +43,9 @@ def deliver(dest):
         path = dest / f"Alexandria-{name}.mp4"
         sidecars(dest, name, excerpt(captions, start, duration))
         subtitles = path.with_suffix(".srt")
+        # Seek the uncompressed master to the exact sample. Seeking the
+        # trailer's AAC track ties its preroll to the nearest video keyframe.
+        tracks = ["2:a" if stream == "0:a" else stream for stream in TRACKS]
         ffmpeg(
             "-ss",
             str(start),
@@ -50,7 +53,11 @@ def deliver(dest):
             full,
             "-i",
             subtitles,
-            *TRACKS,
+            "-ss",
+            str(start),
+            "-i",
+            dest / "soundtrack.wav",
+            *tracks,
             "-t",
             str(duration),
             "-vf",

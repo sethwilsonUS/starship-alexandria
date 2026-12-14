@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T02:43:40.301Z",
+  "generatedAt": "2026-12-14T04:44:24.177Z",
   "clips": [
     {
       "lineId": "how-to-play.guide.01",
@@ -2939,6 +2939,39 @@
       ]
     },
     {
+      "lineId": "npc.felix.wren",
+      "textHash": "5c5089a20a532f50",
+      "generationHash": "20e333a4e268628e",
+      "path": "/audio/voices/npc/npc.felix.wren.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 5931,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.wren.mp3",
+          "bytes": 84158,
+          "sha256": "ae75480e28f80e60eac8a8e51a7dcf58af8035b1abadf52ed5e9d84541118890",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.wren.ogg",
+          "bytes": 50999,
+          "sha256": "6caba3e71a135cc2f47494c0133eb7a23656af01f480c263dafc2f6a9a6d7bad",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "npc.imani.first-meet.0",
       "textHash": "5f2ce710bcf5a466",
       "generationHash": "c9205d08889e807b",
@@ -3599,6 +3632,39 @@
       ]
     },
     {
+      "lineId": "npc.kit.blue",
+      "textHash": "8c7c1aa5bae9fe2f",
+      "generationHash": "da11d233b073c36f",
+      "path": "/audio/voices/npc/npc.kit.blue.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 8749,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.blue.mp3",
+          "bytes": 123290,
+          "sha256": "d9c808f3348c5d7920ffaa767c690d4de337e31755fbfe481991312d6ebd9961",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.blue.ogg",
+          "bytes": 78777,
+          "sha256": "2aea236a5d5c452156a1de8cf022657dd4c087f43f9b682219a34c8c8b153524",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "npc.kit.bridge",
       "textHash": "0a2bb287497f7b65",
       "generationHash": "29452abd4ffe7e4a",
@@ -3854,6 +3920,39 @@
           "path": "/audio/voices/npc/npc.kit.list.ogg",
           "bytes": 80543,
           "sha256": "268464b0aedcad2b7bc746472c0c748e9a5f1dd23d62565cd7c8a9b42b294a7f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.seed",
+      "textHash": "a5c0de7c9fdde2be",
+      "generationHash": "06fa04c2f561a6d5",
+      "path": "/audio/voices/npc/npc.kit.seed.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 7652,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.seed.mp3",
+          "bytes": 107930,
+          "sha256": "8e55e8dcb97f13f36b468fee41231803cb8410f5806c19c890ac873dec00ae54",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.seed.ogg",
+          "bytes": 71232,
+          "sha256": "bd8eb943bcf11073454593ff46510547e618043208e6dfa2a992d27d3a901459",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

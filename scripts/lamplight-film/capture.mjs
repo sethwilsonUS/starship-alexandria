@@ -14,7 +14,7 @@ const { values, positionals } = parseArgs({
   options: {
     preview: { type: 'boolean' },
     encode: { type: 'boolean' },
-    work: { type: 'string', default: '.asset-cache/horizons/film/work' },
+    work: { type: 'string', default: '.asset-cache/nocturne/film/work' },
     url: { type: 'string', default: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080' },
   },
 });
@@ -51,8 +51,10 @@ const wideSites = new Set(['harbor', 'cathedral', 'theatre', 'observatory', 'uni
 const gallery = 'crop=1376:774:32:34,' + wide;
 const centre = 'crop=1216:684:112:70,' + wide;
 const expedition = 'crop=1376:774:32:82,' + wide;
-const chest = 'crop=576:324:432:282,' + wide;
-const close = 'crop=672:378:384:214,' + wide;
+// Keep the vault and the books at its feet in one composition. The
+// tighter celebration clears the edge of the stall above the carpet.
+const chest = 'crop=544:306:520:322,' + wide;
+const close = 'crop=608:342:406:282,' + wide;
 
 // Follow the two speakers down to the text box. Keep a 16:9 frame throughout.
 function push(start, duration, from, to) {
@@ -67,7 +69,7 @@ const greeting = push(35, 30, [0, 0, 1536, 864], [256, 272, 1280, 848]);
 
 const takes = {
   ship: [
-    ['deck', 116, gallery],
+    ['deck', 131, gallery],
     ['depart', 55, gallery],
   ],
   landing: [
@@ -320,6 +322,13 @@ async function capture(browser, site) {
   const controls = p.locator('#game-controls');
   async function roll(name, frames, actions = {}) {
     const events = [];
+    // Suppress the initial offer to leave while the shot dissolves in.
+    // Restore the live prompt as soon as the Archivist steps off the pad.
+    // This keeps the water, weather and character motion running on cue.
+    let padMask =
+      wideSites.has(name) || name === 'pool' || name === 'caravan'
+        ? await p.addStyleTag({ content: '.interaction-prompt { opacity: 0 !important; }' })
+        : null;
     if (name) mkdirSync(resolve(output, name), { recursive: true });
     for (let i = 0; i < frames; i++) {
       if (errors.length) throw new Error(errors.join('\n'));
@@ -341,6 +350,10 @@ async function capture(browser, site) {
       const previous = events.at(-1)?.status;
       if (JSON.stringify(previous) !== JSON.stringify(status)) {
         events.push({ frame: i, status });
+      }
+      if (padMask && !status.prompt?.includes('Transporter pad')) {
+        await padMask.evaluate((node) => node.remove());
+        padMask = null;
       }
       if (values.preview && i % 12 && i !== frames - 1) continue;
       await p.screenshot({
@@ -379,9 +392,14 @@ async function capture(browser, site) {
       await p.addStyleTag({
         content: '.hud, [aria-label="Library Collection"] { opacity: 0 !important; }',
       });
-      await roll('deck', 116, {
-        52: () => p.keyboard.down('d'),
-        84: () => p.keyboard.up('d'),
+      // Join the clockwork wren partway through its first turn. Its
+      // salute anticipates the Archivist stepping off the compass.
+      await p.clock.runFor(7750);
+      // Keep the sky and the crew moving during the fifteen frames
+      // that used to be a still. The footfalls stay on the score.
+      await roll('deck', 131, {
+        67: () => p.keyboard.down('d'),
+        99: () => p.keyboard.up('d'),
       });
     }
     await key(site === 'ship' ? 'e' : 'Enter');

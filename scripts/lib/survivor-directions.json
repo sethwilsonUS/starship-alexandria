@@ -273,6 +273,12 @@
     "[warmly]",
     "[fondly]"
   ],
+  "npc.felix.wren": [
+    "[matter-of-factly]",
+    "[amused]",
+    "[dryly]",
+    "[short pause]"
+  ],
   "npc.imani.first-meet.0": [
     "[concerned]",
     "[wryly]"
@@ -296,6 +302,12 @@
   "npc.kit.april": [
     "[fondly]",
     "[amused]",
+    "[short pause]"
+  ],
+  "npc.kit.blue": [
+    "[gently]",
+    "",
+    "[softly]",
     "[short pause]"
   ],
   "npc.kit.bridge": [
@@ -330,6 +342,12 @@
   "npc.kit.list": [
     "[conspiratorial]",
     "[curious]"
+  ],
+  "npc.kit.seed": [
+    "[warmly]",
+    "[fondly]",
+    "[amused]",
+    "[short pause]"
   ],
   "npc.kit.shelf": "[dryly]",
   "npc.kit.stitch": "[proudly]",

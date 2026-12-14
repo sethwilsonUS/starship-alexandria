@@ -9,6 +9,8 @@ export type GameInputAction =
   | 'closeMap'
   | 'advanceDialogue'
   | 'openArchive'
+  | 'visitKit'
+  | 'visitFelix'
   | 'beamDown'
   | 'hudSummary'
   | 'openHowToPlay'
@@ -88,6 +90,8 @@ export class InputActionRouter {
     }
 
     if (context.phase === 'ship') {
+      if (isKeyboardMatch(event, 'KeyK', 'k')) return 'visitKit';
+      if (isKeyboardMatch(event, 'KeyF', 'f')) return 'visitFelix';
       if (isKeyboardMatch(event, 'KeyL', 'l')) return 'openArchive';
       if (isKeyboardMatch(event, 'KeyE', 'e')) return 'interact';
       if (

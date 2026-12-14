@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
-from edit import CUT, CYCLES, METAL
+from edit import CUT, CYCLES
 
 
 def archive(work, project):
@@ -41,6 +41,7 @@ def archive(work, project):
                 "scripts/lamplight-film/" + file
                 for file in (
                     "reel.py",
+                    "nocturne.py",
                     "stage.sh",
                     "transfer.mm",
                     "capture.mjs",
@@ -92,8 +93,6 @@ def archive(work, project):
             "score/levels.py",
             "score/mix.py",
             "score/score.py",
-            "cut/04-descent.mp4",
-            "cut/16-homeward.mp4",
             "cut/title.png",
             *[f"cut/{n}.png" for n in range(1, 10)],
         ],
@@ -107,7 +106,7 @@ def archive(work, project):
             *[
                 f"rushes/{shot.name}.{ext}"
                 for shot in CUT
-                if shot.name not in CYCLES and shot.name not in METAL
+                if shot.name not in CYCLES
                 for ext in ("mp4", "json")
             ],
         ],
@@ -132,7 +131,7 @@ def archive(work, project):
                 raise ValueError(f"Changed since GPU download: {path}")
             assets[work].append(str(path.relative_to(work)))
         assets[work].append(name + "/manifest.json")
-    assets[work].append("render-ledger.json")
+    assets[work].extend(["render-ledger.json", "nocturne-ledger.json"])
     for shot in CUT:
         if shot.name not in CYCLES:
             continue
@@ -144,11 +143,25 @@ def archive(work, project):
             raise ValueError(f"Missing GPU timings for {name}")
         files = [record, f"{name}/{name}.blend", f"{name}/{name}.mp4"]
         manifest = f"{name}/manifest.json"
+        if name in {"watch", "evening", "signal"} and (
+            run["device"]["backend"] != "OPTIX" or not (work / manifest).is_file()
+        ):
+            raise ValueError(f"Missing OptiX receipt for {name}")
         if (work / manifest).exists():
             hashes = {f["path"]: f["sha256"] for f in json.loads((work / manifest).read_text())["files"]}
             for file in files:
                 digest = hashes.get(Path(file).name)
-                if digest and hashlib.sha256((work / file).read_bytes()).hexdigest() != digest:
+                # When the worker has no FFmpeg, the local editor encodes
+                # the downloaded PNGs. Check the source sequence instead.
+                if not digest and file.endswith(".mp4"):
+                    for i in range(1, count + 1):
+                        frame = f"{name}-{i:04d}.png"
+                        if hashlib.sha256((work / name / frame).read_bytes()).hexdigest() != hashes.get(
+                            frame
+                        ):
+                            raise ValueError(f"Changed since GPU download: {frame}")
+                    continue
+                if hashlib.sha256((work / file).read_bytes()).hexdigest() != digest:
                     raise ValueError(f"Changed since GPU download: {file}")
             files.append(manifest)
         assets[work].extend(files)
@@ -185,7 +198,7 @@ def archive(work, project):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--work", type=Path, default=Path(".asset-cache/horizons/film/work"))
+    parser.add_argument("--work", type=Path, default=Path(".asset-cache/nocturne/film/work"))
     parser.add_argument("--project", required=True, type=Path)
     args = parser.parse_args()
     archive(args.work, args.project)

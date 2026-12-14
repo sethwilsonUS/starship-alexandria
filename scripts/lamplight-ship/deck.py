@@ -16,16 +16,19 @@ from collections import defaultdict
 import bpy
 
 phases = ("sunrise", "day", "sunset", "night")
+plans = ("hearth", "garden", "orrery", "rose")
 parser = argparse.ArgumentParser()
 parser.add_argument("--inputs", type=Path)
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--scale", type=int, default=200)
 parser.add_argument("--samples", type=int, default=256)
 parser.add_argument("--passes", nargs="+", default=[*phases, "full", "wings", "bridge", "crown", "case"])
+parser.add_argument("--plan", choices=plans, default="hearth")
 parser.add_argument("--blend", action="store_true")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:])
 args.out.mkdir(parents=True, exist_ok=True)
 
+stage = plans.index(args.plan)
 rng = random.Random(73186)
 U, choose = rng.uniform, rng.choice
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -48,8 +51,8 @@ scene.render.resolution_y = height_px
 scene.render.resolution_percentage = args.scale
 scene.cycles.samples = args.samples
 scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 8
-scene.cycles.diffuse_bounces = 3
+scene.cycles.max_bounces = 10
+scene.cycles.diffuse_bounces = 4
 scene.cycles.glossy_bounces = 4
 scene.cycles.volume_bounces = 1
 scene.cycles.transparent_max_bounces = 8
@@ -68,7 +71,7 @@ if args.inputs or os.getenv("COLAB_FORCE_REQUIRE_GPU"):
     from blender_device_setup import configure_cycles_gpu
 
     report = configure_cycles_gpu(scene, samples=args.samples)
-    if sys.platform == "linux" and report["backend"] not in ("OPTIX", "CUDA"):
+    if sys.platform == "linux" and (not report["gpu_active"] or report["backend"] not in ("OPTIX", "CUDA")):
         raise RuntimeError("Production requires an NVIDIA GPU")
 elif sys.platform == "darwin" and not os.getenv("SHIP_CPU"):
     p = bpy.context.preferences.addons["cycles"].preferences
@@ -143,10 +146,15 @@ def material(name, c, metal=0, rough=0.56, emit=0, grain=None):
         bump.inputs["Distance"].default_value = 0.032
         wires.new(noise.outputs["Fac"], bump.inputs["Height"])
         wires.new(bump.outputs[0], n.inputs["Normal"])
+        lobes = nodes.new("ShaderNodeMapRange")
+        lobes.inputs["To Min"].default_value = max(0.08, rough - 0.184)
+        lobes.inputs["To Max"].default_value = min(1, rough + 0.211)
+        wires.new(noise.outputs["Fac"], lobes.inputs["Value"])
+        wires.new(lobes.outputs[0], n.inputs["Roughness"])
     return m
 
 
-brass = material("Aged brass", "cd843b", 0.8, 0.26)
+brass = material("Aged brass", "e09a51", 0.8, 0.263, 0, (14, 11, 21))
 gold = material("Gilt", "ffc66e", 0.68, 0.25)
 bronze = material("Bronzed", "774432", 0.75, 0.34)
 metal = material("Blued steel", "273551", 0.62, 0.32)
@@ -177,7 +185,7 @@ for varnished in [case, oak, *floor]:
     shader.inputs["Coat Roughness"].default_value = 0.17
     shader.inputs["Coat IOR"].default_value = 1.52
 leather = [
-    material("Calfskin " + s, s, 0, 0.48)
+    material("Calfskin " + s, s, 0, 0.48, 0, (35, 26, 38))
     for s in (
         "97362c",
         "813832",
@@ -192,6 +200,10 @@ leather = [
     )
 ]
 leaf = [material("Leaf " + s, s, 0, 0.59) for s in ("33836a", "507f40", "1f715c", "478e63", "1c4d3a")]
+for fabric in [rug, velvet]:
+    velvet_shader = fabric.node_tree.nodes.get("Principled BSDF")
+    velvet_shader.inputs["Sheen Weight"].default_value = 0.241
+    velvet_shader.inputs["Sheen Tint"].default_value = tint("8095ac")
 groups = defaultdict(lambda: ([], [], []))
 curves = {}
 ident = Matrix.Identity(3)
@@ -401,7 +413,7 @@ for k in range(30):
     offset = (k % 3) * 1.18
     edge = deck_edge(y + 0.18)
     box((0, y, -0.16), (2 * edge, 0.37, 0.23), ink, 0)
-    for j in range(-4, 4):
+    for j in range(-5, 5):
         center = j * 3.54 + offset
         left, right = max(-edge, center - 1.766), min(edge, center + 1.766)
         wood = choose(floor)
@@ -469,6 +481,24 @@ def visual_bay(x, y, zang, width):
             continue
         xx = -width / 2 + 0.14
         while xx < width / 2 - 0.19:
+            # Leave occasional runs free for a scroll canister, or a
+            # conservation box. The box occupies this part of the shelf.
+            if xx < width / 2 - 0.627 and U(0, 1) < (0.173 if stage == 0 else 0.064):
+                length = U(0.309, 0.427)
+                for h, height, depth, mat in (
+                    (0.157, 0.26, 0.236, choose([case, slate, teal])),
+                    (0.273, 0.041, 0.249, brass),
+                    (0.154, 0.067, 0.251, parchment),
+                ):
+                    box(
+                        p(xx + length / 2, -0.281, z + h),
+                        (length - (0.155 if mat == parchment else 0.015), depth, height),
+                        mat,
+                        0.007,
+                        r,
+                    )
+                xx += length + 0.009
+                continue
             w = U(0.055, 0.116)
             h = U(0.21, 0.325)
             box(
@@ -553,8 +583,8 @@ def visual_bay(x, y, zang, width):
 
 
 # The bay behind the gallery rises into the overhead glazing.
-add([(x, Y, z) for x, z in [(-3.07, 4.9), (3.07, 4.9), (3.07, 8.35), (-3.07, 8.35)]], [(0, 1, 2, 3)], pane)
-for x in range(-3, 4):
+add([(x, Y, z) for x, z in [(-3.07, 3.01), (3.07, 3.01), (3.07, 8.35), (-3.07, 8.35)]], [(0, 1, 2, 3)], pane)
+for x in (-3, 3):
     box((x, Y - 0.072, 6.72), (0.054, 0.089, 3.4), brass)
     if x in (-3, 3):
         box((x, Y - 0.104, 6.72), (0.14, 0.14, 3.4), metal)
@@ -628,8 +658,6 @@ earth_lights = [
     lamp((5, 3.2, 4.22), (0.2, 0.62, 1.0), 410, 3.0, (3, -2, 0.16)),
     lamp((1, -4, 5.9), (0.55, 0.68, 1), 295, 6, (0, 0, 0.4)),
 ]
-for side in (-1, 1):
-    lamp((side * 5.0, 0.7, 3.12), (1, 0.365, 0.083), 42, 0.48)
 
 
 # DRESSING
@@ -719,7 +747,7 @@ def orrery(x, y, z, s=1):
         orb(coord, 0.068 * s, ivory)
 
 
-orrery(-4.962, 1.884, 1.098, 0.894)
+orrery(-5.037, 1.934, 1.046, 0.794)
 
 
 # A folio glowing from its two-page spread, ruled by hand and tied with a ribbon.
@@ -863,7 +891,7 @@ for corner in (-1, 1):
 box((lx, ly, 1.084), (1.812, 0.887, 0.105), bronze, 0.013)
 box((lx, ly, 1.182), (1.765, 1.038, 0.076), case, 0.014, rot(0.32))
 folio((lx, ly - 0.056, 1.312), 1.298, rot(0.32))
-books(lx - 1.222, ly - 0.441, 1.056, 2, 0.705)
+books(lx - 1.166, ly - 0.398, 1.046, 2, 0.593)
 # Ink pot and quill
 qx, qy = lx + 0.999, ly - 0.322
 cone((qx, qy, 1.15), 0.114, 0.184, ink, n=8, top=0.116)
@@ -888,7 +916,7 @@ def quill(p0, vec):
             )
 
 
-quill((qx, qy, 1.275), (0.298, 0.042, 0.661))
+quill((qx, qy, 1.275), (0.306, -0.063, 0.612))
 
 
 def desk_lamp(x, y, z, s=1):
@@ -926,7 +954,7 @@ def sprig(x, y, z, size, count, m=None):
         a = j * 2.401 + U(-0.25, 0.25)
         dv = Vector((cos(a), sin(a), 0))
         across = Vector((-sin(a), cos(a), 0))
-        width = U(0.067, 0.135) * size
+        width = U(0.045, 0.118) * size
         reach = U(0.235, 0.49) * size
         height = U(0.367, 0.9) * size
         if j % 3 == 1:
@@ -937,9 +965,9 @@ def sprig(x, y, z, size, count, m=None):
             return pos + dv * (reach * t) + zaxis * height * (1.06 * t - 0.91 * t * t * t + 0.19 * t * t)
 
         c = choose(leaf) if not m else m
-        tube([point(t / 12) for t in range(12)], 0.0055 * size, leaf[2])
-        for i in range(8):
-            a0, b0 = i / 8, (i + 1) / 8
+        tube([point(t / 12) for t in range(12)], 0.0048 * size, leaf[1])
+        for i in range(16):
+            a0, b0 = i / 16, (i + 1) / 16
             for side in (-1, 1):
 
                 def edge(t):
@@ -955,10 +983,86 @@ def pot(x, y, z, s, m=slate):
     sprig(x, y, z + s * 0.414, s * 1.34, 26)
 
 
-pot(-6.356, 1.934, 2.427, 0.708, teal)
-pot(6.142, 2.125, 2.425, 0.76, teal)
-pot(6.024, 0.52, 0.006, 2.134, metal)
-pot(-6.34, -0.315, 0.004, 1.871, metal)
+# Each sill is only 34 cm deep. Keep the feet inside its brass lip.
+pot(-6.356, 2.235, 2.426, 0.688, teal)
+pot(6.142, 2.276, 2.426, 0.71, teal)
+pot(6.876, 0.903, 0.003, 1.746, metal)
+pot(-7.131, 0.362, 0.003, 1.957, metal)
+
+# Aboard the ship, quantities for one. The same green stoneware,
+# gilt star and dark tea can be seen through the gallery in the film.
+glaze = material("Alexandria tea service", "359a9b", 0.104, 0.22)
+tea = material("Assam", "552921", 0.07, 0.103)
+
+
+def infusion(x, y, z):
+    for h, r, top, thickness, m in [
+        (0.011, 0.188, 0.25, 0.026, glaze),
+        (0.029, 0.251, 0.254, 0.01, gold),
+        (0.041, 0.105, 0.115, 0.024, brass),
+        (0.145, 0.116, 0.165, 0.194, glaze),
+        (0.244, 0.166, 0.168, 0.014, gold),
+        (0.252, 0.158, 0.145, 0.005, tea),
+    ]:
+        cone((x, y, z + h), r, thickness, m, top=top, bevel=0.0025)
+    for h, r in [(0.174, 0.148), (0.073, 0.125)]:
+        ring((x, y, z + h), r, 0.006, gold)
+    ring((x + 0.166, y, z + 0.147), 0.088, 0.017, glaze, front, 36, -2.083, 3.924)
+    star((x, y - 0.142, z + 0.127), 0.042, gold, rot(rad(75)), 0.31)
+    print("Tea at", screen(x, y, z + 0.249), flush=True)
+
+
+def readers_glasses(x, y, z):
+    # Spectacles folded flat on the closed book.
+    for sign in [-1, 1]:
+        pos = (x + sign * 0.117, y, z + 0.027)
+        ring(pos, 0.096, 0.009, gold, n=36)
+        add(
+            [
+                Vector(pos) + Vector((0.092 * cos(i * pi / 14), 0.092 * sin(i * pi / 14), 0))
+                for i in range(28)
+            ],
+            [tuple(range(28))],
+            pane,
+        )
+        ring(pos, 0.078, 0.003, ivory, n=12, angle=0.691, span=1.053)
+        tube(
+            [
+                (x + sign * 0.212, y, z + 0.027),
+                (x + sign * 0.161, y + 0.041, z + 0.01),
+                (x - sign * 0.085, y + 0.064, z + 0.009),
+                (x - sign * 0.124, y + 0.039, z + 0.01),
+            ],
+            0.008,
+            bronze,
+        )
+    ring((x, y, z + 0.025), 0.023, 0.007, brass, n=12, angle=0, span=pi)
+
+
+def mending():
+    # On the wide view the far desk is a sewing station. Kit left one
+    # gathering open. Finished spools and the awl sit off the vellum.
+    x, y, z = 7.491, -3.961, 1.202
+    folio((x, y, z + 0.058), 0.661, rot(z=0.194))
+    for dx, dy, m in [(0.767, -0.077, vermilion), (0.636, 0.244, teal), (0.381, 0.414, ivory)]:
+        for h, r, w, v in [(0.016, 0.124, 0.029, oak), (0.156, 0.093, 0.253, m), (0.297, 0.122, 0.034, oak)]:
+            cone((x + dx, y + dy, z + h), r, w, v, n=28)
+        for j in range(5):
+            ring((x + dx, y + dy, z + 0.057 + j * 0.047), 0.093, 0.003, gold)
+    tube(
+        [
+            (x + 0.767, y - 0.17, z + 0.079),
+            (x + 0.648, y - 0.26, z + 0.009),
+            (x + 0.52, y - 0.356, z + 0.009),
+            (x + 0.411, y - 0.389, z + 0.009),
+            (x + 0.189, y - 0.409, z + 0.01),
+            (x - 0.042, y - 0.367, z + 0.017),
+        ],
+        0.006,
+        vermilion,
+    )
+    lamp((8.087, -3.604, 1.667), (1, 0.559, 0.157), 8, 0.45, (x, y, z))
+
 
 # Foreground, past the near edge of the traversable deck.
 for side in (-1, 1):
@@ -968,8 +1072,8 @@ for side in (-1, 1):
     box((x, -3.94, 1.126), (4.61, 1.45, 0.108), oak, 0.029)
     box((x, -3.94, 1.187), (4.402, 1.289, 0.021), rug, 0.007)
     if side == -1:
-        books(side * 5.563, -3.826, 1.201, 3, 1.114)
-        books(side * 5.079, -4.188, 1.201, 2, 1.1)
+        readers_glasses(-5.588, -3.981, books(-5.593, -3.982, 1.201, 3, 1.064))
+        infusion(-4.887, -4.159, 1.198)
     else:
         # One letter stayed aboard, folded under a brass sighting compass.
         pen = rot(z=0.28)
@@ -985,16 +1089,53 @@ for side in (-1, 1):
         ring((5.04, -4.046, 1.286), 0.19, 0.01, gold)
         star((5.04, -4.046, 1.29), 0.166, ivory, tilt=0.51)
         ring((5.19, -3.901, 1.286), 0.054, 0.011, brass)
-    desk_lamp(side * 4.823, -3.546, 1.2, 1.226)
-    pot(side * 6.516, -3.79, 1.2, 1.463, metal)
-    lamp((side * 4.824, -3.019, 1.658), (1, 0.38, 0.109), 15, 0.44)
+    if side < 0:
+        desk_lamp(-4.823, -3.546, 1.2, 1.226)
+    else:
+        desk_lamp(5.063, -3.49, 1.2, 1.045)
+    if side < 0:
+        pot(-6.648, -3.79, 1.201, 1.173, metal)
+    else:
+        # The cuttings that started the winter garden, in a repaired vase.
+        for h1, h2, r1, r2, mat in [
+            (1.2, 1.249, 0.154, 0.16, brass),
+            (1.248, 1.52, 0.159, 0.223, glaze),
+            (1.519, 1.62, 0.221, 0.114, glaze),
+            (1.618, 1.723, 0.114, 0.098, glaze),
+            (1.721, 1.756, 0.121, 0.123, gold),
+        ]:
+            cone((6.482, -3.929, (h1 + h2) / 2), r1, h2 - h1, mat, top=r2)
+        ring((6.482, -3.929, 1.469), 0.211, 0.012, gold, n=44)
+        for j in range(7):
+            theta = j * 2.403
+            x, y = 6.482 + 0.298 * cos(theta), -3.929 + 0.208 * sin(theta)
+            h = 2.045 + 0.143 * sin(j * 3.53)
+            tube(
+                [
+                    (6.482, -3.929, 1.69),
+                    (6.482 + 0.079 * cos(theta), -3.929 + 0.052 * sin(theta), 1.786),
+                    (x, y, h),
+                ],
+                0.008,
+                leaf[1],
+            )
+            for k in range(6):
+                orb(
+                    (x + 0.049 * cos(k * pi / 3), y + 0.028 * sin(k * pi / 3), h + 0.047 * sin(k * pi / 3)),
+                    0.042,
+                    ivory if j % 3 else vermilion,
+                    n=10,
+                )
+            orb((x, y - 0.043, h), 0.031, honey, n=10)
+        lamp((6.153, -4.88, 2.784), (1, 0.683, 0.347), 13, 0.641, (6.482, -3.929, 1.734))
+    lamp((5.063 if side > 0 else -4.823, -3.019, 1.658), (1, 0.38, 0.109), 15, 0.44)
 
 # Folded charts and an unfinished binding in the window seats, visible on
 # wider desks. Tuck each group behind the lip of the counter.
-for side in (-1, 1):
-    books(side * 7.77, -3.89, 1.2, 3 if side == -1 else 1, 1.09)
-    ring((side * 8.38, -3.87, 1.211), 0.21, 0.017, brass)
-    star((side * 8.38, -3.87, 1.213), 0.162, gold, inner=0.29)
+mending()
+books(-7.77, -3.89, 1.2, 3, 1.09)
+ring((-8.38, -3.87, 1.211), 0.21, 0.017, brass)
+star((-8.38, -3.87, 1.213), 0.162, gold, inner=0.29)
 
 # The end wall of the film's bind() set, scaled into deck metres. Each tier
 # has the same three bays and 2.36-unit pitch. The bottom centre is a working
@@ -1056,9 +1197,21 @@ def bookcase(cx, base, seed, working=False):
                 star(gallery_point(x, 0.501, z + 0.96), 0.047, brass, front, 0.37)
                 for side in (-1, 1):
                     timber(x + side * 0.278, 0.236, z + 0.053, 0.037, 0.68, 0.107, brass, 0.012)
+
+        if not working and stage < 2 and ((cx > 0 and row == 1) or (cx < 0 and row == 2 and stage == 0)):
+            for k in range(4):
+                for h in range(2):
+                    x = cx + (k - 1.5) * 1.48
+                    zz = z + 0.48 + h * 0.976
+                    timber(x, 0.91, zz, 1.449, 1.68, 0.944, oak, 0.046)
+                    timber(x, 0.031, zz, 1.284, 0.079, 0.721, case, 0.027)
+                    timber(x, -0.027, zz, 0.72, 0.042, 0.277, brass)
+                    timber(x, -0.058, zz, 0.601, 0.019, 0.176, parchment)
+                    hoop(x, -0.094, zz - 0.226, 0.115, 0.03, brass)
+            continue
         for side in (-1, 1):
             x = 2.2 if working else 0.013
-            while x < 2.97:
+            while x < (1.59 if not working and stage == 0 and row == 0 and side < 0 else 2.97):
                 width = min(uniform(0.22, 0.49), 3.1 - x)
                 h = uniform(1.47, 2.05)
                 u = cx + side * (x + width / 2)
@@ -1101,114 +1254,427 @@ def bookcase(cx, base, seed, working=False):
                 x += width + 0.025
 
 
+# A fixed counter and press, surrounded by removable gallery structures.
+def col(x, y, bottom, top, wide=1):
+    spindle(x, y, bottom, 0.33 * wide, top - bottom, case, 0.303 * wide)
+    for z, r, m, h in (
+        (bottom, 0.58, brass, 0.21),
+        (bottom + 0.21, 0.46, oak, 0.3),
+        (bottom + 0.52, 0.442, gold, 0.087),
+        (bottom + 0.72, 0.381, bronze, 0.135),
+        (top - 0.61, 0.397, brass, 0.19),
+        (top - 0.4, 0.47, oak, 0.207),
+        (top - 0.21, 0.55, gold, 0.209),
+    ):
+        spindle(x, y, z, r * wide, h, m)
+    for j in range(7):
+        a = j * pi / 6
+        rail(
+            (x + 0.33 * cos(a) * wide, y - 0.33 * sin(a) * wide, bottom + 0.88),
+            (x + 0.307 * cos(a) * wide, y - 0.307 * sin(a) * wide, top - 0.62),
+            0.018,
+            brass,
+        )
+
+
+def cornice(x, y, z, width, depth=2):
+    for dz, b, t, m in [
+        (-0.224, 0, 0.28, case),
+        (-0.07, 0.18, 0.083, brass),
+        (0.066, 0.31, 0.15, oak),
+        (0.182, 0.37, 0.081, gold),
+        (0.281, 0.54, 0.16, metal),
+    ]:
+        timber(x, y, z + dz, width + b, depth + b, t, m)
+
+
+def gallery_rail(a, b, y=-1.32, z=9.63):
+    for h, r, m in ((0, 0.098, brass), (0.49, 0.033, gold), (1.21, 0.072, gold)):
+        rail((a, y, z + h), (b, y, z + h), r, m)
+    n = round((b - a) / 0.97)
+    for i in range(n + 1):
+        x = a + (b - a) * i / n
+        spindle(x, y, z, 0.051, 1.21, brass)
+        spindle(x, y, z + 1.21, 0.094, 0.147, gold)
+        if i < n:
+            ring(
+                gallery_point(x + (b - a) / n * 0.5, y, z + 0.8),
+                0.297 * unit,
+                0.022 * unit,
+                brass,
+                front,
+                n=24,
+            )
+
+
+def hoop(x, y, z, r, s, mat, a0=0, a1=tau):
+    ring(gallery_point(x, y, z), r * unit, s * unit, mat, front, 96, a0, a1 - a0)
+
+
+def nave(x, y, z, w, h, s, mat):
+    tube(
+        [gallery_point(x + w * cos(a * pi / 64), y, z + h * sin(a * pi / 64)) for a in range(65)],
+        s * unit,
+        mat,
+    )
+
+
+def lampion(x, y, z, reach, scale):
+    spindle(x, y, z + 0.5 * scale, 0.037, reach - z - 0.5 * scale, brass)
+    spindle(x, y, z - 0.57 * scale, 0.32 * scale, 1.14 * scale, lemon)
+    for k in (-1, 1):
+        spindle(x, y, z + k * 0.55 * scale - 0.082 * scale, 0.397 * scale, 0.164 * scale, brass)
+    spindle(x, y, z + 0.62 * scale, 0.388 * scale, 0.34 * scale, metal, 0.104 * scale)
+    for j in range(8):
+        a = j * pi / 4
+        spindle(
+            x + 0.33 * scale * cos(a),
+            y + 0.33 * scale * sin(a),
+            z - 0.55 * scale,
+            0.021 * scale,
+            1.11 * scale,
+            bronze,
+        )
+    orb(gallery_point(x, y, z - 0.78 * scale), 0.147 * scale * unit, gold)
+    lamp(gallery_point(x, y, z), (1, 0.409, 0.104), 14 * scale * scale, 0.16 * scale)
+
+
+def ladder(x, y=-1.29):
+    for side in (-1, 1):
+        dx = x + 0.58 * side
+        rail((dx, y - 1.74, 0.195), (dx, y, 9.59), 0.102, brass)
+        for h, t in ((0.21, y - 1.74), (9.54, y)):
+            for radius, width, mat in ((0.214, 0.18, ink), (0.158, 0.2, brass)):
+                cone(gallery_point(dx, t, h), radius * unit, width * unit, mat, rot(y=pi / 2), n=24)
+    for j in range(15):
+        z = 0.517 + j * 0.59
+        yy = y - 1.74 + (z - 0.195) * 1.74 / 9.395
+        timber(x, yy, z, 1.17, 0.37, 0.118, oak, 0.026)
+        timber(x, yy - 0.197, z, 1.173, 0.035, 0.068, brass)
+    for dx in (x - 0.58, x + 0.58):
+        rail((dx, y, 9.48), (dx, y, 10.19), 0.072, brass)
+        orb(gallery_point(dx, y, 10.22), 0.049, gold)
+
+
+def stack(x, z, rows, width, seed):
+    gen = random.Random(seed)
+    timber(x, 1, z + rows * 0.976, width, 0.09, rows * 1.978, shade)
+    for side in [-1, 1]:
+        timber(x + (width - 0.166) * 0.5 * side, 0.33, z + rows * 0.978, 0.17, 1.92, rows * 1.978, oak)
+    for row in range(rows + 1):
+        dz = z + row * 1.96
+        timber(x, 0.3, dz - 0.095, width, 1.87, 0.19, oak)
+        timber(x, -0.647, dz - 0.071, width, 0.038, 0.047, brass)
+        if row == rows:
+            continue
+        u = -0.5 * width + 0.18
+        while u < 0.5 * width - 0.51:
+            bw = min(gen.uniform(0.18, 0.43), 0.5 * width - u - 0.19)
+            bh = gen.uniform(1.22, 1.73)
+            bx = x + u + bw * 0.5
+            by = gen.uniform(-0.534, -0.237)
+            mat = gen.choice(leather)
+            timber(bx, by + 0.65, dz + bh * 0.5, bw, 1.3, bh, mat)
+            for h in (0.133, 0.7, 0.887):
+                timber(
+                    bx,
+                    by - 0.01,
+                    dz + h * bh,
+                    bw - 0.025,
+                    0.031,
+                    gen.uniform(0.023, 0.047),
+                    gen.choice([gold, brass]),
+                )
+            u += bw + 0.017
+
+
+# The Meridian opens out like the leaves of a book. The perch is always
+# present. The bronze dial is fitted around it when the clock is restored.
+def trillium(x, y, z, r, mat):
+    for j in range(5):
+        a = j * tau / 5
+        orb((x + 0.63 * r * cos(a), y + 0.25 * r * sin(a), z + 0.63 * r * sin(a)), 0.48 * r, mat, n=8)
+    orb((x, y - 0.34 * r, z), r * 0.33, honey, n=8)
+
+
+def vine(x, y, z, length, phase, flower):
+    g = random.Random(phase)
+    steps = int(length * 9)
+
+    def tendril(t):
+        return gallery_point(x + 0.23 * sin(t * 4 + phase), y - 0.15 * cos(phase + 5 * t), z - t)
+
+    tube([tendril(i * length / steps) for i in range(steps + 1)], 0.011, leaf[1])
+    for i in range(1, steps, 2):
+        pos = Vector(tendril(i * length / steps))
+        if flower and i % 6 == 3:
+            trillium(*pos, 0.068, flower)
+        else:
+            a = phase + i * 1.75
+            d = Vector((cos(a), sin(a), -0.7))
+            w = Vector((-sin(a), cos(a), 0))
+            size = g.uniform(0.085, 0.18)
+            tip = pos + d * size - zaxis * 0.053
+            mid = (pos + tip) * 0.5 + zaxis * 0.056
+            m = g.choice(leaf)
+            for sign in (-1, 1):
+                add([pos, mid, tip, mid + w * sign * size * 0.45 - zaxis * 0.019], [(0, 1, 3), (1, 2, 3)], m)
+    sprig(*tendril(length - 0.1), 0.199, 5)
+
+
+def books_of_hours():
+    # A twelve-petal leaded rose. Each piece of enamel and the separate
+    # repoussé stops sit on the night side of the clock's brass mullions.
+    azure = material("Cobalt ground", "144879", 0.16, 0.21, 0.78, (17, 8, 23))
+    glazes = [
+        material("Plique-à-jour " + color, color, 0.034, 0.63, 1.23, (24, 21, 24))
+        for color in ["d32329", "ffaa2d", "007989", "123073", "177085", "701022"]
+    ]
+
+    # Transmitted sunlight through the thin enamel. The lead and brass
+    # fillets remain opaque, even when a coloured pane is backlit.
+    for pane, color in zip(
+        [azure, *glazes], ["99c0ff", "ff4b27", "ffbb31", "22d1ea", "707cf2", "19d5cd", "f62451"]
+    ):
+        nodes = pane.node_tree.nodes
+        links = pane.node_tree.links
+        path = nodes.new("ShaderNodeLightPath")
+        pigment = nodes.new("ShaderNodeBsdfTransparent")
+        pigment.inputs["Color"].default_value = tint(color)
+        choice = nodes.new("ShaderNodeMixShader")
+        links.new(path.outputs["Is Shadow Ray"], choice.inputs[0])
+        links.new(nodes.get("Principled BSDF").outputs[0], choice.inputs[1])
+        links.new(pigment.outputs[0], choice.inputs[2])
+        links.new(choice.outputs[0], nodes.get("Material Output").inputs["Surface"])
+
+    def facet(points, m, radius=0.026):
+        vertices = [gallery_point(x, 0.28, z + 13.73) for x, z in points]
+        add(vertices, [tuple(range(len(vertices)))], m)
+        tube(vertices, radius * unit, ink, True)
+
+    for j in range(12):
+
+        def radial(angle, r):
+            a = (j + angle) * pi / 6
+            return r * cos(a), r * sin(a)
+
+        for sign in [-1, 1]:
+            for p, q, k in [(1.45, 1.94, 2), (1.94, 2.63, 3), (2.63, 3.05, 4), (3.05, 3.46, 5)]:
+                facet(
+                    [radial(0, p), radial(sign * 0.5, p), radial(sign * 0.5, q), radial(0, q)],
+                    glazes[k] if j % 3 or k != 3 else azure,
+                )
+            petals = [
+                radial(a * sign, r)
+                for a, r in [(0, 1.49), (0.26, 1.92), (0.31, 2.28), (0.22, 2.44), (0, 2.63)]
+            ]
+            verts = [gallery_point(x, 0.207, z + 13.73) for x, z in petals]
+            add(verts, [(0, 1, 2, 3, 4)], glazes[(j + int(sign > 0)) % 2])
+            tube(verts, 0.008, gold, True)
+        x, z = radial(0.5, 2.945)
+        star(gallery_point(x, 0.125, z + 13.73), 0.079, honey, front, 0.37)
+        xx, hh = radial(0, 3.24)
+        hoop(xx, 0.134, hh + 13.73, 0.172, 0.039, gold)
+        orb(gallery_point(xx, 0.133, hh + 13.73), 0.033, sea, n=12)
+        xx, hh = radial(0.5, 2.148)
+        hoop(xx, 0.11, hh + 13.73, 0.262, 0.046, gold)
+        orb(gallery_point(xx, 0.13, hh + 13.73), 0.054, glazes[4], n=12)
+        for fraction in (0.2, 0.5, 0.8):
+            x, z = radial(fraction, 3.259)
+            star(gallery_point(x, 0.114, z + 13.73), 0.039, gold, front, 0.46)
+    for radius, b, mat in [
+        (3.759, 0.063, gold),
+        (3.57, 0.135, metal),
+        (3.48, 0.063, brass),
+        (3.06, 0.06, brass),
+        (2.66, 0.041, gold),
+        (1.49, 0.073, brass),
+    ]:
+        hoop(0, 0.15, 13.73, radius, b, mat)
+
+
+def free_clock():
+    for k, b, mat in [
+        (3.55, 0.12, metal),
+        (3.46, 0.058, gold),
+        (3.14, 0.043, brass),
+        (2.88, 0.067, brass),
+        (2.75, 0.019, honey),
+        (1.49, 0.043, gold),
+    ]:
+        hoop(0, 0.15, 13.73, k, b, mat)
+    for j in range(60):
+        a = j * tau / 60
+
+        def spoke(r):
+            return (r * cos(a), 0.15, 13.73 + r * sin(a))
+
+        rail(spoke(3.14), spoke(3.02 if j % 5 else 2.88), 0.026, gold)
+        if not j % 5:
+            rail(spoke(2.75), spoke(1.49), 0.038, brass)
+            star(gallery_point(*spoke(3.31)), unit * 0.146, gold, front, 0.5)
+            dx, depth, h = spoke(2.12)
+            hoop(dx, depth, h, 0.54, 0.036, gold)
+            hoop(dx, depth, h, 0.456, 0.017, brass)
+    for i in (-1, 1):
+        rail((i * 3.99, -0.87, 13.73), (i * 3.55, 0.15, 13.73), 0.142, brass)
+
+
+# The three lower bays are the same height as the press in the film.
 for column in (-1, 0, 1):
     bookcase(column * 6.66, 2.36, (13, 836, 12)[column + 1], column == 0)
-    bookcase(column * 6.66, 9.44, column + 12)
-for x in (-9.81, -3.34, 3.34, 9.81):
-    for z, r, h, m, top in [
-        (0, 0.63, 0.26, brass, 0.53),
-        (0.26, 0.51, 0.43, oak, 0.4),
-        (0.69, 0.47, 0.1, gold, 0.47),
-        (0.79, 0.36, 14.97, case, 0.32),
-        (15.76, 0.39, 0.6, brass, 0.71),
-    ]:
-        spindle(x, -0.39, z, r, h, m, top)
-    for z in (1.1, 2.12, 2.23, 8.76, 9.31, 9.39, 15.49):
-        spindle(x, -0.39, z, 0.46, 0.08, gold)
 timber(0, 0.83, 1.06, 20.25, 2.5, 2.12, shade)
-timber(0, 0.91, 2.12, 20, 2.1, 0.44, oak)
+timber(0, 0.91, 2.04, 20, 2.1, 0.23, oak)
 for x in range(-9, 10):
     timber(x, -0.46, 1.08, 0.91, 0.12, 1.71, case, 0.052)
     timber(x, -0.53, 1.13, 0.71, 0.08, 1.37, shade)
     timber(x, -0.59, 1.16, 0.26, 0.06, 0.26, brass, 0.02, pi / 4)
-# Access gallery and rail. Keep a gap at the head of the ladder.
-timber(0, -0.57, 9.34, 20.39, 1.15, 0.16, oak, 0.061)
-rail((-10, -1.26, 9.44), (10, -1.26, 9.44), 0.066, gold)
-for x in range(-10, 11):
-    if x != 5:
-        spindle(x, -1.13, 9.32, 0.048, 0.91, brass)
-        spindle(x, -1.13, 10.23, 0.066, 0.13, gold)
-for z in (9.91, 10.32):
-    for a, b in ((-10, 4), (6, 10)):
-        rail((a, -1.13, z), (b, -1.13, z), 0.055, brass)
-for side in (-1, 1):
-    for z in (9.91, 10.32):
-        rail((10 * side, -1.13, z), (10 * side, 0, z), 0.055, brass)
-# Wheels sit on the deck and on the brass hanging rail.
-for x in (4.58, 5.74):
-    rail((x, -2.98, 0.21), (x, -1.26, 9.6), 0.101, brass)
-    for z, y in ((0.23, -2.98), (9.54, -1.33)):
-        for radius, width, mat in ((0.235, 0.18, ink), (0.157, 0.2, gold)):
-            cone(gallery_point(x, y, z), radius * unit, width * unit, mat, rot(y=pi / 2), n=24)
-for j in range(17):
-    timber(5.16, -2.94 + 0.097 * j, 0.44 + 0.53 * j, 1.17, 0.37, 0.104, oak, 0.015)
-# Luminous clerestory, ribs and the hanging lanterns of the gallery.
-# A scalloped transom and a small brass orrery sit in the light well
-# above the stacks. Tall desktop windows reveal the entire crown.
-timber(0, 0.21, 16.57, 20.65, 3.67, 0.52, case)
-timber(0, 0.29, 16.91, 20.61, 3.43, 0.20, metal)
-for z, r, mat in [(16.93, 0.13, brass), (17.22, 0.068, gold)]:
-    tube(
-        [gallery_point(10 * cos(j * pi / 64), -1.31, z + 3.83 * sin(j * pi / 64)) for j in range(65)],
-        r * unit,
-        mat,
-    )
-for i in range(-9, 10):
-    x = 0.986 * i
-    h = 3.83 * sqrt(1 - (x / 10) ** 2)
-    spindle(x, -1.31, 16.90, 0.043, h, brass)
-    spindle(x, -1.31, 16.89, 0.156, 0.27, brass)
-    if abs(i) % 3 == 0:
-        star(gallery_point(x, -1.38, 16.97 + h), 0.054, honey, front, 0.45)
-for radius, thickness, mat in ((0.397, 0.019, gold), (0.321, 0.012, brass)):
-    ring(gallery_point(0, -1.62, 19.22), radius, thickness, mat, front)
-cone(gallery_point(0, -1.51, 19.22), 0.34, 0.105, metal, front)
-star(gallery_point(0, -1.72, 19.22), 0.289, gold, front, 0.312)
-star(gallery_point(0, -1.77, 19.22), 0.151, arc, front, 0.244)
-timber(0, -1.64, 16.47, 20.74, 0.12, 0.12, gold)
-for side in (-1, 1):
-    x = -5.87 if side < 0 else 7.56
-    spindle(x, -3.5, 7.12, 0.042, 10.05, brass)
-    spindle(x, -3.5, 6.98, 0.32, 0.89, lemon)
-    for z in (6.88, 7.9):
-        spindle(x, -3.5, z, 0.43, 0.13, gold)
-    for j in range(8):
-        a = tau * j / 8
-        spindle(x + 0.34 * cos(a), -3.5 + 0.34 * sin(a), 6.91, 0.031, 1.08, bronze)
-    lamp(gallery_point(x, -3.5, 7.31), (1, 0.48, 0.17), 15, 0.21)
-    lamp((side * 1.42, 0.3, 4.11), (0.77, 0.84, 1), 40, 2.12, (side * 1.68, 2.56, 3.85))
-for z, r in ((16.07, 0.12), (15.87, 0.052)):
-    tube(
-        [
-            gallery_point(10 * cos(j * pi / 64), -3.5, 10.23 + (z - 10.23) * sin(j * pi / 64))
-            for j in range(65)
-        ],
-        r * unit,
-        brass if r > 0.1 else gold,
-    )
-for side in (-1, 1):
-    # A knee brace returns to the cabinet column above the desk and dais.
-    rail((10 * side, -3.5, 10.23), (9.81 * side, -0.39, 8.28), 0.127, brass)
-    spindle(10 * side, -3.5, 10.23, 0.198, 0.16, gold)
-rail((0, -3.5, 16.08), (0, -3.5, 17.17), 0.092, gold)
-timber(0, -3.5, 17.17, 20.6, 0.31, 0.29, case)
-for side in (-1, 1):
-    timber(side * 9.96, -1.7, 17.17, 0.48, 3.89, 0.33, case)
-    timber(side * 9.96, -3.5, 13.63, 0.215, 0.23, 7, brass)
-spindle(0, -3.5, 13.8, 0.088, 3.36, brass)
-spindle(0, -3.5, 13.72, 0.49, 0.16, gold)
-spindle(0, -3.5, 12.92, 0.37, 0.8, lemon)
-spindle(0, -3.5, 12.81, 0.49, 0.13, brass)
-spindle(0, -3.5, 12.49, 0.18, 0.32, gold, 0.08)
-for j in range(8):
-    a = tau * j / 8
-    x, b = cos(a), sin(a)
-    rail((x * 0.3, -3.5 + b * 0.3, 13.32), (x * 1.68, -3.5 + b * 1.68, 13.11), 0.052, brass)
-    spindle(x * 1.68, -3.5 + b * 1.68, 13.03, 0.19, 0.17, brass)
-    spindle(x * 1.68, -3.5 + b * 1.68, 13.21, 0.12, 0.38, lemon)
-    rail((x * 0.36, -3.5 + b * 0.36, 14.12), (x * 1.68, -3.5 + b * 1.68, 13.14), 0.026, gold)
-lamp((0, 1.42, 3.81), (1, 0.53, 0.22), 31, 0.32)
+for side in [-1, 1]:
+    for x in [3.34, 9.81]:
+        col(x * side, -0.39, 0, 9.31)
+    lamp((side * 1.49, 0.2, 4.15), (0.67, 0.82, 1), 44, 2.3, (side * 1.64, 2.48, 3.85))
 lamp((0, 0.92, 2.26), (1, 0.67, 0.38), 47, 1.65, (0, 2.49, 1.76))
+cornice(0, 0.1, 9.33, 20.51, 2.58)
+
+# A gimballed seat for the mechanical wren. Its feet turn on a cross-pin.
+for s in [-1, 1]:
+    rail((s * 1.61, 0.16, 9.65), (s * 0.59, 0.16, 12.26), 0.082, brass)
+    spindle(s * 1.61, 0.16, 9.63, 0.27, 0.153, gold, 0.18)
+    rail((s * 0.61, 0.16, 12.23), (s * 0.43, 0.03, 12.304), 0.081, brass)
+for z, r1, r2, m, d in (
+    (9.66, 0.765, 0.654, oak, 0.218),
+    (9.884, 0.75, 0.75, gold, 0.13),
+    (10.014, 0.56, 0.14, brass, 1.85),
+    (11.855, 0.19, 0.452, gold, 0.28),
+    (12.13, 0.528, 0.528, metal, 0.17),
+):
+    spindle(0, 0.03, z, r1, d, m, r2)
+for radius, b, mat in [(1.53, 0.083, metal), (1.465, 0.048, gold), (1.382, 0.024, brass)]:
+    hoop(0, 0.015, 13.73, radius, b, mat)
+cone(gallery_point(0, 0.089, 13.73), 1.422 * unit, 0.019, ink, front, n=80)
+rail((-0.66, -0.27, 12.686), (0.66, -0.27, 12.686), 0.088, gold)
+for x in (-0.58, 0.58):
+    rail((x, -0.27, 12.686), (x, 0.033, 12.41), 0.069, brass)
+    orb(gallery_point(x, -0.27, 12.686), 0.032, brass)
+print("Pin at", screen(*gallery_point(0, -0.27, 12.686)), flush=True)
+
+if stage < 2:
+    timber(0, -0.6, 27.19, 20.24, 0.33, 0.263, metal)
+    # Even a dormant ship has a horizon. Leave the span clear of mullions.
+    for b, z, m in [(0.26, 13.33, metal), (0.092, 13.09, gold), (0.069, 12.79, brass), (0.049, 13.59, gold)]:
+        nave(0, -0.6, z, 9.87, 6.32, b, m)
+    for side in (-1, 1):
+        col(side * 9.8, -0.34, 9.6, 27.19)
+        for j in range(11):
+            a = 0.22 + j * 0.105
+            x = side * 9.87 * cos(a)
+            z = 13.09 + 6.32 * sin(a)
+            if j in ((2, 6, 10) if stage else (4,)):
+                lampion(
+                    x,
+                    -0.65,
+                    z - (3.48 if j > 5 else 3.15),
+                    z,
+                    1.34 if not stage else (1.19 if j == 2 else 0.91),
+                )
+            if stage == 1 and j < 8:
+                sprig(*gallery_point(x, -0.56, z), 0.63, 9)
+            if stage == 1 and j in (1, 4):
+                vine(x, -0.81, z, 2.86 if j == 1 else 1.64, j + 13 * side, ivory)
+        for a in [0.19, 0.43, 0.67, 0.91]:
+            dz = 13.09 + 6.32 * sin(a)
+            rail(
+                (side * 9.87 * cos(a), -0.6, dz),
+                (side * (9.87 * cos(a) - 0.488 * (27.19 - dz)), -0.6, 27.19),
+                0.051,
+                brass,
+            )
+        if stage == 1:
+            timber(side * 5.01, 0.09, 9.95, 8.11, 1.42, 0.566, teal)
+            for k in range(8):
+                x = (1.44 + 1.027 * k) * side
+                sprig(*gallery_point(x, 0.07, 10.21), 0.682 + 0.056 * k, 15)
+                if k in ([0, 2, 5, 6, 7] if side < 0 else [1, 4, 5, 7]):
+                    pos = (x + side * 0.075, -0.329, 11.24 + 0.059 * k + 0.23 * sin(2.77 * k))
+                    rail((x, 0.07, 10.19), pos, 0.035, leaf[1])
+                    trillium(
+                        *gallery_point(*pos), 0.067 + 0.025 * (k % 3), vermilion if (k + side) % 3 else ivory
+                    )
+            for k in [2, 5, 7] if side < 0 else [2, 6, 7]:
+                center = (k + 1.63) * side
+                rail(
+                    (center, -0.22, 10.25), (center + 0.23 * sin(k + side * 25), -1.69, 10.75), 0.038, leaf[1]
+                )
+                vine(center, -1.55, 10.75, 1.26 + k * 0.15, k + side * 25, vermilion)
+else:
+    # Two high stacks flank a pierced brass clock. A later generation
+    # of binders fits the clock with illuminated stained glass.
+    if stage == 2:
+        free_clock()
+    else:
+        books_of_hours()
+    for b, z, m in [(0.141, 9.63, oak), (0.057, 9.79, gold), (0.063, 9.96, brass)]:
+        nave(0, -1.45, z, 3.94, 8.58, b, m)
+    for r, s, m in [(0.194, 0, brass), (0.08, 0.18, oak), (0.04, 0.35, gold)]:
+        nave(0, -1.45, 19.74 + s, 10.06, 5.12, r, m)
+    for side in (-1, 1):
+        stack(6.88 * side, 9.67, 5, 5.93, 114 + side)
+        for x in (3.97, 9.91):
+            col(x * side, -0.94, 9.68, 19.63)
+        cornice(6.91 * side, 0.11, 19.58, 6.22)
+        lampion(6.62 * side, -1.49, 13.09, 19.55, 1.51)
+        for i in (0, 1):
+            x = side * (8.56 + i * 0.51)
+            sprig(*gallery_point(x, -1.12, 10.13), 0.755, 12)
+            rail(
+                (x, -1.12, 10.07),
+                (x + 0.23 * sin(35 + side * i), -1.53 - 0.15 * cos(35 + side * i), 10.67),
+                0.034,
+                leaf[1],
+            )
+            vine(x, -1.53, 10.67, 2.41 - i * 0.84, 35 + side * i, ivory)
+        timber(side * 8.74, -1.12, 9.923, 1.35, 0.62, 0.373, teal)
+        if stage >= 3:
+            # The two lamp chains fasten to an arched walnut canopy.
+            for i in range(11):
+                theta = (i + 1) * pi / 12
+                x, z = side * 6.94 + 2.966 * cos(theta), 13.51 + 4.35 * sin(theta)
+                star(gallery_point(x, -1.51, z), 0.05, gold, front, 0.35, theta)
+            for b, z, m in [(0.166, 13.51, metal), (0.078, 13.29, gold), (0.039, 13.01, brass)]:
+                nave(side * 6.94, -1.32, z, 2.97, 4.35, b, m)
+            # Fan vaults, held up by the outer frames of the observatory.
+            for b, z, m in [(0.193, 14.04, case), (0.086, 13.82, brass), (0.041, 13.52, gold)]:
+                nave(side * 14.98, -0.87, z, 5.06, 5.88, b, m)
+            rail((side * 20.04, -0.87, 14.04), (side * 22.27, -1.08, 13.69), 0.193, case)
+            for j in range(1, 6):
+                a = j * pi / 13
+                dx = (14.98 - 5.06 * cos(a)) * side
+                h = 13.57 + 5.88 * sin(a)
+                rail((dx, -0.87, h), (side * 9.89, -0.87, 13.58), 0.041, brass)
+                if j == 3:
+                    lampion(dx, -0.87, h - 4.17, h, 0.898)
+            lamp((side * 1.685, 0.98, 4.734), (1, 0.489, 0.13), 16, 0.517, (side * 1.74, 2.39, 4.333))
+    lamp((0, 1.317, 4.22), (0.937, 0.63, 0.314), 3.8, 1.11, (0, 2.39, 4.16))
+if stage == 3:
+    # Crown moulding and fanlights above the rose, for tall displays.
+    for j in range(-6, 7):
+        x = j * 0.556
+        low = 9.86 + 8.54 * sqrt(1 - (x / 3.94) ** 2)
+        high = 19.74 + 5.12 * sqrt(1 - (x / 10.06) ** 2)
+        rail((x, -1.45, low), (x, -1.45, high), 0.067, brass)
+        star(gallery_point(x, -1.546, low + 0.619), 0.066, honey, front, 0.44)
+    for side in (-1, 1):
+        for dx in (-1, 1):
+            rail((side * 3.74, 0.15, 13.73 + dx * 0.6), (side * 4.022, -0.85, 13.73 + dx * 0.6), 0.079, brass)
+    cornice(0, 0.126, 19.58, 7.614, 2.233)
+    gallery_rail(-10, 10, -1.29, 19.86)
+    for side in [-1, 1]:
+        lamp((2.07 * side, 1.5, 6.58), (1, 0.32, 0.086), 34, 0.38, (2.058 * side, 2.531, 5.795))
+# Kit points to the ladder on the first visit, before the garden grows.
+gallery_rail(-10, 4.16)
+gallery_rail(6.16, 10)
+rail((-10, -1.57, 9.48), (10, -1.57, 9.48), 0.071, brass)
+ladder(5.16, -1.59)
 
 
 def place_book(x, z, j):
@@ -1249,8 +1715,8 @@ lamp((lx - 0.231, ly - 0.98, 1.683), (1, 0.483, 0.121), 11, 0.64, (lx, ly, 1.183
 lamp((-4.8, 1.22, 2.338), (1, 0.53, 0.221), 9, 0.55, (-5.11, 1.93, 1.655))
 # Two canvas planet atlases at either edge of the foreground. These ledges
 # are beyond the walkable rectangle and frame the deck like a proscenium.
-for side in (-1, 1):
-    books(side * 5.816, -3.322, 1.207, 2, 1.027)
+books(5.631, -3.594, 1.201, 2, 0.873)
+books(-5.827, -3.472, 1.201, 1, 0.819)
 
 
 # Circular inlay and subtle reflected phase light beneath the transporter.
@@ -1316,11 +1782,10 @@ atmosphere.use_nodes = True
 nodes, links = atmosphere.node_tree.nodes, atmosphere.node_tree.links
 nodes.remove(nodes.get("Principled BSDF"))
 dust = nodes.new("ShaderNodeVolumeScatter")
-dust.inputs["Anisotropy"].default_value = 0.49
+dust.inputs["Anisotropy"].default_value = 0.595
 links.new(dust.outputs[0], nodes.get("Material Output").inputs["Volume"])
 box((0, -0.45, 3.1), (14.5, 6.02, 6.22), atmosphere, 0)
 sun = B.lights.new("Orbital mirror", "SUN")
-sun.angle = rad(1.8)
 mirror = B.objects.new(sun.name, sun)
 mirror.location = (0, 6, 7)
 scene.collection.objects.link(mirror)
@@ -1331,11 +1796,12 @@ finish_layer("Reflected sun")
 # diffused Earth light through each bay and the light scattered inside.
 def lighting(phase):
     direction, solar, watts, sky, blue, density = {
-        "sunrise": ((0.325, -1, -0.811), "ffb255", 4.35, 0.29, (497, 194, 348, 191), 0.009),
+        "sunrise": ((0.325, -1, -0.811), "ffb255", 3.55, 0.29, (497, 194, 348, 191), 0.013),
         "day": ((0.119, -1, -0.973), "ffe4b5", 3.59, 0.44, (812, 331, 422, 311), 0.004),
-        "sunset": ((-0.516, -1, -0.777), "ff7541", 5.97, 0.215, (308, 160, 205, 115), 0.012),
+        "sunset": ((-0.516, -1, -0.777), "ff7541", 5.97, 0.215, (308, 160, 205, 115), 0.015),
         "night": ((-0.412, -1, -0.652), "569dff", 1.24, 0.158, (195, 115, 123, 102), 0.003),
     }[phase]
+    sun.angle = rad(3.2 if phase != "day" else 2.5)
     mirror.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
     sun.color = tint(solar)[:3]
     sun.energy = watts
@@ -1414,12 +1880,12 @@ finish_layer("Conservation case")
 # The new wings continue the dark blue enamel, fluted brass ribs, vaulted
 # windows and watch lanterns of the ship's two domes. Only the side most
 # recently fitted out needs a new sprite. Both wings share one exposure.
-navy = material("Midnight cloisonné", "1b2c4a", 0.62, 0.24)
+navy = material("Midnight cloisonné", "294571", 0.42, 0.286, 0.18)
 lit = [
-    material("Study lamp", s, 0.21, 0.41, v * 0.534)
+    material("Study lamp", s, 0.21, 0.41, v * 0.403)
     for s, v in [("ff9e3c", 1.71), ("ffdf87", 2.65), ("ffbe55", 1.04), ("ffc96a", 3.52)]
 ]
-hull = material("Wing brass", "e3a249", 0.66, 0.273, 0.107)
+hull = material("Wing brass", "cd9658", 0.54, 0.33, 0.068)
 
 
 def beacon(x, y, z, rad, length):
@@ -1548,7 +2014,10 @@ def gallery(start, end, width, n):
 def earthshine():
     lamp((-7, -2, 7), (0.61, 0.81, 1), 755, 8, (0, 9, 0))
     lamp((3, 10, 6), (1, 0.69, 0.28), 756, 7, (0, 9, 0))
-    lamp((1, 1, 0), (1, 0.66, 0.27), 257, 7, (0, 9, 0))
+    lamp((1, 1, 0), (1, 0.66, 0.27), 177, 7, (0, 9, 0))
+    for side in [-1, 1]:
+        lamp((side * 9.5, 12.3, 2.72), (0.253, 0.607, 1), 596, 3.2, (side * 7.7, 9.7, 1.12))
+        lamp((side * 5.32, 6.22, 2.81), (0.254, 0.662, 1), 194, 2.31, (side * 7.7, 9.7, 1.12))
 
 
 for side in (-1, 1):
@@ -1595,7 +2064,8 @@ def render_pass(name, visible, bounds, phase="sunrise"):
     print(f"Meridian • {name} at {args.scale}% / {args.samples} samples", flush=True)
     for layer, collection in layers.items():
         collection.hide_render = collection.hide_viewport = layer not in visible
-    lighting(phase)
+    if phase is not None:
+        lighting(phase)
     left, top, width, height = bounds
     render = scene.render
     render.use_border = render.use_crop_to_border = bounds != deck_rect
@@ -1607,32 +2077,33 @@ def render_pass(name, visible, bounds, phase="sunrise"):
     render.border_max_y = min(1, 1 - (top - 0.01) / height_px)
     render.filepath = str(args.out / f"{name}.png")
     if args.blend and name == args.passes[0]:
-        bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "Meridian.blend"), compress=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(args.out / f"Meridian-{args.plan}.blend"), compress=True)
     bpy.ops.render.render(write_still=True)
     return dict(phase=phase, rect=bounds, seconds=round(time.perf_counter() - start, 3))
 
 
-result = {}
-for name in args.passes:
-    if name in phases:
-        result[name] = render_pass(
-            name, ["Reading room", "Clerestory baffles", "Reflected sun"], deck_rect, name
-        )
-    elif name == "full":
-        result[name] = render_pass(
-            name,
-            ["Reading room", "Clerestory baffles", "Reflected sun", "Recovered books"],
-            (624, 252, 192, 208),
-        )
-    elif name == "wings":
-        result[name] = render_pass(name, ["Outer galleries"], (-448, 40, 2336, 420))
-    elif name == "bridge":
-        result[name] = render_pass(name, ["Skybridge"], (176, 156, 1088, 180))
-    elif name == "crown":
-        result[name] = render_pass(name, ["Dome of the Index"], (272, 124, 160, 196))
-    elif name == "case":
-        result[name] = render_pass(name, ["Conservation case"], (1008, 192, 176, 144))
-    else:
-        raise ValueError(name)
-report.update(passes=result, anchors=anchors, scale=args.scale)
-(args.out / "meridian.json").write_text(json.dumps(report, indent=2))
+if __name__ == "__main__":
+    result = {}
+    for name in args.passes:
+        if name in phases:
+            result[name] = render_pass(
+                name, ["Reading room", "Clerestory baffles", "Reflected sun"], deck_rect, name
+            )
+        elif name == "full":
+            result[name] = render_pass(
+                name,
+                ["Reading room", "Clerestory baffles", "Reflected sun", "Recovered books"],
+                (624, 252, 192, 208),
+            )
+        elif name == "wings":
+            result[name] = render_pass(name, ["Outer galleries"], (-448, 40, 2336, 420))
+        elif name == "bridge":
+            result[name] = render_pass(name, ["Skybridge"], (176, 156, 1088, 180))
+        elif name == "crown":
+            result[name] = render_pass(name, ["Dome of the Index"], (272, 124, 160, 196))
+        elif name == "case":
+            result[name] = render_pass(name, ["Conservation case"], (1008, 192, 176, 144))
+        else:
+            raise ValueError(name)
+    report.update(passes=result, anchors=anchors, scale=args.scale, plan=args.plan)
+    (args.out / "meridian.json").write_text(json.dumps(report, indent=2))

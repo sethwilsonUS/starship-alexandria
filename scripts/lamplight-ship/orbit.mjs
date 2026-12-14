@@ -1,9 +1,10 @@
-// Paint the atmosphere procedurally in projected sphere space. No maps or image
-// inputs. Keep coastlines and storms fixed as the ship crosses the terminator.
+// The sea, the lower cloud deck and the stars share the film's orbital palette.
+// The high cloud layer and polar lights move separately in orbit-weather.mjs.
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
-const out = fileURLToPath(new URL('../../public/lamplight/ship/', import.meta.url));
+const out = process.argv[2] ?? fileURLToPath(new URL('../../public/lamplight/ship/', import.meta.url));
 const clamp = (t) => Math.max(0, Math.min(t, 1));
 const add = (a, b) => a.map((c, j) => c + b[j]);
 const lerp = (a, b, t) => a.map((c, j) => c + (b[j] - c) * t);
@@ -44,7 +45,7 @@ function earth(x, y, phase) {
   const limb = Math.hypot(x - 736, y - r - 113);
   const depth = r - limb;
   const sdx = x - sunX,
-    sdy = y - 171;
+    sdy = y - 157;
   const direction = lowSun ? gauss(sdx, 220) : 0;
   let c;
   if (depth < 0) {
@@ -54,14 +55,14 @@ function earth(x, y, phase) {
     c = lerp([4, 9, 30], [32, 55, 99], milkyWay * cloud);
     c = add(c, weight([44, 13, 43], milkyWay * cloud * cloud));
     c = add(c, weight([8, 40, 104], Math.exp(depth / 52)));
-    c = add(c, weight([56, 118, 178], Math.exp(depth / 12)));
-    c = add(c, weight([142, 156, 186], Math.exp(depth / 3.6)));
-    c = add(c, weight([176, 68, 18], Math.exp(depth / 54) * direction));
+    c = add(c, weight([46, 96, 149], Math.exp(depth / 12)));
+    c = add(c, weight([118, 156, 186], Math.exp(depth / 3.6)));
+    c = add(c, weight([130, 73, 28], Math.exp(depth / 54) * direction));
   } else {
     // Surface depth is foreshortened near the limb.
     let u = (x - 736) * (r / limb),
       v = r * Math.acos(limb / r);
-    const day = phase === 'day' ? 1 : clamp(0.44 + v * 0.00018 + gauss(sdx, 360) * 0.47);
+    const day = phase === 'day' ? 0.92 : clamp(0.47 + v * 0.00012 + gauss(sdx, 360) * 0.31);
     const boundary = fbm(u * 0.004 + 36, v * 0.004 + 54, 7, 0.6) + 0.07 * fbm(u * 0.03, v * 0.03);
     const land = clamp((boundary - 0.075) * 42);
     const bathy = clamp((boundary + 0.06) * 8);
@@ -93,7 +94,7 @@ function earth(x, y, phase) {
     const spritz = fbm(0.09 * u, 0.08 * v, 4, 0.59);
     const cloud = clamp((bank + scale * 0.74 + spritz * 0.32 - 0.055) * 1.8);
     const haze = clamp((scale + bank + 0.48) * 0.28);
-    const white = lerp([75, 145, 232], [237, 243, 255], clamp(0.25 + cloud * 0.96));
+    const white = lerp([78, 129, 191], [212, 222, 245], clamp(0.13 + cloud * 0.84));
     const shadow = clamp(
       (fbm(0.017 * u + du * 0.045 + 0.19, 0.024 * v + dv * 0.048 - 0.21, 5, 0.63) + scale * 0.74 - 0.055) *
         1.9,
@@ -101,37 +102,48 @@ function earth(x, y, phase) {
     c = lerp(weight(c, 1 - 0.37 * shadow), [60, 147, 231], haze);
     c = lerp(c, white, cloud);
     c = lerp([3, 15, 40], c, day);
-    c = lerp(c, [27, 120, 225], 0.69 * Math.exp(-depth / 92));
-    c = lerp(c, [113, 234, 255], 0.82 * Math.exp(-depth / 17));
-    c = add(c, weight([124, 78, 25], direction * Math.exp(-depth / 46)));
+    c = lerp(c, [27, 101, 195], 0.62 * Math.exp(-depth / 92));
+    c = lerp(c, [132, 213, 253], 0.76 * Math.exp(-depth / 14));
+    c = add(c, weight([116, 68, 24], direction * Math.exp(-depth / 46)));
     c = add(c, weight([137, 121, 103], Math.exp(-depth / 3.4)));
   }
   if (phase === 'night') {
-    // Cloud tops catch the blue limb beneath two ribbons of polar light.
+    // A low diffuse glow under the moving aurora.
     const polar = 24 + 29 * Math.sin(x * 0.0139) + 17 * Math.cos(x * 0.0271);
     const ray = fbm(x * 0.027 + y * 0.003, y * 0.0038, 5);
     const arc = depth + polar + 9 * ray;
     const veil = gauss(arc, 21) + 0.53 * gauss(arc + 49, 39);
     const glow = gauss(x - 831, 565) * clamp(ray + 0.52);
-    c = depth < 0 ? weight(c, 0.54) : add([1, 6, 25], weight(c, 0.217));
-    c = add(c, weight([10, 56, 112], gauss(depth, 6)));
-    c = add(c, weight([9, 189, 169], veil * glow));
-    return add(c, weight([105, 19, 104], gauss(arc + 43, 58) * glow));
+    c = depth < 0 ? weight(c, 0.54) : add([1, 6, 25], weight(c, 0.33));
+    c = add(c, weight([10, 44, 103], gauss(depth, 6)));
+    c = add(c, weight([6, 78, 83], veil * glow));
+    return add(c, weight([67, 18, 91], gauss(arc + 43, 58) * glow));
   }
   if (phase === 'day') {
-    const limbGlow = depth < 0 ? Math.exp(depth / 114) : Math.exp(-depth / 53);
-    return add(c, weight([47, 114, 147], limbGlow));
+    const limbGlow = depth < 0 ? Math.exp(depth / 93) : Math.exp(-depth / 52);
+    return add(c, weight([44, 86, 104], limbGlow));
   }
   if (evening) {
     const [red, green, blue] = c;
     const light = gauss(sdx, 550) * gauss(depth, 110);
-    c = [red * 0.53 + blue * 0.19, green * 0.41, blue * 0.58];
-    c = add(c, weight([174, 46, 19], light));
-    c = add(c, weight([110, 72, 16], gauss(depth, 9)));
+    c = [red * 0.6 + blue * 0.13, green * 0.53, blue * 0.64];
+    c = add(c, weight([123, 34, 11], light));
+    c = add(c, weight([88, 58, 16], gauss(depth, 9)));
   }
-  c = add(c, weight([180, 71, 21], gauss(sdx, 125) * gauss(sdy, 64)));
-  c = add(c, weight([185, 174, 130], gauss(sdx, 43) * gauss(sdy, 36)));
-  c = add(c, weight([145, 93, 28], gauss(sdx, 312) * gauss(sdy, 2.2)));
+  const distance = Math.hypot(sdx, sdy);
+  const light = depth < 0 ? 1 : 0.34 + 0.66 * Math.exp(-depth / 26);
+  c = add(c, weight([117, 57, 7], gauss(distance, 119) * light));
+  c = add(c, weight([118, 97, 50], gauss(distance, 41) * light));
+  c = add(c, weight([63, 44, 25], gauss(sdx, 228) * gauss(sdy, 1.35)));
+  // Reserve the brightest values for the disc. This also leaves room for
+  // high clouds and the deck's separate reflection on the glazing.
+  const amber = gauss(distance, 134);
+  const shoulder = [102, 108 - amber * 42, 117 - amber * 68];
+  c = c.map((v, i) => (v < 125 ? v : 125 + shoulder[i] * (1 - Math.exp((125 - v) / shoulder[i]))));
+  const limbLight = evening ? [26, 17, 29] : [14, 28, 49];
+  c = add(c, weight(limbLight, gauss(depth, 3.75) * (1 - 0.48 * amber)));
+  c = add(c, weight([38, 27, 21], gauss(distance, 17)));
+  c = lerp(c, [255, 253, 223], smooth(clamp((12.5 - distance) / 4)));
   return c;
 }
 // Match the deck's extended windows plus the full orbital drift.
@@ -199,5 +211,5 @@ for (const phase of ['sunrise', 'day', 'sunset', 'night']) {
   await sharp(pixels, { raw: { width, height, channels: 3 } })
     .composite([{ input: stars }])
     .webp({ quality: 94, effort: 6, smartSubsample: true })
-    .toFile(out + 'orbit-' + phase + '.webp');
+    .toFile(path.join(out, 'orbit-' + phase + '.webp'));
 }

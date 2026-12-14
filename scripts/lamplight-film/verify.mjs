@@ -55,6 +55,7 @@ const assets = ['opening.vtt', 'opening.mp4', 'opening.webm'].map((file) => {
 });
 const sources = [
   'scripts/lamplight-film/reel.py',
+  'scripts/lamplight-film/nocturne.py',
   'scripts/lamplight-film/stage.sh',
   'scripts/lamplight-film/transfer.mm',
   'scripts/lamplight-film/capture.mjs',

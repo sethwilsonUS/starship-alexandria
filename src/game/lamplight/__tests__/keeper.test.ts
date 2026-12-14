@@ -30,7 +30,8 @@ describe('Felix and the working press', () => {
     expect(talk(3)).toBe(talk(0));
     expect(books[0].order).toBe(1);
     expect(keeperDialogue([], 0)[0].voiceLineId).toBe('npc.felix.radio');
-    expect(keeperDialogue([], 1)).not.toEqual(keeperDialogue([], 0));
+    expect(keeperDialogue([], 2)[0].voiceLineId).toBe('npc.felix.wren');
+    expect(felixNote('wren')).toBeUndefined();
   });
 
   it('keeps one unique binding per socket and the flight path of the film’s nineteenth book clear', () => {

@@ -122,9 +122,18 @@ function glints(t) {
     <radialGradient id="spark"><stop stop-color="#fffcec"/><stop offset=".18" stop-color="#ffdf85" stop-opacity=".9"/><stop offset=".36" stop-color="#ffb333" stop-opacity=".25"/><stop offset="1" stop-color="#ffb333" stop-opacity="0"/></radialGradient></defs>${marks.join('')}</svg>`);
 }
 async function expose(t) {
-  const plate = sharp(file('deck', t));
+  let plate = sharp(file('deck', t));
   const defocus = ease((t - 2124) / 16);
-  if (defocus > 0.02) plate.blur(1 + 19 * defocus);
+  if (defocus > 0.02) {
+    // Let the bright brass plaque recede as the lens follows the wren.
+    // Finish the exposure on the deck before adding the book and its glints.
+    const background = await plate
+      .blur(1 + 23 * defocus)
+      .linear(1 - 0.22 * defocus, 3 * defocus)
+      .png({ compressionLevel: 1 })
+      .toBuffer();
+    plate = sharp(background);
+  }
   const layers = [];
   const dust = glints(t);
   if (dust) layers.push({ input: dust, blend: 'screen' });

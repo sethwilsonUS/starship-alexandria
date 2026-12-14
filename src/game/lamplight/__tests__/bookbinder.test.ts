@@ -20,9 +20,11 @@ describe('Kit Finch on the library deck', () => {
     [4, 'stitch'],
     [6, 'stitch'],
     [7, 'glass'],
+    [12, 'seed'],
     [21, 'shelf'],
     [42, 'corner'],
     [84, 'bridge'],
+    [105, 'blue'],
     [147, 'dome'],
     [155, 'knot'],
   ] as const)('opens with a matching recording and story at %i pages', (count, slug) => {
@@ -38,9 +40,11 @@ describe('Kit Finch on the library deck', () => {
   it.each([
     [0, 5, 'kettle'],
     [6, 11, 'glass'],
+    [10, 13, 'seed'],
     [19, 23, 'shelf'],
     [41, 44, 'corner'],
     [82, 86, 'bridge'],
+    [102, 107, 'blue'],
     [145, 150, 'dome'],
   ] as const)('notices a return from %i to %i pages', (before, count, slug) => {
     expect(bookbinderDialogue(pages(count), 155, 0, count - before)[0].text).toBe(lines[slug]);
@@ -61,7 +65,7 @@ describe('Kit Finch on the library deck', () => {
 
   it('also changes the first story between ordinary trips and avoids spoilers', () => {
     const talk = (count: number, visit = 0) => bookbinderDialogue(pages(count), 155, visit)[0].text;
-    const news = [90, 93, 96, 99, 102, 105].map((count) => talk(count));
+    const news = [87, 90, 93, 96, 99, 102].map((count) => talk(count));
     expect(new Set(news).size).toBe(news.length);
     expect(news).toContain(lines.bridge);
     expect(news).not.toContain(lines.dome);
@@ -69,5 +73,12 @@ describe('Kit Finch on the library deck', () => {
     expect(beforeGlass).not.toContain(lines.glass);
     expect(beforeGlass).not.toContain(lines.bridge);
     expect(beforeGlass).not.toContain(lines.dome);
+  });
+
+  it('does not point out flowers or glass that failed to download', () => {
+    for (let visit = 0; visit < 12; visit++) {
+      expect(bookbinderDialogue(pages(12), 155, visit, 3, 'hearth')[0].text).not.toBe(lines.seed);
+      expect(bookbinderDialogue(pages(105), 155, visit, 3, 'orrery')[0].text).not.toBe(lines.blue);
+    }
   });
 });

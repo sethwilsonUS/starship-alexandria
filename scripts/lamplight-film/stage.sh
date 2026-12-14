@@ -1,7 +1,7 @@
 #!/bin/bash
 # Stage original art for the Blender shots. Run from the repository root.
 set -euo pipefail
-dest=${1:-.asset-cache/horizons/film/work/source}
+dest=${1:-.asset-cache/nocturne/film/work/source}
 mkdir -p "$dest"
 dest=$(cd "$dest" && pwd)
 orbit=scripts/lamplight-orbit

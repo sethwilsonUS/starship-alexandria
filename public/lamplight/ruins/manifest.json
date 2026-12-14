@@ -2,8 +2,8 @@
   "copyright": "Copyright (c) 2025-2026 Seth Wilson",
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
-  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath at 2x, 256 for the orangery at 10x and 8 for raw world normals",
-  "recipe": "Follow scripts/lamplight-ruins/README.md to render the base and Colab layers and pack the masters",
+  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.",
+  "recipe": "Follow scripts/lamplight-ruins/README.md and NOCTURNE.md to render the base and Colab layers and pack the masters",
   "sources": [
     {
       "file": "scripts/lamplight-ruins/bake.py",
@@ -28,6 +28,30 @@
     {
       "file": "scripts/lamplight-ruins/pack.mjs",
       "sha256": "d570f40f34f7970eeee4c4787b371d76418aa83283cf74dccebf98810359755d"
+    },
+    {
+      "file": "scripts/lamplight-ruins/traces.py",
+      "sha256": "cb9c54dec21fe7f46f809bd9daff3a16e4e87ef2dd03ccd85448549c56d25874"
+    },
+    {
+      "file": "scripts/lamplight-ruins/rainpool.py",
+      "sha256": "673003e47c19a4c51bda9f879403d0e60192cb007a56a7397ca16d859ddf9f8c"
+    },
+    {
+      "file": "scripts/lamplight-ruins/further.py",
+      "sha256": "bcbd85e92a74b24d4a0329a1e61532b1d68afe8d9aaf494d5946d161c5e15e57"
+    },
+    {
+      "file": "scripts/lamplight-ruins/dapple.py",
+      "sha256": "adb0d39f71b16b88224def3072a7150ca955debf5d684c5ed90f022bff5b514f"
+    },
+    {
+      "file": "scripts/lamplight-ruins/weathering.py",
+      "sha256": "e0dbdab5abcb25d28d4014415ba90d0a9a6ba250acf049d460cee5d2cc71d8fc"
+    },
+    {
+      "file": "scripts/lamplight-ruins/nocturne.mjs",
+      "sha256": "63a5f9e85b13537b924605fc6fe32d0823d888dd59c5633fce0233eb1c176f53"
     }
   ],
   "assets": [
@@ -87,6 +111,47 @@
       "sha256": "39593452af92760541b021591132a3a7ee74e1a4319cd20783ba589b1e1a83fe",
       "width": 672,
       "height": 378
+    },
+    {
+      "file": "public/lamplight/ruins/traces.webp",
+      "sha256": "89858182d80a3d28a8d095ca71a6fe004dc3e7760ef4d86800b2fef2c18d3ed6",
+      "width": 1664,
+      "height": 480
+    },
+    {
+      "file": "public/lamplight/ruins/traces-normal.png",
+      "sha256": "0a9e44d4a07bcd2eddebb999da356c0ec634d65322929f639f1efcab6e6e8014",
+      "width": 1664,
+      "height": 480
+    },
+    {
+      "file": "public/lamplight/ruins/rainpool.webp",
+      "sha256": "348471ee1da231f25c37c0bcb1bc5b9d4d7c07e790a05237015211f900cd763e",
+      "width": 1600,
+      "height": 800
+    },
+    {
+      "file": "public/lamplight/ruins/dapple.webp",
+      "sha256": "11f07ae96849d9bd17c53c0c753a6773a841c4fdc348f0234b1be8d4854659d7",
+      "width": 1120,
+      "height": 1120
+    },
+    {
+      "file": "public/lamplight/ruins/quay.webp",
+      "sha256": "256f80210af4184bf7a7d3bdc456b10a39171c1f649672b411857219566ca066",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "file": "public/lamplight/ruins/summit.webp",
+      "sha256": "d752c2444771ca609556affbd37003046fe2674c61a079b181fddb939be37566",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "file": "public/lamplight/ruins/traces.json",
+      "sha256": "cd03e3477329c086fa3ba1806ac297904f95add1f700409c1e5da895bd8b65a2",
+      "frames": 24
     }
   ]
 }

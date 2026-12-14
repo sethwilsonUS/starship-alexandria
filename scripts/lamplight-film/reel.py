@@ -81,11 +81,13 @@ def glow(strength, size, threshold):
     tree.links.new(glare.outputs["Image"], out.inputs["Image"])
 
 
-def dawn(inputs):
+def dawn(inputs, *, hull_edit=None, wake=None):
     # Per-corner normals keep the lofted observatory ribs round. Winding in
     # the original renderer was free because Metal shaded both sides.
     with gzip.open(inputs / "hull.bin.gz", "rb") as f:
         a = np.frombuffer(f.read(), "<f4").reshape(-1, 3, 12)
+    if hull_edit is not None:
+        a = hull_edit(a)
     p = a[:, :, [0, 2, 1]].copy()
     n = a[:, :, [3, 5, 4]].copy()
     p[:, :, 1] *= -1
@@ -175,7 +177,7 @@ def dawn(inputs):
     for y, z, radius in [(0, 0, 1.85), (-4.06, -0.76, 0.9), (4.06, -0.76, 0.9)]:
         light("Engine", (-21.9, y, z), 110 * radius, (0.16, 0.53, 1), 1.2, kind="POINT")
         # Tapered transparent shells, independent of camera angle.
-        for r, l, c, power in [
+        for r, l, c, power in wake or [
             (0.7, 9, (0.44, 0.89, 1), 5.8),
             (1.48, 13, (0.11, 0.47, 1), 1.8),
             (2.36, 17, (0.065, 0.36, 1), 0.21),
@@ -1312,8 +1314,50 @@ def garden(inputs):
     glow(0.47, 0.71, 1.14)
 
 
+# A camera grazing a tall cylinder should still see the same falloff
+# across it. Project both vectors into the transverse plane first.
+def column(name, color, strength, power):
+    shell = bpy.data.materials.new(name)
+    shell.use_nodes = True
+    tree = shell.node_tree
+    tree.nodes.clear()
+    make, link = tree.nodes.new, tree.links.new
+    geo = make("ShaderNodeNewGeometry")
+    facing = make("ShaderNodeVectorMath")
+    facing.operation = "DOT_PRODUCT"
+    for n, field in enumerate(["Position", "Incoming"]):
+        mask = make("ShaderNodeVectorMath")
+        mask.operation = "MULTIPLY"
+        mask.inputs[1].default_value = (1, 1, 0)
+        link(geo.outputs[field], mask.inputs[0])
+        norm = make("ShaderNodeVectorMath")
+        norm.operation = "NORMALIZE"
+        link(mask.outputs[0], norm.inputs[0])
+        link(norm.outputs[0], facing.inputs[n])
+    radial = make("ShaderNodeMath")
+    radial.operation = "POWER"
+    radial.inputs[1].default_value = power
+    positive = make("ShaderNodeMath")
+    positive.operation = "MAXIMUM"
+    positive.inputs[1].default_value = 0
+    link(facing.outputs["Value"], positive.inputs[0])
+    link(positive.outputs[0], radial.inputs[0])
+    energy = make("ShaderNodeMath")
+    energy.operation = "MULTIPLY"
+    energy.inputs[1].default_value = strength
+    link(radial.outputs[0], energy.inputs[0])
+    add = make("ShaderNodeAddShader")
+    fill = make("ShaderNodeEmission")
+    fill.inputs["Color"].default_value = (*color, 1)
+    link(energy.outputs[0], fill.inputs["Strength"])
+    link(fill.outputs[0], add.inputs[1])
+    link(make("ShaderNodeBsdfTransparent").outputs[0], add.inputs[0])
+    link(add.outputs[0], make("ShaderNodeOutputMaterial").inputs[0])
+    return shell
+
+
 def plunge(inputs):
-    """Follow the blue ribbon from the last Metal orbital frames into the rain."""
+    """Follow the blue ribbon from the orbital frames into the rain."""
     scene.cycles.volume_biased = True
     scene.cycles.volume_step_rate = 2.2
     scene.view_settings.exposure = -0.7
@@ -1366,45 +1410,8 @@ def plunge(inputs):
     ice = surface("Ice blue filament", "0cc6ff", emit=5)
     amber = surface("Copper sparks", "ff812c", emit=5)
 
-    # A camera grazing a tall cylinder should still see the same falloff
-    # across it. Project both vectors into the transverse plane first.
     def shaft(name, color, strength, power, radius):
-        shell = bpy.data.materials.new(name)
-        shell.use_nodes = True
-        tree = shell.node_tree
-        tree.nodes.clear()
-        make, link = tree.nodes.new, tree.links.new
-        geo = make("ShaderNodeNewGeometry")
-        facing = make("ShaderNodeVectorMath")
-        facing.operation = "DOT_PRODUCT"
-        for n, field in enumerate(["Position", "Incoming"]):
-            mask = make("ShaderNodeVectorMath")
-            mask.operation = "MULTIPLY"
-            mask.inputs[1].default_value = (1, 1, 0)
-            link(geo.outputs[field], mask.inputs[0])
-            norm = make("ShaderNodeVectorMath")
-            norm.operation = "NORMALIZE"
-            link(mask.outputs[0], norm.inputs[0])
-            link(norm.outputs[0], facing.inputs[n])
-        radial = make("ShaderNodeMath")
-        radial.operation = "POWER"
-        radial.inputs[1].default_value = power
-        positive = make("ShaderNodeMath")
-        positive.operation = "MAXIMUM"
-        positive.inputs[1].default_value = 0
-        link(facing.outputs["Value"], positive.inputs[0])
-        link(positive.outputs[0], radial.inputs[0])
-        energy = make("ShaderNodeMath")
-        energy.operation = "MULTIPLY"
-        energy.inputs[1].default_value = strength
-        link(radial.outputs[0], energy.inputs[0])
-        add = make("ShaderNodeAddShader")
-        fill = make("ShaderNodeEmission")
-        fill.inputs["Color"].default_value = (*color, 1)
-        link(energy.outputs[0], fill.inputs["Strength"])
-        link(fill.outputs[0], add.inputs[1])
-        link(make("ShaderNodeBsdfTransparent").outputs[0], add.inputs[0])
-        link(add.outputs[0], make("ShaderNodeOutputMaterial").inputs[0])
+        shell = column(name, color, strength, power)
         sea.cyl(0, 0, -1, 0.006 * radius, 151, shell, radius, n=64)
 
     shaft("Ionized air", (0.002, 0.52, 1), 2.67, 9, 13)
@@ -1500,7 +1507,8 @@ def render(args, inputs, out):
         frames = [int(f) for f in args.frames.split(",")]
     if not frames or min(frames) < 1 or max(frames) > count:
         raise ValueError("Frame range outside shot")
-    run = dict(device=backend, width=args.width, frames={})
+    deliver = getattr(args, "delivery", None) or args.width
+    run = {"device": backend, "width": args.width, "frames": {}, "samples": args.samples, "delivery": deliver}
     with tempfile.TemporaryDirectory() as temp:
         target = out if args.frames or not shutil.which("ffmpeg") else Path(temp)
         for f in frames:
@@ -1527,7 +1535,7 @@ def render(args, inputs, out):
                     "-i",
                     str(target / (args.shot + "-%04d.png")),
                     "-vf",
-                    "scale=out_color_matrix=bt709,format=yuv420p",
+                    f"scale={deliver}:-2:flags=lanczos:out_color_matrix=bt709,format=yuv420p",
                     "-colorspace",
                     "bt709",
                     "-color_trc",

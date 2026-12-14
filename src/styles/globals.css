@@ -995,3 +995,16 @@ kbd {
 .game-world[data-transport='true'] > :not(#game-container) {
   visibility: hidden;
 }
+
+.transport-status:not(:empty) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #09273f;
+  color: #fff1c9;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+}

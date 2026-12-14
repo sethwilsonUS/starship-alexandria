@@ -61,6 +61,12 @@ export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayConte
               </div>
               <div>
                 <dt>
+                  <kbd>K</kbd> or <kbd>F</kbd>
+                </dt>
+                <dd>Visit Kit Finch, the bookbinder, or Felix Moss, the archive keeper. You can also click either of them.</dd>
+              </div>
+              <div>
+                <dt>
                   <kbd>Click</kbd>
                 </dt>
                 <dd>Walk to a visible object or explored floor. Click the action prompt to interact.</dd>

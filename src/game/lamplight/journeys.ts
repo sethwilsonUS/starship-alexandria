@@ -1,5 +1,11 @@
+import { SeededRandom } from '@/game/expeditions/rng';
 import type { GeneratedExpedition, SemanticCell, ThemeId, Zone } from '@/game/expeditions/types';
 import { BRASS, STEP, Scenery, center } from './scenery';
+
+// The lantern glass sits 116 source pixels above the beacon origin.
+// Share its position between the stationary fire and the rotating beam.
+const beacon = { rise: 241, scale: 0.56 };
+export const BEACON_LIGHT = beacon.rise + 116 * beacon.scale;
 
 const AURORA = 0x57efe3;
 const DAY = 0xffce7b;
@@ -62,6 +68,7 @@ export class JourneyScenery extends Scenery {
     for (const zone of world.zones) this.interior(zone);
     if (leak) this.place(this.inlay, 'tidemark1', leak.x, leak.y, 0.78, 0.74);
     this.landing();
+    if (this.theme === 'observatory') this.snowdrifts();
     for (const entity of world.entities) {
       if (entity.kind !== 'prop') continue;
       const { x, y } = entity.position;
@@ -128,13 +135,13 @@ export class JourneyScenery extends Scenery {
           name = zone?.kind === 'bridge' ? this.variant('tileIce') : this.variant('tileSnow', 4);
         else if (edgeX || edgeY) name = this.variant('tileIce');
         else if (zone?.kind === 'lodge') name = this.variant('plank', 6);
-        else
+        else {
+          // The old copper insets formed a diagonal grid that read as
+          // collectible tokens. Keep a single compass south of the dome.
+          const tile = (x + y) % 3 === 0 ? 'tileStar' + ((x + y) % 2) : this.variant('tileStar', 2);
           name =
-            (x + y) % 6 === 0 && (dx > 1 || dy > 1)
-              ? 'tileStar3'
-              : (x + y) % 3 === 0
-                ? 'tileStar2'
-                : this.variant('tileStar', 2);
+            x === spawn.x && y === spawn.y + 3 && !this.occupied.has(x + ',' + y) ? 'tileStar3' : tile;
+        }
         break;
       case 'caravan':
         if (cell.surface === 'sand') name = this.variant('tileSand', 4);
@@ -202,13 +209,15 @@ export class JourneyScenery extends Scenery {
         )!;
         // Loose pages reach 44 px above or beside the anchor. Leave space
         // for the fog's 4 px boundary line on this side of the wall.
-        this.place(
-          this.details,
-          this.variant(family),
-          u + edgeX * 6,
-          v + edgeY * (family === 'shards' ? 16 : 6),
-          0.7,
-        );
+        const variant = this.variant(family);
+        if (family !== 'folio' || dx > 1 || y !== spawn.y - 2)
+          this.place(
+            this.details,
+            variant,
+            u + edgeX * 6,
+            v + edgeY * (family === 'shards' ? 16 : 6),
+            0.7,
+          );
       }
       if (this.theme === 'observatory' && cell.surface !== 'sand' && this.rng.chance(0.28))
         this.place(this.inlay, 'berg0', ex + 17 * edgeX, ey + 16 * edgeY, 0.68);
@@ -226,21 +235,42 @@ export class JourneyScenery extends Scenery {
 
   /** Only the exposed rim plus two extra rows behind north walls can be
    * revealed by FogRenderer. Avoid thousands of images under permanent fog. */
+  private snowdrifts() {
+    const { spawn } = this.world;
+    const weather = new SeededRandom(this.world.seed + '|scree');
+    for (const { x, y, name } of this.floors) {
+      if (name !== 'tileStar0' && name !== 'tileStar1') continue;
+      const i = Math.floor(x / STEP),
+        j = Math.floor(y / STEP);
+      if (Math.hypot(i - spawn.x, j - spawn.y) < 2.25 || this.occupied.has(i + ',' + j)) continue;
+      const edge = !this.open(i - 2, j) || !this.open(i + 2, j) || !this.open(i, j - 2);
+      const bank = (i + j * 3) % 8 === 1;
+      if (!weather.chance(edge ? 0.34 : bank ? 0.4 : 0.05)) continue;
+      const size = weather.next() * 0.52 + 0.71;
+      this.place(
+        this.inlay,
+        'powder' + weather.int(0, 2),
+        x + weather.int(-16, 16),
+        y + weather.int(-18, 17),
+        size,
+        edge ? 0.5 : 0.32,
+      );
+    }
+  }
+
   private outside(x: number, y: number) {
-    if (
-      !(
-        this.open(x - 1, y) ||
-        this.open(x + 1, y) ||
-        this.open(x, y - 1) ||
-        this.open(x, y + 1) ||
-        this.open(x, y + 2) ||
-        this.open(x, y + 3) ||
-        this.open(x + 1, y + 1) ||
-        this.open(x - 1, y + 1) ||
-        this.open(x + 1, y - 1) ||
-        this.open(x - 1, y - 1)
-      )
-    )
+    if (!(
+      this.open(x - 1, y) ||
+      this.open(x + 1, y) ||
+      this.open(x, y - 1) ||
+      this.open(x, y + 1) ||
+      this.open(x, y + 2) ||
+      this.open(x, y + 3) ||
+      this.open(x + 1, y + 1) ||
+      this.open(x - 1, y + 1) ||
+      this.open(x + 1, y - 1) ||
+      this.open(x - 1, y - 1)
+    ))
       return;
     const u = center(x),
       v = center(y);
@@ -471,6 +501,8 @@ export class JourneyScenery extends Scenery {
     }
   }
 
+  // The first playable row begins 200 px north of the pad. Anchor the
+  // lowest stair of each facing just beyond the four-pixel navigation line.
   private landing() {
     const { x, y } = this.world.spawn;
     const u = center(x),
@@ -480,27 +512,27 @@ export class JourneyScenery extends Scenery {
     this.shade(u + 7, v + 3, 299, 272, 0.22);
     switch (this.theme) {
       case 'harbor':
-        this.place(this.walls, 'beacon', u, v - 209, 0.81);
-        this.fire(u, v - 312, 0xffb040, 250, 1.22);
-        this.halo(u, v - 164, 285, 182, 0x8ccfff, 0.21);
+        this.place(this.walls, 'beacon', u, v - beacon.rise, beacon.scale);
+        this.fire(u, v - BEACON_LIGHT, 0xffb040, 250, 1.22);
+        this.halo(u, v - 216, 246, 154, 0x8ccfff, 0.21);
         for (const side of [-1, 1]) {
-          this.place(this.walls, 'ropes0', u + side * 155, v - 198);
-          this.place(this.walls, 'flags0', u + side * 155, v - 220, 0.88);
-          this.fire(u + side * 155 - 29, v - 232, FOOTLIGHT, 148, 0.72);
+          this.place(this.walls, 'ropes0', u + side * 155, v - 212);
+          this.place(this.walls, 'flags0', u + side * 155, v - 234, 0.88);
+          this.fire(u + side * 155 - 29, v - 246, FOOTLIGHT, 148, 0.72);
         }
         break;
       case 'theatre':
-        this.place(this.walls, 'stage', u, v - 225, 1);
+        this.place(this.walls, 'stage', u, v - 239, 0.93);
         for (const side of [-1, 1]) {
-          this.fire(u + side * 111, v - 213, FOOTLIGHT, 197, 0.68);
+          this.fire(u + side * 103, v - 228, FOOTLIGHT, 197, 0.68);
           this.halo(u + side * 105, v - 151, 271, 231, 0xff8642, 0.14);
         }
         this.halo(u, v - 97, 363, 228, DAY, 0.14);
         this.fire(u, v - 117, DAY, 246, 0.35);
         break;
       case 'observatory':
-        this.place(this.walls, 'dome', u - 25, v - 250, 0.64);
-        this.fire(u - 20, v - 190, AURORA, 221, 0.81);
+        this.place(this.walls, 'dome', u - 25, v - 267, 0.47);
+        this.fire(u - 20, v - 225, AURORA, 221, 0.81);
         for (const side of [-1, 1]) {
           this.place(this.walls, 'fir1', u + side * 155, v - 267, 1);
           this.place(this.walls, 'iceRail1', u + side * 152, v - 208, 0.96);
@@ -509,13 +541,13 @@ export class JourneyScenery extends Scenery {
         this.halo(u, v - 311, 618, 203, AURORA, 0.24);
         break;
       case 'caravan':
-        this.place(this.walls, 'cistern', u, v - 262, 0.62);
+        this.place(this.walls, 'cistern', u, v - 264, 0.45);
         for (const side of [-1, 1]) {
           this.place(this.walls, side < 0 ? 'palm0' : 'palm1', u + side * 151, v - 214, 1.06);
-          this.fire(u + side * 82, v - 281, DAY, 159, 0.64);
+          this.fire(u + side * 59, v - 277, DAY, 159, 0.64);
           this.place(this.walls, 'flags1', u + side * 211, v - 269, 1.15);
         }
-        this.halo(u, v - 191, 155, 117, 0x69f5ea, 0.24);
+        this.halo(u, v - 236, 136, 103, 0x69f5ea, 0.24);
         this.halo(u - 165, v - 74, 696, 794, DAY, 0.13);
     }
   }

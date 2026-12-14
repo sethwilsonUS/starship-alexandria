@@ -61,6 +61,15 @@ test('@motion the film plays once and returns focus without launching a mission'
   });
   await expect(watch).toBeFocused();
   await expect(page.getByRole('button', { name: 'Begin recovery mission' })).toBeEnabled();
+  // Phaser rests behind the title and film. After boarding the deck must
+  // accept held movement, including a resize while the player was away.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByRole('button', { name: 'Begin recovery mission' }).click();
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await page.keyboard.down('a');
+  await expect(page.getByRole('region', { name: 'Library Collection' })).toContainText('Reading desk');
+  await page.keyboard.up('a');
+  await expect(page.locator('#game-container canvas')).toHaveAttribute('width', '1536');
 });
 
 test('@cross-browser a film delivery error leaves both the transcript and mission available', async ({

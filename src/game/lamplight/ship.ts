@@ -1,4 +1,5 @@
 import type { GameObjects, Scene } from 'phaser';
+import { createLightLoop, createOrbit, preloadOrbit } from './orbit.mjs';
 
 /** Logical pixels in the 1440 × 864 perspective painting, measured at the feet. */
 export const SHIP_ART = { left: -448, top: -224, width: 2336, height: 1312 } as const;
@@ -6,9 +7,26 @@ export const SHIP_PAD = { x: 1090, y: 605 } as const;
 export const SHIP_TERMINAL = { x: 366, y: 591 } as const;
 export const SHIP_WALK = { left: 338, right: 1205, top: 554, bottom: 716 } as const;
 
-/** On ultrawide screens keep the boots above the bottom 15% reserved for the dock. */
-export function deckCenterY(height: number) {
-  return Math.max(432, SHIP_WALK.bottom + 16 - height * 0.35);
+/**
+ * Frame the stained glass above the usual walk. A short ultrawide window
+ * can fit the floor or the high vault, so let the player look up by walking
+ * towards the shelves. The camera stays still on a normal desktop.
+ */
+export function deckCenterY(
+  height: number,
+  feet: number = SHIP_WALK.bottom,
+  displayHeight = 0,
+  rose = false,
+) {
+  const preferred = Math.min(432, height / 2 + (rose ? -44 : 52));
+  // On a narrow, magnified desktop the controls wrap onto a second row.
+  const dock = height * Math.min(height > 864 ? 0.32 : 0.15, 98 / Math.max(1, displayHeight));
+  // Let the camera follow a fraction of the walk. If it travels faster
+  // than the feet, walking towards the shelves looks like walking away.
+  const lookUp = Math.min(Math.max(0, 864 - height), (SHIP_WALK.bottom - feet) * 0.85);
+  const floor = SHIP_WALK.bottom - lookUp;
+  const bottomLimit = SHIP_ART.top + SHIP_ART.height - height / 2;
+  return Math.min(bottomLimit, Math.max(preferred, floor + 16 + dock - height / 2));
 }
 
 /** Follow the shot until the archivist would leave it. Even during a resize,
@@ -28,6 +46,12 @@ export function departureCenter(
 
 const BASE = '/lamplight/ship/';
 export const SHIP_PHASES = ['sunrise', 'day', 'sunset', 'night'] as const;
+export const SHIP_ROOMS = ['hearth', 'garden', 'orrery', 'rose'] as const;
+type Room = (typeof SHIP_ROOMS)[number];
+type Phase = (typeof SHIP_PHASES)[number];
+const WREN = 'meridian-wren';
+const STEAM = 'meridian-steam';
+const EARTHSHINE = 'meridian-earthshine';
 const SKY = 'meridian-orbit-';
 const DECK = 'meridian-deck-';
 const WINGS = 'meridian-wings';
@@ -115,7 +139,9 @@ export function shipBayFill(collected: number, index: number): number {
 export function shipView(collected: number) {
   const pages = count(collected);
   const fullBays = Math.floor(pages / SHIP_BAY_SIZE);
+  const room: Room = fullBays >= 5 ? 'rose' : fullBays >= 2 ? 'orrery' : pages >= 12 ? 'garden' : 'hearth';
   return {
+    room,
     phase: SHIP_PHASES[Math.floor(pages / 3) % SHIP_PHASES.length],
     manuscript: pages >= 7,
     port: fullBays >= 1,
@@ -127,7 +153,7 @@ export function shipView(collected: number) {
   };
 }
 
-export function describeShip(collected: number): string {
+export function describeShip(collected: number, visible?: { room: Room; phase: Phase }): string {
   const view = shipView(collected);
   const sky = {
     sunrise: 'Sunrise spills across the wood floor from the left.',
@@ -135,8 +161,15 @@ export function describeShip(collected: number): string {
     sunset: 'A red sunset shines through the windows on the right.',
     night: 'A blue-green aurora rises over the dark Earth.',
   };
+  const rooms = {
+    hearth: 'A clockwork wren perches above the first shelves against the curve of Earth.',
+    garden: 'Flowers trail over the balcony on either side of the clockwork wren.',
+    orrery: 'Two towers of books frame a brass dial with a clockwork wren at its heart.',
+    rose: 'A rose window of red, blue and gold glass surrounds the clockwork wren above the shelves.',
+  };
   const lines = [
-    sky[view.phase],
+    sky[visible?.phase ?? view.phase],
+    rooms[visible?.room ?? view.room],
     'The reading desk is on the left and the transporter on the right. Kit Finch and Felix Moss stand to the left and right of the central shelves. Walk over and press E to talk.',
   ];
   if (view.manuscript) lines.push('A restored manuscript glows in a glass case.');
@@ -148,13 +181,70 @@ export function describeShip(collected: number): string {
   return lines.join(' ');
 }
 
-export function preloadShip(scene: Scene): void {
+export function roomName(room: Room, phase: Phase) {
+  return room === 'hearth' ? phase : room + '-' + phase;
+}
+
+/** Queue only the two large plates for this visit. The beam animation
+ * usually hides the transfer. ShipScene.preload handles old saves whose
+ * fragment IDs change when reconciled against the current catalogue. */
+export function preloadRoom(scene: Scene, collected: number, timeout = 0) {
+  const { phase, room } = shipView(collected);
+  const deck = roomName(room, phase);
+  let queued = false;
+  for (const [key, file] of [
+    [SKY + phase, 'orbit-' + phase],
+    [DECK + deck, 'deck-' + deck],
+  ]) {
+    if (!scene.textures.exists(key)) {
+      scene.load.image(key, BASE + file + '.webp', { responseType: 'blob', timeout });
+      queued = true;
+    }
+  }
+  return queued;
+}
+
+type Gallery = { room: Room; phase: Phase };
+
+function isLoaded(scene: Scene, { room, phase }: Gallery) {
+  return scene.textures.exists(SKY + phase) && scene.textures.exists(DECK + roomName(room, phase));
+}
+
+function loadedRoom(scene: Scene) {
+  for (const room of SHIP_ROOMS) {
+    for (const phase of SHIP_PHASES) {
+      if (isLoaded(scene, { room, phase })) return { room, phase };
+    }
+  }
+}
+
+function roomForVisit(scene: Scene, wanted: Gallery) {
+  // TextureManager is shared across restarts. If a later download fails,
+  // the previous intact pair still has the same projection and sockets.
+  const view = isLoaded(scene, wanted) ? wanted : (loadedRoom(scene) ?? wanted);
+  const deckKey = DECK + roomName(view.room, view.phase);
+  for (const key of scene.textures.getTextureKeys()) {
+    if ((key.startsWith(SKY) && key !== SKY + view.phase) || (key.startsWith(DECK) && key !== deckKey)) {
+      scene.textures.remove(key);
+    }
+  }
+  return { ...view, deckKey };
+}
+
+export function preloadShip(scene: Scene, collected = 0): void {
   function webp(key: string, name: string) {
     if (!scene.textures.exists(key)) scene.load.image(key, BASE + name + '.webp');
   }
-  for (const phase of SHIP_PHASES) {
-    webp(SKY + phase, 'orbit-' + phase);
-    webp(DECK + phase, 'deck-' + phase);
+  preloadOrbit(scene);
+  preloadRoom(scene, collected);
+  if (!scene.textures.exists(WREN)) {
+    scene.load.spritesheet(WREN, BASE + 'wren.webp', { frameWidth: 168, frameHeight: 168 });
+  }
+  if (!scene.textures.exists(EARTHSHINE)) {
+    scene.load.spritesheet(EARTHSHINE, BASE + 'earthshine.webp', { frameWidth: 208, frameHeight: 168 });
+  }
+  if (!scene.textures.exists(STEAM)) {
+    scene.load.spritesheet(STEAM, BASE + 'steam.webp', { frameWidth: 48, frameHeight: 72 });
   }
   webp(WINGS, 'wings');
   webp(BRIDGE, 'bridge');
@@ -194,6 +284,9 @@ function prepareHalo(scene: Scene, color: number): string {
 }
 
 export interface ShipDeck {
+  readonly room: Room;
+  readonly phase: Phase;
+  readonly description: string;
   readonly pad: { x: number; y: number };
   setCharge: (amount: number) => void;
   setBay: (index: number) => void;
@@ -217,15 +310,27 @@ export function createShip(
     return obj;
   };
   const view = shipView(collected);
-  const sky = keep(scene.add.image(720, 148, SKY + view.phase).setDepth(-15));
+  const { phase, room, deckKey } = roomForVisit(scene, view);
+  const sky = keep(scene.add.image(720, 148, SKY + phase).setDepth(-15));
+  const orbit = createOrbit(scene, phase, keep);
   if (view.bridge) keep(scene.add.image(720, 246, BRIDGE).setDepth(-13));
   if (view.dome) keep(scene.add.image(352, 222, CROWN).setDepth(-12));
   if (view.port) {
     const wings = keep(scene.add.image(720, 250, WINGS).setDepth(-11));
     if (!view.starboard) wings.setCrop(0, 0, SHIP_ART.width / 2, 420);
   }
-  keep(scene.add.image(720, 432, DECK + view.phase).setDepth(-8));
-  if (view.manuscript) keep(scene.add.image(1096, 264, CASE).setDepth(-7));
+  keep(scene.add.image(720, 432, deckKey).setDepth(-8));
+  // The pin in all four Cycles scenes projects to (720, 177).
+  const wren = keep(scene.add.image(720, 147, WREN, 0).setDepth(-7).setDisplaySize(96, 96));
+  const reflectedSky = createLightLoop(
+    scene,
+    keep,
+    { key: EARTHSHINE, count: 24, period: 31, y: 676 },
+    { sunrise: 0.077, day: 0.139, sunset: 0.147, night: 0.202 }[phase],
+    -7.5,
+  );
+  const tea = createLightLoop(scene, keep, { key: STEAM, count: 48, period: 5.4, y: 699 }, 0.232, -5, 1);
+  if (view.manuscript) keep(scene.add.image(1080, 264, CASE).setDepth(-7));
   const fraction = total > 0 ? Math.max(0, Math.min(1, collected / total)) : 0;
   const glow = (x: number, y: number, w: number, h: number, c: number, a: number, depth = -6) =>
     keep(
@@ -238,7 +343,7 @@ export function createShip(
         .setAlpha(a),
     );
   const bayCount = shipBayCount(collected);
-  if (view.manuscript) glow(1106, 257, 142, 122, 0xffb752, 0.23);
+  if (view.manuscript) glow(1090, 257, 142, 122, 0xffb752, 0.23);
   for (let i = 0; i < view.lamps; i++) {
     const [x, y] = READING_WINDOWS[Math.floor(i / 2)];
     glow(i % 2 ? 1440 - x : x, y, 21, 46, 0xffcd56, 0.81, -10);
@@ -293,12 +398,7 @@ export function createShip(
     if (!inTransit) return;
     inTransit = false;
     const [x, y] = SHIP_BINDINGS[shipBayFill(collected, bay) - 1];
-    arrived
-      .setPosition(x, y)
-      .setScale(1)
-      .setRotation(0)
-      .setAlpha(1)
-      .setDepth(-7);
+    arrived.setPosition(x, y).setScale(1).setRotation(0).setAlpha(1).setDepth(-7);
     illuminated?.setAlpha(0);
     seal?.setAlpha(0);
     for (const img of trail) img.setAlpha(0);
@@ -360,23 +460,46 @@ export function createShip(
       }
     });
   }
+  // Pin warm spill to the actual lamps in each gallery.
+  const galleryLamps = {
+    hearth: [
+      [491, 152],
+      [949, 152],
+    ],
+    garden: [
+      [463, 182],
+      [527, 133],
+      [634, 98],
+      [806, 98],
+      [913, 133],
+      [977, 182],
+    ],
+    orrery: [
+      [525, 169],
+      [915, 169],
+    ],
+    rose: [
+      [525, 169],
+      [915, 169],
+      [395, 165],
+      [1045, 165],
+    ],
+  };
   const lamps = [
     [115, 145, 0xffa535, 216, 202, 0.32],
     [1325, 145, 0xffa535, 216, 202, 0.32],
     [137, 657, 0xffa13d, 222, 169, 0.23],
-    [1304, 657, 0xffa13d, 222, 169, 0.23],
+    [1329, 663, 0xffa13d, 191, 152, 0.22],
     [481, 394, 0xffaa51, 167, 148, 0.27],
     [374, 425, 0xffb244, 304, 170, 0.145],
     [1090, 608, 0x41dcd9, 424, 217, 0.17],
-    [720, 193, 0xffba6a, 175, 136, 0.27],
-    [550, 354, 0xffb14a, 93, 97, 0.24],
-    [937, 354, 0xffb14a, 93, 97, 0.24],
+    ...galleryLamps[room].map(([x, y]) => [x, y, 0xffba6a, 114, 111, 0.16]),
   ].map(([x, y, c, w, h, a]) => ({ image: glow(x, y, w, h, c, a), alpha: a }));
   glow(720, 358, 290, 228, 0xffaa4e, 0.015 + 0.09 * fraction);
   const reflected = glow(SHIP_PAD.x, SHIP_PAD.y, 529, 294, 0x3efcfb, 0, -4);
   const flare = glow(SHIP_PAD.x, SHIP_PAD.y - 5, 394, 103, 0xe2fffd, 0, -3);
-  const sun = view.phase === 'sunrise' ? 311 : view.phase === 'sunset' ? 1129 : null;
-  const rays = sun ? glow(sun, 171, 489, 132, 0xffb574, 0.15, -9) : null;
+  const sun = phase === 'sunrise' ? 311 : phase === 'sunset' ? 1129 : null;
+  const rays = sun ? glow(sun, 157, 489, 132, 0xffb574, 0.15, -9) : null;
   const twinkles = Array.from({ length: 26 }, (_, i) => {
     const x = -380 + ((i * 353.115) % 2200);
     const y = -172 + ((i * 152.545) % 265);
@@ -394,7 +517,7 @@ export function createShip(
     image: glow(0, 0, 36, 21, i < 3 ? 0x54f6ff : 0xffd387, 0.58, -3),
     spark: glow(0, 0, 9, 8, 0xe9ffff, 0.86, -2),
   }));
-  let seconds = 0;
+  let elapsedMs = 0;
   let charge = 0;
   let moving: boolean | undefined;
   let disposed = false;
@@ -402,7 +525,14 @@ export function createShip(
     const shift = 53 * Math.sin(t * 0.043);
     const decay = 10 * Math.sin(t * 0.074);
     sky.setPosition(720 + shift, 148 + decay);
-    if (sun) rays?.setPosition(sun + shift, 171 + decay);
+    orbit(t, shift, decay, active);
+    reflectedSky(t, 320, 0);
+    tea(t, 117, 0);
+    // Leave the little automaton at rest for most of its 26 second cycle.
+    const pose = active ? Math.floor(((elapsedMs + 19_000) % 26_000) / 50) : 0;
+    const frame = pose < 96 ? pose : 0;
+    if (Number(wren.frame.name) !== frame) wren.setFrame(frame);
+    if (sun) rays?.setPosition(sun + shift, 157 + decay);
     lamps.forEach(({ image, alpha }, i) => {
       const phase = i * 3.52 + t * (i < 6 ? 1.66 : 2.01);
       image.setAlpha(alpha * (1 + 0.062 * Math.sin(phase) + 0.027 * Math.sin(phase * 3.435)));
@@ -438,7 +568,8 @@ export function createShip(
     const active = shouldAnimate();
     if (!active && moving === false) return;
     moving = active;
-    if (active) seconds += Math.min(75, Math.max(0, delta)) / 1000;
+    if (active) elapsedMs += Math.min(75, Math.max(0, delta));
+    const seconds = elapsedMs / 1000;
     paint(seconds, active);
     flyIn(seconds, active);
   }
@@ -454,6 +585,9 @@ export function createShip(
   scene.events.on('update', update);
   scene.events.once('shutdown', destroy);
   return {
+    room,
+    phase,
+    description: describeShip(collected, { room, phase }),
     pad: { ...SHIP_PAD },
     setBay(index) {
       if (disposed) return;

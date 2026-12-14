@@ -6,7 +6,7 @@ import { transitionGuard } from '@/game/input/gameInput';
 import { MovementKeys } from '../input/MovementKeys';
 import { STEP_DELTAS } from '../player/playerContract';
 import { ASSET_KEYS } from '@/game/assets/assetManifest';
-import type { SavedThemeId } from '@/store/saveMigration';
+import { resolveSavedFragments, type SavedThemeId } from '@/store/saveMigration';
 import type { Direction, Position } from '@/types/game';
 import { playCue, playFootstep, startAmbience, startMusic } from '@/game/audio/AudioDirector';
 import { shouldUseMotion } from '@/game/motionPolicy';
@@ -16,9 +16,9 @@ import { keeperDialogue } from '../lamplight/keeper';
 import { BOOKBINDER_ID, DECK_ARCHIVIST_KEY, FELIX_ID, npcFrame, npcKey } from '../lamplight/cast';
 import {
   createShip,
+  preloadRoom,
   deckCenterY,
   departureCenter,
-  shipView,
   SHIP_ART,
   SHIP_PAD,
   SHIP_TERMINAL,
@@ -47,7 +47,7 @@ export default class ShipScene extends Scene {
   private crew: LitCharacter[] = [];
   private conversations = { kit: 0, felix: 0 };
   private newlyReceived = 0;
-  private phase!: ReturnType<typeof shipView>['phase'];
+  private returning = false;
   private facing: Direction = 'down';
   private readonly keys = new MovementKeys();
   private stride = 0;
@@ -60,7 +60,24 @@ export default class ShipScene extends Scene {
     super({ key: 'ShipScene' });
   }
 
+  init(data: { returned?: boolean } = {}) {
+    this.returning = Boolean(data.returned);
+  }
+
+  preload() {
+    if (this.returning) return;
+    // Boot prefetches from the save before the catalogue is available. A
+    // retired fragment can change both the gallery and the time of day.
+    const { savedFragmentIds } = useGameStore.getState();
+    const fragments = getBookCatalogSync().flatMap((book) => book.fragments);
+    this.load.maxRetries = 1;
+    preloadRoom(this, resolveSavedFragments(savedFragmentIds, fragments).length, 5500);
+  }
+
   create(data: { returned?: boolean; newlyReceived?: number } = {}) {
+    // Keep Resume disabled through preload. Otherwise a player can choose a
+    // destination while the scene still has no beam-down listener.
+    if (!this.returning) useGameStore.getState().actions.setContentReady();
     const state = useGameStore.getState();
     const total = getBookCatalogSync().reduce((n, b) => n + b.fragments.length, 0);
     const collected = state.library.length;
@@ -78,14 +95,17 @@ export default class ShipScene extends Scene {
     const start = data.returned ? SHIP_PAD : { x: 720, y: 631 };
     this.actor = this.add.container(start.x, start.y).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
-    this.phase = shipView(collected).phase;
+    EventBridge.emit('deck-view', { description: this.deck.description });
     const { left, top, width, height } = SHIP_ART;
     this.cameras.main.setBounds(left, top, width, height);
     this.frameDeck();
     const listen = [
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('beam-down-requested', ({ themeId }) => this.beamDown(themeId)),
-      EventBridge.subscribe('launch-accepted', this.begin),
+      EventBridge.subscribe('launch-accepted', () => {
+        this.game.resume();
+        this.begin();
+      }),
       EventBridge.subscribe('input-action', ({ action, code }) => {
         if (!this.canWalk()) return;
         if (action.startsWith('move.')) {
@@ -94,6 +114,8 @@ export default class ShipScene extends Scene {
           if (this.keys.press(action, code)) this.walkHeld(12);
         }
         if (action === 'interact') this.interact();
+        if (action === 'visitKit') this.visitCrew('kit');
+        if (action === 'visitFelix') this.visitCrew('felix');
       }),
       useGameStore.subscribe(({ session }) => {
         if (session.activeUtility || session.gamePhase !== 'ship') this.stop();
@@ -109,7 +131,11 @@ export default class ShipScene extends Scene {
       window.removeEventListener('blur', this.stop);
     });
     EventBridge.emit('area-entered', { areaName: 'Starship Alexandria - Library Deck' });
-    if (!state.session.launchGateOpen) this.begin();
+    // The title screen and its film fully cover the deck. Save the first
+    // turn of the wren for boarding and give the film the render budget.
+    // The launch button is outside Phaser, so it can resume the game.
+    if (state.session.launchGateOpen) this.game.pause();
+    else this.begin();
     const ready = () => {
       transitionGuard.release();
       EventBridge.emit('transport', { active: false });
@@ -147,13 +173,20 @@ export default class ShipScene extends Scene {
     this.keys.clear();
     this.destination = null;
   };
+  private visitCrew(id: (typeof CREW)[number]['id']) {
+    if (!this.canWalk()) return;
+    const crew = CREW.find((person) => person.id === id);
+    if (!crew) return;
+    this.stop();
+    this.destination = { x: crew.approachX, y: 644, station: id };
+  }
   private click(pointer: Phaser.Input.Pointer) {
     if (!this.canWalk() || !pointer.leftButtonDown()) return;
     document.getElementById('game-controls')?.focus({ preventScroll: true });
     this.stop();
     const { worldX: x, worldY: y } = pointer;
     const crew = CREW.find((person) => Math.abs(x - person.x) <= 56 && y >= person.y - 118 && y <= person.y + 9);
-    if (crew) this.destination = { x: crew.approachX, y: 644, station: crew.id };
+    if (crew) this.visitCrew(crew.id);
     else if (x > 216 && x < 514 && y > 345 && y < 676) this.destination = { ...SHIP_TERMINAL, station: 'desk' };
     else if (x > 931 && x < 1290 && y > 506 && y < 738) this.destination = { ...SHIP_PAD, station: 'pad' };
     else if (x > 453 && x < 987 && y > 83 && y < 516) this.destination = { ...STACKS, station: 'shelves' };
@@ -168,7 +201,9 @@ export default class ShipScene extends Scene {
     const { library, actions } = useGameStore.getState();
     if (this.station === 'kit') {
       const total = getBookCatalogSync().reduce((n, book) => n + book.fragments.length, 0);
-      actions.openDialogue(bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived));
+      actions.openDialogue(
+        bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived, this.deck.room),
+      );
     }
     if (this.station === 'felix') actions.openDialogue(keeperDialogue(library, this.conversations.felix++));
     if (this.station === 'pad') actions.openMissionPicker();
@@ -221,7 +256,11 @@ export default class ShipScene extends Scene {
     const margin = Math.min(camera.width * 0.3, 137);
     const free = camera.width / 2 - margin;
     const x = clamp(720, this.actor.x - free, this.actor.x + free);
-    camera.centerOn(x, deckCenterY(camera.height));
+    // Reduced motion keeps the floor still unless the entire walk and
+    // the traveller cannot fit above the controls in a very short window.
+    const feet = this.motion() || camera.height < 480 ? this.actor.y : SHIP_WALK.bottom;
+    const y = deckCenterY(camera.height, feet, this.scale.parentSize.height, this.deck.room === 'rose');
+    camera.centerOn(x, y);
   }
 
   update(time: number, dt: number) {
@@ -252,9 +291,9 @@ export default class ShipScene extends Scene {
     this.frameDeck();
     this.crew.forEach((person, index) => {
       person.sprite.setFrame(npcFrame(CREW[index].id, time, !this.motion()));
-      person.illuminate(this.phase, 'wood', DECK_LIGHTS);
+      person.illuminate(this.deck.phase, 'wood', DECK_LIGHTS);
     });
-    this.archivist.illuminate(this.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
+    this.archivist.illuminate(this.deck.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
   }
   private beamDown(themeId: SavedThemeId) {
     if (this.departure || useGameStore.getState().session.gamePhase !== 'departing') return;

@@ -1,9 +1,15 @@
 import type Phaser from 'phaser';
 import type { GeneratedExpedition, SemanticCell } from '@/game/expeditions/types';
+import archiveData from '../../../public/lamplight/ruins/frames.json';
+import journeyData from '../../../public/lamplight/ruins/journeys.json';
+import aftermathData from '../../../public/lamplight/ruins/aftermath.json';
+import traceData from '../../../public/lamplight/ruins/traces.json';
 import { BRASS, STEP, Scenery, center, type RuinLight, type Stamp, type Wash } from './scenery';
 import { isJourney, JourneyScenery } from './journeys';
 import { skylight } from './skylight';
 import { scatterRemnants } from './afterRain';
+import { addHorizon, preloadHorizons } from './ruinsHorizon';
+import { clearTraces, planTraces, traceFrames } from './ruinsTraces';
 import { journeyWeather } from './journeyWeather';
 
 export type { RuinLight } from './scenery';
@@ -19,18 +25,45 @@ export interface RuinLayer {
 const ATLAS = 'lamplight-ruins';
 const AFTERMATH = 'lamplight-aftermath';
 const JOURNEYS = 'lamplight-journeys';
+const sunlight: Partial<
+  Record<GeneratedExpedition['themeId'], [alpha: number, angle: number, width: number]>
+> = {
+  scriptorium: [0.15, -0.34, 435],
+  cathedral: [0.12, 0.34, 480],
+  university: [0.19, -0.53, 682],
+  gardens: [0.19, -0.35, 649],
+  caravan: [0.17, -0.43, 730],
+};
+
+const TRACES = 'lamplight-traces';
+const DAPPLE = 'lamplight-dapple';
+const POOL = 'lamplight-rainpool';
 const ORANGERY = 'lamplight-orangery';
 
 export function preloadRuins(scene: Phaser.Scene): void {
+  preloadHorizons(scene);
+  if (!scene.textures.exists(TRACES))
+    scene.load.image(TRACES, ['/lamplight/ruins/traces.webp', '/lamplight/ruins/traces-normal.png']);
+  if (!scene.textures.exists(DAPPLE))
+    scene.load.spritesheet(DAPPLE, '/lamplight/ruins/dapple.webp', {
+      frameWidth: 112,
+      frameHeight: 112,
+      endFrame: 99,
+    });
+  if (!scene.textures.exists(POOL))
+    scene.load.spritesheet(POOL, '/lamplight/ruins/rainpool.webp', {
+      frameWidth: 160,
+      frameHeight: 80,
+      endFrame: 95,
+    });
   if (!scene.textures.exists(ORANGERY)) scene.load.image(ORANGERY, '/lamplight/ruins/orangery.webp');
-  for (const [key, texture, data] of [
-    [ATLAS, 'archive', 'frames'],
-    [JOURNEYS, 'journeys', 'journeys'],
-    [AFTERMATH, 'aftermath', 'aftermath'],
+  for (const [key, texture] of [
+    [ATLAS, 'archive'],
+    [JOURNEYS, 'journeys'],
+    [AFTERMATH, 'aftermath'],
   ]) {
     if (scene.textures.exists(key)) continue;
     scene.load.image(key, [`/lamplight/ruins/${texture}.png`, `/lamplight/ruins/${texture}-normal.png`]);
-    scene.load.json(key, `/lamplight/ruins/${data}.json`);
   }
 }
 
@@ -690,8 +723,9 @@ export function buildScenery(world: GeneratedExpedition): Scenery {
   return art;
 }
 
-function registerFrames(scene: Phaser.Scene, key: string): Rectangles {
-  const frames: Rectangles = scene.cache.json.get(key);
+// Frame names are part of the scene code. Bundle their small coordinate tables
+// with that code so an empty or stale JSON response can't strand a departure.
+function registerFrames(scene: Phaser.Scene, key: string, frames: Rectangles): Rectangles {
   const atlas = scene.textures.get(key);
   for (const [name, frame] of Object.entries(frames)) {
     if (!atlas.has(name)) atlas.add(name, 0, frame.left, frame.top, frame.w, frame.h);
@@ -712,9 +746,10 @@ export function createRuins(
   const ratio = tileSize / STEP;
   const webgl = 'gl' in scene.game.renderer;
   const theme = expedition.themeId;
-  const damage = registerFrames(scene, AFTERMATH);
-  const frames = registerFrames(scene, ATLAS);
-  const journeys = isJourney(theme) ? registerFrames(scene, JOURNEYS) : undefined;
+  const traces = registerFrames(scene, TRACES, traceData);
+  const damage = registerFrames(scene, AFTERMATH, aftermathData);
+  const frames = registerFrames(scene, ATLAS, archiveData);
+  const journeys = isJourney(theme) ? registerFrames(scene, JOURNEYS, journeyData) : undefined;
   createWashes(scene);
   const art = buildScenery(expedition);
   const paint = (stamps: Stamp[]) => {
@@ -730,10 +765,15 @@ export function createRuins(
         );
         continue;
       }
-      const frame = frames[name] ?? damage[name] ?? journeys?.[name];
+      const frame = traces[name] ?? frames[name] ?? damage[name] ?? journeys?.[name];
       if (!frame) throw new Error(`Unknown ruins frame ${name}`);
       const image = scene.add
-        .image(x * ratio, y * ratio, frames[name] ? ATLAS : damage[name] ? AFTERMATH : JOURNEYS, name)
+        .image(
+          x * ratio,
+          y * ratio,
+          traces[name] ? TRACES : frames[name] ? ATLAS : damage[name] ? AFTERMATH : JOURNEYS,
+          name,
+        )
         .setOrigin(frame.ox / frame.w, frame.oy / frame.h)
         .setScale(scale * ratio)
         .setAlpha(alpha);
@@ -754,12 +794,39 @@ export function createRuins(
       images.push(image);
     }
   };
+  const plan = planTraces(expedition, art, traces);
   paint(art.floors);
-  paint(art.inlay);
+  paint(plan.stains);
+  paint(clearTraces(plan, art.inlay));
+  const pools = plan.pools.map(({ x, y, scale, alpha }) =>
+    scene.add
+      .image(x * ratio, y * ratio, POOL, 0)
+      .setScale(1.2 * scale * ratio)
+      .setAlpha(alpha),
+  );
+  images.push(...pools);
+  for (const p of plan.marks) {
+    const { w, h } = traces[p.name];
+    washes(
+      [
+        {
+          name: 'shade',
+          x: p.x + 3,
+          y: p.y + 6,
+          w: w * p.scale * 1.18,
+          h: h * p.scale * 1.1,
+          alpha: 0.74,
+          tint: 0xffffff,
+        },
+      ],
+      false,
+    );
+  }
+  paint(plan.marks);
   washes(art.shadow, false);
   const sky = skylight(scene, expedition, ratio);
   images.push(...sky.images);
-  paint(art.details);
+  paint(clearTraces(plan, art.details));
   paint(art.walls);
   washes(art.glow, true);
   const lights = art.lights.map((light) => ({
@@ -768,13 +835,42 @@ export function createRuins(
     y: light.y * ratio,
     radius: light.radius * ratio,
   }));
-  const weather = journeyWeather(scene, expedition, theme, ratio);
+  const releaseHorizon = addHorizon(scene, expedition, ratio);
+  const opening = plan.marks[0];
+  const sun = sunlight[theme];
+  const boughs =
+    sun && opening
+      ? scene.add
+          .image(opening.x * ratio, opening.y * ratio, DAPPLE, 0)
+          .setAlpha(sun[0])
+          .setRotation(sun[1])
+          .setDisplaySize(sun[2] * ratio, sun[2] * 0.79 * ratio)
+          .setBlendMode('ADD')
+          .setDepth(0.1)
+      : null;
+  if (boughs) images.push(boughs);
+  const weather = journeyWeather(scene, expedition, theme, ratio, plan.pools[0]?.scale);
+  let phase = 0,
+    leafPhase = 0;
   return {
-    update: weather.update,
+    update(time, reduced) {
+      weather.update(time, reduced);
+      if (!boughs && pools.length === 0) return;
+      const { water: next, sun: wind } = traceFrames(time, reduced);
+      if (boughs && wind !== leafPhase) {
+        boughs.setFrame(wind);
+        leafPhase = wind;
+      }
+      if (next !== phase) {
+        for (const pool of pools) pool.setFrame(next);
+        phase = next;
+      }
+    },
     images,
     furniture,
     lights,
     destroy() {
+      releaseHorizon?.();
       weather.destroy();
       for (const image of images) if (image.scene) image.destroy();
       sky.releaseTexture();

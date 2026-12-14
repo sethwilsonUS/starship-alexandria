@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { expect, navigationTest as test } from './fixtures';
 import {
   chooseTheme,
   expectAxeClean,

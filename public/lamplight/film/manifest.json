@@ -7,11 +7,15 @@
   "sources": [
     {
       "file": "scripts/lamplight-film/reel.py",
-      "sha256": "7abcf3ddd80b649cbacbbf4e79b766d3fcf1eaf23bb8cf4005b0868a724395d9"
+      "sha256": "1c0c7f6324939f8d4f3e54ed46d27620f19c9975236db12a6b6aa964c58e8946"
+    },
+    {
+      "file": "scripts/lamplight-film/nocturne.py",
+      "sha256": "e11e87eede321b5646ae614fb6341a14fc63f33fe3308f204a4b7a103ffd1c1e"
     },
     {
       "file": "scripts/lamplight-film/stage.sh",
-      "sha256": "90671b99bbb27335cfceae3fad75f6e7f5392136a618be27abb6a6c487c2b9a7"
+      "sha256": "f82c5b55d722b136bc1b737580ec246100cf4258985443b7917726c8de93d4f9"
     },
     {
       "file": "scripts/lamplight-film/transfer.mm",
@@ -19,7 +23,7 @@
     },
     {
       "file": "scripts/lamplight-film/capture.mjs",
-      "sha256": "6b69f13b14727fbf66b59368e80e8ce8c60aca8ee18f85e42ebcfbf36c04046a"
+      "sha256": "1c5f789e92b4bcd1a07ea558adc174e8de13b39fe4cf31b845a019a6263ae598"
     },
     {
       "file": "scripts/lamplight-film/hope.mjs",
@@ -27,7 +31,7 @@
     },
     {
       "file": "scripts/lamplight-film/edit.py",
-      "sha256": "f4d23b8b7a4fa576d0e2e6c9f68a45688f1227aa0a5aa16414c196f490676da2"
+      "sha256": "4fd3c1718921149cffc4582912ee61687d52d864a847a1c4f9465fc142767dcb"
     },
     {
       "file": "scripts/lamplight-film/interlude.py",
@@ -58,13 +62,13 @@
     },
     {
       "file": "opening.mp4",
-      "bytes": 7887857,
-      "sha256": "69b1bf3afaba01c92cc2712de223999a1ab0b7b26dc0a524030c6633dd17b2ad"
+      "bytes": 8383172,
+      "sha256": "e83363430a387756dc7c5c9c2db45d22b64635be640c37d8a3a70404e210d885"
     },
     {
       "file": "opening.webm",
-      "bytes": 8155741,
-      "sha256": "0953079af7a33b1bc682b6b69f106f060bfc38ae41c968a5f834b0acd1cc9dc4"
+      "bytes": 8153653,
+      "sha256": "a4492437f7de0395ae442a8198c63d8076d3590b2efe861be4434db0e1835209"
     }
   ]
 }
