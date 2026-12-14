@@ -376,8 +376,10 @@ export default function GameContainer() {
           <HUD />
           <AccessibleLog />
           <LibraryShelf />
-          <InteractionPrompt />
-          <HintBar />
+          <div className="surface-controls">
+            <InteractionPrompt />
+            <HintBar />
+          </div>
           <DebugPanel />
         </div>
         <ArchiveModal />

@@ -70,22 +70,33 @@ input:focus-visible,
 
 .game-shell {
   position: relative;
-  width: min(100vw, 166.666svh, 1800px);
-  height: min(60vw, 100svh, 1080px);
-  max-width: 1800px;
-  max-height: 1080px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(214, 185, 104, 0.28);
-  box-shadow:
-    0 28px 90px rgba(0, 0, 0, 0.56),
-    0 0 0 1px rgba(127, 217, 220, 0.08) inset;
   background: #0b1020;
 }
 
-/* Leave space above and below the fitted canvas for the HUD and the shelf
-   controls when they wrap. Keep the same frame when switching scenes. */
-@media (max-width: 600px) {
+/* At the viewport edge the outer keyboard focus ring is clipped. */
+.game-shell:focus-visible .hud {
+  border-bottom-color: var(--signal-cyan);
+  box-shadow: inset 0 -2px var(--signal-cyan);
+}
+
+/* Keep the existing fitted frame on touch-only devices. A narrow desktop
+   window, including at 200% zoom, still uses the full browser viewport. */
+@media (pointer: coarse) and (hover: none) {
+  .game-shell {
+    width: min(100vw, 166.666svh, 1800px);
+    height: min(60vw, 100svh, 1080px);
+    border: 1px solid rgba(214, 185, 104, 0.28);
+    box-shadow:
+      0 28px 90px rgba(0, 0, 0, 0.56),
+      0 0 0 1px rgba(127, 217, 220, 0.08) inset;
+  }
+}
+
+@media (pointer: coarse) and (hover: none) and (max-width: 600px) {
   .game-shell {
     height: min(100svh, calc(60vw + 14rem));
   }
@@ -105,6 +116,8 @@ input:focus-visible,
 
 #game-container canvas {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .launch-toggle {
@@ -297,6 +310,7 @@ kbd {
 
 .utility-modal__panel {
   position: relative;
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   width: min(100%, 54rem);
@@ -463,6 +477,44 @@ kbd {
   }
 }
 
+/* Keep the form usable when desktop zoom leaves only a few hundred CSS
+   pixels between the sticky controls. The footer still shows save status. */
+@media (max-height: 560px) {
+  .utility-modal {
+    padding: 0.5rem;
+  }
+  .utility-modal__header {
+    padding: 0.5rem 1rem;
+    align-items: center;
+  }
+  .utility-modal__header p {
+    display: none;
+  }
+  .utility-modal__header h2 {
+    font-size: 1.45rem;
+  }
+  .utility-modal__header .modal-close {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+  .settings-form {
+    padding: 0.8rem;
+    scroll-padding: 0.8rem;
+  }
+  .utility-modal__panel--settings .utility-modal__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.18rem 0.8rem;
+    padding: 0.5rem 1rem;
+    overflow-wrap: anywhere;
+  }
+  .utility-modal__panel--settings .utility-modal__footer .archive-button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    min-width: 6rem;
+  }
+}
+
 /* Phaser measures the resized shell and canvas in the same frame. Even a
    0.01ms CSS transition would give it the old dimensions when centering. */
 @media (prefers-reduced-motion: reduce) {
@@ -533,7 +585,7 @@ kbd {
   gap: 0.8em;
 }
 .hud__status {
-  position: relative;
+  white-space: nowrap;
   color: #f6ebd7;
 }
 .hud__discovery,
@@ -550,14 +602,16 @@ kbd {
 }
 .hud__objective {
   position: absolute;
-  top: calc(100% + 1.75rem);
+  top: calc(100% + 0.5rem);
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 3rem);
+  text-align: center;
   background: #081728ed;
   border: 1px solid #cea664;
   border-radius: 0.5rem;
   padding: 0.38rem 0.8rem;
-  white-space: nowrap;
 }
 .hud__utilities {
   gap: 0.55em;
@@ -605,21 +659,34 @@ kbd {
 .hud kbd {
   margin-left: 0.43em;
 }
-.hint-bar {
+/* Let a wrapped reminder move the interaction prompt with it. The camera
+   observes the pair, and clicks in the open space still reach the map. */
+.surface-controls {
   position: absolute;
+  inset: auto 0 4%;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.4rem, 2.5vh, 1.4rem);
+  pointer-events: none;
+}
+.surface-controls:has(.hint-bar) {
+  bottom: 1rem;
+}
+.surface-controls > * {
+  pointer-events: auto;
+}
+.hint-bar {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1em;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
   width: max-content;
   max-width: 92%;
   background: #0b1729f7;
   border: 1px solid #af996f;
   border-radius: 0.85rem;
-  z-index: 40;
   box-shadow: 0 7px 22px #03091291;
   padding: 0.48em 0.7em 0.48em 1.1em;
   font-size: clamp(1rem, 1.33vw, 1.23rem);
@@ -643,9 +710,7 @@ kbd {
     display: none;
   }
 }
-@media (max-width: 925px) {
-  .hud__discovery,
-  .hud__local,
+@media (max-width: 1020px) {
   .hud__emblem {
     display: none;
   }
@@ -659,10 +724,13 @@ kbd {
     padding: 0.45rem 0.64rem;
   }
 }
-@media (max-width: 680px) {
-  .hud__status {
+@media (max-width: 925px) {
+  .hud__discovery,
+  .hud__local {
     display: none;
   }
+}
+@media (max-width: 680px) {
   .hud__title {
     font-size: 1rem;
   }
@@ -672,15 +740,22 @@ kbd {
   .hud__utilities {
     gap: 0.3rem;
   }
+  .surface-controls:has(.hint-bar) {
+    bottom: 0.35rem;
+  }
   .hint-bar {
     box-sizing: border-box;
     max-width: calc(100% - 0.75rem);
     font-size: 0.92rem;
-    bottom: 0.35rem;
     gap: 0.52rem;
   }
   .hint-bar__text {
     line-height: 1.24;
+  }
+}
+@media (max-width: 620px) {
+  .hud__status {
+    display: none;
   }
 }
 
@@ -738,12 +813,7 @@ kbd {
 
 /* Interaction prompt */
 .interaction-prompt {
-  position: absolute;
-  bottom: 4%;
-  left: 50%;
-  transform: translateX(-50%);
   text-align: center;
-  z-index: 45;
   width: max-content;
   max-width: 90%;
   border-radius: 0.76rem;
@@ -763,19 +833,10 @@ kbd {
   border: 0;
   border-radius: inherit;
 }
-.interaction-prompt:has(+ .hint-bar) {
-  bottom: calc(5rem + 1.8%);
-}
 .interaction-prompt kbd {
   margin-right: 0.65em;
   color: #ffdc85;
   border-color: #e6b96e;
-}
-@media (max-height: 530px) {
-  .interaction-prompt:has(+ .hint-bar) {
-    bottom: auto;
-    top: 23%;
-  }
 }
 /* Dialogue box */
 .dialogue-box {

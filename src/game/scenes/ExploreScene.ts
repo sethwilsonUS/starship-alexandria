@@ -1,6 +1,6 @@
 import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
 import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
-import { BlendModes, Scene } from 'phaser';
+import { BlendModes, Scale, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { getBookCatalogSync } from '@/data/books';
 import { getNPCCatalogSync } from '@/data/npcs';
@@ -196,6 +196,8 @@ export default class ExploreScene extends Scene {
     const canvas = this.game.canvas;
     const world = canvas.closest('.game-world');
     const hud = document.querySelector('.hud');
+    const objective = hud?.querySelector('.hud__objective');
+    const controls = document.querySelector('.surface-controls');
     camera.setBackgroundColor('#060d1b');
     let top = 0;
     let bottom = 0;
@@ -203,7 +205,11 @@ export default class ExploreScene extends Scene {
     const fit = () => {
       if (zoom === camera.zoom) return;
       zoom = camera.zoom;
-      camera.setBounds(0, -top / zoom, width, height + (top + bottom) / zoom);
+      // A raised page reaches 17px above the north wall. At the south wall
+      // the boots have 78px of clearance. These distances scale with the actor.
+      const north = top / zoom + 24;
+      const south = Math.max(0, bottom / zoom - 72);
+      camera.setBounds(0, -north, width, height + north + south);
     };
     const measure = () => {
       const view = canvas.getBoundingClientRect();
@@ -211,22 +217,38 @@ export default class ExploreScene extends Scene {
       const scale = camera.height / (view.height || camera.height);
       // Account for the letterbox on narrow screens. The lifted icon can
       // extend above the wall even when the HUD clears the canvas.
-      const covered = Math.max(0, (hud?.getBoundingClientRect().bottom ?? 0) - view.top);
-      top = Math.ceil(covered * scale) + 24;
-      // The boots clear 72 game pixels. A wrapped prompt sits 4% up the shell.
-      const promptTop = shell.bottom - shell.height * 0.04 - 76;
-      bottom = Math.max(0, Math.ceil((view.bottom - promptTop) * scale) - 72);
+      const hudBottom = Math.max(hud?.getBoundingClientRect().bottom ?? 0, objective?.getBoundingClientRect().bottom ?? 0);
+      top = Math.max(0, Math.ceil((hudBottom - view.top) * scale));
+      // Reserve space for the prompt before reaching the tile so the camera
+      // doesn't jump as the interaction appears above a first-visit hint.
+      const hintOnly = controls?.querySelector('.hint-bar') && !controls.querySelector('.interaction-prompt');
+      const controlsTop = (controls?.getBoundingClientRect().top ?? shell.bottom) - (hintOnly ? 76 : 0);
+      const promptTop = Math.min(controlsTop, shell.bottom - shell.height * 0.04 - 76);
+      bottom = Math.max(0, Math.ceil((view.bottom - promptTop) * scale));
       zoom = 0;
       fit();
     };
+    let viewWidth = camera.width;
+    let viewHeight = camera.height;
+    const resize = () => {
+      measure();
+      if (camera.width === viewWidth && camera.height === viewHeight) return;
+      viewWidth = camera.width;
+      viewHeight = camera.height;
+      // Reframe immediately, even with smooth follow or a zoom in progress.
+      // Otherwise the previous top-left scroll can put the actor off screen.
+      camera.centerOn(this.player.container.x, this.player.container.y);
+    };
     measure();
+    this.scale.on(Scale.Events.RESIZE, resize);
     const observer = new ResizeObserver(measure);
-    observer.observe(canvas);
-    if (world) observer.observe(world);
-    if (hud) observer.observe(hud);
+    for (const element of [canvas, world, hud, objective, controls]) {
+      if (element) observer.observe(element);
+    }
     this.events.on('postupdate', fit);
     this.events.once('shutdown', () => {
       this.events.off('postupdate', fit);
+      this.scale.off(Scale.Events.RESIZE, resize);
       observer.disconnect();
     });
   }
@@ -789,7 +811,7 @@ export default class ExploreScene extends Scene {
   }
 
   private createAtmosphere() {
-    const { width, height } = this.camera;
+    const camera = this.camera;
     const key = 'lamplight-vignette';
     if (!this.textures.exists(key)) {
       const texture = this.textures.createCanvas(key, 512, 320)!;
@@ -803,16 +825,18 @@ export default class ExploreScene extends Scene {
       ctx.fillRect(0, 0, 512, 512);
       texture.refresh();
     }
-    this.add
-      .image(width / 2, height / 2, key)
-      .setDisplaySize(width, height)
-      .setDepth(110)
-      .setScrollFactor(0);
+    const vignette = this.add.image(0, 0, key).setDepth(110).setScrollFactor(0);
+    const resize = () => {
+      const { width, height } = camera;
+      vignette.setPosition(width / 2, height / 2).setDisplaySize(width, height);
+    };
+    resize();
+    this.scale.on(Scale.Events.RESIZE, resize);
     const dustColor = this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91;
     const dust = this.add
       .particles(0, 0, falloffTexture(this, dustColor), {
-        x: { min: 0, max: width },
-        y: { min: 0, max: height },
+        x: () => Math.random() * camera.width,
+        y: () => Math.random() * camera.height,
         scale: { start: 0.05, end: 0.015 },
         alpha: { start: 0.62, end: 0 },
         lifespan: 5100,
@@ -836,7 +860,10 @@ export default class ExploreScene extends Scene {
       });
     };
     this.events.on('update', drift);
-    this.events.once('shutdown', () => this.events.off('update', drift));
+    this.events.once('shutdown', () => {
+      this.events.off('update', drift);
+      this.scale.off(Scale.Events.RESIZE, resize);
+    });
   }
 
   private zoneAt(x: number, y: number) {
