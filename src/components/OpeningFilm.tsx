@@ -158,7 +158,8 @@ export default function OpeningFilm({ still, onClose }: { still: boolean; onClos
       )}
       <p id="opening-description" className={styles.description}>
         Sunrise catches the brass domes of an orbiting library. Below, a lighthouse shines beside a ferry in a
-        flooded city. The Archivist crosses the ship’s deck and beams down to Earth.
+        flooded city. Back aboard, Kit reads by the desk and Felix stands by the ladder. The Archivist
+        crosses the deck between them and beams down to Earth.
       </p>
     </div>
   );

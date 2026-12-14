@@ -62,9 +62,9 @@ Five new 1,920 × 1,080 Cycles shots supply 586 frames at 30 fps. The first orbi
 | Shelf approach | `cce53da27f` | L4, OptiX | 22 frames |
 | Two-story gallery | `932711551c` | L4, OptiX | Four 4,672 × 2,624 exposures and five detail layers |
 
-The two book shots shared a 397-second session, about 0.301 CU at 2.73 CU/hour. The desktop edit uses those approved frames again. All 21 game clips were recaptured, including the new crew and the handoff from the transporter to the shelf.
+The glide session ran from 01:56:28 to 01:59:52 UTC (204 seconds). The approach ran from 02:00:51 to 02:04:04 UTC (193 seconds). The two sessions total 397 seconds, about 0.301 CU at 2.73 CU/hour. The desktop edit reuses the approved animation. All 21 game clips were recaptured, including the new crew and the handoff from the transporter to the shelf.
 
-For the gallery the L4 ran from 02:30:39 to 02:44:20 UTC. The 821-second session cost approximately 0.623 CU at the same rate, including 748.93 seconds of Cycles rendering (0.568 CU, 256 samples maximum). The immediate balance difference was 0.53 CU. Including the original sessions above gives an estimated total of 6.059 CU. Both follow-up sessions have ended.
+For the gallery the L4 ran from 02:30:39 to 02:44:20 UTC. The 821-second session cost approximately 0.623 CU at the same rate, including 748.93 seconds of Cycles rendering (0.568 CU, 256 samples maximum). The immediate balance difference was 0.53 CU. Including the original sessions above gives an estimated total of 6.059 CU. All three follow-up sessions have ended.
 
 The gallery receipt verifies eleven files including the editable scene and render metadata. Four-angle inspection covered the floor extensions, ladder, dome and hanging lights. The subfloor sits below the walking plane by design. Canvas and WebGL checks covered empty shelves, a full collection, the synthetic 1,000-fragment case and paging during a book’s flight.
 
