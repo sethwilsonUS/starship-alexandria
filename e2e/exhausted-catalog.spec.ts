@@ -78,6 +78,8 @@ test('the completed archive describes its galleries and keeps the walk clear at 
   // On a narrow screen the shelf picker and epilogue wrap onto a second row.
   for (const viewport of [
     { width: 512, height: 384 },
+    { width: 320, height: 256 },
+    { width: 460, height: 320 },
     { width: 320, height: 560 },
     { width: 390, height: 690 },
     { width: 480, height: 320 },
@@ -91,9 +93,30 @@ test('the completed archive describes its galleries and keeps the walk clear at 
       });
       const dock = await deck.boundingBox();
       if (!dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
-      const feet = 0.5 + (SHIP_WALK.bottom - deckCenterY(canvas.buffer)) / canvas.buffer;
+      const center = deckCenterY(canvas.buffer, SHIP_WALK.bottom, canvas.height, true);
+      const feet = 0.5 + (SHIP_WALK.bottom - center) / canvas.buffer;
       return dock.y - (canvas.y + canvas.height * feet);
     }).toBeGreaterThan(0);
+  }
+
+  // The station hint used to float over the player on a 32:9 display
+  // at double zoom. It should now share a row with the Epilogue button.
+  await page.setViewportSize({ width: 1920, height: 540 });
+  await page.locator('#game-controls').focus();
+  await page.keyboard.down('w');
+  const hint = deck.getByRole('status').filter({ hasText: 'Bookshelves' });
+  await expect(hint).toBeVisible();
+  await page.keyboard.up('w');
+  for (const viewport of [
+    { width: 1920, height: 540 },
+    { width: 2560, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect.poll(async () => {
+      const dock = await deck.boundingBox();
+      const prompt = await hint.boundingBox();
+      return dock && prompt ? prompt.y - dock.y : -1;
+    }).toBeGreaterThanOrEqual(0);
   }
 });
 

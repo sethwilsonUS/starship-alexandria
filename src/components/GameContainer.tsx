@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { PhaserGame } from './PhaserGame';
-import { EventBridge } from '@/game/EventBridge';
+import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { handleKeyboardInput } from '@/game/input/gameInput';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { useGameStore } from '@/store/gameStore';
@@ -85,8 +85,9 @@ export default function GameContainer() {
   const motionPreference = useGameStore((state) => state.settings.motionPreference);
   const gamePhase = useGameStore((state) => state.session.gamePhase);
   const activeUtility = useGameStore((state) => state.session.activeUtility);
-  const [transporting, setTransporting] = useState(false);
-  useEffect(() => EventBridge.subscribe('transport', ({ active }) => setTransporting(active)), []);
+  const [{ active: transporting, waitingForDeck }, setTransport] =
+    useState<EventBridgeEvents['transport']>({ active: false });
+  useEffect(() => EventBridge.subscribe('transport', setTransport), []);
   const modalOpen =
     activeUtility !== null ||
     gamePhase === 'mission-select' ||
@@ -363,7 +364,7 @@ export default function GameContainer() {
         id="game-controls"
         className="game-shell"
         tabIndex={launchGateOpen ? -1 : 0}
-        aria-label="Game controls. Use arrow keys or W A S D to move, E to interact, L for the ship library, M for the map, I for status, O for Options, and question mark for How to Play."
+        aria-label="Game controls. Use arrow keys or W A S D to move, E to interact, L for the ship library, K for Kit, F for Felix, M for the map, I for status, O for Options, and question mark for How to Play."
         inert={launchGateOpen}
       >
         <div
@@ -381,6 +382,9 @@ export default function GameContainer() {
             <HintBar />
           </div>
           <DebugPanel />
+        </div>
+        <div role="status" className="transport-status">
+          {waitingForDeck && 'Returning to the Archive…'}
         </div>
         <ArchiveModal />
         <MissionPicker />

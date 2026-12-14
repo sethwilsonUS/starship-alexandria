@@ -1,6 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD } from '../ship';
+import { deckCenterY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD } from '../ship';
 import { desktopViewport } from '../../viewport';
+
+describe('deck framing', () => {
+  it('holds the camera still at 16:9 and reveals more glass after the fifth shelf', () => {
+    expect(deckCenterY(864, 631, 864)).toBe(432);
+    expect(deckCenterY(864, 631, 864, true)).toBeLessThan(400);
+    expect(deckCenterY(864, 554, 864, true)).toBe(deckCenterY(864, 716, 864, true));
+  });
+
+  it('reveals the wren on approach at 32:9 without hiding the traveller behind the dock', () => {
+    const height = 648;
+    expect(deckCenterY(height, 554, 720, true) - height / 2 + 64).toBeLessThan(103);
+    let previous = -Infinity;
+    for (let y = 554; y <= 716; y++) {
+      const center = deckCenterY(height, y, 720, true);
+      expect(center + height / 2 - 98 * (height / 720)).toBeGreaterThanOrEqual(y + 15);
+      // Screen travel must never reverse the direction of the key press.
+      expect(y - center).toBeGreaterThan(previous);
+      previous = y - center;
+    }
+  });
+});
 
 describe('departure framing', () => {
   it('preserves the wide shot and keeps both head and boots in view after resizing', () => {
@@ -58,5 +79,23 @@ describe('The growing orbital library', () => {
     expect(shipView(10000).lamps).toBe(20);
     expect(shipBayCount(10000)).toBe(477);
     expect(shipBayFill(10000, 476)).toBe(4);
+  });
+});
+
+describe('the four reading rooms', () => {
+  it.each([
+    [0, 'hearth', 'above the first shelves'],
+    [11, 'hearth', 'above the first shelves'],
+    [12, 'garden', 'Flowers trail'],
+    [41, 'garden', 'Flowers trail'],
+    [42, 'orrery', 'brass dial'],
+    [104, 'orrery', 'brass dial'],
+    [105, 'rose', 'rose window'],
+    [155, 'rose', 'rose window'],
+    [1000, 'rose', 'rose window'],
+  ] as const)('describes the room at %i even when a different shelf is in view', (n, room, text) => {
+    expect(shipView(n).room).toBe(room);
+    expect(describeShip(n)).toContain(text);
+    expect(describeShip(n)).toContain('clockwork wren');
   });
 });

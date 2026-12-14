@@ -116,6 +116,17 @@ test('the crew are optional, stay on deck and can be reached by keyboard and poi
   await expect(dialog).toContainText('Best job on the ship');
   await page.keyboard.press('Escape');
 
+  // The same walk is possible without aiming at the canvas or timing a key release.
+  await deck.getByRole('tab', { name: 'Deck' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(deck.getByRole('button', { name: /Visit Kit Finch/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(deck.getByRole('button', { name: /Visit Felix Moss/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toContainText('spring from my alarm clock');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+
   // The wider stage reveals 48 extra logical pixels on either side.
   await page.locator('#game-container canvas').click({ position: { x: 563 + 48, y: 460 } });
   await expect(dialog).toContainText('Kit Finch');

@@ -3,7 +3,7 @@ import type { DialogueLine } from '@/types/store';
 import stories from '../../../public/content/felix.json';
 
 const felix = { id: 'felix', name: 'Felix Moss', role: 'Archive keeper' };
-const asides = ['radio', 'home', 'cards', 'beacon'] as const;
+const asides = ['radio', 'home', 'wren', 'beacon', 'cards'] as const;
 type Story = keyof typeof stories;
 
 function line(slug: Story): DialogueLine {

@@ -25,6 +25,16 @@ describe('InputActionRouter', () => {
     expect(MOVE_KEYS.ArrowLeft).toBe('move.left');
   });
 
+  it.each([['K', 'visitKit'], ['F', 'visitFelix']])('visits the crew with %s only on the free deck', (key, visit) => {
+    const router = new InputActionRouter();
+    const press = keyboard('Key' + key);
+    expect(router.actionFromKeyboard(press, context({ phase: 'ship' }))).toBe(visit);
+    expect(router.actionFromKeyboard(keyboardWithKey(key.toLowerCase()), context({ phase: 'ship' }))).toBe(visit);
+    expect(router.actionFromKeyboard(press, context({ phase: 'ship', utilityOpen: true }))).toBeNull();
+    expect(router.actionFromKeyboard(press, context())).toBeNull();
+    expect(router.actionFromKeyboard(press, context({ phase: 'dialogue' }))).toBeNull();
+  });
+
   it('lets the same movement keys walk the library deck and scopes the archive shortcut to the ship', () => {
     const router = new InputActionRouter();
     for (const code of Object.keys(MOVE_KEYS)) {

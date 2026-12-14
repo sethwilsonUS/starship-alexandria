@@ -7,15 +7,43 @@
   "sources": [
     {
       "file": "scripts/lamplight-ship/deck.py",
-      "sha256": "0a3381532058818e6eab4ee1357a37ac992120ec12caa1f034ac59cb7efa8c67"
+      "sha256": "63fa6f015a3f0e58be548827cf979a7474eb5b38edd3d5e61b568edec03f97ed"
+    },
+    {
+      "file": "scripts/lamplight-ship/gleam.py",
+      "sha256": "41eb1e9abfffd980748815c89c9a0e83b6fb508d9a1e2530ea3d3b71edd6f855"
+    },
+    {
+      "file": "scripts/lamplight-ship/wren.py",
+      "sha256": "198b36ccd7ec1eae3218f000bc02f71f7a049c8ebc2993a052ca6bf1b5ea43c7"
+    },
+    {
+      "file": "scripts/lamplight-ship/wren.mjs",
+      "sha256": "c762eb985437f32cda39d0a07e901afb7702971327abc8d19357c556ecc0758c"
+    },
+    {
+      "file": "scripts/lamplight-ship/reflections.mjs",
+      "sha256": "9e031aff4fbe7618ae7d6f426a5d73af1f0eb0a959c9a38cab5877ac48fe13c6"
     },
     {
       "file": "scripts/lamplight-ship/orbit.mjs",
-      "sha256": "5d233e8b9a0fbb5a96eabc3021b3efca79d779c77b74d40206764a903f52f2a6"
+      "sha256": "7fdc7847671e576a212003a2284ac43dd51567d28744f8cf7afe25f59bfad8eb"
+    },
+    {
+      "file": "scripts/lamplight-ship/orbit-volume.cu",
+      "sha256": "4ff68eef419df878d799722d560b9c29e25fa10984225ec24e1c22af6f7b3d11"
+    },
+    {
+      "file": "scripts/lamplight-ship/orbit-render.py",
+      "sha256": "dedc8070757e1cafb0ae70b1edf1262a88cbc3d76962088ce4e7287e59433f18"
+    },
+    {
+      "file": "scripts/lamplight-ship/orbit-weather.mjs",
+      "sha256": "ba8eb5bc5487a834f43efd68a8d5cec16330b21108743604af39d51485022cd9"
     },
     {
       "file": "scripts/lamplight-ship/folios.mjs",
-      "sha256": "b533c14b4040d8b68dcce53299d211b5c936df1dd86ee4d19170cb7499878cfd"
+      "sha256": "dc47fe345db28d3a023b91fd36d2f8e6b4477b008cf3edbe8896520605ad1d50"
     },
     {
       "file": "scripts/lamplight-ship/binding.mjs",
@@ -23,7 +51,7 @@
     },
     {
       "file": "scripts/lamplight-ship/build.sh",
-      "sha256": "81f21f846c7e07ed54a7156d380b46fb383504c65e976401f529e1564104a6ce"
+      "sha256": "27a62f580ed93d65f6b6cdc0ad72337b0487a1101c5b5529ebc5c63ec7b225cd"
     }
   ],
   "anchorsSha256": "8945bc8e90d8c57bb9c8420acf9a16b4fa36d8e186168326d00393acecdf0608",
@@ -32,84 +60,210 @@
       "file": "deck-sunrise.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "8329ab90cdc20819c893c7b21fd5e9129807e30b543d34790d31f97477f545e7",
-      "description": "Perspective deck at sunrise, 4672 by 2624 Cycles render, up to 256 samples"
+      "sha256": "ae74e8bafdbfa4589ad37143559ed8215deae32505d414182dd86fe7f42e44a5",
+      "description": "hearth at sunrise, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-day.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "3e29c59af6c2d5186e19c83fe6c2f22ba64bc0bcca5f97ff24fd1505c16284cc",
-      "description": "Perspective deck at day, 4672 by 2624 Cycles render, up to 256 samples"
+      "sha256": "df586c082ca70ba64cdc026ef150c480101aefcca03b0bdd3ff56730f3dd34a1",
+      "description": "hearth at day, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-sunset.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "18fe2aed1f2fb1c6156519480f082cf0c006262c55954362cf6d376a26ebdb09",
-      "description": "Perspective deck at sunset, 4672 by 2624 Cycles render, up to 256 samples"
+      "sha256": "a407add1023eec850d07de002d77a51760fe9bb1abc76b0ecd44db1b1a20444c",
+      "description": "hearth at sunset, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-night.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "0aae1f792e6e413027519688281b3e420884dde42803d9bac2e19af3f957d1fc",
-      "description": "Perspective deck at night, 4672 by 2624 Cycles render, up to 256 samples"
+      "sha256": "c28ccde6ebd66b1f11ce695a00fc62a70d1a563a3abea9716eadada191c26fbf",
+      "description": "hearth at night, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-garden-sunrise.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "beba9fac8684c265248ee4542f787426cc2987a82d23b6988a9eb15a500adc2d",
+      "description": "garden at sunrise, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-garden-day.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "5025eaf24f9cbf242c2152cb5e78559333ff71fb2d06558ab9cb6d19e39f10b3",
+      "description": "garden at day, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-garden-sunset.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "6ef7fb04f1d06fdc141b681595ac66a6e1039ddf3c5816642111207a70d470c6",
+      "description": "garden at sunset, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-garden-night.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "8f69ef134636f257879a2abb6b0d1272416b1f443db24f40acaba36d91a3aa5b",
+      "description": "garden at night, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-orrery-sunrise.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "c9d813cd23be6eaa95f5bdbfc23c1971e8cb4b68b5ac16de021fe9496c661133",
+      "description": "orrery at sunrise, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-orrery-day.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "124d83da2ca8dcb73ade7d2d1282951ffe5c170107ea867d8683d991aa8191ad",
+      "description": "orrery at day, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-orrery-sunset.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "e685e8e03f75326c32088f60828cc6e3236e670532e85796a063dda4f0098fe4",
+      "description": "orrery at sunset, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-orrery-night.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "f18c2b1e3ba1d74fd4328ef4035f97f1dcfe12bb551f77d3832e48bb4488e35a",
+      "description": "orrery at night, 6424 by 3608 Cycles render, up to 320 samples"
+    },
+    {
+      "file": "deck-rose-sunrise.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "76359efa33ef4695b13f436026d562bfb86cc75b32718be606e97195ca63f32b",
+      "description": "rose at sunrise, 8176 by 4592 Cycles render, up to 384 samples"
+    },
+    {
+      "file": "deck-rose-day.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "392f6baec21b9e70216dcfddb2a3928348620df1d59434730cfc01c0e7f508f4",
+      "description": "rose at day, 8176 by 4592 Cycles render, up to 384 samples"
+    },
+    {
+      "file": "deck-rose-sunset.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "8b502281cc043a36fa36415789dc4f5cd5d069d2b3106e4d9bdc0e6017853f26",
+      "description": "rose at sunset, 8176 by 4592 Cycles render, up to 384 samples"
+    },
+    {
+      "file": "deck-rose-night.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "f85105a6efd5843a3b66906154293ad698c1c08b61cd933924809dd600eb87c0",
+      "description": "rose at night, 8176 by 4592 Cycles render, up to 384 samples"
+    },
+    {
+      "file": "wren.webp",
+      "width": 2016,
+      "height": 1344,
+      "sha256": "e0f8d219179e38cd35d15f0594223740e3e6fbd060152eb7880df0bc4a600b5b",
+      "description": "Clockwork wren, 96 articulated poses"
+    },
+    {
+      "file": "steam.webp",
+      "width": 384,
+      "height": 432,
+      "sha256": "bbde2861092f416710339c9f693dae85bb571658cc209630512bcfdd9daa4f3e",
+      "description": "Two plumes above a warm cup of tea"
+    },
+    {
+      "file": "earthshine.webp",
+      "width": 1248,
+      "height": 672,
+      "sha256": "631753a8a1adff48849ee148f89e9e3393b019657da31830b2406074f50e64e1",
+      "description": "24 Cycles light passes over the port floorboards"
+    },
+    {
+      "file": "orbit-aurora.webp",
+      "width": 1664,
+      "height": 1968,
+      "sha256": "8737aa31a00a81ef2eca395834f5e8e7e3b26f7c87a92b9ea65854f0e4734df3",
+      "description": "Aurora curtain in 24 exposures"
+    },
+    {
+      "file": "orbit-storm.webp",
+      "width": 1664,
+      "height": 1280,
+      "sha256": "6713aab956cb1584ad179700528a11f716a0969656363b5dd87fc69685351233",
+      "description": "16 cloud volumes above the ocean"
+    },
+    {
+      "file": "orbit-watch.webp",
+      "width": 128,
+      "height": 64,
+      "sha256": "f67c2ac7e337dc46e076a02283bfa33c59b79b481114911ffd8c892582047620",
+      "description": "Passing telescope"
     },
     {
       "file": "orbit-sunrise.webp",
       "width": 2496,
       "height": 840,
-      "sha256": "a6d2c1026609a8a157237f2b4c075526e25eeda30a0510e6c69756e9726330d4",
+      "sha256": "f3c70c82f51299fd537298554c8dbb9d3ac0cf984a661f72a15d5494948c50a0",
       "description": "Procedural atmosphere, ocean and clouds at sunrise with parallax margins"
     },
     {
       "file": "orbit-day.webp",
       "width": 2496,
       "height": 840,
-      "sha256": "1444886b17c1d53e2ac04cb886581d3869d1b5f3e2a0489106e16bf5d7ab244f",
+      "sha256": "123e1da93678baaeec0cd4b392c7de02feae4a43c4f412b16699b41ebe1ac5ab",
       "description": "Procedural atmosphere, ocean and clouds at day with parallax margins"
     },
     {
       "file": "orbit-sunset.webp",
       "width": 2496,
       "height": 840,
-      "sha256": "34b0beff34ef88bdf947849f8d3720e781f991da5dd9f58d8cebf3a125bdb5f1",
+      "sha256": "5e8ea996f1e9d635c66dc6d3db05f20811ea76f85e62b03303429a201068e445",
       "description": "Procedural atmosphere, ocean and clouds at sunset with parallax margins"
     },
     {
       "file": "orbit-night.webp",
       "width": 2496,
       "height": 840,
-      "sha256": "2cd1db138d52454b0dab2054f6b9c3cf2dd3f892d5751e667a8f6165ba497d41",
+      "sha256": "1838e7bbedd28e4ff52ed2df4173fe3681ab2f9cd044c07b1e50878e4ed7ec1e",
       "description": "Procedural atmosphere, ocean and clouds at night with parallax margins"
     },
     {
       "file": "case.webp",
       "width": 176,
       "height": 144,
-      "sha256": "e94445556f49f7095ed0971e822c20244b8453afaa866ef9acad63c5b175ba0d",
+      "sha256": "f171889054061e72a7b11dcd66a943830594adaddab4014f162c840e3d9c11be",
       "description": "Illuminated manuscript behind glass"
     },
     {
       "file": "wings.webp",
       "width": 2336,
       "height": 420,
-      "sha256": "93c145ed52163f18faeb8935640ef4001341aa971b3ee151436bea3a1ee6052a",
+      "sha256": "ee5a6b3cbc97b4256c407726ba2d383f5a3bb5e55f37f7b8c4e4a0e602781fba",
       "description": "Port and starboard galleries, revealed separately"
     },
     {
       "file": "bridge.webp",
       "width": 1088,
       "height": 180,
-      "sha256": "ce0c0da3b7e134c6cd9e4a276657a13b3101fe8248087f496597995408c6f39e",
+      "sha256": "4ee99b45f5ee0afb08a881ff283ae96040713af3a0798ac12dfac0e16cd11363",
       "description": "Vaulted bridge between the two wings"
     },
     {
       "file": "crown.webp",
       "width": 160,
       "height": 196,
-      "sha256": "96907fd1db445d4cab52360c1205e5a805a9d5dd2af8389facc0b36147b656cf",
+      "sha256": "38515dea3dc5a3c0ead5f94fc9ed37a07084602caaf509c1f78e7af55c9f5d88",
       "description": "Dome of the Index"
     },
     {
@@ -123,7 +277,7 @@
       "file": "folios.png",
       "width": 112,
       "height": 144,
-      "sha256": "d865a11c9be69d8794822ad2e1519ef1f09724a22cea205fd961561e8d43f2c4",
+      "sha256": "9d4699a23c0a26359f676edc20f5ad113a228193e81444ac2f5dec23c231a8c7",
       "description": "Twenty-one projected 16 by 48 book spines in seven columns and three rows"
     }
   ]

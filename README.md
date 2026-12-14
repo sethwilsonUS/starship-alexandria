@@ -23,11 +23,11 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 
 | Aboard the Alexandria | On the surface |
 | --- | --- |
-| ![A chandelier lights two stories of bookcases. Kit reads by the desk on the left. Felix stands by the ladder on the right, near the transporter.](docs/images/ship-deck.png) | ![The archivist’s lantern lights the Ruined Scriptorium. The room fades into darkness beyond the light.](docs/images/surface-scriptorium.png) |
+| ![A clockwork wren looks out over the reading room at sunrise. Kit reads by the desk on the left. Felix stands by the ladder on the right, near the transporter.](docs/images/ship-deck.png) | ![The archivist’s lantern lights the Ruined Scriptorium. The room fades into darkness beyond the light.](docs/images/surface-scriptorium.png) |
 
 ## What is in the game
 
-- Eight destinations with distinct layouts, architecture, soundscapes and vault stories. Look for the proofs scattered around a broken press, the candles beside a fallen bell and the lantern reflected in a flooded conservatory.
+- Eight destinations with distinct layouts, architecture, soundscapes and vault stories. Look for loose proofs beside the press, a collapsed stage fan in the opera house and the drowned roofs beyond the quay. On a quiet stretch, watch the [rain and shadows](scripts/lamplight-ruins/NOCTURNE.md) move.
 - On Earth, the archivist holds a recovered page close, raises his lantern at a vault and lifts the last page of an expedition in salute. Each gesture plays through. The camera moves in briefly on the final salute. Reduced motion keeps the camera still and holds one drawing.
 - 155 excerpts from 32 works in the US public domain, including *The Canterbury Tales*, *Frankenstein*, *The Odyssey*, *Gitanjali*, *The Souls of Black Folk* and *The Wind in the Willows*. Each passage has an edition and a source link.
 - Each work has an illustrated bookplate. In the reader, use A− and A+ to set the text size from 100% to 200%. At high browser zoom the illustration moves above the text.
@@ -37,7 +37,7 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 - Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
 - Spend five minutes aboard and Captain Venn may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
-- The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. Watch a manuscript appear under glass and two reading galleries grow beyond the windows. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
+- The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. The reading room grows a hanging garden, two towers of books and a rose window. A tiny clockwork wren stirs over the shelves. Watch for a telescope passing between the domes. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
 - Sixteen survivors remember your visits and respond to what you find. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
 - A reusable How to Play guide with deterministic prerecorded narration, plus sound-effects, ambience, music, volume, and motion preferences available from both ship and surface. Audio never starts without the player's gesture.
@@ -69,6 +69,7 @@ The game fills the desktop browser window. Resize it as you play with the keyboa
 | --- | --- |
 | Arrow keys or `W` `A` `S` `D` | Hold two directions together to walk diagonally. Tap for one tile on Earth or hold to keep walking. |
 | `E` on deck | Talk to Kit or Felix, or use the reading desk, shelves or transporter |
+| `K` or `F` on deck | Walk straight to Kit or Felix and start a conversation. These buttons follow the Deck tab in keyboard order. |
 | `L` on deck | Open the library from anywhere on deck |
 | `Space` or `Enter` on deck | Open the destination picker |
 | `Page Up` / `Page Down` in the picker | Change pages. Use the arrows to choose a site, then press `Enter` to beam down. |

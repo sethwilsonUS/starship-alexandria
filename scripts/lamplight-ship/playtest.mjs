@@ -31,8 +31,13 @@ try {
         contentType: 'text/html',
         body: '<!doctype html><style>body{margin:0}</style><body></body>',
       });
-    if (p === '/ship.js')
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: code });
+    if (p === '/orbit.mjs')
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/javascript',
+        path: path.join(root, 'src/game/lamplight/orbit.mjs'),
+      });
+    if (p === '/ship.js') return route.fulfill({ status: 200, contentType: 'text/javascript', body: code });
     if (p === '/phaser.js') return route.fulfill({ status: 200, path: require.resolve('phaser') });
     if (/^\/lamplight\/ship\/[a-z-]+\.(webp|png)$/.test(p))
       return route.fulfill({ status: 200, path: path.join(root, 'public', p) });
@@ -46,7 +51,7 @@ try {
     window.controls = state;
     class Studio extends Phaser.Scene {
       preload() {
-        preloadShip(this);
+        preloadShip(this, state.count);
       }
       create() {
         state.deck = createShip(
@@ -69,6 +74,11 @@ try {
             sky: hasLayer('orbit-')?.x,
             skyTexture: hasLayer('orbit-')?.texture.key,
             deckTexture: hasLayer('deck-')?.texture.key,
+            wren: hasLayer('wren')?.frame.name,
+            reflection: hasLayer('earthshine')?.frame.name,
+            kettle: hasLayer('steam')?.frame.name,
+            plates: this.textures.getTextureKeys().filter((key) => /^meridian-(deck|orbit)-/.test(key))
+              .length,
             manuscript: Boolean(hasLayer('case')),
             wings: !hasLayer('wings') ? 0 : hasLayer('wings').isCropped ? 1 : 2,
             bridge: Boolean(hasLayer('bridge')),
@@ -99,9 +109,7 @@ try {
     if (snapshots) await page.screenshot({ path: path.join(snapshots, name + '.png') });
   };
   const waitFrames = () =>
-    page.evaluate(
-      () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))),
-    );
+    page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
   const open = async (count, animated, newlyReceived) => {
     const next = await page.evaluate(
       ({ count, animated, newlyReceived }) => {
@@ -143,11 +151,15 @@ try {
     [6, 1, 6],
     [7, 1, 7],
     [9, 1, 9],
+    [11, 1, 11],
+    [12, 1, 12],
     [21, 1, 21],
     [22, 2, 1],
     [42, 2, 21],
     [43, 3, 1],
     [84, 4, 21],
+    [104, 5, 20],
+    [105, 5, 21],
     [147, 7, 21],
     [155, 8, 8],
     [999, 48, 12],
@@ -159,7 +171,10 @@ try {
     assert.equal(s.number, lastFill);
     const phase = ['sunrise', 'day', 'sunset', 'night'][Math.floor(count / 3) % 4];
     assert.equal(s.skyTexture, 'meridian-orbit-' + phase);
-    assert.equal(s.deckTexture, 'meridian-deck-' + phase);
+    const gallery = count >= 105 ? 'rose-' : count >= 42 ? 'orrery-' : count >= 12 ? 'garden-' : '';
+    assert.equal(s.deckTexture, 'meridian-deck-' + gallery + phase);
+    assert.equal(s.plates, 2);
+    assert.equal(s.wren, 0);
     assert.equal(s.manuscript, count >= 7);
     assert.equal(s.wings, count >= 42 ? 2 : count >= 21 ? 1 : 0);
     assert.equal(s.bridge, count >= 84);
@@ -181,6 +196,27 @@ try {
     assert.deepEqual(await read(), s);
     console.log(count + ' fragments → bay ' + lastBay + ' carries ' + lastFill + ' volumes.');
   }
+  // Watch a complete performance at 20 fps with identical timing on
+  // hardware and software renderers. Reduced motion must freeze all layers.
+  const sequence = await page.evaluate(() => {
+    const c = window.controls;
+    const step = () => {
+      c.scene.events.emit('update', 0, 50);
+      return c.inspect();
+    };
+    c.animated = true;
+    const performance = Array.from({ length: 600 }, step);
+    c.animated = false;
+    const frozen = step();
+    return {
+      poses: [...new Set(performance.map((item) => item.wren))].length,
+      steam: [...new Set(performance.map((item) => item.kettle))].length,
+      floor: [...new Set(performance.map((item) => item.reflection))].length,
+      rest: performance.at(-1).wren,
+      motionStopped: JSON.stringify(frozen) === JSON.stringify(step()),
+    };
+  });
+  assert.deepEqual(sequence, { poses: 96, steam: 48, floor: 24, rest: 0, motionStopped: true });
   await open(22, true, 1);
   await page.waitForFunction(() => window.controls.inspect().inFlight);
   const midway = await read();

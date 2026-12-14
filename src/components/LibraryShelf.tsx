@@ -132,6 +132,8 @@ export default function LibraryShelf() {
   const archive = useGameStore((s) => s.session.activeUtility === 'archive');
   const actions = useGameStore((s) => s.actions);
   const [station, setStation] = useState<Station>(null);
+  const [description, setDescription] = useState<string>();
+  useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
   useEffect(() => EventBridge.subscribe('deck-station', (event) => setStation(event.station)), []);
   // A picker or reader can cover the ship without changing the displayed shelf.
   const aboard = useGameStore((s) => s.player.currentMapId === 'ship' || s.player.currentMapId === 'default');
@@ -170,9 +172,30 @@ export default function LibraryShelf() {
           <kbd aria-hidden="true">L</kbd>
         </button>
       </div>
+      <div className={styles.crew} role="group" aria-label="Visit the crew">
+        {([
+          ['visitKit', 'Kit Finch', 'bookbinder', 'K'],
+          ['visitFelix', 'Felix Moss', 'archive keeper', 'F'],
+        ] as const).map(
+          ([action, name, role, key]) => (
+            <button
+              key={action}
+              type="button"
+              aria-label={`Visit ${name}, ${role}`}
+              aria-keyshortcuts={key}
+              onClick={() => {
+                document.getElementById('game-controls')?.focus({ preventScroll: true });
+                EventBridge.emit('input-action', { action });
+              }}
+            >
+              Visit {name} <kbd aria-hidden="true">{key}</kbd>
+            </button>
+          ),
+        )}
+      </div>
       <div role="tabpanel" id="deck-panel" aria-labelledby="deck-tab" className={styles.hint}>
         <span className="accessible-log" id="deck-description">
-          {describeShip(count)}
+          {description ?? describeShip(count)} From the game controls press K to visit Kit or F to visit Felix.
         </span>
         {complete && (
           <button

@@ -18,6 +18,7 @@ import { summarizeRoomContent, type RoomContentSummary } from '../systems/Placem
 import { ASSET_KEYS } from '@/game/assets/assetManifest';
 import { createRuins, type RuinLayer } from '../lamplight/ruins';
 import { transport } from '../lamplight/transport';
+import { preloadRoom } from '../lamplight/ship';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
 import { playBumpSound, playRecoveryChime } from '@/utils/speech';
@@ -897,8 +898,23 @@ export default class ExploreScene extends Scene {
       const newlyReceived = Math.max(0, state.library.length - state.session.fragmentsAtExpeditionStart);
       state.actions.beamToShip();
       useGameStore.getState().actions.saveToLocalStorage();
-      this.scene.start('ShipScene', { returned: true, newlyReceived });
+      // Phaser loaders belong to their scene. Finish this request before
+      // shutdown so another loader cannot race to register the texture.
+      const arrive = () => this.scene.start('ShipScene', { returned: true, newlyReceived });
+      if (!this.load.isLoading()) return arrive();
+      const notice = this.time.delayedCall(450, () =>
+        EventBridge.emit('transport', { active: true, waitingForDeck: true }),
+      );
+      this.load.once('complete', () => {
+        notice.remove();
+        EventBridge.emit('transport', { active: true });
+        arrive();
+      });
     };
+    // Retain the last complete room in case the connection drops.
+    // Commit the save in finish() even when a download is still pending.
+    this.load.maxRetries = 1;
+    if (preloadRoom(this, useGameStore.getState().library.length, 5500)) this.load.start();
     playCue(this, ASSET_KEYS.audio.cues.transporter, 0.55);
     if (!this.shouldAnimate()) {
       finish();
