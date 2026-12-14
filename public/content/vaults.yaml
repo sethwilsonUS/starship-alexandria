@@ -139,7 +139,7 @@ vaults:
       title: Night log
       lines:
         - text: "In the night log, a red circle encloses exposure {code}. Beside it lies a tiny ink drawing of the Alexandria."
-        - text: "A little red arrow points to a dent under the bow. Someone has added a large, greasy question mark."
+        - text: "A little red arrow points to a dent in the hull. Someone has added a large, greasy question mark."
     dialogue:
       locked:
         - text: "The plate case has a padded lid and four numbered wheels. Frost has gathered in the grooves."

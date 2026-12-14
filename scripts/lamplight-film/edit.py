@@ -304,11 +304,11 @@ def mix_sound(project, work, dest, opening):
         # to D-flat for the score. The completed site earns two extra notes.
         paper = game / "cues"
         place(942, stereo(paper / "page-turn-2.ogg"), -6)
-        # The same take heard at the telescope. Duck under both sentences,
-        # including the breath between them. Release before the next site.
+        # Let the excuse land, then bring the strings back up on the walk
+        # to the Collegium. The in-game take runs from 40.033 to 44.399.
         start = 39 * 48000
         t = np.arange(7 * 48000) / 48000
-        bed = np.interp(t, [0, 0.52, 1, 6.12, 6.84, 7], [1, 1, 0.30, 0.30, 1, 1])
+        bed = np.interp(t, [0, 0.52, 1, 5.64, 6.60, 7], [1, 1, 0.30, 0.30, 1, 1])
         mix[start : start + len(t)] *= bed[:, None]
         place(1201, stereo(ROOT / "public/audio/voices/npc/npc.yuna.first-meet.0.ogg"), 2.2)
         locks = ROOT / "public/lamplight/locks"
@@ -350,6 +350,12 @@ def captions(dest, opening_only=False):
     sidecars(dest, "Opening", blocks)
     if opening_only:
         return
+    yuna = ("In my defense, the book was only", "two days overdue\nwhen the world ended.")
+    greeting = " ".join(yuna).replace("\n", " ")
+    recorded = json.loads((dest.parent / "rushes/observatory.json").read_text())[-1]["status"]["text"]
+    transcript = Path(__file__).with_name("Transcript.md").read_text()
+    if greeting != recorded or f"**Dr. Yuna Park** “{greeting}”" not in transcript:
+        raise ValueError("Dr. Park's captured dialogue, captions and transcript must match")
     blocks += [
         "00:00:22.467 --> 00:00:24.167\n[Quick steps on floorboards.]",
         "00:00:24.367 --> 00:00:26.333\n[Martha Penrose] Oh! A visitor.",
@@ -357,8 +363,8 @@ def captions(dest, opening_only=False):
         "00:00:29.933 --> 00:00:32.767\n[Steps on a pier. A map unfolds.]",
         "00:00:33.367 --> 00:00:36.000\n[The strings answer the piano.]",
         "00:00:38.800 --> 00:00:39.967\n[Footsteps on stone.]",
-        "00:00:40.033 --> 00:00:41.967\n[Dr. Yuna Park] Would you settle a small bet?",
-        "00:00:42.267 --> 00:00:45.200\nDoes the Alexandria still have\na dent under her bow?",
+        f"00:00:40.033 --> 00:00:42.200\n[Dr. Yuna Park]\n{yuna[0]}",
+        f"00:00:42.200 --> 00:00:44.933\n{yuna[1]}",
         "00:00:45.933 --> 00:00:47.967\n[Steps soften on grass.]",
         "00:00:48.367 --> 00:00:49.233\n[A lock rattles.]",
         "00:00:49.233 --> 00:00:51.300\n[Paper rustles.]\n[Weaver’s tally] 1-9-0-0.",

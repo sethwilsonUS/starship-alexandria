@@ -20,6 +20,7 @@ def archive(work, project):
             "public/lamplight/film/opening.vtt",
             "public/lamplight/plates/dickinson.svg",
             "public/content/gameloop.yaml",
+            "public/content/npcs.yaml",
             "src/content/openingTranscript.json",
             "src/game/audio/recoveryChime.ts",
             "public/audio/voices/npc/npc.yuna.first-meet.0.ogg",
