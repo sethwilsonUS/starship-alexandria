@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, navigationTest as test } from './fixtures';
 import {
   launchToShip,
   expectAxeClean,
