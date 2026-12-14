@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 from edit import CUT, CYCLES, METAL
 
@@ -20,6 +20,7 @@ def archive(work, project):
             "public/lamplight/film/opening.vtt",
             "public/lamplight/plates/dickinson.svg",
             "public/content/gameloop.yaml",
+            "public/content/books.yaml",
             "public/content/npcs.yaml",
             "src/content/openingTranscript.json",
             "src/game/audio/recoveryChime.ts",
@@ -43,6 +44,11 @@ def archive(work, project):
                     "stage.sh",
                     "transfer.mm",
                     "capture.mjs",
+                    "hope.mjs",
+                    "glide.py",
+                    "approach.py",
+                    "lift.mjs",
+                    "review.py",
                     "edit.py",
                     "interlude.py",
                     "radio.py",
@@ -106,6 +112,27 @@ def archive(work, project):
             ],
         ],
     }
+    assets[work].extend(f"rushes/home/{i:04d}.jpg" for i in range(144))
+    for name, first, last in (("glide", 2123, 2168), ("approach", 2139, 2160)):
+        folder = work / name
+        timing = json.loads((folder / (name + ".json")).read_text())
+        if set(map(int, timing["frames"])) != set(range(first, last + 1)):
+            raise ValueError(f"Missing flight frames for {name}")
+        if timing["device"]["backend"] != "OPTIX" or not timing["device"]["gpu_active"]:
+            raise ValueError(f"Missing GPU timings for {name}")
+        manifest = json.loads((folder / "manifest.json").read_text())
+        hashes = {item["path"]: item["sha256"] for item in manifest["files"]}
+        expected = [f"{name}.blend", f"{name}.json"]
+        if name == "glide":
+            expected.append("framing.json")
+        expected.extend(f"{name}-{frame}.png" for frame in range(first, last + 1))
+        for file in expected:
+            path = folder / file
+            if hashlib.sha256(path.read_bytes()).hexdigest() != hashes.get(file):
+                raise ValueError(f"Changed since GPU download: {path}")
+            assets[work].append(str(path.relative_to(work)))
+        assets[work].append(name + "/manifest.json")
+    assets[work].append("render-ledger.json")
     for shot in CUT:
         if shot.name not in CYCLES:
             continue
@@ -158,7 +185,7 @@ def archive(work, project):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--work", type=Path, default=Path(".asset-cache/deluge/films"))
+    parser.add_argument("--work", type=Path, default=Path(".asset-cache/horizons/film/work"))
     parser.add_argument("--project", required=True, type=Path)
     args = parser.parse_args()
     archive(args.work, args.project)
