@@ -134,6 +134,7 @@ export interface SettingsState {
   sfxEnabled: boolean;
   ambienceEnabled: boolean;
   musicEnabled: boolean;
+  intercomEnabled: boolean;
   masterVolume: number;
   motionPreference: MotionPreference;
 }
@@ -199,6 +200,7 @@ export interface GameActions {
   setSfxEnabled: (enabled: boolean) => void;
   setAmbienceEnabled: (enabled: boolean) => void;
   setMusicEnabled: (enabled: boolean) => void;
+  setIntercomEnabled: (enabled: boolean) => void;
   setMasterVolume: (volume: number) => void;
   setMotionPreference: (preference: MotionPreference) => void;
   acceptLaunchGate: () => void;

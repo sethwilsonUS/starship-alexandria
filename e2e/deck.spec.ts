@@ -91,8 +91,37 @@ test('click the map itself after it floats above the archivist', async ({ page }
   const canvas = page.locator('#game-container canvas');
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('The surface canvas is missing');
+  const frameHeight = await canvas.evaluate((element: HTMLCanvasElement) => element.height);
   // In this central room the camera follows the archivist. The page is lifted
   // a little more than one tile, outside the occupied floor cell.
-  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height * (0.5 - 94 / 864) } });
+  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height * (0.5 - 94 / frameHeight) } });
   await expect(page.getByRole('dialog')).toContainText('You picked up the map');
+});
+
+test('the crew are optional, stay on deck and can be reached by keyboard and pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await launchToShip(page);
+  const deck = page.getByRole('region', { name: 'Library Collection' });
+  const dialog = page.getByRole('dialog');
+  await page.keyboard.down('d');
+  await expect(deck).toContainText('Talk to Felix');
+  await page.keyboard.up('d');
+  await page.keyboard.press('e');
+  await expect(dialog).toContainText('Felix Moss');
+  await expect(dialog).toContainText('shipboard we');
+  await expectAxeClean(page, 'deck crew');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await page.keyboard.press('e');
+  await expect(dialog).toContainText('Best job on the ship');
+  await page.keyboard.press('Escape');
+
+  // The wider stage reveals 48 extra logical pixels on either side.
+  await page.locator('#game-container canvas').click({ position: { x: 563 + 48, y: 460 } });
+  await expect(dialog).toContainText('Kit Finch');
+  await expect(dialog).toContainText('middle shelf');
+  await page.keyboard.press('Escape');
+  await expect(deck).toContainText('Talk to Kit');
+  await page.keyboard.press('l');
+  await expect(dialog.getByRole('button', { name: /Ask Felix/ })).toHaveCount(0);
 });

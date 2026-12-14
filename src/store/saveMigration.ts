@@ -9,6 +9,7 @@ export interface SavedSettingsV7 {
   sfxEnabled: boolean;
   ambienceEnabled: boolean;
   musicEnabled: boolean;
+  intercomEnabled: boolean;
   masterVolume: number;
   motionPreference: MotionPreference;
 }
@@ -37,6 +38,7 @@ const DEFAULT_SETTINGS: SavedSettingsV7 = {
   sfxEnabled: true,
   ambienceEnabled: true,
   musicEnabled: true,
+  intercomEnabled: true,
   masterVolume: 0.7,
   motionPreference: 'system',
 };
@@ -125,6 +127,9 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
       musicEnabled: typeof oldSettings.musicEnabled === 'boolean'
         ? oldSettings.musicEnabled
         : DEFAULT_SETTINGS.musicEnabled,
+      intercomEnabled: typeof oldSettings.intercomEnabled === 'boolean'
+        ? oldSettings.intercomEnabled
+        : DEFAULT_SETTINGS.intercomEnabled,
       masterVolume: finiteNumber(oldSettings.masterVolume, DEFAULT_SETTINGS.masterVolume, 0, 1),
       motionPreference: isMotionPreference(oldSettings.motionPreference)
         ? oldSettings.motionPreference

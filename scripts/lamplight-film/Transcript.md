@@ -14,7 +14,9 @@ Static crackles. In a drowned city, rooftops and the broken arches of a viaduct 
 
 **Caller on Earth** “Alexandria? Alexandria, do you copy? There are pages all over the floor. I can’t save them all.”
 
-Sunlight pours through the ship’s library windows. A small, hooded Archivist steps off a compass rose and walks straight to a glowing blue platform. The radio whistles as the caller falls silent.
+Through two tall windows aboard Alexandria, the sun rises over Earth. Between them, a chandelier lights two stories of books. Kit Finch, the bookbinder, reads beside the desk. Felix Moss, the archive keeper, stands by the ladder with a pencil tucked behind one ear.
+
+A small, hooded Archivist steps off a compass rose and walks straight to a glowing blue platform. The radio whistles as the caller falls silent.
 
 **Alexandria** “Reading room, we hear you. Keep that light on. We’re coming down.”
 
@@ -50,23 +52,23 @@ Footsteps soften on grass. At the Shattered Collegium, the Archivist finds lectu
 
 A heavy lock rattles and stops. In the dye yard of the House of Caravans, the Archivist reads a weaver’s tally. Four digits stand out in gold on the screen. One, nine, zero, zero. Back at the coffer we hear four clicks and a latch release. Blue light shines through the open lid. He lifts his lantern.
 
-## 0:52 · The last page in the court
+## 0:52 · The Valley of Diamonds
 
-A book lies on the patterned tiles by the fountain. The Archivist opens “The Valley of Diamonds” from the second voyage of Sinbad the Sailor. The illustration shows a flying carpet suspended among stars. Five bell notes mark the last find at this site. The view moves closer as he raises the page above his head, then widens as he lowers it.
+By the fountain, a book lies open on patterned tiles. The Archivist reaches it and the page fills the screen. A magic carpet flies over the towers of a city beside the title “The Valley of Diamonds,” from the second voyage of Sinbad the Sailor. Three soft notes sound. The Archivist closes his eyes and draws the page to his chest.
 
 ## 0:58 · Hope
 
-The strings swell. In the flooded Athenaeum, we descend over a fractured glass dome toward an amber lantern hanging in a stone archway. The Archivist finds a page of Emily Dickinson’s “Hope” near the entrance. A wren perches on the facing page. The first line reads “Hope is the thing with feathers.”
+The strings swell. We descend through the broken glass roof of the flooded Athenaeum toward an amber lantern that hangs in a stone archway. Below the arch, the Archivist steps off a blue transporter pad and finds the last page in the garden.
 
-Three notes chime. Paper rustles. He brings the page close and shuts his eyes.
+A rust-colored wren perches on a branch beside Emily Dickinson’s poem “Hope.” The first line reads “Hope is the thing with feathers.” The same three notes begin, then two more follow. As the camera moves closer, the Archivist lifts the page high. The highest note rings out while he holds it there.
 
-## 1:07 · A book comes home
+## 1:08 · The return
 
-A rush of air. The beam carries the Archivist back to the ship. His lantern is stowed. A teal volume flies from the platform and settles on the shelf in a little burst of gold light.
+He turns and takes three quick steps back to the pad. A rush of air. A column of blue light carries him aboard Alexandria. His lantern is stowed. He stands for a moment in the fading light. A teal book rises past his shoulder between him and Felix, trailing little gold sparks.
 
-## 1:12 · The gallery
+## 1:11 · A place on the shelf
 
-In close-up, the wren reappears on a gold-trimmed cover. The book turns sideways and settles between its neighbors with a soft tap. As we pull back, the tiny gold compass on its spine is still visible. Two stories of books surround us. Lamps hang from the balcony and a ladder leans against the gallery rail. The engine sweeps past as we emerge above Earth again.
+We follow the book up until the wren from the poem fills the screen, framed in gold. Behind it, rows of leather bindings come into focus. The book turns, slips between its neighbors and comes to rest with a soft wooden tap. A gold compass gleams on the teal spine. We pull back to see two stories of books, lamps hanging from the balcony and a ladder leaning against the rail. The engine sweeps past as we emerge above Earth again.
 
 ## 1:18 · Title
 

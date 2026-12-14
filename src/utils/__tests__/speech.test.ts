@@ -12,6 +12,7 @@ import {
   setSfxEnabledGlobal,
   setTTSEnabledGlobal,
   speak,
+  tryPlayIntercom,
 } from '../speech';
 
 const voiceManifest: VoiceManifest = {
@@ -124,6 +125,57 @@ afterEach(() => {
   setBrowserTtsFallbackEnabled(false);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('tryPlayIntercom', () => {
+  const id = 'opening.welcome.01';
+
+  it('plays over the sound effects channel at master volume when automatic narration is off', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    setTTSEnabledGlobal(false);
+    setMasterVolumeGlobal(0.35);
+    const start = vi.fn();
+    const stop = tryPlayIntercom(id, start);
+    await flushPromises();
+    expect(start).toHaveBeenCalledOnce();
+    expect(instances[0].volume).toBe(0.35);
+    expect(getTTSEnabled()).toBe(false);
+    stop?.();
+    expect(instances[0].pause).toHaveBeenCalledOnce();
+  });
+
+  it('permits captions without requesting sound when muted and waits for the launch gesture', () => {
+    const fetch = installManifestFetch();
+    setAudioUnlockedGlobal(false);
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
+    setAudioUnlockedGlobal(true);
+    setSfxEnabledGlobal(false);
+    expect(tryPlayIntercom(id, vi.fn())).toBeTypeOf('function');
+    setSfxEnabledGlobal(true);
+    setMasterVolumeGlobal(0);
+    expect(tryPlayIntercom(id, vi.fn())).toBeTypeOf('function');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('yields to speech during loading, playback and cancellation', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    speak('Earlier line.', { voiceLineId: id });
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
+    await flushPromises();
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
+    instances[0].dispatchEvent(new Event('ended'));
+    const stop = tryPlayIntercom(id, vi.fn());
+    await flushPromises();
+    speak('Higher-priority line.', { voiceLineId: id });
+    await flushPromises();
+    stop?.();
+    expect(instances[1].pause).toHaveBeenCalledOnce();
+    expect(instances[2].pause).not.toHaveBeenCalled();
+  });
 });
 
 describe('speak', () => {

@@ -40,11 +40,11 @@ function earth(x, y, phase) {
   const evening = phase === 'sunset';
   const lowSun = evening || phase === 'sunrise';
   const r = 1530,
-    sunX = evening ? 884 : 562;
+    sunX = evening ? 1129 : 311;
   const limb = Math.hypot(x - 736, y - r - 113);
   const depth = r - limb;
   const sdx = x - sunX,
-    sdy = y - 121;
+    sdy = y - 171;
   const direction = lowSun ? gauss(sdx, 220) : 0;
   let c;
   if (depth < 0) {
@@ -134,15 +134,18 @@ function earth(x, y, phase) {
   c = add(c, weight([145, 93, 28], gauss(sdx, 312) * gauss(sdy, 2.2)));
   return c;
 }
-const width = 1680,
-  height = 466;
+// Match the deck's extended windows plus the full orbital drift.
+const width = 2496,
+  height = 840,
+  left = (width - 1440) / 2,
+  top = 272;
 const starSeed = seed;
 for (const phase of ['sunrise', 'day', 'sunset', 'night']) {
   seed = starSeed;
   const pixels = Buffer.alloc(width * height * 3);
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
-      const c = earth(x - 120, y - 32, phase);
+      const c = earth(x - left, y - top, phase);
       const grain = (random() - 0.5) * 2.8;
       for (let k = 0; k < 3; ++k)
         pixels[(y * width + x) * 3 + k] = Math.round(Math.max(0, Math.min(255, c[k] + grain)));
@@ -158,10 +161,10 @@ for (const phase of ['sunrise', 'day', 'sunset', 'night']) {
     color +
     '" d="M0 -1.5Q.06 -.06 1 0Q.06 .06 0 1.5Q-.06 .06 -1 0Q-.06 -.06 0 -1.5Z"/>';
   const shapes = [];
-  for (let i = 0; i < 1630; i++) {
+  for (let i = 0; i < 4790; i++) {
     const x = random() * width,
-      y = random() * 300;
-    const depth = Math.hypot(x - 120 - 736, y - 32 - 1643) - 1530;
+      y = random() * 780;
+    const depth = Math.hypot(x - left - 736, y - top - 1643) - 1530;
     if (depth < 4) continue;
     const size = (0.3 + random() ** 7 * 1.15) * Math.min(1, depth / 60 + 0.15);
     const color = ['#ffe88f', '#fffdec', '#c4e6ff', '#ffc897', '#96c0ff'][i % 5];

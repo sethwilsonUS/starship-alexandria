@@ -7,6 +7,13 @@ export const shortHash = (text) => sha256(text.trim()).slice(0, 16);
 const load = (file) => parse(readFileSync('public/content/' + file + '.yaml', 'utf8'));
 const cast = JSON.parse(readFileSync(new URL('./survivor-cast.json', import.meta.url)));
 const directions = JSON.parse(readFileSync(new URL('./survivor-directions.json', import.meta.url)));
+// Spoken spellings for Chris. Keep the printed names in the dialogue,
+// captions, fallback text, and transcript hash.
+const pronunciations = {
+  'npc.felix.jane-eyre': ['Currer', 'Kerr-er'],
+  'npc.felix.odyssey': ['Noman', 'No Man'],
+  'npc.felix.souls': ['Du Bois', 'Doo Boys'],
+};
 const stages = {
   firstMeet: 'first-meet',
   return: 'return',
@@ -35,19 +42,29 @@ export function survivorLines() {
     // Tags are per sentence. They never enter the visible or fallback text.
     const delivery = directions[lineId];
     const tags = Array.isArray(delivery) ? delivery : [delivery];
-    const sentences = text.split(/(?<=[.!?]) /);
-    if (tags.length > sentences.length) throw new Error('Check acting directions for ' + lineId);
-    const input = sentences.map((sentence, i) => [tags[i], sentence].filter(Boolean).join(' ')).join(' ');
+    const pronunciation = pronunciations[lineId];
+    const spoken = pronunciation ? text.replace(...pronunciation) : text;
+    const sentences = spoken.split(/(?<=[.!?]) /);
+    // Some reads cut the last consonant short. A terminal pause lets it
+    // resolve before the voice engine stops, without touching the transcript.
+    const pause = tags.at(-1) === '[short pause]';
+    const cues = pause ? tags.slice(0, -1) : tags;
+    if (cues.length > sentences.length) throw new Error('Check acting directions for ' + lineId);
+    const directed = sentences.map((sentence, i) => [cues[i], sentence].filter(Boolean).join(' ')).join(' ');
+    const input = pause ? directed + ' [short pause]' : directed;
     const generationHash = original
       ? shortHash([model, voiceId, input].join('\n'))
       : shortHash(JSON.stringify(recordingRequest(voiceId, input)));
     lines.push({ lineId, voice, voiceId, text, input, textHash: shortHash(text), generationHash, original });
   }
-  for (const npc of load('npcs').npcs) {
-    const voice = cast[npc.id];
+  function checkVoice(id) {
+    const voice = cast[id];
     if (!voice?.voiceId || !voice.name || voices.has(voice.voiceId))
-      throw new Error('Assign a distinct voice to ' + npc.id);
+      throw new Error('Assign a distinct voice to ' + id);
     voices.add(voice.voiceId);
+  }
+  for (const npc of load('npcs').npcs) {
+    checkVoice(npc.id);
     for (const [key, slug] of Object.entries(stages)) {
       npc[key].forEach(({ speaker, text }, i) => {
         if (!speaker || text.includes('{{')) return;
@@ -55,6 +72,19 @@ export function survivorLines() {
       });
     }
   }
+  // The ship's crew have no expedition stages or destination pools.
+  const crew = { kit: 'bookbinder', felix: 'felix', captain: 'captain' };
+  for (const [id, file] of Object.entries(crew)) {
+    checkVoice(id);
+    const script = JSON.parse(readFileSync('public/content/' + file + '.json', 'utf8'));
+    for (const [key, text] of Object.entries(script)) {
+      if (!/^[a-z0-9-]+$/.test(key) || typeof text !== 'string' || !text.trim()) {
+        throw new Error('Invalid dialogue for ' + id + '.' + key);
+      }
+      add(id, key, text);
+    }
+  }
+
   const hint = load('dialogue').marthaHint;
   if (!hint.template.endsWith('{rooms}')) throw new Error('Place {rooms} at the end of the hint.');
   add('martha', 'hint.intro', hint.template.slice(0, -7));

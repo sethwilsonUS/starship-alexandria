@@ -89,6 +89,17 @@ export default function SettingsModal() {
                 />
                 <span><strong>Music</strong><small>A warm generative pad aboard the ship</small></span>
               </label>
+              <label className="launch-toggle">
+                <input
+                  type="checkbox"
+                  checked={settings.intercomEnabled}
+                  onChange={(event) => actions.setIntercomEnabled(event.target.checked)}
+                />
+                <span>
+                  <strong>Captain’s intercom</strong>
+                  <small>Announcements every five minutes aboard. Turn off sound effects for captions only.</small>
+                </span>
+              </label>
             </div>
 
             <div className="settings-form__volume">

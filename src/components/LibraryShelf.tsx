@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { flushSync } from 'react-dom';
 import { getGameloopCacheSync } from '@/utils/contentLoaderSync';
 import { bookplate } from '@/game/lamplight/bookplates';
+import { felixNote } from '@/game/lamplight/keeper';
 import { cabinetFor } from '@/game/lamplight/keepsakes';
 import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -12,6 +13,7 @@ import { getBookCatalogSync } from '@/data/books';
 import { getAllArtifacts } from '@/data/artifacts';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/lamplight/ship';
+import type { DialogueLine } from '@/types/store';
 import type { BookFragment } from '@/types/books';
 import { useModalFocus } from './useModalFocus';
 import styles from './LibraryShelf.module.css';
@@ -79,6 +81,14 @@ function ShelfSelector({ count }: { count: number }) {
 
 type Station = EventBridgeEvents['deck-station']['station'];
 
+const stationNames = {
+  pad: 'Transporter',
+  desk: 'Reading desk',
+  shelves: 'Bookshelves',
+  kit: 'Talk to Kit',
+  felix: 'Talk to Felix',
+};
+
 function DeckHint({ station }: { station: Station }) {
   if (!station)
     return (
@@ -88,7 +98,7 @@ function DeckHint({ station }: { station: Station }) {
     );
   return (
     <>
-      <kbd>E</kbd> {station === 'pad' ? 'Transporter' : station === 'desk' ? 'Reading desk' : 'Bookshelves'}
+      <kbd>E</kbd> {stationNames[station]}
     </>
   );
 }
@@ -179,23 +189,25 @@ export default function LibraryShelf() {
         </span>
       </div>
       <ShelfSelector count={count} />
-      <button
-        type="button"
-        className={styles.depart}
-        onClick={actions.openMissionPicker}
-        aria-label={complete ? 'Begin another expedition to Earth' : 'Begin new expedition to Earth'}
-      >
-        <Icon name="flight" /> New expedition <kbd aria-hidden="true">Enter</kbd>
-      </button>
-      <button
-        type="button"
-        className={styles.reset}
-        onClick={resetGame}
-        aria-label="Start a new game from the beginning"
-        title="Start a new game from the beginning"
-      >
-        <Icon name="reset" />
-      </button>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.depart}
+          onClick={actions.openMissionPicker}
+          aria-label={complete ? 'Begin another expedition to Earth' : 'Begin new expedition to Earth'}
+        >
+          <Icon name="flight" /> New expedition <kbd aria-hidden="true">Enter</kbd>
+        </button>
+        <button
+          type="button"
+          className={styles.reset}
+          onClick={resetGame}
+          aria-label="Start a new game from the beginning"
+          title="Start a new game from the beginning"
+        >
+          <Icon name="reset" />
+        </button>
+      </div>
     </section>
   );
 }
@@ -233,14 +245,17 @@ function CatalogPage({
   work,
   recovered,
   onRead,
+  onAsk,
   lastRead,
 }: {
   work: Work;
   recovered: Archive['recovered'];
   onRead: (page: BookFragment) => void;
+  onAsk: (note: DialogueLine) => void;
   lastRead: string | null;
 }) {
   const { book, count } = work;
+  const note = count ? felixNote(book.id) : undefined;
   return (
     <article className={styles.page} aria-labelledby="archive-work-title" id="archive-work" tabIndex={0}>
       <div className={styles.frontispiece}>
@@ -305,6 +320,17 @@ function CatalogPage({
         <aside>
           <h4>Archivist’s note</h4>
           <p>{book.archivistNote}</p>
+          {note && (
+            <button
+              type="button"
+              data-autofocus={lastRead === 'felix' || undefined}
+              onClick={() => onAsk(note)}
+            >
+              <Image unoptimized alt="" width={42} height={42} src="/lamplight/cast/felix.png" />
+              Ask Felix about this book
+              <Icon name="read" />
+            </button>
+          )}
         </aside>
       ) : (
         <p className={styles.message}>Bring a fragment back from Earth to open this volume.</p>
@@ -428,6 +454,10 @@ function Catalog({ archive }: { archive: Archive }) {
           work={work}
           recovered={archive.recovered}
           lastRead={lastRead}
+          onAsk={(note) => {
+            setLastRead('felix');
+            useGameStore.getState().actions.openDialogue([note]);
+          }}
           onRead={(page) => {
             setLastRead(page.id);
             openLibraryBook(page);
@@ -450,6 +480,20 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
   const all = getAllArtifacts();
   const treasures = all.filter((item) => artifacts.includes(item.id));
   useModalFocus(visible, dialog, close);
+
+  // Zoom can switch the archive from two scrolling panes to one tall page.
+  // Keep keyboard focus in view as its scroll container changes.
+  useEffect(() => {
+    if (!visible) return;
+    const revealFocus = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && dialog.current?.contains(active)) {
+        active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    window.addEventListener('resize', revealFocus);
+    return () => window.removeEventListener('resize', revealFocus);
+  }, [visible]);
 
   return (
     <div className={styles.veil} hidden={!visible}>

@@ -62,5 +62,17 @@
   "samir": {
     "name": "Eric",
     "voiceId": "cjVigY5qzO86Huf0OWal"
+  },
+  "kit": {
+    "name": "Evelyn",
+    "voiceId": "ThT5KcBeYPX3keUQqHPh"
+  },
+  "felix": {
+    "name": "Chris",
+    "voiceId": "iP95p4xoKVk53GoZ742B"
+  },
+  "captain": {
+    "name": "Janet",
+    "voiceId": "z9fAnlkpzviPz146aGWa"
   }
 }

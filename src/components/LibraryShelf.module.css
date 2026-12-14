@@ -119,6 +119,11 @@
 .hint span:not(.optional) {
   display: block;
 }
+.actions {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
 .dock .depart {
   background: linear-gradient(175deg, #ffeba8, #f5bd71);
   color: #181b2d;
@@ -553,6 +558,9 @@
 .page .message {
   font: 1em/1.6 var(--font-reading);
 }
+.page aside button {
+  margin-top: 0.65em;
+}
 .page .message {
   margin-top: 1.25em;
 }
@@ -755,7 +763,7 @@
     display: block;
   }
 }
-@media (max-width: 640px), (max-height: 390px) {
+@media (max-width: 640px), (max-height: 460px) {
   .dock {
     bottom: 0.25rem;
     padding: 0.2em;
@@ -803,6 +811,7 @@
   .dialog {
     display: flex;
     flex-direction: column;
+    scroll-padding-block: 1em;
   }
   .catalog {
     flex: none;
@@ -823,6 +832,27 @@
   .curiosities {
     overflow: visible;
     flex: none;
+  }
+}
+
+/* Fold the label before giving up another row of the walkable deck. */
+@media (max-width: 520px) {
+  .dock .depart {
+    width: 6em;
+    line-height: 1.02;
+    padding-block: 0;
+  }
+}
+
+/* Keep both collection totals legible in a narrow or magnified archive. */
+@media (max-width: 24em) {
+  .sections svg {
+    display: none;
+  }
+  .sections button {
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
   }
 }
 

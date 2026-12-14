@@ -4,6 +4,9 @@ import type { Direction } from '@/types/game';
 const ROOT = '/lamplight/cast/';
 export const ARCHIVIST_KEY = 'lamplight-archivist';
 export const DECK_ARCHIVIST_KEY = 'lamplight-deck-archivist';
+// The crew stay on the library deck and never enter the expedition pool.
+export const BOOKBINDER_ID = 'kit';
+export const FELIX_ID = 'felix';
 export const SURVIVORS = [
   'martha', 'eli',
   'imani', 'anselm',
@@ -15,6 +18,8 @@ export const SURVIVORS = [
   'zahra', 'samir',
 ] as const;
 const IDLE_MS = new Map<string, number>(SURVIVORS.map((id, i) => [id, 125 + ((i * 11) % 34)]));
+IDLE_MS.set(BOOKBINDER_ID, 145);
+IDLE_MS.set(FELIX_ID, 128);
 const ROW: Record<Direction, number> = { down: 0, left: 1, right: 2, up: 3 };
 
 export function npcKey(id: string): string {
@@ -30,7 +35,7 @@ export function preloadCast(scene: Scene): void {
   if (!scene.textures.exists(DECK_ARCHIVIST_KEY)) {
     scene.load.spritesheet(DECK_ARCHIVIST_KEY, ROOT + 'deck-archivist.webp', { frameWidth: 192, frameHeight: 192 });
   }
-  for (const id of ['archivist', ...SURVIVORS]) {
+  for (const id of ['archivist', ...SURVIVORS, BOOKBINDER_ID, FELIX_ID]) {
     const key = npcKey(id);
     if (!scene.textures.exists(key)) {
       scene.load.spritesheet(key, ROOT + id + '-sheet.webp', { frameWidth: 192, frameHeight: 192 });
@@ -38,7 +43,7 @@ export function preloadCast(scene: Scene): void {
   }
 }
 
-/** Timing varies by survivor so that two characters do not move in lockstep. */
+/** Timing varies by character so that two characters do not move in lockstep. */
 export function npcFrame(id: string, elapsedMs: number, reduced = false): number {
   if (reduced) return 0;
   return Math.floor(Math.max(0, elapsedMs) / (IDLE_MS.get(id) ?? 140)) % 24;

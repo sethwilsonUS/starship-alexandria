@@ -122,7 +122,7 @@ describe('Martha’s changing room hint', () => {
   });
 });
 
-it('matches the text and distinct voice of every shipped survivor across all four stages and hints', () => {
+it('matches the text and distinct voice of every survivor and crew member', () => {
   const { npcs }: { npcs: NPCYaml[] } = parse(readFileSync('public/content/npcs.yaml', 'utf8'));
   const { marthaHint }: DialogueContentYaml = parse(readFileSync('public/content/dialogue.yaml', 'utf8'));
   const { clips }: VoiceManifest = JSON.parse(readFileSync('public/audio/voices/manifest.json', 'utf8'));
@@ -134,6 +134,16 @@ it('matches the text and distinct voice of every shipped survivor across all fou
   }
 
   const actors = new Set<string>();
+  function checkActor(id: string, name: string) {
+    const voices = new Set(
+      recordings.filter((clip) => clip.lineId.startsWith(`npc.${id}.`)).map((clip) => clip.voice),
+    );
+    expect(voices.size, name).toBe(1);
+    const [voice] = voices;
+    expect(actors.has(voice), name).toBe(false);
+    actors.add(voice);
+  }
+
   for (const npc of npcs.map(yamlToNPC)) {
     const parts = [...npc.firstMeet, ...npc.return, ...npc.returnWithClue, ...npc.postVault];
     for (const { voiceLineId, text, speaker } of parts) {
@@ -141,13 +151,20 @@ it('matches the text and distinct voice of every shipped survivor across all fou
       if (typeof voiceLineId !== 'string') throw new Error(`Missing voice ID for ${npc.name}: ${text}`);
       record(voiceLineId, text);
     }
-    const voices = new Set(
-      recordings.filter((clip) => clip.lineId.startsWith(`npc.${npc.id}.`)).map((clip) => clip.voice),
-    );
-    expect(voices.size, npc.name).toBe(1);
-    actors.add([...voices][0]);
+    checkActor(npc.id, npc.name);
   }
-  expect(actors.size).toBe(npcs.length);
+  const crew = { kit: 'bookbinder', felix: 'felix', captain: 'captain' };
+  for (const [actor, file] of Object.entries(crew)) {
+    const script: Record<string, string> = JSON.parse(readFileSync(`public/content/${file}.json`, 'utf8'));
+    for (const [key, text] of Object.entries(script)) record(`npc.${actor}.${key}`, text);
+    checkActor(actor, actor);
+  }
+  const reply = recordings.find(({ lineId }) => lineId === 'npc.felix.radio');
+  expect(reply?.voice).toBe('Chris');
+  for (const clip of recordings.filter(({ lineId }) => lineId.startsWith('npc.captain.'))) {
+    // The intercom leaves captions in place for the full recording.
+    expect(clip.durationMs, clip.lineId).toBeGreaterThan(0);
+  }
 
   record('npc.martha.hint.fallback', marthaHint.fallback);
   record('npc.martha.hint.intro', marthaHint.template.replace('{rooms}', ''));

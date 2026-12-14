@@ -45,6 +45,7 @@ describe('utility overlay actions', () => {
       sfxEnabled: false,
       ambienceEnabled: true,
       musicEnabled: true,
+      intercomEnabled: false,
       masterVolume: 0.35,
       motionPreference: 'reduce' as const,
     };

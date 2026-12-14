@@ -11,7 +11,7 @@
     },
     {
       "file": "scripts/lamplight-film/stage.sh",
-      "sha256": "f3ca06581707ca26b5e30e37ca5bdd4aeab13e1269eb418b667eac5119e2cc86"
+      "sha256": "90671b99bbb27335cfceae3fad75f6e7f5392136a618be27abb6a6c487c2b9a7"
     },
     {
       "file": "scripts/lamplight-film/transfer.mm",
@@ -19,11 +19,15 @@
     },
     {
       "file": "scripts/lamplight-film/capture.mjs",
-      "sha256": "a9a830363537523b02a84b1ca47390f49568861c299d29f0f34cf0856cb6a25e"
+      "sha256": "6b69f13b14727fbf66b59368e80e8ce8c60aca8ee18f85e42ebcfbf36c04046a"
+    },
+    {
+      "file": "scripts/lamplight-film/hope.mjs",
+      "sha256": "418ec21fa17d5f96119b187a2f085579db38c0b97aab047bbb65a895223aa102"
     },
     {
       "file": "scripts/lamplight-film/edit.py",
-      "sha256": "f1d327ee44c96b1811495b783a86d9e5a792dd17d969d9ef0855b2d0de6819e1"
+      "sha256": "f4d23b8b7a4fa576d0e2e6c9f68a45688f1227aa0a5aa16414c196f490676da2"
     },
     {
       "file": "scripts/lamplight-film/interlude.py",
@@ -54,13 +58,13 @@
     },
     {
       "file": "opening.mp4",
-      "bytes": 7578397,
-      "sha256": "7177e555335b31c8ac1b8dbd8d057c4a9e2a5bda769151d6bf15afe88686604b"
+      "bytes": 7887857,
+      "sha256": "69b1bf3afaba01c92cc2712de223999a1ab0b7b26dc0a524030c6633dd17b2ad"
     },
     {
       "file": "opening.webm",
-      "bytes": 7493265,
-      "sha256": "39efa60d69a98cd312a137f24e2b2e603e2ebfdcfa9437497641855e622a2d4c"
+      "bytes": 8155741,
+      "sha256": "0953079af7a33b1bc682b6b69f106f060bfc38ae41c968a5f834b0acd1cc9dc4"
     }
   ]
 }

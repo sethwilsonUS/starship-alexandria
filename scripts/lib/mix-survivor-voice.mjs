@@ -67,6 +67,16 @@ export function mixVoice(line, file, folder) {
       'afade=t=in:d=0.004',
       'afade=t=out:st=' + Math.max(0, last - first - 0.016) + ':d=0.016',
     );
+    if (line.lineId.startsWith('npc.captain.')) {
+      // A narrower speaker with a little presence and two short, quiet
+      // reflections off the deck glass. Leave the sibilants intelligible.
+      filters.push(
+        'highpass=f=225',
+        'lowpass=f=5200',
+        'equalizer=f=1960:t=q:w=1.15:g=2.1',
+        'aecho=0.91:0.97:25|49:0.105|0.055',
+      );
+    }
     if (wordCount >= 8 && pace > 192) filters.push('atempo=' + Math.max(0.84, 192 / pace).toFixed(4));
   }
   const measured = meter(file, filters);

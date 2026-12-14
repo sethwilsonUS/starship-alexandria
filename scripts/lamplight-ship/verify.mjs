@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 import {
+  SHIP_ART,
   SHIP_BAY_SIZE,
   SHIP_BINDINGS,
   SHIP_PAD,
@@ -37,22 +38,22 @@ const inventory = {
 const inputs = [
   ...SHIP_PHASES.map((phase) => [
     'deck-' + phase + '.webp',
-    1440,
-    864,
-    'Perspective deck at ' + phase + ', 2880 by 1728 Cycles render, up to 256 samples',
+    2336,
+    1312,
+    'Perspective deck at ' + phase + ', 4672 by 2624 Cycles render, up to 256 samples',
   ]),
   ...SHIP_PHASES.map((phase) => [
     'orbit-' + phase + '.webp',
-    1680,
-    466,
+    2496,
+    840,
     'Procedural atmosphere, ocean and clouds at ' + phase + ' with parallax margins',
   ]),
-  ['case.webp', 152, 128, 'Illuminated manuscript behind glass'],
-  ['wings.webp', 1440, 320, 'Port and starboard galleries, revealed separately'],
-  ['bridge.webp', 864, 180, 'Vaulted bridge between the two wings'],
-  ['crown.webp', 144, 176, 'Dome of the Index'],
+  ['case.webp', 176, 144, 'Illuminated manuscript behind glass'],
+  ['wings.webp', 2336, 420, 'Port and starboard galleries, revealed separately'],
+  ['bridge.webp', 1088, 180, 'Vaulted bridge between the two wings'],
+  ['crown.webp', 160, 196, 'Dome of the Index'],
   ['binding.png', 588, 126, 'Six gilded transit covers matching the six leathers in the shelf render'],
-  ['folios.png', 196, 108, 'Twenty-one projected 28 by 36 book spines in seven columns and three rows'],
+  ['folios.png', 112, 144, 'Twenty-one projected 16 by 48 book spines in seven columns and three rows'],
 ];
 const queued = new Map();
 const loader = {
@@ -62,7 +63,7 @@ const loader = {
     spritesheet: (key, url, config) => {
       assert.deepEqual(config, url.endsWith('/binding.png')
         ? { frameWidth: 98, frameHeight: 126 }
-        : { frameWidth: 28, frameHeight: 36 });
+        : { frameWidth: 16, frameHeight: 48 });
       queued.set(key, url);
     },
   },
@@ -85,14 +86,17 @@ for (const phase of SHIP_PHASES) {
     .ensureAlpha()
     .raw()
     .toBuffer();
-  const opacity = (x, y) => pixels[(1440 * y + x) * 4 + 3];
+  const opacity = (x, y) => pixels[(SHIP_ART.width * (y - SHIP_ART.top) + x - SHIP_ART.left) * 4 + 3];
   // Allow the physical glass and scattering in the room. Average a clear
   // patch of window so an individual stochastic path cannot fail the test.
-  let sum = 0;
-  for (let y = 161; y < 193; y++) {
-    for (let x = 704; x < 736; x++) sum += opacity(x, y);
+  for (const start of [292, 1116]) {
+    let sum = 0;
+    for (let y = 161; y < 193; y++) {
+      for (let x = start; x < start + 32; x++) sum += opacity(x, y);
+    }
+    assert(sum / 1024 < 80, phase + ' should leave Earth visible through both windows');
   }
-  assert(sum / 1024 < 80, phase + ' should leave Earth visible');
+  for (const x of [-430, 1870]) assert.equal(opacity(x, 818), 255, 'exposed floor at ' + x);
   for (const { x, y } of [SHIP_TERMINAL, SHIP_PAD]) assert.equal(opacity(x, y), 255);
 }
 for (const point of [SHIP_TERMINAL, SHIP_PAD]) {
@@ -109,7 +113,7 @@ const sheet = sharp(read(runtime + 'folios.png'));
 for (let i = 0; i < SHIP_BAY_SIZE; i++) {
   const a = await sheet
     .clone()
-    .extract({ left: 28 * (i % 7), top: 36 * Math.floor(i / 7), width: 28, height: 36 })
+    .extract({ left: 16 * (i % 7), top: 48 * Math.floor(i / 7), width: 16, height: 48 })
     .raw()
     .toBuffer();
   signatures.add(hash(a));

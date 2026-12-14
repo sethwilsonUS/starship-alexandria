@@ -58,6 +58,7 @@ const sources = [
   'scripts/lamplight-film/stage.sh',
   'scripts/lamplight-film/transfer.mm',
   'scripts/lamplight-film/capture.mjs',
+  'scripts/lamplight-film/hope.mjs',
   'scripts/lamplight-film/edit.py',
   'scripts/lamplight-film/interlude.py',
   'scripts/lamplight-film/radio.py',

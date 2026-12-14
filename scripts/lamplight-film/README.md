@@ -1,18 +1,31 @@
-# Keep That Light On
+# Keep That Light On · The flight home
 
 The 22-second opening and 82-second trailer share the call from Earth, the ship’s reply, the dive through the clouds and the landing. The trailer follows the Archivist through all eight recovery sites. Watch the wren from “Hope” reappear on the volume that takes its place in the gallery.
 
-The game loads one 720p file on request. A separate caption band remains readable against the changing light. The still version keeps the audio and WebVTT captions while showing a single illustration. Escape or Skip returns focus to the launch panel. Standalone MP4s have the radio lines burned in. Each download has matching WebVTT and SRT captions for the dialogue and sound effects. The 720p share copy also has a selectable English caption track. The [descriptive transcript](Transcript.md) includes visual action too.
+The game loads one 720p file on request. A separate caption band remains readable against the changing light. The still version keeps the audio and WebVTT captions while showing a single illustration. Escape or Skip returns focus to the launch panel. Standalone MP4s have the radio lines burned in. Each download has matching WebVTT and SRT captions for the dialogue and sound effects. The trailer, share copy and both excerpts have selectable English captions. The [descriptive transcript](Transcript.md) includes visual action too.
+
+## The last recovery
+
+At 0:54 the carpet opens to a three-note phrase. The Archivist draws Sinbad’s page close. That small gesture gives the final salute somewhere to go. When the wren appears on Dickinson’s page, let the first line sit before the bells begin. Listen for the high fifth note at 1:06.8, as the page reaches the top of the lift.
+
+His three steps lead into the beam. Follow the wren as the volume rises past his shoulder. The camera follows it all the way to the shelf, with a soft knock at 1:14.23.
+
+## The flight home
+
+The travelling camera runs for film frames 2123–2168 in the original gallery set. The approaching book and room meet the original shot at frame 2159. The remaining frames provide handles for checking the join. The first exposure keeps the background out of the camera rays and preserves its reflected light on the book. The second exposure includes both the book and gallery. The two share a motion path, lens, lighting and shutter. The shift in focus behind the bird is timed to the lift. The Blender frame number for both new passes is the film frame minus 2144.
+
+The original camera file is `work/bind/bind.blend`. The matching camera passes are in `work/glide/glide.blend` and `work/approach/approach.blend`. Both contain the wren artwork. The accompanying PNG sequences, crop log and render timings allow the sequence to be inspected or recomposited. See `work/render-ledger.json` for the original GPU runs. A desktop recapture reuses these passes.
 
 ## Rebuild an export offline
 
-In an unpacked **Alexandria-Source.zip**, open a terminal in the folder containing `work` and `project`. Use Python 3 with NumPy, FFmpeg and FFprobe. The encoders are libx264, libvpx-vp9, AAC and libopus.
+Extract **Alexandria-Source.zip** to a fresh directory. In a terminal, enter the folder containing `work` and `project`. Use Python 3 with NumPy, FFmpeg and FFprobe. The encoders are libx264, libvpx-vp9, AAC and libopus.
 
 ```sh
 python3 scripts/lamplight-film/edit.py --project project --work work
+python3 scripts/lamplight-film/review.py --work work
 ```
 
-Open `work/release` for the standalone 1080p opening and trailer, 720p share copy, app movies and captions. Each `work/<shot>` also contains an editable Blender scene and per-frame GPU timings. The project folder contains the original mix, isolated effects, synthesized instruments, two Metal shots and title artwork. The gameplay takes, movement logs and both recovery chimes are in `work/rushes`. Rebuilding from those files requires no account, voice synthesis, GPU session or running game. The frame numbers in `edit.py` are zero-based. The Blender scenes start at 1.
+The 14-second flight excerpt starts on the poem. The 34-second ending starts at the vault. Open `work/release` for the standalone 1080p opening and trailer, 720p share copy, app movies and captions. Each `work/<shot>` also contains an editable Blender scene and per-frame GPU timings. The project folder contains the original mix, isolated effects, synthesized instruments, two Metal shots and title artwork. The gameplay takes, movement logs and both recovery chimes are in `work/rushes`. Rebuilding from those files requires no account, voice synthesis, GPU session or running game. The frame numbers in `edit.py` are zero-based. The original Blender scenes start at 1. The two new passes use the frame offset above.
 
 To change the balance of the original voice performances, work in a copy of the archive. Edit `project/pages/dialogue_mix.py` and run it with Python. It rebuilds the 54-second base mix from the original recordings, effects and score. Run the editor again to add the new interlude, Dr. Park, radio treatment, footsteps and interactions. To recompose the underlying music or effects, run the following in the archive first.
 
@@ -28,7 +41,7 @@ Run commands from the checkout root. A fresh production uses the prior *Keep Tha
 `stage.sh` uses Metal on a Mac, Xcode Command Line Tools and the project’s installed Node dependencies. It transfers the actual hull, per-corner normals and material response from the orbital renderer. The half-float panorama lights the ship and reflects in the dome ribs. The book uses the same Dickinson illustration as the reading room. The Athenaeum comes from the [ruins production pass](../lamplight-ruins/README.md).
 
 ```sh
-f=.asset-cache/deluge/films
+f=.asset-cache/horizons/film/work
 bash scripts/lamplight-film/stage.sh "$f/source"
 cp .asset-cache/deluge/final/orangery.blend "$f/source/orangery.blend"
 COLAB_FORCE_ALLOW_METAL=1 colab-force blender-run scripts/lamplight-film/reel.py \
@@ -53,7 +66,7 @@ The production scenes use Blender 5.3.0 and Cycles. Check the available balance 
 ```sh
 (
   set -e
-  f=.asset-cache/deluge/films
+  f=.asset-cache/horizons/film/work
   session=alexandria-film
   colab-force usage
   colab-force session start --name "$session" --gpu L4
@@ -78,15 +91,31 @@ Each run emits a full 1920 × 1080 H.264 take if FFmpeg is installed on the work
 
 ### Record gameplay and finish
 
-Launch the E2E development server on port 8080 with `npm run dev:e2e`. Close other build tasks editing the live game while recording. The Playwright camera drives keyboard input on deterministic seeds and advances time independently of the speed of screenshots.
+Work from the game checkout with the Node dependencies and Playwright Chromium installed. Start `npm run dev:e2e` in a separate terminal. Set `base` to a working copy of the unpacked archive, or stage the original mix and Cycles shots there first. Pass `--url` to use another E2E server. The camera drives ordinary keyboard controls on fixed seeds and advances time independently of screenshot latency. Pause edits that could trigger a page reload. Omit the setup names to record all eight sites plus the ship.
 
 ```sh
-node scripts/lamplight-film/capture.mjs --preview
-node scripts/lamplight-film/capture.mjs
-python3 scripts/lamplight-film/edit.py --project "$project"
+base=.asset-cache/horizons/film
+f="$base/work"
+node scripts/lamplight-film/capture.mjs --work "$f" --preview
+node scripts/lamplight-film/capture.mjs --work "$f" ship gardens landing caravan
+node scripts/lamplight-film/capture.mjs --work "$f" harbor cathedral theatre observatory university
+node scripts/lamplight-film/lift.mjs "$f"
 ```
 
-Each setup uses ordinary game controls in a fresh session. These are separate expeditions. In the caravan take, the script tries the lock, obtains the weaver’s tally and opens the same coffer. It collects another fragment and the coffer reward off camera. The last page then triggers the five-note salute. Dickinson is the first recovery of a different expedition. The counter stays out of frame across that cut. The close-up of the weaver’s tally uses the game’s compact view at 580 CSS pixels wide. For Dickinson’s poem the camera operator presses A+ twice for the reader’s 150% type. Both shots keep the full pixel density of the display.
+The ship and close-ups use the 1440 × 864 desktop frame. For the radio call, the camera hides the HTML masthead and dock without changing their layout. A 1376 × 774 crop leaves the hanging lamps in view. The five wider location setups use the full 1536 × 864 desktop, including the HUD. Their camera covers extra scenery on either side while retaining the same vertical framing. Check that Dr. Park’s portrait and the final line of text remain visible as the camera moves closer.
+
+Sinbad and Dickinson come from separate expeditions. At the House of Caravans, leave the loose page of Oz in place after reading the tally. Collect the coffer reward, then read Sinbad. In the garden, a temporary browser profile starts with sixteen earlier finds including Sinbad. Recover Jane Eyre and the coffer reward on the way to Dickinson’s poem. The camera script checks the game’s completion state on both pages. Only the poem gets the last-page salute.
+
+The reverse angle is a film insert. The game supplies the traveller, deck, shelving and transporter light. The recorder loads the normal ship assets. `home.mp4` holds 45 outbound frames. Keep all 144 original JPEGs under `rushes/home`. The `lift.mjs` step needs frames 57–73 of the returning traveller and the clear frame at 139. It joins them to the two Cycles passes using Sharp and FFmpeg. Repeat this step after any new garden take. The editor compares the current source frames to the SHA-256 digest in `lift.json` before using the reverse angle.
+
+To rerender with Colab Force and an authorized GPU budget, run these commands in an unpacked copy. Use a fresh output folder for each run and verify the framing before replacing the plates.
+
+```sh
+colab-force blender-run scripts/lamplight-film/glide.py --target colab --gpu L4 --input work/bind/bind.blend --out takes/glide
+colab-force blender-run scripts/lamplight-film/approach.py --target colab --gpu L4 --input takes/glide/glide.blend --out takes/approach
+```
+
+The close-up of the weaver’s tally uses the game’s compact view at 580 CSS pixels wide. For Dickinson’s poem the camera operator presses A+ twice for the reader’s 150% type. Both shots keep the full pixel density of the display.
 
 | Setup | Seed after `alexandria-` | Goal |
 | --- | ---: | --- |
@@ -96,24 +125,31 @@ Each setup uses ordinary game controls in a fresh session. These are separate ex
 | theatre | 236 | Find the folded programme on stage. |
 | observatory | 49 | Hear Dr. Park’s excuse for an overdue book. |
 | university | 278 | Find the notes on forbidden knowledge. |
-| caravan | 27 | Finish the site with Sinbad’s “The Valley of Diamonds.” |
-| gardens | 155 | Recover “Hope,” return and watch the volume settle on the shelf. |
+| caravan | 27 | Read “The Valley of Diamonds” with one page still to find. |
+| gardens | 155 | Finish the site with “Hope,” walk back and follow the book into the gallery. |
 
-Review the rehearsal frames under `$f/rehearsal`. Full takes live under `$f/rushes`. To adjust framing from saved JPEGs, use `node scripts/lamplight-film/capture.mjs --encode landing` or substitute another setup. Inspect the deck and return, silhouette separation, beam continuity, approach to Martha, poem, lantern reflection, book edges and final title. Confirm the gallery lights and sky remain continuous through the dolly. Compare the master and actual 720p player with motion enabled and reduced.
+Review sparse rehearsal frames under `$f/rehearsal` and full takes under `$f/rushes`. In a fresh capture directory, keep the JPEGs to adjust framing with `node scripts/lamplight-film/capture.mjs --work "$f" --encode gardens`. Existing recovery chime recordings are reused so their randomized room echo stays identical. Check the page lift, his turn, the beam, the wren at the angle change, the knock and the closing glint. Rebuild the movies before packing an updated archive.
 
 ```sh
-python3 scripts/lamplight-film/edit.py --project "$project" --install
+python3 scripts/lamplight-film/edit.py --work "$f" --project "$base/project"
+python3 scripts/lamplight-film/review.py --work "$f"
+python3 scripts/lamplight-film/archive.py --work "$f" --project "$base/project"
+```
+
+Use `--opening-only` to finish the 660-frame opening independently or `--trailer-only` to leave the app files untouched. The full trailer runs 2,460 frames. The editor checks duration, frame rate, captions, decoded audio and headroom. To refresh the app after review, copy the two 720p encodes and update their checksums.
+
+```sh
+cp "$f/release/opening.mp4" "$f/release/opening.webm" public/lamplight/film/
 node scripts/lamplight-film/verify.mjs --write
 node scripts/lamplight-film/verify.mjs
 PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test e2e/opening.spec.ts
-python3 scripts/lamplight-film/archive.py --project "$project"
 ```
 
-`--opening-only` can finish the 660-frame opening as soon as the three opening renders and the landing are ready. The full trailer runs 2,460 frames. The editor checks duration, frame rate, decoded audio and headroom. The game’s offline verifier checks source and media hashes and compares the caption words to `public/content/gameloop.yaml`.
+Check the 720p player with motion enabled and reduced. The offline verifier compares the captions with the call in `public/content/gameloop.yaml` and checks source and media hashes.
 
 ## Picture
 
-Work at 30 fps in limited-range Rec. 709. The shot grades in `edit.py` soften saturation and compress bright highlights on the two orbital views, descent, glasshouse and binding before the transitions. The mist and clouds retain their original contrast. All gameplay keeps the game’s color. The two dialogue moves finish on the readable text panels. The final push follows the actual shelf animation. A single white-gold glint follows the four-point star in the title emblem, rising and fading with the closing notes.
+Work at 30 fps in limited-range Rec. 709. The shot grades in `edit.py` soften saturation and compress bright highlights on the two orbital views, descent, glasshouse and binding before the transitions. The mist and clouds retain their original contrast. All gameplay keeps the game’s color. The two dialogue moves finish on the readable text panels. The frame follows the wren as the gallery comes into focus at the end of the flight. A single white-gold glint follows the four-point star in the title emblem, rising and fading with the closing notes.
 
 ## Sound and credits
 

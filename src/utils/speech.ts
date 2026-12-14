@@ -17,6 +17,8 @@ let masterVolume = 0.7;
 let browserTtsFallbackEnabled = false;
 let activeVoiceAudio: HTMLAudioElement | null = null;
 let speechRequestId = 0;
+// The intercom must also yield while a voice is loading, before music ducks.
+let speechPending = false;
 const e2eAudioMuted = process.env.NEXT_PUBLIC_E2E === '1';
 
 export function setTTSEnabledGlobal(enabled: boolean): void {
@@ -87,9 +89,29 @@ export function onNarrationActivity(listener: NarrationListener): () => void {
 }
 
 function setNarrationActive(active: boolean): void {
+  speechPending = false;
   if (narrationActive === active) return;
   narrationActive = active;
   narrationListeners.forEach((listener) => listener(active));
+}
+
+/** A recorded ship sound on the shared voice channel. Return null to defer
+ * while another voice has priority. A silent ship still gets the caption. */
+export function tryPlayIntercom(lineId: string, onStart: (durationMs: number) => void): (() => void) | null {
+  if (!audioUnlocked || speechPending || narrationActive) return null;
+  if (!sfxEnabled || masterVolume <= 0) return () => {};
+
+  const id = ++speechRequestId;
+  void speakLocalVoiceLine([lineId], '', id, {
+    onStart: () => {
+      const seconds = activeVoiceAudio?.duration ?? 0;
+      onStart(Number.isFinite(seconds) ? seconds * 1000 : 0);
+    },
+  });
+  return () => {
+    // A conversation may already have claimed the channel.
+    if (id === speechRequestId && (speechPending || narrationActive)) cancelSpeech();
+  };
 }
 
 function getSynth(): SpeechSynthesis | null {
@@ -135,12 +157,13 @@ async function speakLocalVoiceLine(
   requestId: number,
   options: SpeakOptions,
 ): Promise<void> {
+  speechPending = true;
   const manifest = await loadVoiceManifest();
   if (requestId !== speechRequestId) return;
 
   const fallback = () => {
     setNarrationActive(false);
-    if (options.allowBrowserFallback || browserTtsFallbackEnabled) {
+    if (fallbackText && (options.allowBrowserFallback || browserTtsFallbackEnabled)) {
       speakWithBrowserTts(fallbackText, requestId, options);
     } else {
       options.onError?.();
@@ -236,6 +259,7 @@ function speakWithBrowserTts(text: string, requestId: number, options: SpeakOpti
     setNarrationActive(false);
     options.onError?.();
   };
+  speechPending = true;
   synth.speak(utterance);
 }
 

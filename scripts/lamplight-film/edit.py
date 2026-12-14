@@ -3,22 +3,37 @@
 import argparse
 import hashlib
 import json
-from math import cos, pi
-from pathlib import Path
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
 from dataclasses import dataclass
+from math import cos, pi
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
-
-from interlude import extend, shelf_contact, SPAN
+from interlude import SPAN, extend, shelf_contact
 from radio import radio
 
 FFMPEG = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-threads", "2"]
 COLOR = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 H264 = ["-c:v", "libx264", "-profile:v", "high", "-movflags", "+faststart"]
 AUDIO = ["-ar", "48000", "-ac", "2"]
+TRACKS = [
+    "-map",
+    "0:v",
+    "-map",
+    "0:a",
+    "-map",
+    "1:s",
+    "-c:s",
+    "mov_text",
+    "-metadata:s:s:0",
+    "language=eng",
+    "-metadata:s:s:0",
+    "handler_name=English dialogue and sound effects",
+    "-disposition:s:0",
+    "0",
+]
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "public/lamplight/film"
 OPENING = 660
@@ -57,17 +72,22 @@ CUT = [
     Shot("locked", 1440, 1480, lift=-4),
     Shot("tally", 1476, 1539),
     Shot("unlocked", 1535, 1586),
-    # Soften the cut between the golden court and the navy reading room
-    # without shortening the in-game salute or shifting the chime.
+    # An ordinary recovery. Hold on the plate, then take the shorter gesture.
     Shot("caravan", 1570, 1635, lift=-4, tail=2),
-    Shot("sinbad", 1630, 1698, head=3, tail=3),
-    Shot("valley", 1693, 1758),
+    Shot("sinbad", 1630, 1709, head=3, tail=14),
+    Shot("valley", 1704, 1754),
     Shot("garden", 1748, 1854, lift=-4),
     Shot("pool", 1842, 1905, lift=-3),
-    Shot("poem", 1899, 1980, lift=1),
-    Shot("prize", 1974, 2036),
-    Shot("home", 2024, 2162, lift=-3),
-    Shot("bind", 2145, 2307, lift=2, tail=18),
+    # The fifth note coincides with the raised page. Keep the whole move.
+    Shot("poem", 1899, 1991, lift=1),
+    Shot("prize", 1985, 2040),
+    Shot("walkback", 2040, 2063),
+    # Match the transporter columns while both sets of rings are in motion.
+    Shot("home", 2061, 2106),
+    Shot("lift", 2096, 2161),
+    # Start the gallery camera at its original cue to keep the knock on frame 2227.
+    # Keep it behind the travelling volume until the two projections coincide.
+    Shot("bind", 2145, 2307, tail=18),
     Shot("homeward", 2293, TRAILER, lift=3),
 ]
 CYCLES = {"dawn", "sound", "garden", "bind", "plunge"}
@@ -98,6 +118,15 @@ def source(shot, work, project, preview):
     name = shot.name
     if name in METAL:
         return project / "cut" / (METAL[name] + ".mp4")
+    if name == "lift":
+        # Recapturing the return invalidates the previous reverse angle even
+        # if that movie still has the right number of frames.
+        record = json.loads((work / "rushes/lift.json").read_text())
+        plates = hashlib.sha256()
+        for frame in (*range(57, 74), 139):
+            plates.update((work / f"rushes/home/{frame:04d}.jpg").read_bytes())
+        if record.get("plateDigest") != plates.hexdigest():
+            raise ValueError("Run lift.mjs on the current return before editing")
     if name not in CYCLES:
         return work / "rushes" / (name + ".mp4")
     path = work / name / (name + ".mp4")
@@ -226,6 +255,9 @@ def picture(work, project, dest, length, preview):
                 second = active[1]
                 incoming = next(readers[second])
                 p = (index - second.start + 1) / (first.end - second.start + 1)
+                if second.name == "bind":
+                    # Camera and gallery are fully matched at film frame 2159.
+                    p = max(0, (index - second.start - 13) / 3)
                 t = 0.5 - 0.5 * cos(pi * p)
                 # Interpolate video-range planes, with a small light change at the cut.
                 mix = np.frombuffer(frame, dtype="u1").astype("f4") * (1 - t)
@@ -272,6 +304,7 @@ def mix_sound(project, work, dest, opening):
         "university": -5,
         "caravan": -6,
         "pool": -6,
+        "walkback": -10,
     }
     samples = {}
     for shot in CUT:
@@ -282,9 +315,10 @@ def mix_sound(project, work, dest, opening):
         else:
             contacts = []
             events = json.loads((rushes / (shot.name + ".json")).read_text())
+            previous_steps = events[0]["status"]["moves"]
             for event in events:
                 status = event["status"]
-                if status["moves"] > len(contacts):
+                if status["moves"] > previous_steps + len(contacts):
                     contacts.append((event["frame"], status["surface"]))
             if not contacts:
                 raise ValueError(f"No footfalls recorded for {shot.name}")
@@ -315,18 +349,21 @@ def mix_sound(project, work, dest, opening):
         place(1452, stereo(locks / "locked.ogg"), -6)
         place(1476, stereo(paper / "page-turn-1.ogg"), -6)
         place(1543, stereo(locks / "open.ogg"), -3)
-        for frame, cue in [(1633, "complete.wav"), (1902, "recovery.wav")]:
+        # Let the audience see each page before the bell. A shorter figure on
+        # the carpet, then carry the full phrase over the cut to the salute.
+        for book, frame, cue in [(1633, 1656, "recovery.wav"), (1902, 1969, "complete.wav")]:
             bell = stereo(rushes / cue, "-af", "asetrate=45306,aresample=48000")
-            place(frame, stereo(paper / "book-open.ogg"), -1)
-            # Let the tune take over from the strings. The last two
-            # overtones need a little lift against the rising choir.
+            place(book, stereo(paper / "book-open.ogg"), -1)
+            final = cue == "complete.wav"
             start = frame * 1600
             t = np.arange(2 * 48000) / 48000
-            envelope = np.interp(t, [0, 0.2, 1.2, 2], [1, 0.69, 0.69, 1])
+            depth = 0.42 if final else 0.60
+            envelope = np.interp(t, [0, 0.22, 1.36, 2], [1, depth, depth, 1])
             mix[start : start + len(t)] *= envelope[:, None]
-            lift = np.interp(np.arange(len(bell)) / 48000, [0.2, 1.2], [1, 1.45])
-            place(frame, bell * lift[:, None], 7 if cue == "complete.wav" else 6)
-        place(1977, stereo(paper / "page-turn-1.ogg"), -6)
+            lift = np.interp(np.arange(len(bell)) / 48000, [0.2, 1.2], [1, 1.82 if final else 1.4])
+            place(frame, bell * lift[:, None], 7.5 if final else 6.9)
+        place(1706, stereo(paper / "page-turn-1.ogg"), -8)
+        place(1985, stereo(paper / "page-turn-1.ogg"), -11)
         # Five frames of leather sliding before the cover meets the back
         # of the case at Blender frame 83. The settling tap follows at 88.
         place(2222, shelf_contact(), -12.4)
@@ -344,10 +381,11 @@ def sidecars(dest, name, blocks):
             print(i, timing.replace(".", ","), caption, "", sep="\n", file=output)
 
 
-def captions(dest, opening_only=False):
+def captions(dest, opening_only=False, trailer_only=False):
     # Keep the app and both downloadable versions on exactly the same call.
     blocks = (APP / "opening.vtt").read_text().strip().split("\n\n")[1:]
-    sidecars(dest, "Opening", blocks)
+    if not trailer_only:
+        sidecars(dest, "Opening", blocks)
     if opening_only:
         return
     yuna = ("In my defense, the book was only", "two days overdue\nwhen the world ended.")
@@ -369,11 +407,11 @@ def captions(dest, opening_only=False):
         "00:00:48.367 --> 00:00:49.233\n[A lock rattles.]",
         "00:00:49.233 --> 00:00:51.300\n[Paper rustles.]\n[Weaver’s tally] 1-9-0-0.",
         "00:00:51.433 --> 00:00:53.750\n[Four clicks and a latch sliding open.]",
-        "00:00:54.433 --> 00:00:57.250\n[A book opens. Five notes chime.]",
+        "00:00:54.433 --> 00:00:57.150\n[A book opens. Three notes chime.]",
         "00:00:58.833 --> 00:01:01.200\n[The strings rise.]",
-        "00:01:03.400 --> 00:01:05.900\n[Chimes. On the page]\nHope is the thing with feathers",
-        "00:01:05.900 --> 00:01:07.200\n[A page turns.]",
-        "00:01:09.067 --> 00:01:12.133\n[A rush of air, then the piano returns.]",
+        "00:01:03.400 --> 00:01:05.800\n[On the page]\nHope is the thing with feathers",
+        "00:01:05.800 --> 00:01:07.950\n[Five notes rise to a high chime.\nA page rustles.]",
+        "00:01:08.100 --> 00:01:11.767\n[Three quick steps. A rush of air,\nthen the piano returns.]",
         "00:01:14.000 --> 00:01:16.933\n[A soft thud. The engine sweeps past.]",
         "00:01:18.300 --> 00:01:20.367\n[Narrator] Starship Alexandria.",
         "00:01:20.433 --> 00:01:22.000\n[Final chime fades.]",
@@ -610,11 +648,15 @@ def verify(path, length, subtitles=None):
 def edit():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project", required=True, type=Path)
-    ap.add_argument("--work", type=Path, default=ROOT / ".asset-cache/deluge/films")
+    ap.add_argument("--work", type=Path, default=ROOT / ".asset-cache/horizons/film/work")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--install", action="store_true")
-    ap.add_argument("--opening-only", action="store_true")
+    cuts = ap.add_mutually_exclusive_group()
+    cuts.add_argument("--opening-only", action="store_true")
+    cuts.add_argument("--trailer-only", action="store_true")
     args = ap.parse_args()
+    if args.trailer_only and args.install:
+        ap.error("A standalone trailer export cannot build or install the game opening")
     if args.install and args.preview:
         ap.error("A rehearsal cannot be installed in the game")
     work, project = args.work, args.project
@@ -627,18 +669,19 @@ def edit():
         picture(work, project, base, OPENING if args.opening_only else TRAILER, True)
         master(project, base, audio, dest / "rehearsal.mp4", args.opening_only)
         return
-    # Keep codec lookahead identical when the opening is delivered separately.
-    intro = dest / "opening-picture.mp4"
-    call = dest / "opening-soundtrack.wav"
-    mix_sound(project, work, call, True)
-    picture(work, project, intro, OPENING, False)
-    opening = dest / "Alexandria-Opening.mp4"
-    master(project, intro, call, opening, True)
-    verify(opening, OPENING)
-    application(intro, call, dest)
-    for name in ("opening.mp4", "opening.webm"):
-        verify(dest / name, OPENING)
-    captions(dest, args.opening_only)
+    if not args.trailer_only:
+        # Keep codec lookahead identical when the opening is delivered separately.
+        intro = dest / "opening-picture.mp4"
+        call = dest / "opening-soundtrack.wav"
+        mix_sound(project, work, call, True)
+        picture(work, project, intro, OPENING, False)
+        opening = dest / "Alexandria-Opening.mp4"
+        master(project, intro, call, opening, True)
+        verify(opening, OPENING)
+        application(intro, call, dest)
+        for name in ("opening.mp4", "opening.webm"):
+            verify(dest / name, OPENING)
+    captions(dest, args.opening_only, args.trailer_only)
     if args.install:
         for name in ("opening.mp4", "opening.webm"):
             shutil.copyfile(dest / name, APP / name)
@@ -655,20 +698,7 @@ def edit():
         trailer,
         "-i",
         subtitles,
-        "-map",
-        "0:v",
-        "-map",
-        "0:a",
-        "-map",
-        "1:s",
-        "-c:s",
-        "mov_text",
-        "-metadata:s:s:0",
-        "language=eng",
-        "-metadata:s:s:0",
-        "handler_name=English dialogue and sound effects",
-        "-disposition:s:0",
-        "0",
+        *TRACKS,
         "-vf",
         "scale=1280:720:flags=lanczos",
         *H264,
@@ -686,8 +716,28 @@ def edit():
         share,
     )
     optional_captions(share)
-    verify(trailer, TRAILER)
     verify(share, TRAILER, subtitles)
+    # Add the optional text track without re-encoding the finished HD master.
+    with TemporaryDirectory(dir=dest) as temp:
+        output = Path(temp) / trailer.name
+        hd_subtitles = trailer.with_suffix(".srt")
+        ffmpeg(
+            "-i",
+            trailer,
+            "-i",
+            hd_subtitles,
+            *TRACKS,
+            "-c:v",
+            "copy",
+            "-c:a",
+            "copy",
+            "-movflags",
+            "+faststart",
+            output,
+        )
+        optional_captions(output)
+        verify(output, TRAILER, hd_subtitles)
+        output.replace(trailer)
     shutil.copyfile(Path(__file__).with_name("Transcript.md"), dest / "Alexandria-Transcript.md")
     with (dest / "SHA256SUMS").open("w") as file:
         for path in sorted(dest.glob("Alexandria-*")):

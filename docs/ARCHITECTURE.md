@@ -41,10 +41,10 @@ The game canvas remains mounted behind these overlays. `GameContainer` marks the
 
 ### Phaser
 
-Phaser centers an antialiased 1440×864 canvas with `FIT` scaling. Its three scenes share the [Lamplight artwork and effects](../src/game/lamplight/).
+The desktop canvas fills its parent. [desktopViewport](../src/game/viewport.ts) expands the 1440×864 composition on the longer axis, scaling both axes together to keep the drawing buffer within 2304×1296. Phaser updates pointer coordinates on resize. A step callback resizes the buffer before the next draw. Coarse pointers without hover retain the centered 1440×864 `FIT` view. Its three scenes share the [Lamplight artwork and effects](../src/game/lamplight/).
 
 - `BootScene` preloads local assets and typed content catalogs.
-- `ShipScene` lets the archivist walk freely within the deck bounds. The reading desk and shelves open the archive. The pad opens the mission picker. A click on a station walks to it and uses it. `L` opens the library directly and `Enter` or `Space` opens the picker.
+- `ShipScene` lets the archivist walk freely within the deck bounds. The reading desk and shelves open the archive. Walking up to Kit or Felix and pressing `E` starts a short conversation. The camera follows the archivist in narrow windows. During departure it follows a point on the deck, so changing the window size preserves the framing. The pad opens the mission picker. A click on a station walks to it and uses it. `L` opens the library directly and `Enter` or `Space` opens the picker.
 - `ExploreScene` renders the expedition on an 80-pixel grid. It coordinates field of view, movement, interactions, footsteps and scene effects.
 
 `Archivist` uses the deck drawings aboard ship. On Earth, `Bearer` adds lantern light at the hand position recorded for each frame. Stride follows distance traveled. The pre-save recovery event chooses the regular or final-page gesture and chime together, including a page reserved in the vault. Reading pauses the page gesture. All three gestures play through before movement resumes. The final salute moves the camera to 1.84× magnification and back over 1.83 seconds. The camera restores its previous zoom before movement resumes. Reduced motion keeps the camera still and holds one drawing.
@@ -164,7 +164,7 @@ Vault clues are scoped to the active expedition and vault ID. They are never mig
 
 ### The archive on return
 
-`LibraryShelf` uses acquisition order to assign each fragment a position in a bay of 21 bindings. Only the displayed bay needs sprites. A selector appears on deck when more than one bay is occupied. The searchable catalog groups fragments by work and can change sort order without moving a binding. Closing a reading view restores the previous catalog selection and filters. On the final recovery the epilogue waits for shelving and can be replayed on deck.
+`LibraryShelf` uses acquisition order to assign each fragment a position in a bay of 21 bindings. Only the displayed bay needs sprites. A selector appears on deck when more than one bay is occupied. The searchable catalog groups fragments by work and can change sort order without moving a binding. Closing a reading view restores the previous catalog selection and filters. A recovered title offers a voiced note from Felix. The catalog stays mounted while he speaks, then returns focus to the same button. On the final recovery the epilogue waits for shelving and can be replayed on deck.
 
 `GameContainer` pairs each vault opening with the first uncollected keepsake for its site, if any. The [site assignments](../src/game/lamplight/keepsakes.ts) cover only the Scriptorium, Cathedral, Collegium and Athenaeum. The Curiosities tab displays the site and catalog description for each collected ID. A visit can award at most one keepsake. The epilogue depends only on recovered fragments.
 
@@ -174,6 +174,7 @@ Every page load begins behind an HTML launch gate. New players receive How to Pl
 
 - Phaser plays local sound effects, footsteps and ambience.
 - React plays local audio for survivor dialogue and the radio exchange. Martha’s room list plays as one cancellable sequence. Automatic narration and deliberate replay share one speech channel, so a new line or closing a dialog cancels the previous recording. Browser speech covers dynamic text and unavailable recordings.
+- [Captain Venn’s intercom](../src/game/audio/intercom.ts) counts five minutes of focused time on deck or in the library. Reading counts toward the interval, but a pending notice waits for an unobstructed deck and a free speech channel. Leaving the ship resets the timer. Each set plays all thirteen notices before reshuffling. Options stores the intercom preference separately.
 - Both systems respect the player's settings and the global audio lock.
 - A locked vault and a successful opening have separate audio cues. Reopening a vault plays neither. The dialogue gives the outcome even if sound is disabled or a cue failed to load. Four-digit combinations stay together in the visible text.
 - Each successful step draws from four shuffled sounds for the landing surface, with slight variation in pitch and volume. Each surface remembers its last sound across shuffles. The ship uses the wood set.
