@@ -7,6 +7,7 @@ import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
 import { dispatchGameInputAction } from '@/game/input/gameInput';
 import { getTotalFragments } from '@/utils/library';
 import { pendingVaultFragment, remainingFragments } from '@/game/expeditions/recovery';
+import CaptainIntercom from './CaptainIntercom';
 
 /**
  * Top-level HUD: current area name, fragment count.
@@ -91,10 +92,12 @@ export default function HUD() {
           </strong>{' '}
           <span>collected</span>
         </span>
-        {!isOnShip && clueInHand && vaultInfo && (
-          <span className="hud__objective">Clue in hand · {vaultInfo.roomName}</span>
-        )}
       </div>
+      {/* Keep a stable element for the camera's safe-area observer, even at
+          zoom levels where the running totals no longer fit the masthead. */}
+      <span className="hud__objective" hidden={isOnShip || !clueInHand}>
+        {!isOnShip && clueInHand && vaultInfo && <>Clue in hand · {vaultInfo.roomName}</>}
+      </span>
       <nav className="hud__utilities" aria-label="Game utilities">
         {!isOnShip && (
           <button
@@ -116,6 +119,7 @@ export default function HUD() {
           Options <kbd aria-hidden="true">O</kbd>
         </button>
       </nav>
+      <CaptainIntercom />
     </header>
   );
 }

@@ -6,7 +6,7 @@ The walkable deck, domed galleries, orbital panorama and illuminated bindings ar
 
 ## How the archive grows
 
-The three stations keep their original positions. The archivist walks to the reading desk on the left, the active shelf in the centre and the transporter on the right. The galleries beyond the observation glass are scenery. The Deck tab describes the current view to screen readers.
+The three main stations keep their original positions. Kit Finch reads beside the desk and Felix Moss keeps a pencil handy by the rolling ladder. Both have a walk-up conversation and a clickable portrait in the room. The archivist walks to the reading desk on the left, the active shelf in the centre and the transporter on the right. The galleries beyond the observation glass are scenery. The Deck tab describes the current view to screen readers.
 
 | Recovered fragments | Change |
 | ---: | --- |
@@ -14,8 +14,10 @@ The three stations keep their original positions. The archivist walks to the rea
 | 21 | The first full shelf opens the gallery on the left. |
 | 42 | Its counterpart appears on the right. |
 | 84 | A vaulted bridge joins the two galleries. |
-| 147 | The Dome of the Index rises at the centre of the bridge. |
+| 147 | The Dome of the Index rises on the port side of the bridge. |
 | 168–966 | Every two further full shelves light another reading lamp, up to twenty across both domes. |
+
+Three rows of seven bindings occupy the central case under the gallery. The chandelier, arched rail, brass ladder and paneled shelves follow the [film set](../lamplight-film/README.md). The deck extends beyond the 1440 × 864 composition on all four sides. The desktop camera can reveal more of the room without stretching the art.
 
 Each fragment fills one bracket. The latest occupied shelf is shown on arrival. The shelf selector can still display any previous bay via `deck.setBay(index)`. Only the active bay needs book sprites, even for a collection of thousands. Returning with new fragments sends the last binding from the pad into the next bracket. Reduced motion puts it there immediately.
 
@@ -46,7 +48,7 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/lamplight-ship/deck
   --passes sunrise day sunset night
 ```
 
-The shipped artwork used a Tesla T4 on Colab with the OptiX backend. The following one-shot job requests an L4 for a faster rerender and tears down its assignment at exit. For an existing warm session, replace `--gpu L4` with `--session NAME` and stop that session after the final batch.
+The original deck used a Tesla T4. The two-story gallery used an NVIDIA L4 on Colab with OptiX. The following one-shot job requests the same GPU and tears down its assignment at exit. For an existing warm session, replace `--gpu L4` with `--session NAME` and stop that session after the final batch.
 
 ```sh
 colab-force blender-run scripts/lamplight-ship/deck.py --target colab --gpu L4 \
@@ -55,8 +57,8 @@ colab-force usage
 sh scripts/lamplight-ship/build.sh .asset-cache/meridian/production
 ```
 
-`meridian.json` records the renderer, selected GPU backend, times, crop rectangles and shelf positions. The four 2880 × 1728 Cycles exposures use adaptive sampling up to 256 samples. The remaining five passes render only the bookcase, manuscript, wings, bridge and dome rectangles. Keep the PNG masters and `Meridian.blend` with the production job. Only the optimized textures enter the game.
+`meridian.json` records the renderer, selected GPU backend, times, crop rectangles and shelf positions. The four 4672 × 2624 Cycles exposures use adaptive sampling up to 256 samples. The remaining five passes render only the bookcase, manuscript, wings, bridge and dome rectangles. Keep the PNG masters and `Meridian.blend` with the production job. Only the optimized textures enter the game.
 
-[folios.mjs](folios.mjs) checks the projected anchors against `SHIP_BINDINGS`, downsamples every pass with a Lanczos filter, extracts 21 spines into a small PNG atlas and packs the lighting and gallery layers as WebP. [orbit.mjs](orbit.mjs) shades the same spherical Earth under four skies, including cloud shadows and folded curtains of aurora. [binding.mjs](binding.mjs) draws six illuminated transit covers. Each one shares the leather colour of its destination spine.
+[folios.mjs](folios.mjs) checks the projected anchors against `SHIP_SOCKETS`, downsamples every pass with a Lanczos filter, extracts 21 spines into a small PNG atlas and packs the lighting and gallery layers as WebP. [orbit.mjs](orbit.mjs) shades the same spherical Earth under four skies, including cloud shadows and folded curtains of aurora. [binding.mjs](binding.mjs) draws six illuminated transit covers. Each one shares the leather colour of its destination spine. `SHIP_BINDINGS` orders the sockets so the nineteenth volume, Dickinson’s *Hope* in the film, slides between the plum and brown books at the centre of the bottom row.
 
 Running `sh scripts/lamplight-ship/build.sh` without a render directory reproduces the complete batch with local Blender. Metal is used on macOS unless `SHIP_CPU=1` is set. Renderer and machine differences can affect the final bytes. Inspect the artwork after every rebake before committing the regenerated manifest.

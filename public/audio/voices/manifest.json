@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T00:05:07.516Z",
+  "generatedAt": "2026-12-14T02:43:40.301Z",
   "clips": [
     {
       "lineId": "how-to-play.guide.01",
@@ -653,6 +653,435 @@
           "path": "/audio/voices/npc/npc.bea.return.1.ogg",
           "bytes": 48283,
           "sha256": "d6d330d2365515769e8b7ac68ee9b1004f87fec077f191e8bd66fff138336870",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.blanket",
+      "textHash": "d1ecb35dab214e54",
+      "generationHash": "f83f7ee6cc322c91",
+      "path": "/audio/voices/npc/npc.captain.blanket.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 8163,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.blanket.mp3",
+          "bytes": 115244,
+          "sha256": "c05eae31632ca55a9d97b5ec1d6468aa0e47e2c41c82ae1d43b46ebad4247bb0",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.blanket.ogg",
+          "bytes": 72258,
+          "sha256": "8b7fc6a213b9aaeed709d15e7189a3315edf8de7b80f185ffce3eb5f01b61fe3",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.breakfast",
+      "textHash": "55f53a736cacc3b3",
+      "generationHash": "5b0bd2a1db86b926",
+      "path": "/audio/voices/npc/npc.captain.breakfast.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 7848,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.breakfast.mp3",
+          "bytes": 110855,
+          "sha256": "02a20560101eac3b814b55c6462efa7915bf335bba87164ada5cc3250eee372a",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.breakfast.ogg",
+          "bytes": 71253,
+          "sha256": "5febeec2ef8af4b1955ce94ce5974f0ac874cb61ba6b96956f05df655e181560",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.cat",
+      "textHash": "761c9dad9778c2bf",
+      "generationHash": "fd1d34556719d201",
+      "path": "/audio/voices/npc/npc.captain.cat.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 5169,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.cat.mp3",
+          "bytes": 73187,
+          "sha256": "1d8b9b08c1b9edf96e57d8afd7455ebb303a1b2dad9b85ed368727c0712b93af",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.cat.ogg",
+          "bytes": 45601,
+          "sha256": "d085c10e78147c06a1b0c8cdf34319b4b9a530a42aacd13e74e76af5f6e5bb7d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.club",
+      "textHash": "3fa1332896c85368",
+      "generationHash": "8717c2b49c9e3337",
+      "path": "/audio/voices/npc/npc.captain.club.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 7585,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.club.mp3",
+          "bytes": 107198,
+          "sha256": "4e8d3aa5d1acdbf6529492094fa972332d651ef7db0b60314680fd999d340b9e",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.club.ogg",
+          "bytes": 67448,
+          "sha256": "59576d7ee4317bc94693f46d51a3fbd38c7b77302adf084b3546fa31ae612985",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.council",
+      "textHash": "e4c2088d1a1e3903",
+      "generationHash": "08ed2bf34ab9fce6",
+      "path": "/audio/voices/npc/npc.captain.council.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 8529,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.council.mp3",
+          "bytes": 120364,
+          "sha256": "4156e42f2e73d84cec746c200430a09c19e1ea823fbb1e99b361553ab0b46304",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.council.ogg",
+          "bytes": 73009,
+          "sha256": "fb26466d495009d3f790a4dfec93be9f09e3acf9e0b5cd19dc3cfe13a8d8e2bb",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.diagram",
+      "textHash": "3fb873e51be587ae",
+      "generationHash": "980f7d94205243a2",
+      "path": "/audio/voices/npc/npc.captain.diagram.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 9510,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.diagram.mp3",
+          "bytes": 134261,
+          "sha256": "6137e08ff6dd5b367935ed9a4f0d81e9526bbe815d154eebd4e6a641957ca465",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.diagram.ogg",
+          "bytes": 83296,
+          "sha256": "61b076efdd8128c962c69437459df4d489091e329991219610c8c59d6bb09cae",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.door",
+      "textHash": "736526f09fec87a8",
+      "generationHash": "ff61ef0055297b23",
+      "path": "/audio/voices/npc/npc.captain.door.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 9249,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.door.mp3",
+          "bytes": 130604,
+          "sha256": "a754fe491c44df3f15a1dea859301ac4a79eeaf9ae104b1c1fd2e18014e7eb10",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.door.ogg",
+          "bytes": 80085,
+          "sha256": "cc7d6e3d9f95a43ce22f80dcfc0c14ddc9b23fccf5b7662bcc93dc6ea1f69c67",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.gravity",
+      "textHash": "68beb3ff24098353",
+      "generationHash": "2b960bc3a58540f2",
+      "path": "/audio/voices/npc/npc.captain.gravity.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 6293,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.gravity.mp3",
+          "bytes": 88913,
+          "sha256": "4f82efc3d06c2af56d7149668c1051b8fbbbf6d8a090171b948ea6e0119485ae",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.gravity.ogg",
+          "bytes": 59139,
+          "sha256": "e6c40a09a73784f95f4b0bf68b4e759c7b873a9a05826511faab954f2cba5198",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.ladder",
+      "textHash": "91e6120a68b4fd52",
+      "generationHash": "890da9d9d35d9da5",
+      "path": "/audio/voices/npc/npc.captain.ladder.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 7108,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.ladder.mp3",
+          "bytes": 100615,
+          "sha256": "1a18b5f85995bf1a5934fc7e8df916fc8b8e591009f8c5f02a1eab6addba9929",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.ladder.ogg",
+          "bytes": 60966,
+          "sha256": "a8cd0f08958edff4ecdd3b653d5fcd9817dbb560ed963aa5eba2201e049d895d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.lights",
+      "textHash": "056ecc824b93e45c",
+      "generationHash": "7bcdd138f2dab877",
+      "path": "/audio/voices/npc/npc.captain.lights.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 6916,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.lights.mp3",
+          "bytes": 97690,
+          "sha256": "5e41f74fd810c55edc9f21c0323cc8179a7b03d9232a47578abc6b2aa31f5577",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.lights.ogg",
+          "bytes": 61213,
+          "sha256": "e1daeda16021dca973726dc0022f98b3797bdb680b697465016fa43b49277a87",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.plumbing",
+      "textHash": "34caaa0ce44aba6c",
+      "generationHash": "ad55029f5b045da3",
+      "path": "/audio/voices/npc/npc.captain.plumbing.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 6703,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.plumbing.mp3",
+          "bytes": 94764,
+          "sha256": "3f3dce4c223e23a94bedb3e5c99e386769b88900d7aa0b7812de373e7aa2b303",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.plumbing.ogg",
+          "bytes": 57236,
+          "sha256": "5ae1e212ef40543478b9ee019f76f333d2c3f17e681739732d8508255e5de952",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.quiet",
+      "textHash": "33db30edc7707526",
+      "generationHash": "d9e24fe0d3867e28",
+      "path": "/audio/voices/npc/npc.captain.quiet.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 6751,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.quiet.mp3",
+          "bytes": 95495,
+          "sha256": "f8702041f8e2571f3eca897c8f4c32f769dbb4d3e6dfeb29a8cbe721e6cb8014",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.quiet.ogg",
+          "bytes": 61893,
+          "sha256": "7d1024632ad82d678fa0eb2ef6dfe06b5b41d05c589967f9bd6535c1137479d6",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.captain.soup",
+      "textHash": "4cbe79f0f91b4c74",
+      "generationHash": "cdd4d6f5c2c370a3",
+      "path": "/audio/voices/npc/npc.captain.soup.mp3",
+      "model": "eleven_v3",
+      "voice": "Janet",
+      "durationMs": 6449,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.captain.soup.mp3",
+          "bytes": 91107,
+          "sha256": "8b6bc4386fe480760de2537880a777d5ed042fe911997b0c06458b680855f15a",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.captain.soup.ogg",
+          "bytes": 59488,
+          "sha256": "642f42ddb80149f03cb474f61acf0170ec25ad965aa05968db2f97fa0359d343",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -1322,6 +1751,1194 @@
       ]
     },
     {
+      "lineId": "npc.felix.alice",
+      "textHash": "36aedbf65e9eb849",
+      "generationHash": "0d59e36d61404087",
+      "path": "/audio/voices/npc/npc.felix.alice.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9040,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.alice.mp3",
+          "bytes": 127678,
+          "sha256": "833de5cd8a20aaea4440c67f061af9cbd50411ae644059cf35910b407afa2b06",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.alice.ogg",
+          "bytes": 83607,
+          "sha256": "eb016d513ae7fdb5d2c1d35da20ab1ac2b715cdac162d99e2a2094f75efd4b1a",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.anne",
+      "textHash": "d70b7ed08d73533e",
+      "generationHash": "b91d75b9b9f6499a",
+      "path": "/audio/voices/npc/npc.felix.anne.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8414,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.anne.mp3",
+          "bytes": 118901,
+          "sha256": "3b687e1edc404865d0c56c040e6b7acf64867d5f7828efac8c3aa7433f2f5e9c",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.anne.ogg",
+          "bytes": 78341,
+          "sha256": "9bb70203339bbe50f3125059fa146b6fe08287e5dd1421bd306c46a14023ec71",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.arabian-nights",
+      "textHash": "e2702a789ccb29b3",
+      "generationHash": "c9920f5872abb669",
+      "path": "/audio/voices/npc/npc.felix.arabian-nights.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10532,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.arabian-nights.mp3",
+          "bytes": 148524,
+          "sha256": "8cbf78a3cef720a15458d7e1d631025105bc09b840240f75aac7fbddf81b5926",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.arabian-nights.ogg",
+          "bytes": 97947,
+          "sha256": "77a94488e36754881780b02b48935168ee6e84ee0432391001405b1bd084a1f7",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.beacon",
+      "textHash": "3dc0fdb2dcfe6487",
+      "generationHash": "b4b279682b5195b1",
+      "path": "/audio/voices/npc/npc.felix.beacon.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7486,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.beacon.mp3",
+          "bytes": 105735,
+          "sha256": "de531d07ce26c6ec315d7db7d69c12327581adf1aaa1fab6202459b04ac1f86e",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.beacon.ogg",
+          "bytes": 66227,
+          "sha256": "85c7d44ff6d7e259572c3479b4c9a7dbcc8ad8a364ce50c8e9701205364c88ab",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.bible-kjv",
+      "textHash": "a8f9442a8a7572d4",
+      "generationHash": "d9d6fca1ea5ac976",
+      "path": "/audio/voices/npc/npc.felix.bible-kjv.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10925,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.bible-kjv.mp3",
+          "bytes": 154010,
+          "sha256": "0cc825f36c9e46c94218fde2d32ee69d94f12d339e50d0ebc2008ef656659b0a",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.bible-kjv.ogg",
+          "bytes": 104536,
+          "sha256": "ad898bf3e15bfb4c78246813b9272ef61b6b971a5e7aec6667e25ef383d28a97",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.canterbury",
+      "textHash": "b0e28e9dc4147ade",
+      "generationHash": "64a433cbebc5c5cc",
+      "path": "/audio/voices/npc/npc.felix.canterbury.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8732,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.canterbury.mp3",
+          "bytes": 123290,
+          "sha256": "45e3b7b2ad7629da217cab7faccb749d23a8244f3a23a71c8a7a2cf6e648011c",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.canterbury.ogg",
+          "bytes": 85400,
+          "sha256": "883e9c9a65ad49a32fa0d013d46801cb0d6da6b1cde63052514ab43e4bdf43e4",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.cards",
+      "textHash": "10e530514007cbbb",
+      "generationHash": "5aeadd4aec029bf7",
+      "path": "/audio/voices/npc/npc.felix.cards.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8242,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.cards.mp3",
+          "bytes": 116341,
+          "sha256": "b84bd6d97b03124090684a3add7993c694ab64d95535383dd97ee33b0d53fc3f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.cards.ogg",
+          "bytes": 81483,
+          "sha256": "a4a82616c2ed72d500be7990892b2b80bff92cde00264775b3362c085998f10d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.dickinson",
+      "textHash": "15df3250ee13bde3",
+      "generationHash": "1c5e7d2bc5eb3871",
+      "path": "/audio/voices/npc/npc.felix.dickinson.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8428,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.dickinson.mp3",
+          "bytes": 118901,
+          "sha256": "16d359701975855070ed499625157f1e1b9c9b92c3acd3ce893b833ec6c9b855",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.dickinson.ogg",
+          "bytes": 83274,
+          "sha256": "d2e8a5e87fee190c04a8bed69499e2b3413171f898999cb2e9729a64865d52a0",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.dorian-gray",
+      "textHash": "d9abe27f5559f787",
+      "generationHash": "1c9b8ac77626c02b",
+      "path": "/audio/voices/npc/npc.felix.dorian-gray.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 12284,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.dorian-gray.mp3",
+          "bytes": 173027,
+          "sha256": "c82fb971b15169810d0416151a845aa0aba9ecf64d9b74944346b748234ec254",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.dorian-gray.ogg",
+          "bytes": 104478,
+          "sha256": "0fbcaea05daf3be79aad3368b1a1afd370840ddfdb7f9809f1370bd1c7ef7c4f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.douglass-narrative",
+      "textHash": "1be5232ae6c0a296",
+      "generationHash": "b7ed5300049c3858",
+      "path": "/audio/voices/npc/npc.felix.douglass-narrative.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10229,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.douglass-narrative.mp3",
+          "bytes": 144135,
+          "sha256": "738fc4f98e9118ed55c3da8659ec0543f9a2d5517b14f86c909b8eee4e5dce80",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.douglass-narrative.ogg",
+          "bytes": 89045,
+          "sha256": "ec94f33537bbb1ddf7ef651f9e585f4ae221364e306a347a4bb6b95e732b76d9",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.faerie-queene",
+      "textHash": "70ab3d9b0b8a6e11",
+      "generationHash": "338d8824cb21cd0c",
+      "path": "/audio/voices/npc/npc.felix.faerie-queene.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8800,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.faerie-queene.mp3",
+          "bytes": 124021,
+          "sha256": "4bd55c75a5625f4edab04ae91374b02d18879e501a23b6f0669ed47ae38e15e3",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.faerie-queene.ogg",
+          "bytes": 82580,
+          "sha256": "999b663a79d3a894cd9ffce82efe6a148edcb1afd2a7bade3f92cbd7b13601d0",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.frankenstein",
+      "textHash": "f51c917a1340f7fe",
+      "generationHash": "9c7d91004aaa671e",
+      "path": "/audio/voices/npc/npc.felix.frankenstein.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7793,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.frankenstein.mp3",
+          "bytes": 110124,
+          "sha256": "c26c5ec6f951a1da1ddce42690a9e6409fe9db6e4de83d9b76a89e7bb8649230",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.frankenstein.ogg",
+          "bytes": 76291,
+          "sha256": "d5a272ce97b0a115bfeac90553fb54411cf4c27264db86d61723656dd12d2cfa",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.gitanjali",
+      "textHash": "b769c772b71ee7c9",
+      "generationHash": "746eb432c4f9d5dd",
+      "path": "/audio/voices/npc/npc.felix.gitanjali.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9680,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.gitanjali.mp3",
+          "bytes": 136455,
+          "sha256": "c06f28fdef5246c5d74de9e659e1a004ea503f6f2c0e6ea616ac2020a4b476cf",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.gitanjali.ogg",
+          "bytes": 93469,
+          "sha256": "08f6b4f489ca7bcfe4770ca52c967c9af3452e407dbc3b566b6a920bcf2bf743",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.holmes",
+      "textHash": "f8ce61e63e49c800",
+      "generationHash": "adc0e46155404b35",
+      "path": "/audio/voices/npc/npc.felix.holmes.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9088,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.holmes.mp3",
+          "bytes": 128044,
+          "sha256": "7f9f687b56917008e872e08456dc4246291199b45f03bc9345dd7ab135c27c18",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.holmes.ogg",
+          "bytes": 86974,
+          "sha256": "9a8129ac0f57a74764c099fbd9b5e5dbe138d2abb70ee160ff249a30379f1eb6",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.home",
+      "textHash": "6474f78248ade279",
+      "generationHash": "a2af329e5358183f",
+      "path": "/audio/voices/npc/npc.felix.home.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 6545,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.home.mp3",
+          "bytes": 92570,
+          "sha256": "24439f3ce59891399a8951784da7129f3b13305e95974091a39b1def4c32cb16",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.home.ogg",
+          "bytes": 62907,
+          "sha256": "f2d5bfae738ce538a7a503a6a24c097d221e0fb8b0c3455680fed4e48fa055ef",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.inferno",
+      "textHash": "219627f8bd601f72",
+      "generationHash": "6cd8d0cf54e8da04",
+      "path": "/audio/voices/npc/npc.felix.inferno.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7272,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.inferno.mp3",
+          "bytes": 102810,
+          "sha256": "f386498ccd45f29cff997cfa0b3545a6d65788c830abfa5641a743519265f299",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.inferno.ogg",
+          "bytes": 66297,
+          "sha256": "47c2fa867acfdf3b699d4b0a96ea8d8363642aaf036be9e4189e8ed64d941663",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.jane-eyre",
+      "textHash": "7929a4933281c0e1",
+      "generationHash": "a827a8f0de120053",
+      "path": "/audio/voices/npc/npc.felix.jane-eyre.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9454,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.jane-eyre.mp3",
+          "bytes": 133164,
+          "sha256": "588b9ddeb87c6f53a8da61c4545b1d1a48f2e3fe7e579103e7882a1cd45d4c99",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.jane-eyre.ogg",
+          "bytes": 91179,
+          "sha256": "21fc0160add0b6b555a70e4abbee5f932f3eb30316ceb187375c45cc7dcdbddb",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.little-women",
+      "textHash": "2fb60bc665359c28",
+      "generationHash": "7bf2763178e9d38c",
+      "path": "/audio/voices/npc/npc.felix.little-women.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8112,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.little-women.mp3",
+          "bytes": 114513,
+          "sha256": "306b9c6dbd1ff08b82b343f60ebdcb81336248d5a123532a646c778b21625f03",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.little-women.ogg",
+          "bytes": 69805,
+          "sha256": "ac33253517e2ee3119fb587804af15ec17643577e5752e656c0598e740dc574b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.meditations",
+      "textHash": "0d3530c1c61954be",
+      "generationHash": "aacab710c5894caf",
+      "path": "/audio/voices/npc/npc.felix.meditations.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9390,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.meditations.mp3",
+          "bytes": 132433,
+          "sha256": "66e081a9cb18a330c3b0d0e68846a091a52a1a2075fd7d1f784bd436c1e18793",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.meditations.ogg",
+          "bytes": 91493,
+          "sha256": "246cfa59910b580f1614fd4d3fc50df4cacf604f3d815e49b0682d1f65e38e37",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.midsummer",
+      "textHash": "d64e75f1b3fffd36",
+      "generationHash": "b6fdbddbfe14837e",
+      "path": "/audio/voices/npc/npc.felix.midsummer.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10779,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.midsummer.mp3",
+          "bytes": 151815,
+          "sha256": "95449b8019249a039eba5549396c1b18f43cef36980df76329593cc3d9606787",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.midsummer.ogg",
+          "bytes": 104031,
+          "sha256": "0679f8629f0f608df3a7385f8a5d4bc03955f0f63f219e08a5209dbe86f6c757",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.moby-dick",
+      "textHash": "53270b5a3b25bcd1",
+      "generationHash": "7633b054a78ca46b",
+      "path": "/audio/voices/npc/npc.felix.moby-dick.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9218,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.moby-dick.mp3",
+          "bytes": 129873,
+          "sha256": "51c0c1e2ae0d87e8b667956623d361701b8f856a331541786a995ba87cbe4a7d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.moby-dick.ogg",
+          "bytes": 85178,
+          "sha256": "df3d5001b97bf8e0951bcdc5e464ae45520af0027b0a4252d4f4733b279918a0",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.odyssey",
+      "textHash": "9747ac3cb93a0a96",
+      "generationHash": "45183e1b0739cad1",
+      "path": "/audio/voices/npc/npc.felix.odyssey.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10240,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.odyssey.mp3",
+          "bytes": 144135,
+          "sha256": "bbd9588e894b4d843610199ebe8a44a9b214ca56942e2d2ae8e4a5d58870a2fb",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.odyssey.ogg",
+          "bytes": 92587,
+          "sha256": "5c893d5d304699f1f7cb1271c1b24883d8b0a2839bb8dcba668a2b28a75ea112",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.oz",
+      "textHash": "fae9e570c87e06a6",
+      "generationHash": "ae1bf4ae092c35b2",
+      "path": "/audio/voices/npc/npc.felix.oz.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 6206,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.oz.mp3",
+          "bytes": 87815,
+          "sha256": "d90f9f27b5e2d1c0bf1e242af8c7d4b78ee509480a74d7a381533beb825a5109",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.oz.ogg",
+          "bytes": 58557,
+          "sha256": "58dbbabcd761d3c124462fcd25ecba5f4ece50634ecbdf593cb4adc65f1cde49",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.paradise-lost",
+      "textHash": "16d8c5c256007317",
+      "generationHash": "3070f7b97093b44a",
+      "path": "/audio/voices/npc/npc.felix.paradise-lost.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10024,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.paradise-lost.mp3",
+          "bytes": 141210,
+          "sha256": "fd45c229aa2ae7acfcac0f08d01ce9a31856178bc9df86b329166f3185d29539",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.paradise-lost.ogg",
+          "bytes": 92617,
+          "sha256": "99666cc432ef3f6e1f72beebd141a6fa6bb80078891cb48dc575049dd14d6a79",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.pride-prejudice",
+      "textHash": "ed535d526a08fc17",
+      "generationHash": "774b25126b9cb882",
+      "path": "/audio/voices/npc/npc.felix.pride-prejudice.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8720,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.pride-prejudice.mp3",
+          "bytes": 122924,
+          "sha256": "d20e94338a9bc62274e06d6a845e6db52013337f65dc41a0fe204f13b320ea0b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.pride-prejudice.ogg",
+          "bytes": 82495,
+          "sha256": "99d4f53ae8176fa516ce29a3bc5053033069704e161d3ef724527eb4b65a16fa",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.radio",
+      "textHash": "b0ca8383f5de4368",
+      "generationHash": "2487d431511bb5dc",
+      "path": "/audio/voices/npc/npc.felix.radio.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8240,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.radio.mp3",
+          "bytes": 116341,
+          "sha256": "79b56fb096802b857f92adcab5d8322b0daf49b954829a4126529079cd5460ea",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.radio.ogg",
+          "bytes": 79647,
+          "sha256": "b28c2910757993aed22efa26dceaf383cac1a344140d9f6a610ab6b0b75acc18",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.rubaiyat",
+      "textHash": "476fcdc315b7bacb",
+      "generationHash": "9cff49b3fa1cdc2b",
+      "path": "/audio/voices/npc/npc.felix.rubaiyat.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9088,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.rubaiyat.mp3",
+          "bytes": 128044,
+          "sha256": "2e5af3f0c58431c8e3213caa90fc27b22332d45374b0bc2504aefe4c45aa9024",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.rubaiyat.ogg",
+          "bytes": 81874,
+          "sha256": "4d17bb382d5af12706a40fefd64c328f7dd861b9ea95dc1688e9ba24f1db2cf2",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.secret-garden",
+      "textHash": "fb46dd03589fa136",
+      "generationHash": "2f93cc2aa4d4636a",
+      "path": "/audio/voices/npc/npc.felix.secret-garden.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 10611,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.secret-garden.mp3",
+          "bytes": 149621,
+          "sha256": "50c11e98f061af7b521e3fea4fc5a286461f13f9c292ae611bacfcf6f02797e5",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.secret-garden.ogg",
+          "bytes": 95842,
+          "sha256": "703d1cecab8a91cb860b05f6ab4cb569aac77d503f37edf0f1958e694cc04ee7",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.souls",
+      "textHash": "b1afb38a0d5d79c8",
+      "generationHash": "d1de80b572a3723e",
+      "path": "/audio/voices/npc/npc.felix.souls.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 9669,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.souls.mp3",
+          "bytes": 136455,
+          "sha256": "fc868ff5802d4e846bd5a595e63441fcea6b585d532272da724991531b2c3070",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.souls.ogg",
+          "bytes": 88143,
+          "sha256": "8fb4cbcda6aa16399defa72874afad17c5390b99f3cad2969e9c1f7f8bbdc883",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.tao",
+      "textHash": "fda5b990d3e100aa",
+      "generationHash": "5a8c1b94a21ebe45",
+      "path": "/audio/voices/npc/npc.felix.tao.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8743,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.tao.mp3",
+          "bytes": 123290,
+          "sha256": "24dbec2e3e316080748a245703f00f22a26dc705ea62bb6cb02a51740be29a6b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.tao.ogg",
+          "bytes": 80564,
+          "sha256": "1d2e223ef1563c55aee3a5f80b04a913900a27536b97a161a4abf2a8a161599e",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.tempest",
+      "textHash": "70ab0df2c8c00703",
+      "generationHash": "803556282b235baa",
+      "path": "/audio/voices/npc/npc.felix.tempest.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8240,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.tempest.mp3",
+          "bytes": 116341,
+          "sha256": "42f734e4d9c621cdeb7a9d43698867d4c7665f18de94903089253b2004f3fd33",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.tempest.ogg",
+          "bytes": 80347,
+          "sha256": "261ced6140e403213b7ef2431b339d5523a5bcabf89c7653249b8350c14dcd3d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.time-machine",
+      "textHash": "44a0c6866881cca3",
+      "generationHash": "27c1021e77a81048",
+      "path": "/audio/voices/npc/npc.felix.time-machine.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7793,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.time-machine.mp3",
+          "bytes": 110124,
+          "sha256": "412b61a09d099b1503a81eadf3945ec1ef6bb0c4880e6bea00e09cd532bb8f11",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.time-machine.ogg",
+          "bytes": 70171,
+          "sha256": "9ab33c2434d18bc9d20e34fb37604dcac11e26d2bfdb55361ec224db5b37054e",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.treasure-island",
+      "textHash": "11af32ffe203bfa6",
+      "generationHash": "d02a5641f2fd48a0",
+      "path": "/audio/voices/npc/npc.felix.treasure-island.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 8852,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.treasure-island.mp3",
+          "bytes": 124753,
+          "sha256": "629c7e3bdec72594f1f40e51b3a61104c4c46e8ab1d4f7ece9148b2be6a68301",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.treasure-island.ogg",
+          "bytes": 83211,
+          "sha256": "571521c3830185b94bac7b9bf325e39a39a72d51557c77e4e3c4fe3b77be22bb",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.vindication",
+      "textHash": "102481a7425f791f",
+      "generationHash": "88fc539021ceca18",
+      "path": "/audio/voices/npc/npc.felix.vindication.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7875,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.vindication.mp3",
+          "bytes": 111221,
+          "sha256": "9679d5ab0bd035f6f2550b26cc43d4dddb54aeb8a8aa27f9bda18eb34140d1c5",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.vindication.ogg",
+          "bytes": 73904,
+          "sha256": "f38b7cbd9fb22a4a5595d5930b4056176975abb15fa30e4c84584412d2a68cb2",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.wallpaper",
+      "textHash": "3abd219fe8de6618",
+      "generationHash": "d828c18dc8ca7a0f",
+      "path": "/audio/voices/npc/npc.felix.wallpaper.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7491,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.wallpaper.mp3",
+          "bytes": 105735,
+          "sha256": "e456958be364c1f6a379bb426a519a87ea873ed4c2f15bc62a9e1564da8f8157",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.wallpaper.ogg",
+          "bytes": 65690,
+          "sha256": "9f8d3bfb107b0028628a87bdef0b5261f69097a203479677f672d30a6f28cd7b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.felix.willows",
+      "textHash": "04561027b8ecab51",
+      "generationHash": "3c30ccb8a3206441",
+      "path": "/audio/voices/npc/npc.felix.willows.mp3",
+      "model": "eleven_v3",
+      "voice": "Chris",
+      "durationMs": 7568,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.felix.willows.mp3",
+          "bytes": 106833,
+          "sha256": "31d111dd8b6295bdb4bc594f3c1e93eebf1fd9bbdc91a9dc045a98f98dc7eb25",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.felix.willows.ogg",
+          "bytes": 75535,
+          "sha256": "fc2c00e86323b50b784845e0ce0a513161aa0993d17fce26adba19bdbf65252c",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "npc.imani.first-meet.0",
       "textHash": "5f2ce710bcf5a466",
       "generationHash": "c9205d08889e807b",
@@ -1940,6 +3557,402 @@
           "path": "/audio/voices/npc/npc.ivo.return.1.ogg",
           "bytes": 65738,
           "sha256": "d080cfab8b07f34124ba9e038fc97368278e3ed04d44b3ce441a2424203d6673",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.april",
+      "textHash": "38db8263e7655aff",
+      "generationHash": "c8ba7ce68cc0d437",
+      "path": "/audio/voices/npc/npc.kit.april.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 7491,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.april.mp3",
+          "bytes": 105735,
+          "sha256": "11af8897a516e9ea1d216e07655b8175c326dddcc9c7d738201fd631227ba520",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.april.ogg",
+          "bytes": 74363,
+          "sha256": "47af3a7efd82b20f185b83b0c13d541f132df263f99d9403db9dd1e90ac9f509",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.bridge",
+      "textHash": "0a2bb287497f7b65",
+      "generationHash": "29452abd4ffe7e4a",
+      "path": "/audio/voices/npc/npc.kit.bridge.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 4677,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.bridge.mp3",
+          "bytes": 66604,
+          "sha256": "1160725a320f9dcf0290ccdf73b4ff7c48dcdb4a07a5680ca30b0f74ad845eca",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.bridge.ogg",
+          "bytes": 49267,
+          "sha256": "eaa5382a4d6a90de4217a2aafbc3c8f6a75e639290e9ad30e2451ed285de0e6f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.corner",
+      "textHash": "3554252c809e0d17",
+      "generationHash": "1e1c6922338ad3e4",
+      "path": "/audio/voices/npc/npc.kit.corner.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 6560,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.corner.mp3",
+          "bytes": 92935,
+          "sha256": "3b2f4dc2556295fd4090e0876e44506bb893dac555f661f6cead6d888fa8a2fa",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.corner.ogg",
+          "bytes": 62807,
+          "sha256": "b10a57cac2a6930a43bea7640d7b50fe5ceee1df5d9d7de83ec02088b010c4fa",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.dome",
+      "textHash": "0fbe0627169a666a",
+      "generationHash": "570a2e5fccc42cca",
+      "path": "/audio/voices/npc/npc.kit.dome.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 6080,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.dome.mp3",
+          "bytes": 85987,
+          "sha256": "32e08599da173745751b0b72678d63da8e98ef8341ccff1e9f5c49de42fa42d7",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.dome.ogg",
+          "bytes": 58571,
+          "sha256": "dd049086d367fcc338eeed67ec6e31cd972b6c11ca0974822ae497715d86792e",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.glass",
+      "textHash": "5e98cf06675530a4",
+      "generationHash": "e59eda44afe1ed2a",
+      "path": "/audio/voices/npc/npc.kit.glass.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 6693,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.glass.mp3",
+          "bytes": 94764,
+          "sha256": "6ae213f82e3b8d4e2ff3d821c2550f256409a8abff253b9a36e8e8ecbe54d43f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.glass.ogg",
+          "bytes": 62584,
+          "sha256": "fc72b8fe4b0f1cffdf03c87d7ce565810e34edba075acbb118f7f17360704a6b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.kettle",
+      "textHash": "5380560a18834083",
+      "generationHash": "691140976fcb5ed2",
+      "path": "/audio/voices/npc/npc.kit.kettle.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 4672,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.kettle.mp3",
+          "bytes": 66238,
+          "sha256": "0fac3cb154892b600fbc643b124bfd24a21e5d29bd445a1671b98cbdafcd113b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.kettle.ogg",
+          "bytes": 43055,
+          "sha256": "807db895d5eb5371930628ed85cf06713685eec1c384ffcacd9a66228959ed32",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.knot",
+      "textHash": "ec02bab6eeeaec5e",
+      "generationHash": "6f32d3a9330eca20",
+      "path": "/audio/voices/npc/npc.kit.knot.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 5920,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.knot.mp3",
+          "bytes": 83793,
+          "sha256": "213a5da7055d8ffc3dcc7d279ce07a6733752f49dfc8122607f150a80ebf851c",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.knot.ogg",
+          "bytes": 56143,
+          "sha256": "c49a7da9a40f9fa946d1905dd9cf7a47609b7a7dc22bb43f5a7e364bd9b2b2e3",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.ladder",
+      "textHash": "00e650fd555041db",
+      "generationHash": "292d2fbccee4b99e",
+      "path": "/audio/voices/npc/npc.kit.ladder.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 4677,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.ladder.mp3",
+          "bytes": 66604,
+          "sha256": "47e368dd43657d5b09931adc6ab36bc679e7139b2e63ec59e9205ba2361706d1",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.ladder.ogg",
+          "bytes": 46686,
+          "sha256": "49b7f40f29687019661972c7753f84cb36d307694ec548266b43ab87394a7e5b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.list",
+      "textHash": "56ceff7fee55a440",
+      "generationHash": "c268c6ca0fb03ad6",
+      "path": "/audio/voices/npc/npc.kit.list.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 8400,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.list.mp3",
+          "bytes": 118535,
+          "sha256": "7153b3677dc259845844429ba2906c961acaa2636ffb593b97aeb0c79ca6e60d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.list.ogg",
+          "bytes": 80543,
+          "sha256": "268464b0aedcad2b7bc746472c0c748e9a5f1dd23d62565cd7c8a9b42b294a7f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.shelf",
+      "textHash": "1ab618967ff30725",
+      "generationHash": "0ba706cf96554a42",
+      "path": "/audio/voices/npc/npc.kit.shelf.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 3647,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.shelf.mp3",
+          "bytes": 51975,
+          "sha256": "19c1c8944f607fe0e4e74ad32509bed9b971ed180860a971d2fa9e4377982165",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.shelf.ogg",
+          "bytes": 38251,
+          "sha256": "3b021655c6efc05a11096e9362338500eed1a4bbc4840eadf58a8794c750fb02",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.stitch",
+      "textHash": "8208d4e957664491",
+      "generationHash": "00bafe61a56b475e",
+      "path": "/audio/voices/npc/npc.kit.stitch.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 6076,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.stitch.mp3",
+          "bytes": 85987,
+          "sha256": "c89059a3902760095c9916b64bb3b1a6e1445f336a970cb62061522b5ed211f4",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.stitch.ogg",
+          "bytes": 56620,
+          "sha256": "0559f585a130d09b9c0558c45210fc3702c7a5f3b856a59c8c2c38f169917c6f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "npc.kit.thimble",
+      "textHash": "4963d6dc696dbee3",
+      "generationHash": "8f712024d2bfa4c3",
+      "path": "/audio/voices/npc/npc.kit.thimble.mp3",
+      "model": "eleven_v3",
+      "voice": "Evelyn",
+      "durationMs": 5702,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/npc/npc.kit.thimble.mp3",
+          "bytes": 80867,
+          "sha256": "5439468bd974c1eda20f00f0f6c86f2ec6d5d8f51cde83ced2abc022c95a7077",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "mp3"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/npc/npc.kit.thimble.ogg",
+          "bytes": 55786,
+          "sha256": "dc9f5e350be8b3d47865823b268a17803bb46d773dc24804577f69c0bbe0969d",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

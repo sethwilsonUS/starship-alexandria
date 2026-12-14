@@ -1,9 +1,30 @@
 import type { GameObjects, Scene } from 'phaser';
 
 /** Logical pixels in the 1440 × 864 perspective painting, measured at the feet. */
+export const SHIP_ART = { left: -448, top: -224, width: 2336, height: 1312 } as const;
 export const SHIP_PAD = { x: 1090, y: 605 } as const;
 export const SHIP_TERMINAL = { x: 366, y: 591 } as const;
 export const SHIP_WALK = { left: 338, right: 1205, top: 554, bottom: 716 } as const;
+
+/** On ultrawide screens keep the boots above the bottom 15% reserved for the dock. */
+export function deckCenterY(height: number) {
+  return Math.max(432, SHIP_WALK.bottom + 16 - height * 0.35);
+}
+
+/** Follow the shot until the archivist would leave it. Even during a resize,
+ * reserve his full silhouette from 120 above the anchor to 16 below it. */
+export function departureCenter(
+  shot: { x: number; y: number },
+  actor: { x: number; y: number },
+  camera: { width: number; height: number; zoom: number },
+) {
+  const dx = Math.max(0, camera.width / (2 * camera.zoom) - 70);
+  const dy = Math.max(0, camera.height / (2 * camera.zoom) - 68);
+  return {
+    x: Math.max(actor.x - dx, Math.min(actor.x + dx, shot.x)),
+    y: Math.max(actor.y - 52 - dy, Math.min(actor.y - 52 + dy, shot.y)),
+  };
+}
 
 const BASE = '/lamplight/ship/';
 export const SHIP_PHASES = ['sunrise', 'day', 'sunset', 'night'] as const;
@@ -17,55 +38,63 @@ const FOLIOS = 'meridian-folios';
 const BINDING = 'meridian-binding';
 const HALO = 'meridian-halo';
 const TAU = Math.PI * 2;
-// Centres projected by deck.py. Each volume grows out from the brass centre rail.
-export const SHIP_BINDINGS = [
-  [694, 369],
-  [746, 369],
-  [664, 369],
-  [776, 369],
-  [635, 369],
-  [805, 369],
-  [605, 369],
-  [835, 369],
-  [694, 408],
-  [746, 408],
-  [665, 408],
-  [775, 408],
-  [636, 408],
-  [804, 408],
-  [834, 408],
-  [695, 445],
-  [745, 445],
-  [666, 445],
-  [774, 445],
-  [636, 445],
-  [804, 445],
+// The mesh and atlas share this order, independent of the order of recovery.
+export const SHIP_SOCKETS = [
+  [720, 300],
+  [703, 300],
+  [737, 300],
+  [686, 300],
+  [754, 300],
+  [669, 300],
+  [771, 300],
+  [720, 359],
+  [703, 359],
+  [737, 359],
+  [686, 359],
+  [754, 359],
+  [670, 359],
+  [770, 359],
+  [670, 417],
+  [687, 417],
+  [753, 417],
+  [770, 417],
+  [720, 417],
+  [703, 417],
+  [737, 417],
 ] as const;
 
+// Leave the centre of the last row open between two books for Hope,
+// volume 19 in the film. Close the row at its outer edges.
+export const SHIP_BINDINGS = [
+  ...SHIP_SOCKETS.slice(0, 14),
+  ...[15, 19, 20, 16, 18, 14, 17].map((i) => SHIP_SOCKETS[i]),
+] as const;
 export const SHIP_BAY_SIZE = SHIP_BINDINGS.length;
 
 // Rotate within each tier. The first volume matches the teal transit cover
-// and its circular seal. Keep the spine and cover in sync on every shelf.
+// and its compass seal. Keep the spine and cover in sync on every shelf.
 export function shipFolio(slot: number, bay: number) {
-  const first = slot < 8 ? 0 : slot < 15 ? 8 : 15;
-  const span = slot < 8 ? 8 : slot < 15 ? 7 : 6;
-  const spine = first + ((slot - first + bay * 5 + 1) % span);
+  const span = 7;
+  const first = slot - (slot % span);
+  // A plum spine and an umber one flank the teal compass in the film.
+  const offset = first === 14 ? [3, 0, 1, 4, 5, 6, 2][slot - first] : slot - first + 1;
+  const spine = first + ((offset + bay * 5) % span);
   return { spine, cover: spine % 6 };
 }
 
 // Centres of the visible windows in the port drum and the vaulted reading
 // gallery. Mirror these across the room, leaving the roof and ribs dark.
 const READING_WINDOWS = [
-  [364, 221],
-  [352, 225],
-  [338, 229],
-  [321, 232],
-  [304, 233],
-  [280, 258],
-  [256, 262],
-  [232, 267],
-  [208, 272],
-  [184, 278],
+  [264, 221],
+  [251, 225],
+  [236, 229],
+  [217, 232],
+  [198, 233],
+  [179, 258],
+  [156, 262],
+  [132, 267],
+  [108, 272],
+  [84, 278],
 ] as const;
 
 function count(value: number): number {
@@ -108,10 +137,10 @@ export function describeShip(collected: number): string {
   };
   const lines = [
     sky[view.phase],
-    'The reading desk is on the left, the shelves ahead and the transporter on the right.',
+    'The reading desk is on the left and the transporter on the right. Kit Finch and Felix Moss stand to the left and right of the central shelves. Walk over and press E to talk.',
   ];
   if (view.manuscript) lines.push('A restored manuscript glows in a glass case.');
-  if (view.dome) lines.push('The Dome of the Index crowns the bridge between the two galleries.');
+  if (view.dome) lines.push('The Dome of the Index rises beside the port gallery beyond the left window.');
   else if (view.bridge) lines.push('A vaulted bridge links the two galleries.');
   else if (view.starboard) lines.push('Two domed galleries frame the view of Earth.');
   else if (view.port) lines.push('A domed gallery extends beyond the left window.');
@@ -135,7 +164,7 @@ export function preloadShip(scene: Scene): void {
     scene.load.spritesheet(BINDING, BASE + 'binding.png', { frameWidth: 98, frameHeight: 126 });
   }
   if (!scene.textures.exists(FOLIOS)) {
-    scene.load.spritesheet(FOLIOS, BASE + 'folios.png', { frameWidth: 28, frameHeight: 36 });
+    scene.load.spritesheet(FOLIOS, BASE + 'folios.png', { frameWidth: 16, frameHeight: 48 });
   }
 }
 
@@ -188,15 +217,15 @@ export function createShip(
     return obj;
   };
   const view = shipView(collected);
-  const sky = keep(scene.add.image(720, 201, SKY + view.phase).setDepth(-15));
+  const sky = keep(scene.add.image(720, 148, SKY + view.phase).setDepth(-15));
   if (view.bridge) keep(scene.add.image(720, 246, BRIDGE).setDepth(-13));
-  if (view.dome) keep(scene.add.image(720, 220, CROWN).setDepth(-12));
+  if (view.dome) keep(scene.add.image(352, 222, CROWN).setDepth(-12));
   if (view.port) {
-    const wings = keep(scene.add.image(720, 200, WINGS).setDepth(-11));
-    if (!view.starboard) wings.setCrop(0, 0, 720, 320);
+    const wings = keep(scene.add.image(720, 250, WINGS).setDepth(-11));
+    if (!view.starboard) wings.setCrop(0, 0, SHIP_ART.width / 2, 420);
   }
   keep(scene.add.image(720, 432, DECK + view.phase).setDepth(-8));
-  if (view.manuscript) keep(scene.add.image(836, 252, CASE).setDepth(-7));
+  if (view.manuscript) keep(scene.add.image(1096, 264, CASE).setDepth(-7));
   const fraction = total > 0 ? Math.max(0, Math.min(1, collected / total)) : 0;
   const glow = (x: number, y: number, w: number, h: number, c: number, a: number, depth = -6) =>
     keep(
@@ -209,7 +238,7 @@ export function createShip(
         .setAlpha(a),
     );
   const bayCount = shipBayCount(collected);
-  if (view.manuscript) glow(838, 251, 142, 122, 0xffb752, 0.23);
+  if (view.manuscript) glow(1106, 257, 142, 122, 0xffb752, 0.23);
   for (let i = 0; i < view.lamps; i++) {
     const [x, y] = READING_WINDOWS[Math.floor(i / 2)];
     glow(i % 2 ? 1440 - x : x, y, 21, 46, 0xffcd56, 0.81, -10);
@@ -218,13 +247,13 @@ export function createShip(
   // The same racks carry any number of successive 21-volume sections. Keep
   // rendered objects bounded independently of the number of discoveries.
   const volumes = SHIP_BINDINGS.slice(0, count(collected)).map(([x, y], i) =>
-    keep(scene.add.image(x, y - 2, FOLIOS, i).setDepth(-7)),
+    keep(scene.add.image(x, y, FOLIOS, i).setDepth(-7)),
   );
   const counter =
     bayCount > 1
       ? keep(
           scene.add
-            .text(720, 329, '', {
+            .text(720, 468, '', {
               fontFamily: '"Atkinson Hyperlegible", Verdana, sans-serif',
               fontSize: '21px',
               fontStyle: 'bold',
@@ -237,9 +266,9 @@ export function createShip(
       : null;
   if (counter) {
     const plate = keep(scene.add.graphics().setDepth(-4));
-    plate.fillStyle(0x0b1c2b, 1).fillRoundedRect(650, 310, 140, 38, 10);
-    plate.lineStyle(2, 0xc28e48, 1).strokeRoundedRect(650, 310, 140, 38, 10);
-    for (const x of [665, 775]) plate.fillStyle(0x7fdedd).fillCircle(x, 329, 2.5);
+    plate.fillStyle(0x0b1c2b, 1).fillRoundedRect(650, 449, 140, 38, 10);
+    plate.lineStyle(2, 0xc28e48, 1).strokeRoundedRect(650, 449, 140, 38, 10);
+    for (const x of [665, 775]) plate.fillStyle(0x7fdedd).fillCircle(x, 468, 2.5);
   }
   const arrivalSlot = shipBayFill(collected, bay) - 1;
   const arrived = volumes[arrivalSlot];
@@ -265,7 +294,7 @@ export function createShip(
     inTransit = false;
     const [x, y] = SHIP_BINDINGS[shipBayFill(collected, bay) - 1];
     arrived
-      .setPosition(x, y - 2)
+      .setPosition(x, y)
       .setScale(1)
       .setRotation(0)
       .setAlpha(1)
@@ -284,8 +313,7 @@ export function createShip(
       settle();
       return;
     }
-    const [x, y0] = SHIP_BINDINGS[shipBayFill(collected, bay) - 1];
-    const y = y0 - 2;
+    const [x, y] = SHIP_BINDINGS[shipBayFill(collected, bay) - 1];
     const progress = Math.min(1, Math.max(0, (t - 0.63) / 1.18));
     const flight = progress * progress * (3 - 2 * progress);
     const burst = Math.max(0, t - 1.81);
@@ -333,28 +361,25 @@ export function createShip(
     });
   }
   const lamps = [
-    [198, 189, 0xffa535, 216, 202, 0.32],
-    [1242, 189, 0xffa535, 216, 202, 0.32],
+    [115, 145, 0xffa535, 216, 202, 0.32],
+    [1325, 145, 0xffa535, 216, 202, 0.32],
     [137, 657, 0xffa13d, 222, 169, 0.23],
     [1304, 657, 0xffa13d, 222, 169, 0.23],
     [481, 394, 0xffaa51, 167, 148, 0.27],
     [374, 425, 0xffb244, 304, 170, 0.145],
     [1090, 608, 0x41dcd9, 424, 217, 0.17],
-    [720, 330, 0x4affef, 71, 69, 0.32],
+    [720, 193, 0xffba6a, 175, 136, 0.27],
+    [550, 354, 0xffb14a, 93, 97, 0.24],
+    [937, 354, 0xffb14a, 93, 97, 0.24],
   ].map(([x, y, c, w, h, a]) => ({ image: glow(x, y, w, h, c, a), alpha: a }));
-  glow(720, 397, 494, 221, 0xffaa4e, 0.015 + 0.13 * fraction);
-  for (const [x, y] of [
-    [445, 231],
-    [994, 231],
-  ])
-    glow(x, y, 52, 54, 0x5aeef7, 0.35);
+  glow(720, 358, 290, 228, 0xffaa4e, 0.015 + 0.09 * fraction);
   const reflected = glow(SHIP_PAD.x, SHIP_PAD.y, 529, 294, 0x3efcfb, 0, -4);
   const flare = glow(SHIP_PAD.x, SHIP_PAD.y - 5, 394, 103, 0xe2fffd, 0, -3);
-  const sun = view.phase === 'sunrise' ? 562 : view.phase === 'sunset' ? 884 : null;
-  const rays = sun ? glow(sun, 121, 489, 132, 0xffb574, 0.15, -9) : null;
+  const sun = view.phase === 'sunrise' ? 311 : view.phase === 'sunset' ? 1129 : null;
+  const rays = sun ? glow(sun, 171, 489, 132, 0xffb574, 0.15, -9) : null;
   const twinkles = Array.from({ length: 26 }, (_, i) => {
-    const x = 40 + ((i * 353.115) % 1360);
-    const y = 12 + ((i * 152.545) % 96);
+    const x = -380 + ((i * 353.115) % 2200);
+    const y = -172 + ((i * 152.545) % 265);
     return { img: glow(x, y, 6 + (i % 8), 6 + (i % 6), 0xb1defe, 0.5, -14), x, y };
   });
   const motes = Array.from({ length: 42 }, (_, i) => {
@@ -376,8 +401,8 @@ export function createShip(
   function paint(t: number, active: boolean) {
     const shift = 53 * Math.sin(t * 0.043);
     const decay = 10 * Math.sin(t * 0.074);
-    sky.setPosition(720 + shift, 201 + decay);
-    if (sun) rays?.setPosition(sun + shift, 121 + decay);
+    sky.setPosition(720 + shift, 148 + decay);
+    if (sun) rays?.setPosition(sun + shift, 171 + decay);
     lamps.forEach(({ image, alpha }, i) => {
       const phase = i * 3.52 + t * (i < 6 ? 1.66 : 2.01);
       image.setAlpha(alpha * (1 + 0.062 * Math.sin(phase) + 0.027 * Math.sin(phase * 3.435)));

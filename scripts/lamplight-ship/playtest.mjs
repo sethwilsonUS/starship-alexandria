@@ -188,7 +188,7 @@ try {
   await shot('arrival');
   await page.waitForFunction(() => window.controls.inspect().track[0][2] === 1);
   const landed = await read();
-  assert.deepEqual(landed.track[0], [694, 367, 1, 1, 0]);
+  assert.deepEqual(landed.track[0], [720, 300, 1, 1, 0]);
   assert.notEqual(landed.sky, midway.sky);
   await open(1000, true, 3);
   await page.waitForFunction(() => window.controls.inspect().inFlight);

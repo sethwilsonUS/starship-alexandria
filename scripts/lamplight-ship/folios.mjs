@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { SHIP_BINDINGS as positions, SHIP_PHASES } from '../../src/game/lamplight/ship.ts';
+import { SHIP_SOCKETS as positions, SHIP_PHASES } from '../../src/game/lamplight/ship.ts';
 
 const out = fileURLToPath(new URL('../../public/lamplight/ship/', import.meta.url));
 const plates = process.argv[2];
@@ -28,7 +28,7 @@ for (const name of [...SHIP_PHASES, 'case', 'wings', 'bridge', 'crown']) {
     .toFile(out + file + '.webp');
 }
 
-const sheet = sharp({ create: { width: 196, height: 108, channels: 4, background: '#00000000' } });
+const sheet = sharp({ create: { width: 112, height: 144, channels: 4, background: '#00000000' } });
 const [left, top] = passes.full.rect;
 const full = await plate('full');
 const src = sharp(await full.png().toBuffer());
@@ -36,11 +36,11 @@ const tiles = await Promise.all(
   positions.map(async ([x, y], i) => ({
     input: await src
       .clone()
-      .extract({ left: x - left - 14, top: y - top - 20, width: 28, height: 36 })
+      .extract({ left: x - left - 8, top: y - top - 24, width: 16, height: 48 })
       .png()
       .toBuffer(),
-    left: 28 * (i % 7),
-    top: 36 * Math.floor(i / 7),
+    left: 16 * (i % 7),
+    top: 48 * Math.floor(i / 7),
   })),
 );
 await sheet

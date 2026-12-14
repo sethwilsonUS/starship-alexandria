@@ -10,6 +10,8 @@ const resvgVersion = require('@resvg/resvg-js/package.json').version;
 assert.equal(resvgVersion, '2.6.2');
 const { portrait, sheet } = require('./archivist.mjs');
 const { travelers } = require('./travelers.mjs');
+const { bookbinder } = require('./bookbinder.mjs');
+const { keeper } = require('./keeper.mjs');
 const { survivor, survivorIds } = require('./survivors.mjs');
 const root = path.join(__dirname, '../..'),
   out = path.join(root, 'public/lamplight/cast');
@@ -24,10 +26,17 @@ const sourceFiles = {
   archivist: 'scripts/lamplight-cast/archivist.mjs',
   survivors: 'scripts/lamplight-cast/survivors.mjs',
   travelers: 'scripts/lamplight-cast/travelers.mjs',
+  bookbinder: 'scripts/lamplight-cast/bookbinder.mjs',
+  keeper: 'scripts/lamplight-cast/keeper.mjs',
   brush: 'scripts/lamplight-cast/brush.mjs',
   pixels: 'scripts/lamplight-cast/pixels.mjs',
   build: 'scripts/lamplight-cast/build.cjs',
 };
+// Ship crew have their own drawings and are never added to the site catalog.
+const crew = new Map([
+  ['kit', { draw: bookbinder, source: sourceFiles.bookbinder }],
+  ['felix', { draw: keeper, source: sourceFiles.keeper }],
+]);
 const manifest = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
@@ -158,7 +167,8 @@ async function paint(id) {
       '" stroke-linejoin="round" stroke-linecap="round">' +
       art +
       '</svg>';
-    face = canvas(96, 96, 5, survivor(id));
+    const pose = crew.get(id)?.draw ?? ((frame) => survivor(id, frame));
+    face = canvas(96, 96, 5, pose(0));
     let poses = '';
     for (let i = 0; i < 24; i++)
       poses +=
@@ -167,7 +177,7 @@ async function paint(id) {
         ' ' +
         Math.floor(i / 6) * 96 +
         ')">' +
-        survivor(id, i) +
+        pose(i) +
         '</g>';
     atlas = canvas(6 * 96, 4 * 96, 2, poses);
   }
@@ -183,11 +193,8 @@ async function paint(id) {
       assert(pixels[pos + 3] === 255 && pixels[pos] > 200, 'Missed lantern at ' + i);
     }
   }
-  const sourceFile = hero
-    ? sourceFiles.archivist
-    : Object.hasOwn(travelers, id)
-      ? sourceFiles.travelers
-      : sourceFiles.survivors;
+  const siteSource = Object.hasOwn(travelers, id) ? sourceFiles.travelers : sourceFiles.survivors;
+  const sourceFile = hero ? sourceFiles.archivist : crew.get(id)?.source ?? siteSource;
   await writeImage(id + '.png', raster(face, 480), 1, sourceFile);
   await writeImage(id + '-sheet.webp', img, hero ? offsets.length : 24, sourceFile);
   console.log(id, img.width, img.height);
@@ -197,7 +204,7 @@ async function paint(id) {
 async function main() {
   const catalog = parse(source('public/content/npcs.yaml')).npcs.map((n) => n.id);
   assert.deepEqual(survivorIds, catalog, 'Check for missing survivors');
-  for (const id of ['archivist', ...catalog]) await paint(id);
+  for (const id of ['archivist', ...catalog, ...crew.keys()]) await paint(id);
   save('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 }
 main().catch((error) => {

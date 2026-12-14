@@ -10,13 +10,29 @@ import type { SavedThemeId } from '@/store/saveMigration';
 import type { Direction, Position } from '@/types/game';
 import { playCue, playFootstep, startAmbience, startMusic } from '@/game/audio/AudioDirector';
 import { shouldUseMotion } from '@/game/motionPolicy';
-import { Archivist } from '../lamplight/bearer';
-import { DECK_ARCHIVIST_KEY } from '../lamplight/cast';
-import { createShip, shipView, SHIP_PAD, SHIP_TERMINAL, SHIP_WALK, type ShipDeck } from '../lamplight/ship';
+import { Archivist, LitCharacter } from '../lamplight/bearer';
+import { bookbinderDialogue } from '../lamplight/bookbinder';
+import { keeperDialogue } from '../lamplight/keeper';
+import { BOOKBINDER_ID, DECK_ARCHIVIST_KEY, FELIX_ID, npcFrame, npcKey } from '../lamplight/cast';
+import {
+  createShip,
+  deckCenterY,
+  departureCenter,
+  shipView,
+  SHIP_ART,
+  SHIP_PAD,
+  SHIP_TERMINAL,
+  SHIP_WALK,
+  type ShipDeck,
+} from '../lamplight/ship';
 import { transport } from '../lamplight/transport';
 
 type Station = EventBridgeEvents['deck-station']['station'];
 const STACKS = { x: 720, y: SHIP_WALK.top };
+const CREW = [
+  { id: BOOKBINDER_ID, x: 563, y: 518, approachX: 571 },
+  { id: FELIX_ID, x: 944, y: 518, approachX: 898 },
+] as const;
 const clamp = PMath.Clamp;
 const onPad = (p: Position) => Math.hypot(p.x - SHIP_PAD.x, (p.y - SHIP_PAD.y) * 1.5) < 138;
 const DECK_LIGHTS = [
@@ -28,12 +44,15 @@ export default class ShipScene extends Scene {
   private deck!: ShipDeck;
   private actor!: Phaser.GameObjects.Container;
   private archivist!: Archivist;
+  private crew: LitCharacter[] = [];
+  private conversations = { kit: 0, felix: 0 };
+  private newlyReceived = 0;
   private phase!: ReturnType<typeof shipView>['phase'];
   private facing: Direction = 'down';
   private readonly keys = new MovementKeys();
   private stride = 0;
   private destination: (Position & { station: Station }) | null = null;
-  private departing = false;
+  private departure: Position | null = null;
   private endingPending = false;
   private station: Station = null;
 
@@ -46,16 +65,23 @@ export default class ShipScene extends Scene {
     const total = getBookCatalogSync().reduce((n, b) => n + b.fragments.length, 0);
     const collected = state.library.length;
     this.deck = createShip(this, { collected, total }, () => this.motion(), data.newlyReceived);
+    this.conversations = { kit: 0, felix: 0 };
+    this.newlyReceived = data.newlyReceived ?? 0;
+    this.crew = CREW.map(({ id, x, y }) =>
+      new LitCharacter(this.add.container(x, y).setDepth(7), 0, 129, npcKey(id)),
+    );
     this.facing = 'down';
     this.station = null;
     EventBridge.emit('deck-station', { station: null });
-    this.departing = false;
+    this.departure = null;
     this.stop();
     const start = data.returned ? SHIP_PAD : { x: 720, y: 631 };
     this.actor = this.add.container(start.x, start.y).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
     this.phase = shipView(collected).phase;
-    this.cameras.main.setBounds(0, 0, 1440, 864);
+    const { left, top, width, height } = SHIP_ART;
+    this.cameras.main.setBounds(left, top, width, height);
+    this.frameDeck();
     const listen = [
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('beam-down-requested', ({ themeId }) => this.beamDown(themeId)),
@@ -107,7 +133,7 @@ export default class ShipScene extends Scene {
   private canWalk() {
     const { session } = useGameStore.getState();
     return (
-      !this.departing &&
+      !this.departure &&
       !session.launchGateOpen &&
       !session.activeUtility &&
       session.gamePhase === 'ship' &&
@@ -126,9 +152,11 @@ export default class ShipScene extends Scene {
     document.getElementById('game-controls')?.focus({ preventScroll: true });
     this.stop();
     const { worldX: x, worldY: y } = pointer;
-    if (x < 503 && y > 400) this.destination = { ...SHIP_TERMINAL, station: 'desk' };
-    else if (x > 931 && y > 445) this.destination = { ...SHIP_PAD, station: 'pad' };
-    else if (x > 550 && x < 891 && y > 282 && y < 540) this.destination = { ...STACKS, station: 'shelves' };
+    const crew = CREW.find((person) => Math.abs(x - person.x) <= 56 && y >= person.y - 118 && y <= person.y + 9);
+    if (crew) this.destination = { x: crew.approachX, y: 644, station: crew.id };
+    else if (x > 216 && x < 514 && y > 345 && y < 676) this.destination = { ...SHIP_TERMINAL, station: 'desk' };
+    else if (x > 931 && x < 1290 && y > 506 && y < 738) this.destination = { ...SHIP_PAD, station: 'pad' };
+    else if (x > 453 && x < 987 && y > 83 && y < 516) this.destination = { ...STACKS, station: 'shelves' };
     else if (y > 490)
       this.destination = {
         x: clamp(x, SHIP_WALK.left, SHIP_WALK.right),
@@ -137,8 +165,14 @@ export default class ShipScene extends Scene {
       };
   }
   private interact() {
-    if (this.station === 'pad') useGameStore.getState().actions.openMissionPicker();
-    if (this.station === 'desk' || this.station === 'shelves') useGameStore.getState().actions.openArchive();
+    const { library, actions } = useGameStore.getState();
+    if (this.station === 'kit') {
+      const total = getBookCatalogSync().reduce((n, book) => n + book.fragments.length, 0);
+      actions.openDialogue(bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived));
+    }
+    if (this.station === 'felix') actions.openDialogue(keeperDialogue(library, this.conversations.felix++));
+    if (this.station === 'pad') actions.openMissionPicker();
+    if (this.station === 'desk' || this.station === 'shelves') actions.openArchive();
   }
   private walkHeld(speed: number) {
     if (!this.keys.direction) return this.walk(0, 0);
@@ -167,14 +201,30 @@ export default class ShipScene extends Scene {
         ? 'pad'
         : near(STACKS, 93)
           ? 'shelves'
-          : null;
+          : CREW.find(({ approachX }) => near({ x: approachX, y: 602 }, 86))?.id ?? null;
     if (station !== this.station) {
       this.station = station;
       EventBridge.emit('deck-station', { station });
     }
     return distance > 0;
   }
-  update(_time: number, dt: number) {
+  // The perspective painting extends beyond both axes. A very short window
+  // favours the playable floor. In a tall narrow window, pan only when the
+  // archivist approaches an edge.
+  private frameDeck() {
+    const camera = this.cameras.main;
+    if (this.departure) {
+      const { x, y } = departureCenter(this.departure, this.actor, camera);
+      camera.centerOn(x, y);
+      return;
+    }
+    const margin = Math.min(camera.width * 0.3, 137);
+    const free = camera.width / 2 - margin;
+    const x = clamp(720, this.actor.x - free, this.actor.x + free);
+    camera.centerOn(x, deckCenterY(camera.height));
+  }
+
+  update(time: number, dt: number) {
     if (!this.actor?.active) return;
     const speed = Math.min(dt, 60) * 0.347;
     let moving = false;
@@ -199,11 +249,19 @@ export default class ShipScene extends Scene {
       }
       this.archivist.pose(this.facing, dt, moving ? this.stride : null, !this.motion());
     }
+    this.frameDeck();
+    this.crew.forEach((person, index) => {
+      person.sprite.setFrame(npcFrame(CREW[index].id, time, !this.motion()));
+      person.illuminate(this.phase, 'wood', DECK_LIGHTS);
+    });
     this.archivist.illuminate(this.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
   }
   private beamDown(themeId: SavedThemeId) {
-    if (this.departing || useGameStore.getState().session.gamePhase !== 'departing') return;
-    this.departing = true;
+    if (this.departure || useGameStore.getState().session.gamePhase !== 'departing') return;
+    const camera = this.cameras.main;
+    // Tween a point on the deck. A scroll offset is tied to the window size
+    // at the start of a pan and drifts if the player resizes mid-flight.
+    this.departure = { x: camera.scrollX + camera.width / 2, y: camera.scrollY + camera.height / 2 };
     transitionGuard.beginTransition(Date.now(), Infinity);
     this.stop();
     EventBridge.emit('transport', { active: true });
@@ -220,8 +278,13 @@ export default class ShipScene extends Scene {
     const dx = SHIP_PAD.x - x,
       dy = SHIP_PAD.y - y;
     const duration = Math.max(50, Math.hypot(dx, dy) / 0.46);
-    const camera = this.cameras.main;
-    camera.pan(SHIP_PAD.x, SHIP_PAD.y - 100, duration + 1300, 'Sine.easeInOut');
+    this.tweens.add({
+      targets: this.departure,
+      x: SHIP_PAD.x,
+      y: SHIP_PAD.y - 100,
+      duration: duration + 1300,
+      ease: 'Sine.easeInOut',
+    });
     camera.zoomTo(1.95, duration + 1430, 'Sine.easeInOut');
     this.tweens.addCounter({
       from: 0,

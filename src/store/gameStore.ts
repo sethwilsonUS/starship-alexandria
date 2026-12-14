@@ -461,6 +461,9 @@ const createActions = (
   setMusicEnabled: (enabled: boolean) =>
     set((s) => ({ settings: { ...s.settings, musicEnabled: enabled } })),
 
+  setIntercomEnabled: (enabled: boolean) =>
+    set((s) => ({ settings: { ...s.settings, intercomEnabled: enabled } })),
+
   setMasterVolume: (volume: number) => {
     const normalizedVolume = Number.isFinite(volume)
       ? Math.min(1, Math.max(0, volume))

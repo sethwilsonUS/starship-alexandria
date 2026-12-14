@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { describeShip, shipBayCount, shipBayFill, shipView } from '../ship';
+import { departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD } from '../ship';
+import { desktopViewport } from '../../viewport';
+
+describe('departure framing', () => {
+  it('preserves the wide shot and keeps both head and boots in view after resizing', () => {
+    const shot = { x: 838, y: 455 };
+    const zoom = 1.27;
+    expect(departureCenter(shot, SHIP_PAD, { width: 1536, height: 864, zoom })).toEqual(shot);
+    for (const [w, h] of [[320, 690], [3840, 1080], [2048, 360]]) {
+      const frame = desktopViewport(w, h);
+      for (const z of [zoom, 1.95]) {
+        const { x, y } = departureCenter(shot, SHIP_PAD, { ...frame, zoom: z });
+        expect(Math.abs(x - SHIP_PAD.x) + 70).toBeLessThanOrEqual(frame.width / (2 * z) + 0.001);
+        expect(y - frame.height / (2 * z)).toBeLessThanOrEqual(SHIP_PAD.y - 120);
+        expect(y + frame.height / (2 * z)).toBeGreaterThanOrEqual(SHIP_PAD.y + 16);
+      }
+    }
+  });
+});
 
 describe('The growing orbital library', () => {
   it('changes light with recovery, without a timer or save migration', () => {

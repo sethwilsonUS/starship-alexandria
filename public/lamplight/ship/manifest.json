@@ -7,15 +7,15 @@
   "sources": [
     {
       "file": "scripts/lamplight-ship/deck.py",
-      "sha256": "e7fa8580a0b222610364a7b13f45b99ec07570722acccff76c4f0b71c8cbb261"
+      "sha256": "0a3381532058818e6eab4ee1357a37ac992120ec12caa1f034ac59cb7efa8c67"
     },
     {
       "file": "scripts/lamplight-ship/orbit.mjs",
-      "sha256": "8d4d5bd57b52fdce5966397e1c50ebba5434a4009eb4e77571c62a8ba79644c2"
+      "sha256": "5d233e8b9a0fbb5a96eabc3021b3efca79d779c77b74d40206764a903f52f2a6"
     },
     {
       "file": "scripts/lamplight-ship/folios.mjs",
-      "sha256": "4f53855205f9082baf65af4dbc662497d03398004118ec674389e51b728f0a6d"
+      "sha256": "b533c14b4040d8b68dcce53299d211b5c936df1dd86ee4d19170cb7499878cfd"
     },
     {
       "file": "scripts/lamplight-ship/binding.mjs",
@@ -26,90 +26,90 @@
       "sha256": "81f21f846c7e07ed54a7156d380b46fb383504c65e976401f529e1564104a6ce"
     }
   ],
-  "anchorsSha256": "50e82240f79a3c742b67b76b9214de7d04942f518bfd32b7840fcd22ba2539d2",
+  "anchorsSha256": "8945bc8e90d8c57bb9c8420acf9a16b4fa36d8e186168326d00393acecdf0608",
   "assets": [
     {
       "file": "deck-sunrise.webp",
-      "width": 1440,
-      "height": 864,
-      "sha256": "0b375228d0af9b432917ba72af12adb1a620376e097825747b2479d06c6200e7",
-      "description": "Perspective deck at sunrise, 2880 by 1728 Cycles render, up to 256 samples"
+      "width": 2336,
+      "height": 1312,
+      "sha256": "8329ab90cdc20819c893c7b21fd5e9129807e30b543d34790d31f97477f545e7",
+      "description": "Perspective deck at sunrise, 4672 by 2624 Cycles render, up to 256 samples"
     },
     {
       "file": "deck-day.webp",
-      "width": 1440,
-      "height": 864,
-      "sha256": "8950fb55d98a9ea444ad35fe676c0edf0e2dbd7279e129e685c65aa6e3053f49",
-      "description": "Perspective deck at day, 2880 by 1728 Cycles render, up to 256 samples"
+      "width": 2336,
+      "height": 1312,
+      "sha256": "3e29c59af6c2d5186e19c83fe6c2f22ba64bc0bcca5f97ff24fd1505c16284cc",
+      "description": "Perspective deck at day, 4672 by 2624 Cycles render, up to 256 samples"
     },
     {
       "file": "deck-sunset.webp",
-      "width": 1440,
-      "height": 864,
-      "sha256": "ae99a293f3da2571e3149abf9a397fd4bb8c4aac0e434168554fa7051c36aec3",
-      "description": "Perspective deck at sunset, 2880 by 1728 Cycles render, up to 256 samples"
+      "width": 2336,
+      "height": 1312,
+      "sha256": "18fe2aed1f2fb1c6156519480f082cf0c006262c55954362cf6d376a26ebdb09",
+      "description": "Perspective deck at sunset, 4672 by 2624 Cycles render, up to 256 samples"
     },
     {
       "file": "deck-night.webp",
-      "width": 1440,
-      "height": 864,
-      "sha256": "6cb834c04ab083ee5d98e724108b1f9dfe79cb53d92e2f88df9dc0c065cef264",
-      "description": "Perspective deck at night, 2880 by 1728 Cycles render, up to 256 samples"
+      "width": 2336,
+      "height": 1312,
+      "sha256": "0aae1f792e6e413027519688281b3e420884dde42803d9bac2e19af3f957d1fc",
+      "description": "Perspective deck at night, 4672 by 2624 Cycles render, up to 256 samples"
     },
     {
       "file": "orbit-sunrise.webp",
-      "width": 1680,
-      "height": 466,
-      "sha256": "8184bea508f4721afb21f8862b9cd825db38bee5b47eab631d33b06156948f01",
+      "width": 2496,
+      "height": 840,
+      "sha256": "a6d2c1026609a8a157237f2b4c075526e25eeda30a0510e6c69756e9726330d4",
       "description": "Procedural atmosphere, ocean and clouds at sunrise with parallax margins"
     },
     {
       "file": "orbit-day.webp",
-      "width": 1680,
-      "height": 466,
-      "sha256": "55564f538965449929f44f3d8a8f18aa67fbf4b985379a912f72262493f4f0bc",
+      "width": 2496,
+      "height": 840,
+      "sha256": "1444886b17c1d53e2ac04cb886581d3869d1b5f3e2a0489106e16bf5d7ab244f",
       "description": "Procedural atmosphere, ocean and clouds at day with parallax margins"
     },
     {
       "file": "orbit-sunset.webp",
-      "width": 1680,
-      "height": 466,
-      "sha256": "8e64cd6445c8918e927a340416263ff835faead43b5c3c7a20b27f3731d6c0f1",
+      "width": 2496,
+      "height": 840,
+      "sha256": "34b0beff34ef88bdf947849f8d3720e781f991da5dd9f58d8cebf3a125bdb5f1",
       "description": "Procedural atmosphere, ocean and clouds at sunset with parallax margins"
     },
     {
       "file": "orbit-night.webp",
-      "width": 1680,
-      "height": 466,
-      "sha256": "8d7f07bfa8571d91ff8fc7b40161e3eb6534735dbb0bcd6deec11307177d96f6",
+      "width": 2496,
+      "height": 840,
+      "sha256": "2cd1db138d52454b0dab2054f6b9c3cf2dd3f892d5751e667a8f6165ba497d41",
       "description": "Procedural atmosphere, ocean and clouds at night with parallax margins"
     },
     {
       "file": "case.webp",
-      "width": 152,
-      "height": 128,
-      "sha256": "74fe6bf5442d7b16fad6ee2d30e32f6e46946f122856650e200fe852db3cf9f5",
+      "width": 176,
+      "height": 144,
+      "sha256": "e94445556f49f7095ed0971e822c20244b8453afaa866ef9acad63c5b175ba0d",
       "description": "Illuminated manuscript behind glass"
     },
     {
       "file": "wings.webp",
-      "width": 1440,
-      "height": 320,
-      "sha256": "c0913631b26eb9f556add9e026e46dcec814f27ac26601268f4bd62cc6f97c1d",
+      "width": 2336,
+      "height": 420,
+      "sha256": "93c145ed52163f18faeb8935640ef4001341aa971b3ee151436bea3a1ee6052a",
       "description": "Port and starboard galleries, revealed separately"
     },
     {
       "file": "bridge.webp",
-      "width": 864,
+      "width": 1088,
       "height": 180,
-      "sha256": "27f5fa6e91c338e7b19cc33efc11aee4395a64d901062b51bf7bcf766243ddf4",
+      "sha256": "ce0c0da3b7e134c6cd9e4a276657a13b3101fe8248087f496597995408c6f39e",
       "description": "Vaulted bridge between the two wings"
     },
     {
       "file": "crown.webp",
-      "width": 144,
-      "height": 176,
-      "sha256": "b1f9f2a29f0d6ab12554ff0f4b949bfef619388fc84840fd106eedd167b9b4be",
+      "width": 160,
+      "height": 196,
+      "sha256": "96907fd1db445d4cab52360c1205e5a805a9d5dd2af8389facc0b36147b656cf",
       "description": "Dome of the Index"
     },
     {
@@ -121,10 +121,10 @@
     },
     {
       "file": "folios.png",
-      "width": 196,
-      "height": 108,
-      "sha256": "0ab963a89788d729e8bb65f8118fe019ff84bfd4e710dd2ac5cc64e8e58a80e1",
-      "description": "Twenty-one projected 28 by 36 book spines in seven columns and three rows"
+      "width": 112,
+      "height": 144,
+      "sha256": "d865a11c9be69d8794822ad2e1519ef1f09724a22cea205fd961561e8d43f2c4",
+      "description": "Twenty-one projected 16 by 48 book spines in seven columns and three rows"
     }
   ]
 }

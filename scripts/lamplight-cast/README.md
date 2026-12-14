@@ -1,6 +1,6 @@
 # Lamplight character art
 
-The archivist and all sixteen survivors are original vector artwork for Starship Alexandria, © 2025–2026 Seth Wilson, released under the [project MIT license](../../LICENSE). The character identities come from [the game catalog](../../public/content/npcs.yaml). The new art uses the Lamplight treatment from the character study.
+The Archivist, Kit Finch, Felix Moss and all sixteen survivors are original vector artwork for Starship Alexandria, © 2025–2026 Seth Wilson, released under the [project MIT license](../../LICENSE). The [survivor catalog](../../public/content/npcs.yaml) covers the eight sites on Earth. Kit and Felix work aboard the Alexandria and stay out of the expedition pool.
 
 [Runtime files and SHA-256 inventory](../../public/lamplight/cast/manifest.json) · [Frame selectors](../../src/game/lamplight/cast.ts)
 
@@ -24,7 +24,7 @@ npm install --prefix "$tools_dir" --no-audit --no-fund @resvg/resvg-js@2.6.2
 NODE_PATH="$tools_dir/node_modules" node scripts/lamplight-cast/build.cjs --check
 ```
 
-After changing the source, omit `--check` to write the seventeen portraits, eighteen sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
+After changing the source, omit `--check` to write the nineteen portraits, twenty sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
 
 The render pass tests all 224 Earth poses against the painted lantern cores and compares the soles in each gesture to the resting pose. Each shipboard frame must have a transparent area where the handle was and match its Earth counterpart's footwork pixel for pixel. Every sheet is checked for duplicate frames, clear cell margins and grounded feet.
 
@@ -44,7 +44,13 @@ The six extra Earth rows carry three gestures. Each uses eight poses per directi
 | 10–11 | 160–191 | Lift the lantern to see into a newly opened vault |
 | 12–13 | 192–223 | Raise the last leaf in the area, revealing the gold star |
 
-[Survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). Their sprite sheets have six columns and four rows. Their 24-pose idle cycles run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
+[Kit Finch](bookbinder.mjs) looks over her half-moon glasses and tips a newly bound book toward the light. Her hands follow the boards, the ribbon swings from its stitch and the soles stay planted.
+
+[Felix Moss](keeper.mjs) checks his index cards while cradling the accession book. Each card pivots around his thumb. His pencil follows his head as he glances down at the stack.
+
+The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. The portraits and reduced-motion poses use the first frame of each crew member’s cycle.
+
+The crew and the [survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). Their sprite sheets have six columns and four rows. Their 24-pose idle cycles run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
 
 | Survivor | Distinguishing gesture |
 | --- | --- |

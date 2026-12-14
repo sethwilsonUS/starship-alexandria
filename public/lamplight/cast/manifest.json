@@ -25,6 +25,14 @@
       "sha256": "8b62116f5514779f6fa88a7f9dc283f54f7fd9705336a89f2475844d61e658e9"
     },
     {
+      "file": "scripts/lamplight-cast/bookbinder.mjs",
+      "sha256": "689b720791e5af8c2fa166b22b2d14c8d4d2262790c188337e01961583145839"
+    },
+    {
+      "file": "scripts/lamplight-cast/keeper.mjs",
+      "sha256": "701be41c7ce0be935e588f7935cbcd5e2cbed220e55b3c6d4a0eaaf60912b357"
+    },
+    {
       "file": "scripts/lamplight-cast/brush.mjs",
       "sha256": "cb8cf33694c3ad5d3e6aeff72807e70e2fe2aa25ac76d8cc51c5b805b10cac98"
     },
@@ -34,7 +42,7 @@
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "8758e3bbc1816cf30fb0034a5471b57c78f7ff4efbbdd4c71870f1a5a430632c"
+      "sha256": "e8d198abefe851b401591618d5f14ceabc2bcbfeacf594771422bc3f2a5998ed"
     }
   ],
   "assets": [
@@ -370,6 +378,44 @@
       "transform": "192px cells, 2x, pivot at (96,172)",
       "sha256": "6e269ce4f0f02ca55ebac55eb4e2ba1d3b1a59689a299fd45acf7ddc49fd94c8",
       "rgbaSha256": "4b7c18b57b6fbb8e73a1a7498d5873128099ede20e531778cffd0baf8c7e8d20"
+    },
+    {
+      "file": "kit.png",
+      "source": "scripts/lamplight-cast/bookbinder.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "829549837557b2d339970afd06e80ab824a82f1f0b7ab3b51928a1f3bcf3e385"
+    },
+    {
+      "file": "kit-sheet.webp",
+      "source": "scripts/lamplight-cast/bookbinder.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "e4516103daa1e9e4aba23683585b0d28408d6ea62527206c56e0d49c0d3dbd33",
+      "rgbaSha256": "6f250ffbb6c509677c0351095970f4e30fa2edc3f6aa95cfb5520fa7567bcb52"
+    },
+    {
+      "file": "felix.png",
+      "source": "scripts/lamplight-cast/keeper.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "915fe3582505f4ff5f9c6b18b673610deb724443d5b9587634868b5d74b30a3c"
+    },
+    {
+      "file": "felix-sheet.webp",
+      "source": "scripts/lamplight-cast/keeper.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "ac759bcae6b8642a6fc89a5fe1bf9c7d12bf5cecca4db58f9cc50c5eae631b71",
+      "rgbaSha256": "dbcb649022e6268a1b6ae3a9d9e81f9f4a3b8b5c0a04b02c4e27b6b5603df136"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { SHIP_BAY_SIZE, SHIP_WALK } from '../src/game/lamplight/ship';
+import { deckCenterY, SHIP_BAY_SIZE, SHIP_WALK } from '../src/game/lamplight/ship';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import YAML from 'yaml';
@@ -76,13 +76,23 @@ test('the completed archive describes its galleries and keeps the walk clear at 
   await expect(deck.getByRole('combobox', { name: 'Shelf on display' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   // On a narrow screen the shelf picker and epilogue wrap onto a second row.
-  for (const viewport of [{ width: 512, height: 384 }, { width: 320, height: 560 }, { width: 390, height: 690 }]) {
+  for (const viewport of [
+    { width: 512, height: 384 },
+    { width: 320, height: 560 },
+    { width: 390, height: 690 },
+    { width: 480, height: 320 },
+    { width: 2560, height: 720 },
+  ]) {
     await page.setViewportSize(viewport);
     await expect.poll(async () => {
-      const canvas = await page.locator('#game-container canvas').boundingBox();
+      const canvas = await page.locator('#game-container canvas').evaluate((element: HTMLCanvasElement) => {
+        const { y, width, height } = element.getBoundingClientRect();
+        return { y, width, height, buffer: element.height };
+      });
       const dock = await deck.boundingBox();
-      if (!canvas || !dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
-      return dock.y - (canvas.y + canvas.height * SHIP_WALK.bottom / 864);
+      if (!dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
+      const feet = 0.5 + (SHIP_WALK.bottom - deckCenterY(canvas.buffer)) / canvas.buffer;
+      return dock.y - (canvas.y + canvas.height * feet);
     }).toBeGreaterThan(0);
   }
 });
@@ -161,3 +171,20 @@ async function advanceDialogueUntil(
   }
   throw new Error('Exhausted-catalog lore reward never appeared in the vault dialogue');
 }
+
+test('Felix knows the latest recovery and returns focus to the selected book', async ({ page }) => {
+  await launchToShip(page, { returning: true });
+  await page.keyboard.press('l');
+  const archive = page.getByRole('dialog', { name: 'The Alexandria Archives' });
+  await expect(archive.locator('#archive-work-title')).toHaveText('The Canterbury Tales');
+  const ask = archive.getByRole('button', { name: 'Ask Felix about this book' });
+  await ask.click();
+  const story = page.getByRole('dialog');
+  await expect(story).toContainText('Felix Moss');
+  await expect(story).toContainText('Chaucer');
+  await expect(story.getByRole('button', { name: 'Play narration' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(ask).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+});

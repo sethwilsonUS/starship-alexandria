@@ -11,6 +11,8 @@ import { survivorIds } from './survivors.mjs';
 import {
   ARCHIVIST_KEY,
   DECK_ARCHIVIST_KEY,
+  BOOKBINDER_ID,
+  FELIX_ID,
   SURVIVORS,
   npcFrame,
   npcPortrait,
@@ -29,6 +31,9 @@ const manifest = JSON.parse(read(base + 'manifest.json').toString());
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 assert.deepEqual(SURVIVORS, catalog);
 assert.deepEqual(survivorIds, catalog);
+const crew = [BOOKBINDER_ID, FELIX_ID];
+for (const id of crew) assert(!catalog.includes(id));
+const characters = ['archivist', ...catalog, ...crew];
 for (const source of manifest.sources)
   assert.equal(sha256(read(source.file).toString().replaceAll('\r\n', '\n')), source.sha256, source.file);
 const images = fs.readdirSync(new URL(base, repo)).filter((file) => /\.(png|webp)$/i.test(file));
@@ -50,7 +55,7 @@ for (const asset of manifest.assets) {
   }
   assets.set('/lamplight/cast/' + asset.file, asset);
 }
-assert.equal(assets.size, (1 + catalog.length) * 2 + 1);
+assert.equal(assets.size, characters.length * 2 + 1);
 const queued = new Map();
 const scene = {
   textures: { exists: (key) => queued.has(key) },
@@ -64,13 +69,13 @@ const scene = {
 };
 preloadCast(scene);
 preloadCast(scene);
-assert.equal(queued.size, 2 + catalog.length);
+assert.equal(queued.size, characters.length + 1);
 const deck = queued.get(DECK_ARCHIVIST_KEY);
 assert.equal(deck?.file, 'deck-archivist.webp');
 assert.equal(deck.width, 3072);
 assert.equal(deck.height, 1536);
 assert.equal(deck.frames, 128);
-for (const id of ['archivist', ...catalog]) {
+for (const id of characters) {
   const atlas = queued.get(id === 'archivist' ? ARCHIVIST_KEY : npcKey(id));
   assert(atlas, 'Missing ' + id);
   assert.equal(atlas.file, id + '-sheet.webp');
@@ -119,5 +124,5 @@ for (const [row, direction] of ['down', 'left', 'right', 'up'].entries()) {
   }
 }
 console.log(
-  `Lamplight • ${catalog.length + 1} portraits, ${catalog.length + 2} sheets, ${lanternOffsets.length} Earth lamp offsets, 4 ship and Earth walk / idle cycles, 12 victory gestures and ${catalog.length} survivor loops verified.`
+  `Lamplight • ${characters.length} portraits, ${characters.length + 1} sheets, ${lanternOffsets.length} Earth lamp offsets, 4 ship and Earth walk / idle cycles, 12 victory gestures, ${catalog.length} survivor loops and ${crew.length} crew loops verified.`
 );

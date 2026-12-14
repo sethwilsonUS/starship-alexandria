@@ -16,6 +16,69 @@
   "npc.bea.return-with-clue.1": "[concerned]",
   "npc.bea.return.0": "[wistful]",
   "npc.bea.return.1": "[fondly]",
+  "npc.captain.blanket": [
+    "[serious]",
+    "[dryly]",
+    "[short pause]"
+  ],
+  "npc.captain.breakfast": [
+    "[warmly]",
+    "[earnest]"
+  ],
+  "npc.captain.cat": [
+    "[serious]",
+    "[deadpan]"
+  ],
+  "npc.captain.club": [
+    "[announcing]",
+    "[matter-of-factly]",
+    "[firmly]"
+  ],
+  "npc.captain.council": [
+    "[formal]",
+    "[decisive]",
+    "[matter-of-factly]",
+    "[deadpan]"
+  ],
+  "npc.captain.diagram": [
+    "[formal]",
+    "[matter-of-factly]",
+    "[deadpan]",
+    "[short pause]"
+  ],
+  "npc.captain.door": [
+    "[formal]",
+    "",
+    "[reluctantly]"
+  ],
+  "npc.captain.gravity": [
+    "[matter-of-factly]",
+    "[dryly]"
+  ],
+  "npc.captain.ladder": [
+    "[firmly]",
+    "[dryly]",
+    "[short pause]"
+  ],
+  "npc.captain.lights": [
+    "[warmly]",
+    "",
+    "[gently]"
+  ],
+  "npc.captain.plumbing": [
+    "[formal]",
+    "[dryly]"
+  ],
+  "npc.captain.quiet": [
+    "[formal]",
+    "",
+    "[dryly]",
+    "[short pause]"
+  ],
+  "npc.captain.soup": [
+    "[announcing]",
+    "[deadpan]"
+  ],
   "npc.cora.first-meet.0": "[skeptical]",
   "npc.cora.first-meet.1": "[dryly]",
   "npc.cora.first-meet.2": "[wryly]",
@@ -33,6 +96,183 @@
   "npc.eli.return.0": "[encouraging]",
   "npc.eli.return.1": "[wryly]",
   "npc.eli.return.2": "[playful]",
+  "npc.felix.alice": [
+    "[animated]",
+    "[fondly]",
+    "[short pause]"
+  ],
+  "npc.felix.anne": [
+    "[thoughtful]",
+    "[wistful]",
+    "[short pause]"
+  ],
+  "npc.felix.arabian-nights": [
+    "[playful]",
+    "[cheerfully]",
+    "[deadpan]"
+  ],
+  "npc.felix.beacon": [
+    "[quietly]",
+    "[fondly]",
+    "[gently]"
+  ],
+  "npc.felix.bible-kjv": [
+    "[excited]",
+    "",
+    "",
+    "[pleased]"
+  ],
+  "npc.felix.canterbury": [
+    "[warmly]",
+    "[curious]"
+  ],
+  "npc.felix.cards": [
+    "[enthusiastic]",
+    "[amused]",
+    "[deadpan]",
+    "[short pause]"
+  ],
+  "npc.felix.dickinson": [
+    "[fondly]",
+    "[impressed]",
+    "[enthusiastic]"
+  ],
+  "npc.felix.dorian-gray": [
+    "[enthusiastic]",
+    "[slowly]",
+    "[delighted]"
+  ],
+  "npc.felix.douglass-narrative": [
+    "[admiring]",
+    "[wistful]",
+    "[excited]"
+  ],
+  "npc.felix.faerie-queene": [
+    "[encouraging]",
+    "",
+    "",
+    "[playful]"
+  ],
+  "npc.felix.frankenstein": [
+    "[matter-of-factly]",
+    "[indignant]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.felix.gitanjali": [
+    "[thoughtful]",
+    "[warmly]"
+  ],
+  "npc.felix.holmes": [
+    "[animated]",
+    "",
+    "[amused]"
+  ],
+  "npc.felix.home": "[delighted]",
+  "npc.felix.inferno": [
+    "[enthusiastic]",
+    "[softly]",
+    "[fondly]"
+  ],
+  "npc.felix.jane-eyre": [
+    "[warmly]",
+    "[playful]",
+    "",
+    "[amused]"
+  ],
+  "npc.felix.little-women": [
+    "[fondly]",
+    "[interested]",
+    "[hopeful]"
+  ],
+  "npc.felix.meditations": [
+    "[thoughtful]",
+    "",
+    "[dryly]",
+    "[short pause]"
+  ],
+  "npc.felix.midsummer": [
+    "[amused]",
+    "[animated]"
+  ],
+  "npc.felix.moby-dick": [
+    "[impressed]",
+    "[sheepish]",
+    "[dryly]"
+  ],
+  "npc.felix.odyssey": [
+    "[conspiratorial]",
+    "[delighted]",
+    "[amused]"
+  ],
+  "npc.felix.oz": [
+    "[matter-of-factly]",
+    "[sheepish]"
+  ],
+  "npc.felix.paradise-lost": [
+    "[explaining]",
+    "",
+    "[sheepish]"
+  ],
+  "npc.felix.pride-prejudice": [
+    "[curious]",
+    "[amused]",
+    "",
+    "[dryly]"
+  ],
+  "npc.felix.radio": [
+    "[playful]",
+    "[dryly]",
+    "[warmly]"
+  ],
+  "npc.felix.rubaiyat": [
+    "[thoughtful]",
+    "[softly]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.felix.secret-garden": [
+    "[thoughtful]",
+    "",
+    "[warmly]",
+    "[sheepish]",
+    "[short pause]"
+  ],
+  "npc.felix.souls": [
+    "[warmly]",
+    "[softly]"
+  ],
+  "npc.felix.tao": [
+    "[curious]",
+    "",
+    "[playful]"
+  ],
+  "npc.felix.tempest": [
+    "[delighted]",
+    "[amused]"
+  ],
+  "npc.felix.time-machine": [
+    "[explaining]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.felix.treasure-island": [
+    "[excited]",
+    "",
+    "[teasing]"
+  ],
+  "npc.felix.vindication": [
+    "[animated]",
+    "[thoughtful]"
+  ],
+  "npc.felix.wallpaper": [
+    "[serious]",
+    "[firmly]"
+  ],
+  "npc.felix.willows": [
+    "[warmly]",
+    "[fondly]"
+  ],
   "npc.imani.first-meet.0": [
     "[concerned]",
     "[wryly]"
@@ -53,6 +293,50 @@
   "npc.ivo.return-with-clue.0": "[amused]",
   "npc.ivo.return.0": "[frustrated]",
   "npc.ivo.return.1": "[teasing]",
+  "npc.kit.april": [
+    "[fondly]",
+    "[amused]",
+    "[short pause]"
+  ],
+  "npc.kit.bridge": [
+    "[matter-of-factly]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.kit.corner": [
+    "[indignant]",
+    "[dryly]"
+  ],
+  "npc.kit.dome": "[softly]",
+  "npc.kit.glass": [
+    "[gently]",
+    "[matter-of-factly]",
+    "[amused]",
+    "[short pause]"
+  ],
+  "npc.kit.kettle": [
+    "[warmly]",
+    "[quietly]"
+  ],
+  "npc.kit.knot": [
+    "[gently]",
+    "",
+    "[softly]"
+  ],
+  "npc.kit.ladder": [
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.kit.list": [
+    "[conspiratorial]",
+    "[curious]"
+  ],
+  "npc.kit.shelf": "[dryly]",
+  "npc.kit.stitch": "[proudly]",
+  "npc.kit.thimble": [
+    "[dryly]",
+    "[short pause]"
+  ],
   "npc.lucien.first-meet.0": "[quietly]",
   "npc.lucien.first-meet.1": "[pleased]",
   "npc.lucien.first-meet.2": "[sheepish]",

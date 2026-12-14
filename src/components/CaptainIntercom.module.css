@@ -1,0 +1,50 @@
+.intercom {
+  position: absolute;
+  top: calc(100% + clamp(0.35rem, 1.7vh, 1.2rem));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(43rem, calc(100% - 1rem));
+  pointer-events: none;
+}
+
+.caption {
+  padding: 0.8em 1em;
+  border: 1px solid #d3b577;
+  border-radius: 0.9em;
+  box-shadow: 0 6px 22px #030919a6, 0 0 0 3px #08132699, inset 0 1px #e2c98e36;
+  color: #fff9e9;
+  background: linear-gradient(125deg, #14324bfa, #081526fc);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.caption strong {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-bottom: 0.18em;
+  color: #ffdd95;
+}
+
+.caption svg {
+  color: #9be7e2;
+}
+
+@media (max-height: 590px), (max-width: 600px) {
+  .caption {
+    padding: 0.45em 0.65em;
+    line-height: 1.25;
+  }
+  .caption strong {
+    display: inline;
+    margin-right: 0.25em;
+  }
+  .caption svg {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    margin-right: 0.35em;
+  }
+}
