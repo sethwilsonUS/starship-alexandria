@@ -94,7 +94,7 @@ Each setup uses ordinary game controls in a fresh session. These are separate ex
 | harbor | 17 | Pick up the map and preview the lantern room route. |
 | cathedral | 109 | Reach Imani beside the rose window. |
 | theatre | 236 | Find the folded programme on stage. |
-| observatory | 49 | Hear out Dr. Park’s wager. |
+| observatory | 49 | Hear Dr. Park’s excuse for an overdue book. |
 | university | 278 | Find the notes on forbidden knowledge. |
 | caravan | 27 | Finish the site with Sinbad’s “The Valley of Diamonds.” |
 | gardens | 155 | Recover “Hope,” return and watch the volume settle on the shelf. |

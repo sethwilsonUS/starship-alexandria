@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-13T04:11:23.589Z",
+  "generatedAt": "2026-12-14T00:05:07.516Z",
   "clips": [
     {
       "lineId": "how-to-play.guide.01",
@@ -4887,18 +4887,18 @@
     },
     {
       "lineId": "npc.yuna.first-meet.0",
-      "textHash": "4f9e1043bcd65ca9",
-      "generationHash": "bf68c7287e6dd026",
+      "textHash": "6f281c44c8b5e1ee",
+      "generationHash": "4af8e88a16589b1b",
       "path": "/audio/voices/npc/npc.yuna.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
-      "durationMs": 5088,
+      "durationMs": 4365,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/npc/npc.yuna.first-meet.0.mp3",
-          "bytes": 72090,
-          "sha256": "001b9e6221d17210c5fc4f4d4635c3aad94f7efa3015310323af9ccdab4964d1",
+          "bytes": 62215,
+          "sha256": "7bd151b04cbeb730eb450261ea4a8eef4a3cdc9e63c40d8b6d1fd3b96d4124da",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -4908,8 +4908,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/npc/npc.yuna.first-meet.0.ogg",
-          "bytes": 48400,
-          "sha256": "f7e8d828c4c0bf5d3d38374ee539d72ad0a68f595e57654f60201cd12b9410b5",
+          "bytes": 44805,
+          "sha256": "477c09935b7c03072822a06a5c1733eadecdde02ae9a78183a2499534139ddab",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -4920,18 +4920,18 @@
     },
     {
       "lineId": "npc.yuna.first-meet.1",
-      "textHash": "6f73c4a6cadb5f33",
-      "generationHash": "4b236251fb05af79",
+      "textHash": "cf8990b2c0e97103",
+      "generationHash": "7de8933ec567faf8",
       "path": "/audio/voices/npc/npc.yuna.first-meet.1.mp3",
       "model": "eleven_v3",
       "voice": "Bella",
-      "durationMs": 5920,
+      "durationMs": 4560,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/npc/npc.yuna.first-meet.1.mp3",
-          "bytes": 83793,
-          "sha256": "de81913b6488fc17894ef63b6aff12931244c9e1eba66c084e228f4e40af95ac",
+          "bytes": 64775,
+          "sha256": "ac8bf0a6eeeab46ce074e9d4b72ef8a8610bbebba69996b00cf52629c723062e",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -4941,8 +4941,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/npc/npc.yuna.first-meet.1.ogg",
-          "bytes": 57283,
-          "sha256": "511b7da5aea296f79a6f2c029c8bc1af0554d0f6386c4fb16a26d3266ebedbd6",
+          "bytes": 44705,
+          "sha256": "fb5e69009acd2449a72ba9c97467ea94ebcd31de2791cb593652b490d7dc4e13",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

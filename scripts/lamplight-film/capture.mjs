@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
+import { parse } from 'yaml';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -412,8 +413,11 @@ async function capture(browser, site) {
       }
       const events = await roll(site, takes[site][0][1], actions);
       if (!events.some((e) => e.status.prompt?.includes(goal))) throw new Error('Missed ' + goal);
-      if (site === 'observatory' && !events.at(-1).status.text?.includes('her bow?'))
-        throw new Error('Missed the greeting');
+      if (site === 'observatory') {
+        const { npcs } = parse(readFileSync(new URL('../../public/content/npcs.yaml', import.meta.url), 'utf8'));
+        const greeting = npcs.find((npc) => npc.id === 'yuna').firstMeet[0].text;
+        if (events.at(-1).status.text !== greeting) throw new Error('Missed Dr. Park’s greeting');
+      }
       if (site === 'harbor') {
         await key('e');
         await p.clock.runFor(400);

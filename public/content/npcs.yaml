@@ -349,9 +349,9 @@ npcs:
     themeIds: [observatory]
     firstMeet:
       - speaker: Yuna
-        text: "Would you settle a small bet? Does the Alexandria still have a dent under her bow?"
+        text: "In my defense, the book was only two days overdue when the world ended."
       - speaker: Yuna
-        text: "I photographed her crossing the moon. Ivo insists the little nick is a flaw in my glass."
+        text: "I kept the notice. It’s the only thing I have in my sister’s handwriting…"
       - speaker: Yuna
         text: "The best books from our winter reading room are in the plate case in the plate library. The number circled in the night log opens it."
     return:

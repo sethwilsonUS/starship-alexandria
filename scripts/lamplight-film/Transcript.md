@@ -38,11 +38,11 @@ A lighthouse shines across the Drowned Quay. The Archivist takes a rolled chart 
 
 Strings answer the piano. At the Cathedral of the Last Canticle, the Archivist crosses a pool of stained-glass light to meet Imani Vale, a choral historian. Under the red curtains of the Last Opera House, he finds a programme folded into a fan.
 
-## 0:38 · A bet
+## 0:38 · Two days overdue
 
 Footsteps ring on stone. The Archivist hurries to the astronomer beside the snow-covered dome of the Aurora Observatory. Her portrait shows a photograph in her hand.
 
-**Dr. Yuna Park** “Would you settle a small bet? Does the Alexandria still have a dent under her bow?”
+**Dr. Yuna Park** “In my defense, the book was only two days overdue when the world ended.”
 
 Footsteps soften on grass. At the Shattered Collegium, the Archivist finds lecture notes on forbidden knowledge beside a brass sphere.
 

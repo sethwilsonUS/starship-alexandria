@@ -153,8 +153,11 @@
     "[amused]"
   ],
   "npc.tomas.return.1": "[conspiratorial]",
-  "npc.yuna.first-meet.0": "[curious]",
-  "npc.yuna.first-meet.1": "[amused]",
+  "npc.yuna.first-meet.0": "[sheepishly]",
+  "npc.yuna.first-meet.1": [
+    "[softly]",
+    "[tenderly]"
+  ],
   "npc.yuna.post-vault.0": [
     "[surprised]",
     "[relieved]",
