@@ -25,7 +25,7 @@ export default function PlateCase({ onClose, still }: { onClose: () => void; sti
           <span>Circulation</span>
         </div>
       </div>
-      <p role="status">
+      <p id="exhibit-description" role="status">
         {view === 'grain' ? 'A field of silver grain. The paper seems to go on forever.' :
           view === 'whole' ? 'The whole moon fits on the paper. Just above its centre, a tiny ship crosses the light. The creased overdue notice is in Yuna’s sister’s hand.' :
           'Alexandria in silhouette. The edge of each dome is sharp. Yuna’s sister was aboard.'}

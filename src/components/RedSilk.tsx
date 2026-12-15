@@ -13,6 +13,7 @@ const shots = [
 export default function RedSilk({ still, onClose }: { still: boolean; onClose: () => void }) {
   const [index, setIndex] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
+  const [caption, setCaption] = useState('');
   const [paused, setPaused] = useState(false);
   const settings = useGameStore(s => s.settings);
   const sound = settings.sfxEnabled && process.env.NEXT_PUBLIC_E2E !== '1';
@@ -22,6 +23,17 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
     if (!film) return;
     let alive = true;
     film.volume = settings.masterVolume;
+    // WebKit may leave a default track disabled until we explicitly request it.
+    // Keep captions at document type size even on a short or magnified screen.
+    const track = film.textTracks[0];
+    const read = () => {
+      const cue = track?.activeCues?.[0];
+      setCaption(cue && 'text' in cue && typeof cue.text === 'string' ? cue.text : '');
+    };
+    if (track) {
+      track.mode = 'hidden';
+      track.addEventListener('cuechange', read);
+    }
     const hide = () => { if (document.hidden) film.pause(); };
     document.addEventListener('visibilitychange', hide);
     const watchdog = window.setTimeout(() => {
@@ -33,6 +45,7 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
     return () => {
       alive = false;
       clearTimeout(watchdog);
+      track?.removeEventListener('cuechange', read);
       document.removeEventListener('visibilitychange', hide);
       film.pause();
     };
@@ -45,9 +58,10 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
         <>
           <Image unoptimized width={1280} height={720} className={styles.film}
             src={'/fifth/film/' + shots[index][0] + '.webp'} alt="" />
-          <p aria-live="polite">{index + 1} of {shots.length}. {shots[index][1]}</p>
+          <p id="exhibit-description" aria-live="polite">{index + 1} of {shots.length}. {shots[index][1]}</p>
         </>
       ) : (
+        <>
         <video className={styles.film} ref={video} playsInline muted={!sound}
           aria-label="Red silk, a fifteen-second film" onEnded={onClose}
           onPlay={() => setPaused(false)} onPause={() => setPaused(true)}
@@ -56,6 +70,8 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
           <source src="/fifth/film/red-silk.mp4" type="video/mp4" onError={onClose} />
           <track kind="captions" label="English" srcLang="en" src="/fifth/film/red-silk.vtt" default />
         </video>
+        <p className={styles.caption}>{caption}</p>
+        </>
       )}
       <div className={styles.buttons}>
         <button type="button" onClick={onClose}>{still ? 'Return to choices' : 'Skip film'} <kbd>Esc</kbd></button>

@@ -7,11 +7,9 @@ const PREFIX = 'choir-';
 const WIDTH = 880;
 const HEIGHT = 320;
 
-export function preloadChoir(scene: Phaser.Scene) {
+export function preloadChoir(picture: (key: string, url: string) => void) {
   for (const name of ['screen', 'west', 'east']) {
-    if (!scene.textures.exists(PREFIX + name)) {
-      scene.load.image(PREFIX + name, '/fifth/choir/' + name + '.webp');
-    }
+    picture(PREFIX + name, '/fifth/choir/' + name + '.webp');
   }
 }
 

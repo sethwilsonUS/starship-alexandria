@@ -9,19 +9,28 @@ export default function Wings({ invited }: { invited: boolean }) {
     if (!invited) return;
     EventBridge.emit('supper');
     let played = false;
+    let channel: GainNode | undefined;
     const play = () => {
       if (played || document.hidden) return;
       const bus = quietEffectsBus();
       if (!bus) return;
       played = true;
-      strike(bus.context, 'supper', bus.masterVolume);
+      channel = bus.context.createGain();
+      channel.connect(bus.context.destination);
+      strike(bus.context, 'supper', bus.masterVolume, channel);
     };
     // Give the actor the whole line. The timer also covers a silent reading.
-    const timer = window.setTimeout(play, 500);
-    const off = onNarrationActivity(active => { if (!active) play(); });
+    let timer = window.setTimeout(play, 500);
+    const off = onNarrationActivity(active => {
+      // Dismissing a line also ends its narration. Let React unmount first.
+      clearTimeout(timer);
+      if (active) channel?.disconnect();
+      else timer = window.setTimeout(play, 100);
+    });
     return () => {
       clearTimeout(timer);
       off();
+      channel?.disconnect();
     };
   }, [invited]);
 

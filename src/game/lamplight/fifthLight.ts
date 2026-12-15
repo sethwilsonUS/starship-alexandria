@@ -9,6 +9,16 @@ export function lampPosition(distance: number) {
   return { x, y, visible: Math.min(1, Math.max(0, (775 - x) / 12)) };
 }
 
+// One smooth turn in just over nineteen seconds. Only the intact side
+// of the lamp casts a beam. Keep its lower edge above the windows.
+export function beaconSweep(seconds: number, still: boolean) {
+  const phase = still ? 0.27 : seconds * 0.33;
+  return {
+    tilt: 0.045 + 0.073 * Math.sin(phase),
+    brightness: Math.max(0, 0.24 + 0.32 * Math.cos(phase)),
+  };
+}
+
 export function procession(seconds: number) {
   const t = seconds % 32;
   if (t < 10 || t >= 26) return 0;
@@ -21,16 +31,16 @@ export function illuminate(
 ) {
   c.save();
   if (beam) {
-    const phase = seconds * Math.PI / 10;
+    const { tilt, brightness } = beaconSweep(seconds, false);
     c.save();
-    c.translate(-120, 74);
-    c.rotate(0.11 * Math.cos(phase) - 0.018);
+    c.translate(1080, 137);
+    c.rotate(Math.PI + tilt);
     const haze = c.createLinearGradient(0, 0, 1080, 0);
     haze.addColorStop(0, '#ffe7a7');
     haze.addColorStop(1, '#ceeaff00');
     c.fillStyle = haze;
-    c.globalAlpha = Math.max(0, 0.12 + 0.15 * Math.sin(phase));
-    if (Math.sin(phase) > -0.77) {
+    c.globalAlpha = brightness * 0.55;
+    if (brightness > 0) {
       c.beginPath();
       c.moveTo(0, 0);
       c.lineTo(1140, -46);

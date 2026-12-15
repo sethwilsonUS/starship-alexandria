@@ -156,6 +156,36 @@
   max-width: 72%;
   margin: 1rem auto 0;
 }
+.cover[data-performance] > img {
+  width: min(90%, 31svh, 19rem);
+  margin-bottom: 0.65rem;
+}
+.cover[data-performance] svg {
+  display: none;
+}
+.cover .performance p {
+  margin: 0.8rem auto;
+  max-width: 30ch;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #d1eae9;
+}
+.performance button {
+  background: #17364b;
+  border: 1px solid #ddb772;
+  border-radius: 0.5rem;
+  color: #ffe9bb;
+  min-height: 44px;
+  scroll-margin-block: 0.5rem;
+  font: 700 1rem/1.25 var(--font-ui);
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+.performance button:hover { background: #23516a; }
+.performance button:focus-visible {
+  outline: 3px solid #a6e8e0;
+  outline-offset: 3px;
+}
 .paper {
   padding: clamp(1.35rem, 3.7vh, 3rem) clamp(2.25rem, 4.5vw, 4.75rem) 1.5rem;
   align-self: start;
@@ -202,6 +232,11 @@
   color: #a4eee7;
   text-underline-offset: 0.18em;
 }
+@container (width > 55rem) and (38rem < height <= 43rem) {
+  .cover[data-performance] {
+    padding-block: 1.35rem;
+  }
+}
 @container (max-width: 55rem) or (max-height: 38rem) {
   .pages {
     display: block;
@@ -222,10 +257,15 @@
   .cover svg {
     display: none;
   }
-  .cover img {
+  .cover img,
+  .cover[data-performance] > img {
     flex: none;
     width: clamp(5rem, 14vw, 8rem);
     margin: 0;
+  }
+  .cover .performance p {
+    max-width: none;
+    margin: 0.5rem 0;
   }
   .cover h2 {
     font-size: 1.5rem;
@@ -263,5 +303,12 @@
   }
   .cover {
     gap: 0.75rem;
+  }
+}
+
+@container (max-width: 20rem) {
+  .performance button {
+    width: 100%;
+    padding-inline: 0.25rem;
   }
 }

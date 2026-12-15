@@ -154,3 +154,11 @@ Kenney and Beowulf source collections. The importer rejects unexpected hashes.
 For Lamplight art, follow the matching recipe above. Run `npm run validate-assets`
 to check the original and Lamplight inventories. Review visual changes before
 committing the outputs and their manifests together.
+
+## The Fifth Light
+
+The [production notes and build recipes](scripts/fifth/README.md) cover the shore, schoolhouse, choir screen, print, opera, keepsakes, bookplates and film in the [media inventory](public/fifth/manifest.json). Original drawings, Blender scenes, geometry, shaders, sound synthesis and motion are project work under the repository license. Kit and Felix use the expanded [cast sheets](public/lamplight/cast/manifest.json). The three reader illustrations incorporate the existing project bookplates. The book text, editions and spoken performances are unchanged by this pass.
+
+The lunar relief uses the 16-pixel-per-degree unsigned elevation map from the [NASA Scientific Visualization Studio CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), credit NASA's Scientific Visualization Studio and the Lunar Reconnaissance Orbiter science team. LOLA elevation data come from NASA Goddard Space Flight Center. The photographic grain, shading, rays, tonal treatment and Alexandria transit are original. The [enlarger](scripts/fifth/plate.mjs) pins the data file and its SHA-256. No lunar color photograph is bundled.
+
+[Red silk](scripts/fifth-film/README.md) uses the existing CC0 page turn from [Voltiment555, Book Flip Sounds](https://opengameart.org/content/book-flip-sounds). The remaining Foley, performances in the illustrations and cut are original. The film has an English caption track and a described still sequence.

@@ -934,3 +934,10 @@
     margin-bottom: 0.55em;
   }
 }
+
+.curiosities button.examine {
+  margin-top: 0.8em;
+  color: var(--ice);
+  min-height: 44px;
+  border-color: #608392;
+}

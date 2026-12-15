@@ -7,7 +7,7 @@ import { bookplate } from '@/game/lamplight/bookplates';
 import { felixNote } from '@/game/lamplight/keeper';
 import { cabinetFor } from '@/game/lamplight/keepsakes';
 import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import { getAllArtifacts } from '@/data/artifacts';
@@ -16,6 +16,7 @@ import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/l
 import type { DialogueLine } from '@/types/store';
 import type { BookFragment } from '@/types/books';
 import { useModalFocus } from './useModalFocus';
+import Bench from './Bench';
 import styles from './LibraryShelf.module.css';
 
 const paths = {
@@ -502,7 +503,13 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
   const archive = useMemo(() => indexLibrary(library), [library]);
   const all = getAllArtifacts();
   const treasures = all.filter((item) => artifacts.includes(item.id));
-  useModalFocus(visible, dialog, close);
+  const [examining, setExamining] = useState<string>();
+  const selected = treasures.find((item) => item.id === examining);
+  const back = useCallback(() => {
+    setExamining(undefined);
+    requestAnimationFrame(() => document.getElementById('examine-' + examining)?.focus());
+  }, [examining]);
+  useModalFocus(visible, dialog, selected ? back : close);
 
   // Zoom can switch the archive from two scrolling panes to one tall page.
   // Keep keyboard focus in view as its scroll container changes.
@@ -545,7 +552,7 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
             aria-selected={view === 'library'}
             tabIndex={view === 'library' ? 0 : -1}
             aria-controls={view === 'library' ? 'books-panel' : undefined}
-            onClick={() => setView('library')}
+            onClick={() => { setExamining(undefined); setView('library'); }}
           >
             <Icon name="book" /> Library{' '}
             <span>
@@ -559,7 +566,7 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
             aria-selected={view === 'curiosities'}
             tabIndex={view === 'curiosities' ? 0 : -1}
             aria-controls={view === 'curiosities' ? 'curiosities-panel' : undefined}
-            onClick={() => setView('curiosities')}
+            onClick={() => { setExamining(undefined); setView('curiosities'); }}
           >
             <Icon name="gem" /> Curiosities{' '}
             <span>
@@ -569,6 +576,8 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
         </div>
         {view === 'library' ? (
           <Catalog archive={archive} />
+        ) : selected ? (
+          <Bench item={selected} onBack={back} />
         ) : (
           <section
             id="curiosities-panel"
@@ -594,6 +603,12 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
                   <h3>{item.name}</h3>
                   {site && <strong>{EXPEDITION_THEMES[site].title}</strong>}
                   <p>{item.description}</p>
+                  {site && (
+                    <button type="button" id={'examine-' + item.id} className={styles.examine}
+                      aria-label={'Examine ' + item.name} onClick={() => setExamining(item.id)}>
+                      Examine <Icon name="read" />
+                    </button>
+                  )}
                 </article>
               );
             })}

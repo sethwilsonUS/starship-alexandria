@@ -104,3 +104,17 @@
   .buttons { gap: 0.4rem; }
   .buttons button { font-size: 1rem; padding-inline: 0.55rem; }
 }
+.film + .caption {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  min-height: 2.6em;
+  display: grid;
+  align-items: center;
+  color: #fff3d7;
+}
+@media (max-height: 465px) {
+  .paper { width: min(48%, 32vh); }
+  .film { max-height: 39vh; }
+  .film + .caption { font-size: 1rem; }
+}

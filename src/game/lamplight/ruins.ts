@@ -22,7 +22,7 @@ export interface RuinLayer {
   images: Phaser.GameObjects.Image[];
   furniture: Phaser.GameObjects.Image[];
   lights: RuinLight[];
-  update?(time: number, reduced: boolean): void;
+  update?(time: number, reduced: boolean, counting?: boolean): void;
   destroy(): void;
 }
 
@@ -721,9 +721,9 @@ class SetDressing extends Scenery {
   }
 }
 
-export function buildScenery(world: GeneratedExpedition, useChoir = false): Scenery {
+export function buildScenery(world: GeneratedExpedition, useChoir = false, harbour = false): Scenery {
   const theme = world.themeId;
-  const art = isJourney(theme) ? new JourneyScenery(world, theme) : new SetDressing(world, useChoir);
+  const art = isJourney(theme) ? new JourneyScenery(world, theme, harbour) : new SetDressing(world, useChoir);
   scatterRemnants(world, art);
   return art;
 }
@@ -763,7 +763,8 @@ export function createRuins(
     }
   };
   const choir = createChoir(scene, expedition, ratio);
-  const art = buildScenery(expedition, Boolean(choir));
+  const school = createSchool(scene, expedition, ratio);
+  const art = buildScenery(expedition, Boolean(choir), Boolean(school));
   const paint = (stamps: Stamp[]) => {
     for (const { name, x, y, scale, alpha, solid } of stamps) {
       // The rotunda already contains emissive glass, local mist and glossy
@@ -855,7 +856,6 @@ export function createRuins(
     y: light.y * ratio,
     radius: light.radius * ratio,
   }));
-  const school = createSchool(scene, expedition, ratio);
   const releaseHorizon = addHorizon(scene, expedition, ratio);
   const opening = plan.marks[0];
   const sun = sunlight[theme];
@@ -870,13 +870,13 @@ export function createRuins(
           .setDepth(0.1)
       : null;
   if (boughs) images.push(boughs);
-  const weather = journeyWeather(scene, expedition, theme, ratio, plan.pools[0]?.scale);
+  const weather = journeyWeather(scene, expedition, theme, ratio, plan.pools[0]?.scale, Boolean(school));
   let phase = 0,
     leafPhase = 0;
   return {
-    update(time, reduced) {
+    update(time, reduced, counting) {
       weather.update(time, reduced);
-      school?.update(time, reduced);
+      school?.update(time, reduced || Boolean(counting));
       if (choir?.update(time, reduced)) playBasin(scene);
       if (!boughs && pools.length === 0) return;
       const { water: next, sun: wind } = traceFrames(time, reduced);

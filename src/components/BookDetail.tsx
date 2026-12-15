@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import ReaderCover from './ReaderCover';
 import styles from './BookDetail.module.css';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book } from '@/types/books';
 import { remainingFragments } from '@/game/expeditions/recovery';
-import { bookplate } from '@/game/lamplight/bookplates';
+import { useReducedMotion } from './useReducedMotion';
 import { speak, cancelSpeech, playUiCue } from '@/utils/speech';
 import { unlockInteractions } from '@/game/systems/Interaction';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
@@ -25,6 +25,7 @@ export default function BookDetail() {
   const areaComplete = useGameStore((s) =>
     s.session.isReadingBook && s.session.activeExpeditionId !== null && remainingFragments(s) === 0
   );
+  const still = useReducedMotion();
   const [size, setSize] = useState(100);
   const isOpen = gamePhase === 'reading' && currentBookFragment !== null;
   const openedAtRef = useRef<number>(0);
@@ -93,7 +94,6 @@ export default function BookDetail() {
 
   const position = book?.fragments.findIndex((f) => f.id === currentBookFragment.id) ?? -1;
   const byline = book?.author && !book.title.includes(book.author) ? book.author : undefined;
-  const plate = bookplate(book?.id);
   const description = [byline && 'book-detail-meta', 'fragment-label', areaComplete && 'area-complete']
     .filter(Boolean)
     .join(' ');
@@ -164,24 +164,21 @@ export default function BookDetail() {
           role="region"
           aria-labelledby="fragment-label"
         >
-          <header className={styles.cover}>
-            <Image priority unoptimized width={320} height={400} alt="" src={plate} />
-            <div>
-              <h2 id="book-detail-title">{book?.title ?? 'Recovered book'}</h2>
-              {byline && <p id="book-detail-meta">{byline}</p>}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 180 28"
-                width="180"
-                height="28"
-                fill="none"
-                stroke="currentColor"
-              >
-                <path d="M0 14h74l6-4 6 4-6 4-6-4M180 14h-74l-6-4-6 4 6 4 6-4" />
-                <path fill="currentColor" d="M90 3q1 10 6 11-5 1-6 11-1-10-6-11 5-1 6-11Z" />
-              </svg>
-            </div>
-          </header>
+          <ReaderCover id={book?.id} still={still} key={currentBookFragment.id}>
+            <h2 id="book-detail-title">{book?.title ?? 'Recovered book'}</h2>
+            {byline && <p id="book-detail-meta">{byline}</p>}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 180 28"
+              width="180"
+              height="28"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path d="M0 14h74l6-4 6 4-6 4-6-4M180 14h-74l-6-4-6 4 6 4 6-4" />
+              <path fill="currentColor" d="M90 3q1 10 6 11-5 1-6 11-1-10-6-11 5-1 6-11Z" />
+            </svg>
+          </ReaderCover>
           <div className={styles.paper}>
             <h3 id="fragment-label">{currentBookFragment.label}</h3>
             <p className={styles.location}>{currentBookFragment.sourceLocation}</p>

@@ -111,7 +111,7 @@ export default function DialogueBox() {
   const backToLine = useCallback(() => {
     setView(null);
     requestAnimationFrame(() => {
-      (firstChoice.current ?? inspect.current)?.focus();
+      (inspect.current ?? firstChoice.current)?.focus();
     });
   }, []);
 
@@ -140,6 +140,21 @@ export default function DialogueBox() {
       firstChoice.current?.focus();
     }
   }, [showChoices]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const reveal = () => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLButtonElement && dialog.contains(focused)) {
+        focused.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    const observer = new ResizeObserver(reveal);
+    for (const child of dialog.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [isOpen, view, lineIndex]);
 
   // Clear typewriter timer without touching React state; callers decide state.
   const clearTypewriter = useCallback(() => {
@@ -298,6 +313,7 @@ export default function DialogueBox() {
 
   if (view) return (
     <div className="dialogue-box" ref={dialogRef} role="dialog" aria-modal="true"
+      aria-describedby={view === 'film' ? undefined : 'exhibit-description'}
       aria-label={view === 'plate' ? 'Lunar print' : 'Red silk'} tabIndex={-1}>
       {view === 'plate'
         ? <PlateCase onClose={backToLine} still={reducedMotion} />

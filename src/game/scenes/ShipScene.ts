@@ -112,7 +112,14 @@ export default class ShipScene extends Scene {
     const { left, top, width, height } = SHIP_ART;
     this.cameras.main.setBounds(left, top, width, height);
     this.frameDeck();
+    // An immediate manual replay fulfils this arrival's invitation too.
+    let opened = false;
+    this.endingPending = false;
     const listen = [
+      EventBridge.subscribe('show-victory', () => {
+        opened = true;
+        this.endingPending = false;
+      }),
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('beam-down-requested', ({ themeId }) => this.beamDown(themeId)),
       EventBridge.subscribe('launch-accepted', () => {
@@ -152,10 +159,9 @@ export default class ShipScene extends Scene {
     const ready = () => {
       transitionGuard.release();
       EventBridge.emit('transport', { active: false });
-      this.endingPending = false;
       if (total > 0 && collected >= total && (data.newlyReceived ?? 0) > 0) {
         this.time.delayedCall(this.motion() ? 1580 : 50, () => {
-          this.endingPending = true;
+          if (!opened) this.endingPending = true;
         });
       }
     };
