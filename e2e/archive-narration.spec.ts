@@ -53,6 +53,14 @@ test('archive notes and keepsakes play on request even when automatic narration 
   const locket = archive.getByRole('button', { name: 'Play description of Tarnished Locket' });
   await locket.press('Enter');
   await expect.poll(active).toEqual(['story.artifact-locket']);
+  const examine = archive.getByRole('button', { name: 'Examine Tarnished Locket' });
+  await examine.press('Enter');
+  await expect(archive.getByRole('button', { name: 'Open locket' })).toBeVisible();
+  await expect.poll(active).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(examine).toBeFocused();
+  await locket.press('Enter');
+  await expect.poll(active).toEqual(['story.artifact-locket']);
   await archive.getByRole('button', { name: "Play description of Child's Drawing" }).press('Enter');
   await expect.poll(active).toEqual(['story.artifact-drawing']);
   await expect(locket).toBeVisible();

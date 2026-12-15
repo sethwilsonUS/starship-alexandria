@@ -340,7 +340,7 @@ export default function GameContainer() {
           <PhaserGame />
           <HUD />
           <AccessibleLog />
-          <LibraryShelf />
+          <LibraryShelf transporting={transporting} />
           <div className="surface-controls">
             <InteractionPrompt />
             <HintBar />

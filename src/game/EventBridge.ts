@@ -11,7 +11,10 @@ import type { FootstepSurface } from './expeditions';
 export type EventBridgeEvents = {
   'ship-bay': {index: number};
   'deck-view': { description: string };
-  'deck-station': {station:'desk'|'pad'|'shelves'|'kit'|'felix'|null};
+  'deck-station': {
+    station: 'desk' | 'pad' | 'shelves' | 'kit' | 'felix' | null;
+    deferHint?: boolean;
+  };
   'transport': {active: boolean; waitingForDeck?: boolean};
   'walk-to': { point: Position; label: string };
   'walk-status': { label: string; remaining: number; stopped?: boolean };

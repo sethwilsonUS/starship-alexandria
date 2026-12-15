@@ -61,6 +61,7 @@ export default class ShipScene extends Scene {
   private departure: Position | null = null;
   private endingPending = false;
   private station: Station = null;
+  private hintDeferred = false;
 
   constructor() {
     super({ key: 'ShipScene' });
@@ -99,6 +100,7 @@ export default class ShipScene extends Scene {
     );
     this.facing = 'down';
     this.station = null;
+    this.hintDeferred = false;
     EventBridge.emit('deck-station', { station: null });
     this.departure = null;
     this.stop();
@@ -256,9 +258,14 @@ export default class ShipScene extends Scene {
         : near(STACKS, 93)
           ? 'shelves'
           : CREW.find(({ approachX }) => near({ x: approachX, y: 602 }, 86))?.id ?? null;
-    if (station !== this.station) {
+    // Show the pad control immediately, but let Kit set down her cup before
+    // the spoken reminder. Use the animation clock so slow frames stay in sync.
+    const deferHint = station === 'pad' && this.welcome !== null && this.welcome !== 'still'
+      && this.deck.elapsedMs < SAUCER_MS + 500;
+    if (station !== this.station || deferHint !== this.hintDeferred) {
       this.station = station;
-      EventBridge.emit('deck-station', { station });
+      this.hintDeferred = deferHint;
+      EventBridge.emit('deck-station', { station, deferHint });
     }
     return distance > 0;
   }

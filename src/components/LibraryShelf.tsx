@@ -130,17 +130,17 @@ function moveTab(event: KeyboardEvent<HTMLDivElement>) {
   }
 }
 
-export default function LibraryShelf() {
+export default function LibraryShelf({ transporting }: { transporting: boolean }) {
   const count = useGameStore((s) => s.library.length);
   const phase = useGameStore((s) => s.session.gamePhase);
   const ready = useGameStore((s) => s.session.contentReady);
   const archive = useGameStore((s) => s.session.activeUtility === 'archive');
   const actions = useGameStore((s) => s.actions);
-  const [station, setStation] = useState<Station>(null);
-  useDeckHints(station);
+  const [{ station, deferHint }, setStation] = useState<EventBridgeEvents['deck-station']>({ station: null });
+  useDeckHints(station, transporting || Boolean(deferHint));
   const [description, setDescription] = useState<string>();
   useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
-  useEffect(() => EventBridge.subscribe('deck-station', (event) => setStation(event.station)), []);
+  useEffect(() => EventBridge.subscribe('deck-station', setStation), []);
   // A picker or reader can cover the ship without changing the displayed shelf.
   const aboard = useGameStore((s) => s.player.currentMapId === 'ship' || s.player.currentMapId === 'default');
   if (!aboard || !ready) return null;

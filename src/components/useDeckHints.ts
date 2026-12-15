@@ -8,12 +8,12 @@ type Station = EventBridgeEvents['deck-station']['station'];
 
 /** Allow time for someone walking past a station. Opening a reading, the
  * picker or a conversation always takes precedence over the E reminder. */
-export function useDeckHints(station: Station) {
+export function useDeckHints(station: Station, deferred: boolean) {
   const active = useGameStore(({ session }) => session.gamePhase === 'ship' &&
     !session.launchGateOpen && !session.activeUtility && session.contentReady);
   const last = useRef<Station | undefined>(undefined);
   useEffect(() => {
-    if (!active || last.current === station) return;
+    if (!active || deferred || last.current === station) return;
     const firstVisit = last.current === undefined;
     if (!station && !firstVisit) {
       last.current = null;
@@ -29,5 +29,5 @@ export function useDeckHints(station: Station) {
       clearTimeout(timer);
       stop?.();
     };
-  }, [active, station]);
+  }, [active, deferred, station]);
 }
