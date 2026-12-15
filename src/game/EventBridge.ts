@@ -36,7 +36,7 @@ export type EventBridgeEvents = {
   'open-inventory': void;
   /** Ship scene events */
   'beam-up-confirmed': void;
-  'beam-down-requested': { themeId: SavedThemeId };
+  'beam-down-requested': { themeId: SavedThemeId; expeditionId: string };
   /** Fresh user gesture accepted; audio and onboarding may begin. */
   'launch-accepted': void;
   /** Dialogue choice selection */

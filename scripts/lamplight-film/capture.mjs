@@ -405,14 +405,14 @@ async function capture(browser, site) {
     await key(site === 'ship' ? 'e' : 'Enter');
     await p.clock.runFor(180);
     const index = Math.max(0, destination.indexOf(site));
-    if (index >= 4) {
-      await p.getByRole('button', { name: 'Sites 5–8' }).focus();
+    if (index >= 6) {
+      await p.getByRole('button', { name: 'Next page' }).focus();
       await key('Enter');
       await p.clock.runFor(250);
     }
     await p
-      .getByRole('button', { name: /Lock coordinates/ })
-      .nth(index % 4)
+      .getByRole('button', { name: /Beam down$/ })
+      .nth(index % 6)
       .focus();
     await key('Enter');
     if (site === 'ship') {

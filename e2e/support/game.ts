@@ -85,12 +85,13 @@ export async function openMissionPicker(page: Page): Promise<Locator> {
 export async function chooseTheme(page: Page, picker: Locator, themeId: ThemeId): Promise<E2ESnapshot> {
   const heading = picker.getByRole('heading', { name: themeTitles[themeId] });
   if (!(await heading.isVisible())) {
-    const secondPage = ['harbor', 'theatre', 'observatory', 'caravan'].includes(themeId);
-    await picker.getByRole('button', { name: secondPage ? 'Sites 5–8' : 'Sites 1–4' }).click();
+    const next = picker.getByRole('button', { name: 'Next page' });
+    const previous = picker.getByRole('button', { name: 'Previous page' });
+    await (await next.isEnabled() ? next : previous).click();
   }
   await expect(heading).toBeVisible();
   const card = picker.getByRole('article').filter({ hasText: themeTitles[themeId] });
-  const depart = card.getByRole('button', { name: /Lock coordinates/ });
+  const depart = card.getByRole('button', { name: /Beam down$/ });
   await expect(depart).toBeVisible();
   await depart.focus();
   await page.keyboard.press('Enter');

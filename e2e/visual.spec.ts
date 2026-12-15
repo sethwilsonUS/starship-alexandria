@@ -66,7 +66,7 @@ test('@visual launch, ship, and destination registry remain visually stable', as
 
   const picker = await openMissionPicker(page);
   const missionButtons = picker.locator('.mission-card__button');
-  await expect(missionButtons).toHaveCount(4);
+  await expect(missionButtons).toHaveCount(6);
   for (const button of await missionButtons.all()) {
     await expect(button).toBeInViewport({ ratio: 1 });
     // A separate field-notes target must never cover the departure label.
@@ -76,7 +76,7 @@ test('@visual launch, ship, and destination registry remain visually stable', as
   await expect(page).toHaveScreenshot('mission-picker.png', { fullPage: true });
   await missionButtons.first().focus();
   await page.keyboard.press('PageDown');
-  await expect(picker.getByRole('button', { name: /Lock coordinates for The Drowned/ })).toBeFocused();
+  await expect(picker.getByRole('button', { name: /^The Aurora Observatory,/ })).toBeFocused();
   await expect(picker.locator('.mission-picker__footer')).toBeInViewport({ ratio: 1 });
   await expect(page).toHaveScreenshot('mission-picker-second.png', { fullPage: true });
   await page.keyboard.press('Escape');

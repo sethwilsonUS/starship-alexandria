@@ -26,13 +26,11 @@ import { preloadRoom } from '../lamplight/ship';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
 import { playBumpSound, playRecoveryChime } from '@/utils/speech';
-import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
+import { planExpedition } from '@/game/expeditions/runtime';
 import { transitionGuard } from '@/game/input/gameInput';
 import {
   EXPEDITION_THEMES,
   expeditionToTilemap,
-  generateExpedition,
-  type ExpeditionContentCatalog,
   type ExpeditionTheme,
   type GeneratedExpedition,
   type PlacedEntity,
@@ -128,13 +126,7 @@ export default class ExploreScene extends Scene {
     const state = useGameStore.getState();
     const themeId = state.session.activeThemeId ?? 'scriptorium';
     this.theme = EXPEDITION_THEMES[themeId];
-    const seed = resolveExpeditionSeed(state.session.activeExpeditionId, themeId) ?? `${themeId}-expedition`;
-    this.expedition = generateExpedition({
-      seed,
-      themeId,
-      collectedFragmentIds: state.savedFragmentIds,
-      contentCatalog: buildRuntimeContentCatalog(),
-    });
+    this.expedition = planExpedition(themeId, state.session.activeExpeditionId, state.savedFragmentIds);
     this.mapData = expeditionToTilemap(this.expedition);
 
     // Short, dark fade — the materialize beam carries the arrival moment.
@@ -1085,33 +1077,6 @@ export default class ExploreScene extends Scene {
     this.gridMovement?.update();
     this.interactionSystem?.update();
   }
-}
-
-function buildRuntimeContentCatalog(): ExpeditionContentCatalog {
-  const books = getBookCatalogSync();
-  const npcs = getNPCCatalogSync();
-  const journals = getJournalCacheSync();
-  const themes = Object.keys(EXPEDITION_THEMES) as ThemeId[];
-  return {
-    fragments: books.flatMap((book) =>
-      book.fragments.map((fragment) => ({
-        id: fragment.id,
-        themeIds: fragment.themeAffinities,
-      })),
-    ),
-    npcIdsByTheme: Object.fromEntries(
-      themes.map((themeId) => [
-        themeId,
-        npcs.filter((npc) => npc.themeIds.includes(themeId)).map((npc) => npc.id),
-      ]),
-    ),
-    journalIdsByTheme: Object.fromEntries(
-      themes.map((themeId) => [
-        themeId,
-        journals.filter((journal) => journal.themeIds?.includes(themeId)).map((journal) => journal.id),
-      ]),
-    ),
-  };
 }
 
 function pointKey(point: Point): string {
