@@ -649,17 +649,50 @@ def armchair():
     manuscript(-1, 5, 39, 0.41)
 
 
-def terminal():
-    bench(0, 0, 0, 79, 42, 36, oak)
-    box(0, -4, 43, 42, 25, 7, cream, 0.75)
-    box(0, -5, 63, 39, 27, 32, cream, 1.3)
-    box(0, 9, 63, 33, 3, 24, dark, 0.6)
+def receipt_printer(x):
+    # A warm lid just wide enough for the assistant branch manager.
+    box(x, -3, 46, 38, 29, 14, green, 1.8)
+    box(x, -5, 55, 38, 25, 8, cream, 2)
+    box(x, 9, 53, 27, 5, 3, dark, 0.6)
+    disc(x + 15, 7, 53, 1.6, 1, glint)
+    for k in range(3):
+        box(x - 15 + k * 2.2, -5, 59, 1, 12, 0.4, iron)
+    # The ink pad for the due-date stamp was within paw's reach.
+    toes = [(-6, 0, 1.8), (-2.5, -3, 2), (2.5, -3, 2), (6, 0, 1.8)]
+    pad = [(-2.1, 5, 2.4), (2.1, 5, 2.4), (0, 3.4, 3)]
+    for dx, dy, r in toes + pad:
+        disc(x + 2 + dx, dy - 7, 59, r, 0.3, blue)
+    light(x - 8, -3, 78, 2.6, "ffbf68", 15)
+
+    # The last receipt bows over the front of the counter and curls back up.
+    # Each row gives the paper center and the length of the next line of ink.
+    strip = [
+        (0, 9, 53, 0), (0, 14, 53, 10), (0, 18, 52, 7), (0, 21, 49, 0),
+        (0, 23, 44, 9), (-1, 24, 37, 7), (-3, 24, 29, 10), (-6, 25, 22, 0),
+        (-8, 27, 19, 9), (-9, 30, 19, 0), (-9, 33, 23, 0), (-8, 34, 29, 0),
+    ]
+    edges = [(x + u + side, y, z) for u, y, z, _ in strip for side in (-7, 7)]
+    solid(edges, [(i, i + 2, i + 3, i + 1) for i in range(0, len(edges) - 2, 2)], chalk)
+    for u, y, z, width in strip:
+        if width:
+            a = x + u - 5
+            rod((a, y, z), (a + width, y, z), 0.7, ink)
+
+
+def terminal(checkout=False):
+    bench(0, 0, 0, 92 if checkout else 79, 42, 36, oak)
+    x = 21 if checkout else 0
+    box(x, -4, 43, 42, 25, 7, cream, 0.75)
+    box(x, -5, 63, 39, 27, 32, cream, 1.3)
+    box(x, 9, 63, 33, 3, 24, dark, 0.6)
     for i in range(4):
-        box(-3, 11, 71 - i * 4, U(7, 22), 1, 1, jade)
-    box(0, 16, 41, 35, 8, 3, cream, 0.75)
+        box(x - 3, 11, 71 - i * 4, U(7, 22), 1, 1, jade)
+    box(x, 16, 41, 35, 8, 3, cream, 0.75)
     for i in range(13):
-        box(-15 + i * 2.5, 16, 43, 1.7, 6, 1, iron)
-    light(0, 16, 55, 9, "65ffcf", 9)
+        box(x - 15 + i * 2.5, 16, 43, 1.7, 6, 1, iron)
+    light(x, 16, 55, 9, "65ffcf", 9)
+    if checkout:
+        receipt_printer(-22)
 
 
 # Riverside. The scoreboard was left at a one-point game.
@@ -1035,6 +1068,28 @@ maple = [
 shallow = material("Ripple", "4bbbc0", "20738d", metal=0.22, gloss=0.15, freq=3)
 
 
+def chestnut(vertical, lighter):
+    # The grain turns at each join. Keep the stain consistent so a run of
+    # floorboards never looks like the outline of a shelf or a loose page.
+    stain = ("a2694a", "7e513a") if lighter else ("9b6244", "774934")
+    wood = material("Waxed chestnut", *stain, gloss=0.76, freq=3)
+    nodes, links = wood.node_tree.nodes, wood.node_tree.links
+    grain = nodes["Noise Texture"].inputs["Vector"]
+    stretch = nodes.new("ShaderNodeVectorMath")
+    stretch.operation = "MULTIPLY"
+    stretch.inputs[1].default_value = (4, 0.55, 1) if vertical else (0.55, 4, 1)
+    links.new(grain.links[0].from_socket, stretch.inputs[0])
+    links.new(stretch.outputs[0], grain)
+    nodes["Bump"].inputs["Strength"].default_value = 0.08
+    return wood
+
+
+parquet = {
+    vertical: [chestnut(vertical, lighter) for lighter in (True, False)]
+    for vertical in (True, False)
+}
+
+
 def ground(family, variation):
     base()
     if family == "Maple":
@@ -1043,20 +1098,22 @@ def ground(family, variation):
             for a, b in [(-44, n), (n, 44)]:
                 box(-33.33 + j * 13.33, (b + a) / 2, -3, 13.05, b - a - 0.37, 6, pick(maple), 0.3)
     elif family == "Parquet":
+        stave = 40 / 3
         for x in (-20, 20):
             for y in (-20, 20):
-                for j in [-15, -5, 5, 15]:
-                    long = x == y
+                vertical = x == y
+                for j in (-stave, 0, stave):
                     box(
-                        x + (j if long else 0),
-                        y + (0 if long else j),
+                        x + (j if vertical else 0),
+                        y + (0 if vertical else j),
                         -3,
-                        9.5 if long else 39.5,
-                        39.5 if long else 9.5,
+                        (stave if vertical else 40) - 0.14,
+                        (40 if vertical else stave) - 0.14,
                         6,
-                        pick([oak, pine, burl, burl]),
-                        0.35,
+                        pick(parquet[vertical]),
+                        0.12,
                     )
+        return  # Leave the fine grain visible in place of the usual scattered chips.
     elif family == "Clay":
         # Unglazed quarry tiles. Imprints of a bucket and splashed slip
         # distinguish the wet work area from the adjacent swimming pool.
@@ -1409,6 +1466,7 @@ for name, draw in [
     ("bookTruck", book_truck),
     ("armchair", armchair),
     ("terminal", terminal),
+    ("checkoutTerminal", lambda: terminal(checkout=True)),
     ("returnCart", return_cart),
     ("pingPong", ping_pong),
     ("towelRack", towel_rack),
@@ -1450,7 +1508,13 @@ scene.cycles.diffuse_bounces = 3
 scene.cycles.adaptive_threshold = 0.012
 scene.render.use_persistent_data = False
 start = time.perf_counter()
-atlas("neighborhoods", "neighborhoods", supersample=1 if preview else 2, save_master=not preview)
+atlas(
+    "neighborhoods",
+    "neighborhoods",
+    supersample=1 if preview else 2,
+    save_master=not preview,
+    last_row=("checkoutTerminal",),
+)
 (Path(cf.out) / "cycles.json").write_text(
     json.dumps(dict(gpu, seconds=round(time.perf_counter() - start, 3)), indent=2)
 )

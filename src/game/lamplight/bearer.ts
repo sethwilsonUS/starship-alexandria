@@ -75,8 +75,15 @@ export class LitCharacter {
     parent.add([this.shadow, contact, this.sprite, this.rim]);
   }
 
+  // The Earth archivist can step out of the grid anchor to pet Haven.
+  // Include the figure's translation in both lighting and the hand lamp.
+  protected get worldPosition() {
+    const anchor = this.parent.parentContainer;
+    return anchor ? { x: anchor.x + this.parent.x, y: anchor.y + this.parent.y } : this.parent;
+  }
+
   illuminate(sky: Sky, surface: Ground, fixtures: readonly RuinLight[], lantern?: Position) {
-    const light = characterLight(sky, surface, this.parent, fixtures, lantern);
+    const light = characterLight(sky, surface, this.worldPosition, fixtures, lantern);
     const { frame } = this.sprite;
     const prev = this.previous;
     if (
@@ -153,6 +160,7 @@ export class Bearer extends Archivist {
   }
 
   get lamp() {
-    return { x: this.parent.x + this.offset.x, y: this.parent.y + this.offset.y };
+    const { x, y } = this.worldPosition;
+    return { x: x + this.offset.x, y: y + this.offset.y };
   }
 }

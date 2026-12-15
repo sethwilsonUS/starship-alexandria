@@ -94,10 +94,10 @@ describe('Haven in the library', () => {
       if (pose.running) continue;
       if (Math.abs(pose.x - player.x) + Math.abs(pose.y - player.y) === 1) return;
     }
-    throw new Error('Haven did not come over to the story corner');
+    throw new Error('Haven did not come over to the children’s room');
   });
 
-  it('settles only on real surfaces when visiting the computer room', () => {
+  it('settles only on real surfaces when visiting the computer lab', () => {
     const world = library('theme-library');
     const player = world.zones.find((zone) => zone.kind === 'computers')!.center;
     const route = createHavenRoute(world);

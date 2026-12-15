@@ -14,7 +14,11 @@
   "sources": [
     {
       "file": "scripts/lamplight-cast/archivist.mjs",
-      "sha256": "c838ff5dafc9d3b531d927b9c12abccdfb714526de1de0df30c91246a7a82ab7"
+      "sha256": "a5d07885e3f84bfa748dea274ce38e63949ca0db92fd7b089a60e0ab50d75436"
+    },
+    {
+      "file": "src/game/lamplight/petDrawing.mjs",
+      "sha256": "0f404904a43ee2d00c5189b19d2a387c3f1b4297ec31abc51169bc03ac90e321"
     },
     {
       "file": "scripts/lamplight-cast/survivors.mjs",
@@ -46,7 +50,7 @@
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "4bdbeaa071eff0dc2bfd88a5177afda3fe3f6780c489f16272636f828d4af350"
+      "sha256": "0b8781169de0db79cf11729010d5a091d358ce0fc6d26b82df45e06ec2ed77b4"
     }
   ],
   "assets": [
@@ -63,11 +67,11 @@
       "file": "archivist-sheet.webp",
       "source": "scripts/lamplight-cast/archivist.mjs",
       "width": 3072,
-      "height": 2688,
-      "frames": 224,
+      "height": 3456,
+      "frames": 288,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "640d46ef1888b67ebc16b021a1e865861d2873098d64f404bef09536608d7f58",
-      "rgbaSha256": "c6dddff8d8f2fde65cce05f3b408c588109e03465b19652c308c2412cbb9cf82"
+      "sha256": "c7ad91af4cc300f9cde71c52ba9eb266c689a1d3277de42fe860a9178db03928",
+      "rgbaSha256": "9938c7de52ae141856abcf1446259a0796a14d69300301a63c996eeaa94f29ee"
     },
     {
       "file": "deck-archivist.webp",

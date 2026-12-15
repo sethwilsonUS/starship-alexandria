@@ -139,7 +139,7 @@ journals:
       - text: "Actually, for a little while the hair was green too."
 
   - id: journal-library-deliveries
-    title: Bicycle route, pencilled in the margin
+    title: Bicycle route, penciled in the margin
     themeIds: [library]
     lines:
       - text: "At the blue house, knock hard and wait. She needs a little time to get to the door."
@@ -185,4 +185,4 @@ journals:
     themeIds: [depot]
     lines:
       - text: "Head office wants to know how a branch of Booked Solid can have a hundred feet of shelving and two books."
-      - text: "I ticked the box for record sales. There wasn’t a box for giving the rest away."
+      - text: "I checked “Sold.” There’s no box for “Gave ’em away.”"

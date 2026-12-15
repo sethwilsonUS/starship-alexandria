@@ -30,7 +30,7 @@ const journals = {
   'journal-rec-swim': [['denise', 'proudly'], ['denise', 'fondly']],
   'journal-rec-clay': [['ravi', 'carefully'], ['ravi', 'dryly']],
   'journal-depot-transfers': [['pearl', 'gently'], ['pearl', 'softly']],
-  'journal-depot-cashbox': [['benji', 'puzzled'], ['benji', 'fondly']],
+  'journal-depot-cashbox': [['benji', 'puzzled'], ['benji', 'amused']],
   'journal-depot-specials': [['benji', 'announcing'], ['benji', 'exasperated']],
 };
 
@@ -88,6 +88,7 @@ const readings = {
   'journal-garden-log.0': [['03:20', 'oh three twenty'], ['Opened the eastern', 'OPENED the eastern'], ['The night-blooming', '[wondering] The night-blooming']],
   'journal-garden-specimens.1': [['Plant when', '[softly] Plant when']],
   'journal-harbor-crossings.1': [['The mouse', '[short pause] The mouse']],
+  'journal-depot-cashbox.1': [['There’s no box', '[softly] There’s no box']],
   'journal-theatre-stitches.1': [['Find out', '[curious] Find out']],
   'vault.caravan.note': [['Cake is', '[dryly] Cake is']],
   'artifact-letter': [['Dear Michael', '[gently] Dear Michael'], ['Please come home.', '[short pause] Please come home.']],

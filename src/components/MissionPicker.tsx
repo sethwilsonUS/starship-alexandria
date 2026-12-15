@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
-  EXPEDITION_THEME_IDS,
   EXPEDITION_THEMES,
+  TRANSPORTER_ORDER,
   chooseSurpriseTheme,
   type ThemeId,
 } from '@/game/expeditions';
@@ -17,7 +17,7 @@ import { useModalFocus } from './useModalFocus';
 import styles from './MissionPicker.module.css';
 
 const pageSize = 6;
-const pageCount = Math.ceil(EXPEDITION_THEME_IDS.length / pageSize);
+const pageCount = Math.ceil(TRANSPORTER_ORDER.length / pageSize);
 
 export default function MissionPicker() {
   const open = useGameStore((state) => state.session.gamePhase === 'mission-select');
@@ -38,7 +38,7 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
     [expeditionId, savedFragmentIds],
   );
   const start = page * pageSize;
-  const sites = EXPEDITION_THEME_IDS.slice(start, start + pageSize);
+  const sites = TRANSPORTER_ORDER.slice(start, start + pageSize);
   const previousThemeId = useGameStore((state) => state.previousThemeId);
   const actions = useGameStore((state) => state.actions);
   const close = useCallback(() => actions.closeMissionPicker(), [actions]);

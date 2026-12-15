@@ -2,6 +2,7 @@ export {
   DEFAULT_FRAGMENT_CATALOG,
   EXPEDITION_THEME_IDS,
   EXPEDITION_THEMES,
+  TRANSPORTER_ORDER,
   chooseSurpriseTheme,
   getExpeditionTheme,
   isThemeId,

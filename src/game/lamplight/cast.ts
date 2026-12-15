@@ -1,5 +1,6 @@
 import type { Scene } from 'phaser';
 import type { Direction } from '@/types/game';
+import { petDrawing } from './petDrawing.mjs';
 
 const ROOT = '/lamplight/cast/';
 export const ARCHIVIST_KEY = 'lamplight-archivist';
@@ -107,9 +108,12 @@ function victoryDurationMs(kind: Victory) {
   return 12 * beat + hold;
 }
 
-/** The camera arrives just after the leaf settles and eases back before the next step. */
-export function finalPageZoom(elapsedMs: number) {
-  const remaining = victoryDurationMs('complete') - elapsedMs;
+export const PET_DURATION_MS = 2800;
+
+/** The same camera move for both gestures. Hold longer for Haven's second stroke. */
+export function closeUpZoom(kind: 'complete' | 'pet', elapsedMs: number) {
+  const duration = kind === 'pet' ? PET_DURATION_MS : victoryDurationMs(kind);
+  const remaining = duration - elapsedMs;
   const t = Math.max(0, Math.min(elapsedMs / 665, remaining / 610, 1));
   return 1 + 0.42 * (1 - Math.cos(Math.PI * t));
 }
@@ -126,10 +130,22 @@ export function victoryFrame(kind: Victory, facing: Direction, elapsedMs: number
   return base + 5 - Math.floor((elapsedMs - release) / beat);
 }
 
+/** Kneel, stroke twice and stand up. Keep the slow blink for reduced motion. */
+export function petFrame(side: -1 | 1, raised: boolean, elapsed: number, reduced: boolean) {
+  const approach = Math.max(0, Math.min(1, elapsed / 600, (PET_DURATION_MS - elapsed) / 600));
+  const reach = reduced ? 1 : approach * approach * (3 - 2 * approach);
+  const index = reduced ? 11 : approach < 1
+    ? Math.floor(6 * approach)
+    : 6 + Math.floor((elapsed - 600) / 80) % 10;
+  const frame = 224 + (raised ? 32 : 0) + (side === -1 ? 16 : 0) + index;
+  return { reach, frame, glove: petDrawing(index, raised) };
+}
+
 // Baked from scripts/lamplight-cast/archivist.mjs. Offsets from the soles (48, 86) in logical pixels.
 // Rows 0–3 are down, left, right, up. Columns are rest, 12 walking poses, blink, half-blink, inhale.
 // Rows 4–7 follow the same directions. All 16 poses form a single breathing cycle.
 // Rows 8–13 hold three gestures, each with 8 poses per direction in the same order.
+// Rows 14–17 share the petting artist's hand and lamp coordinates.
 export const lanternOffsets: readonly (readonly [number, number])[] = [
   [30, -30],
   [27.629, -28.618],
@@ -358,4 +374,9 @@ export const lanternOffsets: readonly (readonly [number, number])[] = [
   [-29.857, -37.862],
   [-29.262, -38.323],
   [-29, -38],
+  ...Array.from({ length: 64 }, (_, i) => {
+    const { lampX, lampY } = petDrawing(i % 16, i >= 32);
+    const sign = i % 32 < 16 ? 1 : -1;
+    return [Number((sign * (lampX - 48)).toFixed(3)), Number((lampY - 86).toFixed(3))] as const;
+  }),
 ];

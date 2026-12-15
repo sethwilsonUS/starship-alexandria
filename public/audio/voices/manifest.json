@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T21:50:31.937Z",
+  "generatedAt": "2026-12-15T22:21:28.550Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -13468,18 +13468,18 @@
     },
     {
       "lineId": "nav.journal.journal-library-deliveries",
-      "textHash": "73984fcb6b27789c",
-      "generationHash": "0fca5336c9ac7e17",
+      "textHash": "645ac7f32bb2c4f7",
+      "generationHash": "edd0c8beeceb4724",
       "path": "/audio/voices/nav/nav.journal.journal-library-deliveries.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 2457,
+      "durationMs": 2213,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/nav/nav.journal.journal-library-deliveries.mp3",
-          "bytes": 35518,
-          "sha256": "d6deeae2f9c2bff5b0dbc6f33a3ea9e7f4a621e72710af267b41ec84610377f7",
+          "bytes": 31861,
+          "sha256": "1b0ef7ccab8ff793752142145f9b8d719f0d2b47e5582ade343dc7d810998544",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -13489,8 +13489,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/nav/nav.journal.journal-library-deliveries.ogg",
-          "bytes": 27878,
-          "sha256": "6dfc27b96777eec9b8ff302764bc8a2764f28b1c021228a7998e78cc81d439d3",
+          "bytes": 28069,
+          "sha256": "5a002cdf6f6ead060f335aa151ae2e54d7903ba51b08ccbbfa3f6afefdf4b001",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -21849,19 +21849,19 @@
       ]
     },
     {
-      "lineId": "nav.room.the-changing-rooms",
-      "textHash": "358f5f7db4a2c6f9",
-      "generationHash": "456977edcbc91a5a",
-      "path": "/audio/voices/nav/nav.room.the-changing-rooms.mp3",
+      "lineId": "nav.room.the-childrens-room",
+      "textHash": "b8b8c9aebd090a2e",
+      "generationHash": "68eb94faa3a8522d",
+      "path": "/audio/voices/nav/nav.room.the-childrens-room.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 1078,
+      "durationMs": 1103,
       "formats": [
         {
           "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-changing-rooms.mp3",
-          "bytes": 16135,
-          "sha256": "91df472c40bc4d4ce826895ee2035b7c11f65e767858971d54fa238d2f2f6f74",
+          "path": "/audio/voices/nav/nav.room.the-childrens-room.mp3",
+          "bytes": 16501,
+          "sha256": "365a17f9ee9f6f758940282fff1a0f5a3256b13d43aaace2c03061dc9fe63f53",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -21870,9 +21870,9 @@
         },
         {
           "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-changing-rooms.ogg",
-          "bytes": 13540,
-          "sha256": "2d76f9f5d7d6cc67afc89a59f8741b24e13301b4d18dc3468edbaa8d79ae4370",
+          "path": "/audio/voices/nav/nav.room.the-childrens-room.ogg",
+          "bytes": 15175,
+          "sha256": "90b1125996538d2d8daa48b71c4b06c601594ee2277dc5d8fab4d9ec0d09a768",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -21915,6 +21915,39 @@
       ]
     },
     {
+      "lineId": "nav.room.the-circulation-desk",
+      "textHash": "6a6808a309b3c37f",
+      "generationHash": "d40c9b2f16f322ff",
+      "path": "/audio/voices/nav/nav.room.the-circulation-desk.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1405,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.room.the-circulation-desk.mp3",
+          "bytes": 20524,
+          "sha256": "5f48152c6a5d93c8f39c55ced84210b38d0ec537683284cdb6b80cde671ba68d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.room.the-circulation-desk.ogg",
+          "bytes": 17011,
+          "sha256": "ff3a9e61c81b6283b6111531a3406400f224111e07e2ab7df733a8e3de2ac72b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "nav.room.the-cloister",
       "textHash": "af18eaa41484420e",
       "generationHash": "69f67ac35c10e5d9",
@@ -21948,19 +21981,19 @@
       ]
     },
     {
-      "lineId": "nav.room.the-computer-room",
-      "textHash": "fdc60eeb60b393f4",
-      "generationHash": "2938b0c7dbaa6bee",
-      "path": "/audio/voices/nav/nav.room.the-computer-room.mp3",
+      "lineId": "nav.room.the-computer-lab",
+      "textHash": "50b0b581b0df33d2",
+      "generationHash": "cd0069df7cfc5965",
+      "path": "/audio/voices/nav/nav.room.the-computer-lab.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 1089,
+      "durationMs": 1081,
       "formats": [
         {
           "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-computer-room.mp3",
+          "path": "/audio/voices/nav/nav.room.the-computer-lab.mp3",
           "bytes": 16135,
-          "sha256": "f75a36e7a76d40208b374ab5ca98f6d878dc295791ecbfcd5cce51d14745cd89",
+          "sha256": "887a7d8a142b73012f67e716f3babe8353fa7d3a434a81e3a011e7c13981edf4",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -21969,9 +22002,9 @@
         },
         {
           "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-computer-room.ogg",
-          "bytes": 13917,
-          "sha256": "b15dee84ce6021ceddfdcc9707f1a8e11422e8abb99b6110ac185355a63a92c8",
+          "path": "/audio/voices/nav/nav.room.the-computer-lab.ogg",
+          "bytes": 16396,
+          "sha256": "1248d1c7ef20a97be4ba9e8307bb0beac71a535e21adc95c8b493818bf8dba70",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -22212,6 +22245,39 @@
       ]
     },
     {
+      "lineId": "nav.room.the-east-stacks",
+      "textHash": "d25c3748c90c6a72",
+      "generationHash": "3213150f1d217822",
+      "path": "/audio/voices/nav/nav.room.the-east-stacks.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1374,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.room.the-east-stacks.mp3",
+          "bytes": 20158,
+          "sha256": "9100b6b8584c39b70af3a98ff5a16be6419da5f7cf3de9a5aa8cc5e65bad5b04",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.room.the-east-stacks.ogg",
+          "bytes": 16904,
+          "sha256": "4af83b61094dc4cbdabf50135b620f11faac7cf8ba1086c95edabe55eba6f62b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "nav.room.the-ferry-landing",
       "textHash": "5e207092d1e1d04a",
       "generationHash": "88401d255f5097c4",
@@ -22344,19 +22410,19 @@
       ]
     },
     {
-      "lineId": "nav.room.the-games-room",
-      "textHash": "7df26dda743b7215",
-      "generationHash": "e1003107052d70b2",
-      "path": "/audio/voices/nav/nav.room.the-games-room.mp3",
+      "lineId": "nav.room.the-game-room",
+      "textHash": "d73335a090a72ce0",
+      "generationHash": "c9b6db04aa40895f",
+      "path": "/audio/voices/nav/nav.room.the-game-room.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 991,
+      "durationMs": 872,
       "formats": [
         {
           "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-games-room.mp3",
-          "bytes": 14673,
-          "sha256": "be2fd695fc6de632f0eb574f72269a6364b2d2ccc9998965790b26fb0cd2aad8",
+          "path": "/audio/voices/nav/nav.room.the-game-room.mp3",
+          "bytes": 13210,
+          "sha256": "1cce68b0a6f3f86f3cab2b0dbd8357431d5483b7e96fa6a41a0da357a7ec2d93",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -22365,9 +22431,9 @@
         },
         {
           "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-games-room.ogg",
-          "bytes": 12880,
-          "sha256": "c93fd8d424d84c5c1af02b2410bfc822dc1207882ad870c4c18a256e31c621a9",
+          "path": "/audio/voices/nav/nav.room.the-game-room.ogg",
+          "bytes": 11691,
+          "sha256": "d780362281999f19c1d0243ff7dbde3d8809ea07ae12c6f48cef81b90e33f00e",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -22575,6 +22641,39 @@
       ]
     },
     {
+      "lineId": "nav.room.the-indoor-track",
+      "textHash": "fc61f0ba6df22ea0",
+      "generationHash": "a7eb7f1acf424e13",
+      "path": "/audio/voices/nav/nav.room.the-indoor-track.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1211,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.room.the-indoor-track.mp3",
+          "bytes": 17964,
+          "sha256": "8205be64806dcde5d68033b60bc42706dbb21f82cd8ced4d8411df89d4d13c21",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.room.the-indoor-track.ogg",
+          "bytes": 15160,
+          "sha256": "73ebfc7126292ce1ba92065367e4a8a8bbc686213f0cd858b8d57be0ac1b4d65",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "nav.room.the-lantern-room",
       "textHash": "f3b4d5cf53507d96",
       "generationHash": "8d083b90bb482a08",
@@ -22608,19 +22707,19 @@
       ]
     },
     {
-      "lineId": "nav.room.the-locker-hall",
-      "textHash": "8a9a8264f85a5786",
-      "generationHash": "eae541f714432076",
-      "path": "/audio/voices/nav/nav.room.the-locker-hall.mp3",
+      "lineId": "nav.room.the-locker-room",
+      "textHash": "ca8e6de727bc11ce",
+      "generationHash": "0e9df8f7753a9748",
+      "path": "/audio/voices/nav/nav.room.the-locker-room.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 946,
+      "durationMs": 949,
       "formats": [
         {
           "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-locker-hall.mp3",
+          "path": "/audio/voices/nav/nav.room.the-locker-room.mp3",
           "bytes": 14307,
-          "sha256": "f7b5f971741a54fa3da8f4ca40a6ce1be9a11d014d01a3f7b0e1dd92de54b148",
+          "sha256": "69c32fbcd694f5e9360957051f98895174358dc8aec22a3746a2cf0a1df4eecd",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -22629,9 +22728,9 @@
         },
         {
           "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-locker-hall.ogg",
-          "bytes": 11985,
-          "sha256": "646cade43da23cad6d49bcc49c4de2168d86e0a4445c5b44229ede24dbcfaf5e",
+          "path": "/audio/voices/nav/nav.room.the-locker-room.ogg",
+          "bytes": 12259,
+          "sha256": "8a7f222350a257c0d1abec6cd9c0002e5321d422fe56be8fd3fcb0787dbb1759",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -22665,39 +22764,6 @@
           "path": "/audio/voices/nav/nav.room.the-mirror-workshop.ogg",
           "bytes": 15304,
           "sha256": "1cbb3c55cfed144d5772cf5196edc04a9a53abcf5dbeb2cb2d69a82d5e737ee0",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.room.the-mystery-shelves",
-      "textHash": "f92defc810a2d175",
-      "generationHash": "bf0451239501d4eb",
-      "path": "/audio/voices/nav/nav.room.the-mystery-shelves.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1174,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-mystery-shelves.mp3",
-          "bytes": 17233,
-          "sha256": "587bd33acd6b49e11cfd14a6910bfa6100cb4f2bdeb1b6100919f7f93dde5eeb",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-mystery-shelves.ogg",
-          "bytes": 14848,
-          "sha256": "c0e22c4e70d166a7199a613deb0e2d25525f690b57fdc5ec97f005cb2fec39e3",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -23070,39 +23136,6 @@
       ]
     },
     {
-      "lineId": "nav.room.the-paperback-racks",
-      "textHash": "32633ecfef2060fb",
-      "generationHash": "bc19b7067fbd9015",
-      "path": "/audio/voices/nav/nav.room.the-paperback-racks.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1260,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-paperback-racks.mp3",
-          "bytes": 18695,
-          "sha256": "498a415488860d413e332523ab920fc10b58c1faab1f4df7c104358c914eb0be",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-paperback-racks.ogg",
-          "bytes": 17385,
-          "sha256": "c6d0c2872001773f2b1fc93a1f6a60130ef2cf544f7f7a927b2204b94c757f07",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
       "lineId": "nav.room.the-plate-library",
       "textHash": "70a4ed49234a69c0",
       "generationHash": "d0a6f7c7385ec01d",
@@ -23127,6 +23160,39 @@
           "path": "/audio/voices/nav/nav.room.the-plate-library.ogg",
           "bytes": 16754,
           "sha256": "d5d180805d362647289f073b52a08c2b7be1ecd8b929cfde6e197c1b3b628742",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.room.the-pool",
+      "textHash": "fd88bc21f64f056e",
+      "generationHash": "e9a95d583cac53b6",
+      "path": "/audio/voices/nav/nav.room.the-pool.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 687,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.room.the-pool.mp3",
+          "bytes": 10650,
+          "sha256": "2d289bbf168847592782fe57185260820953bc1161959900c29252cde17b53bc",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.room.the-pool.ogg",
+          "bytes": 9908,
+          "sha256": "8469cb2e59830232855048b158ed9d5f03ec78c8b818bde07632ce4015c77395",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -23193,39 +23259,6 @@
           "path": "/audio/voices/nav/nav.room.the-prompters-booth.ogg",
           "bytes": 15028,
           "sha256": "f3d4fa9971ff3db8f51ea03f70d9d2fe5f85874e12a518e889e962ebb28d18b8",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.room.the-reading-lounge",
-      "textHash": "d7556eebe9c8acc2",
-      "generationHash": "52e1543da0824445",
-      "path": "/audio/voices/nav/nav.room.the-reading-lounge.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1120,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-reading-lounge.mp3",
-          "bytes": 16501,
-          "sha256": "304614585633a6b6f57cf0b0976552e1e3022c4469633ea2af88194ffda751dd",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-reading-lounge.ogg",
-          "bytes": 13449,
-          "sha256": "51e15dafa9a9e795d678bd667daa0e3ad37bed6f9ad405f40df325464bd888b0",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -23325,39 +23358,6 @@
           "path": "/audio/voices/nav/nav.room.the-registrars-office.ogg",
           "bytes": 16342,
           "sha256": "44ce7ea78eb1f90d2228ce9b56625baa7e04431d07d24904a6bf09bdb57550ba",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.room.the-returns-desk",
-      "textHash": "12f0d8e5aeb8197f",
-      "generationHash": "27fe3225edf12ea5",
-      "path": "/audio/voices/nav/nav.room.the-returns-desk.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1189,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-returns-desk.mp3",
-          "bytes": 17598,
-          "sha256": "3672258ca537009846b7f86c44d93cace8fbd90bcb36e73ee01d202697ea6e2e",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-returns-desk.ogg",
-          "bytes": 14634,
-          "sha256": "6b578592e8ad1f8e943eb09be6083e150bbdbda075cb2e61a1abfc2360dd1015",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -23598,6 +23598,39 @@
       ]
     },
     {
+      "lineId": "nav.room.the-seventh-grade-wing",
+      "textHash": "dd25cb41caa90353",
+      "generationHash": "5494982e7f949a6a",
+      "path": "/audio/voices/nav/nav.room.the-seventh-grade-wing.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1304,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.room.the-seventh-grade-wing.mp3",
+          "bytes": 19061,
+          "sha256": "67149ba92ae68dcfdbc096db81c83cc230d300109556dc4310a2b65194d2c4a9",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.room.the-seventh-grade-wing.ogg",
+          "bytes": 16241,
+          "sha256": "84dd9cddfaf102e0d552e57f253bdb9686773af29281b605bd042d7105759fae",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "nav.room.the-south-chapel",
       "textHash": "07fc993e2752d68b",
       "generationHash": "b73fbbbe7049da1b",
@@ -23730,39 +23763,6 @@
       ]
     },
     {
-      "lineId": "nav.room.the-story-corner",
-      "textHash": "e8d264b39b1ddbd7",
-      "generationHash": "b2eef481be6dc3d3",
-      "path": "/audio/voices/nav/nav.room.the-story-corner.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1118,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-story-corner.mp3",
-          "bytes": 16501,
-          "sha256": "df71b896a4f89b0ae889a2e306a5cc6ffc157d6e87c6af37394c176672895bca",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-story-corner.ogg",
-          "bytes": 15268,
-          "sha256": "6addd0866f0606ce6e9ca7ab412a62ec79391dd351b8e15a5cef64279c2b948c",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
       "lineId": "nav.room.the-student-commons",
       "textHash": "e1efbb4e12f12ce4",
       "generationHash": "3d2cb9a923868ce2",
@@ -23787,39 +23787,6 @@
           "path": "/audio/voices/nav/nav.room.the-student-commons.ogg",
           "bytes": 15684,
           "sha256": "d679c8261ef3a0de63affc5e798779d91f7be146d75c73388cd0c5927894921d",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.room.the-swimming-pool",
-      "textHash": "98bb9e9893f72523",
-      "generationHash": "03927f62fef87929",
-      "path": "/audio/voices/nav/nav.room.the-swimming-pool.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1004,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-swimming-pool.mp3",
-          "bytes": 15038,
-          "sha256": "20c6521147a25cefdf93d5426a0771941b6448fbc772f54e0706f47f469f0ed1",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-swimming-pool.ogg",
-          "bytes": 12998,
-          "sha256": "29868b6f23e92a0e47e3846c591cd8c5309cdb2b9db436a962b3c073c51e0673",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -23952,39 +23919,6 @@
           "path": "/audio/voices/nav/nav.room.the-waiting-room.ogg",
           "bytes": 11982,
           "sha256": "63e57fb366f1606a1e55bfeadb78eb22c0d5051d618c4eaea853a694a5cd2797",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.room.the-walking-track",
-      "textHash": "888eb87c2a763920",
-      "generationHash": "4b0a951ddaac361a",
-      "path": "/audio/voices/nav/nav.room.the-walking-track.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 1029,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.room.the-walking-track.mp3",
-          "bytes": 15404,
-          "sha256": "89fafd111960d049340596e7b60ce3c480eb97c34d28cc8ff087e5c1b1f25ea3",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.room.the-walking-track.ogg",
-          "bytes": 13508,
-          "sha256": "1a5f387e224967228c177ac230233c7333323df07f8ece3803cf819dd570f5b9",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -29572,18 +29506,18 @@
     },
     {
       "lineId": "npc.luis.first-meet.0",
-      "textHash": "cb0663a0a03b15c9",
-      "generationHash": "fb802377b3fc0e6c",
+      "textHash": "42121cc90e7769c6",
+      "generationHash": "cf25baaa53d521fc",
       "path": "/audio/voices/npc/npc.luis.first-meet.0.mp3",
       "model": "eleven_v3",
       "voice": "Darian",
-      "durationMs": 3416,
+      "durationMs": 6532,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/npc/npc.luis.first-meet.0.mp3",
-          "bytes": 48684,
-          "sha256": "ef70b27a8d927b19eccc4f3707f556929d32766b067b18083f549f1c64b9e780",
+          "bytes": 92570,
+          "sha256": "e5019d8734e85ab732e2ba6340a8636e8c672bccc9caf8e9cda9c6cc58b8b6a8",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -29593,8 +29527,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/npc/npc.luis.first-meet.0.ogg",
-          "bytes": 35363,
-          "sha256": "230cec9b9533ac8ee266ec4350d58bc85e97894248c40b1a7cd9001fd00dbcce",
+          "bytes": 65307,
+          "sha256": "de87c078e48488cd9aa732ba82353b8298a0c342aa2d3600cfa24c71ff203413",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -32806,18 +32740,18 @@
     },
     {
       "lineId": "npc.walter.return.0",
-      "textHash": "c25549ab2792f1b1",
-      "generationHash": "0ece873b6887a830",
+      "textHash": "64984e8da4307bab",
+      "generationHash": "31bf32cb29d4c4f3",
       "path": "/audio/voices/npc/npc.walter.return.0.mp3",
       "model": "eleven_v3",
       "voice": "Wyatt",
-      "durationMs": 6175,
+      "durationMs": 5308,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/npc/npc.walter.return.0.mp3",
-          "bytes": 87450,
-          "sha256": "146b4312b58c13a21279c438db376839f8cec41e83a1763f8dac5a8fa04893c8",
+          "bytes": 75381,
+          "sha256": "639493e55d0ca38a3dd13a857b9b9f478331117e1efcb5957f4f57713c654939",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -32827,8 +32761,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/npc/npc.walter.return.0.ogg",
-          "bytes": 59962,
-          "sha256": "6a16a61d40e5b328e75fd5f86a74355beb2ec87136ea686904b64ab969479dad",
+          "bytes": 49946,
+          "sha256": "5a04e7aebe5e833620fd2b8a4ea2e7fda9e0922005fc7deef9d36407871445f9",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -35677,18 +35611,18 @@
     },
     {
       "lineId": "story.journal-depot-cashbox.1",
-      "textHash": "844cb3dcc877906d",
-      "generationHash": "53e9d8793dbb142c",
+      "textHash": "9b78fea9aad017cd",
+      "generationHash": "ac076c856394d089",
       "path": "/audio/voices/story/story.journal-depot-cashbox.1.mp3",
       "model": "eleven_v3",
       "voice": "Victor",
-      "durationMs": 5161,
+      "durationMs": 4443,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/story/story.journal-depot-cashbox.1.mp3",
-          "bytes": 73187,
-          "sha256": "2f0d1c8620cc0bb155171a8c0a947ab6c49672a7c29c73a249a58f90bb143f9c",
+          "bytes": 63313,
+          "sha256": "216ff50bcfff0e4b655996516af8ca51ea6c9987d39ccbf1b94359d22fe34099",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -35698,8 +35632,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/story/story.journal-depot-cashbox.1.ogg",
-          "bytes": 51968,
-          "sha256": "d4ba2cbe6730d8fa144771b0322ee9ab0a8dfbc3af1d40a7a7f000a405d19809",
+          "bytes": 39592,
+          "sha256": "976731ece78010e62a2e52caf1dd20d8f34d5f2d469af8644f9a46533a75f908",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

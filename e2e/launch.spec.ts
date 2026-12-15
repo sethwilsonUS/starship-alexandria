@@ -184,16 +184,16 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
   await expect(picker.locator('article')).toHaveCount(6);
   await expect(picker.getByRole('heading', { name: 'The Ruined Scriptorium' })).toBeVisible();
   await expect(picker.getByRole('heading', { name: 'Cathedral of the Last Canticle' })).toBeVisible();
-  await expect(picker.getByRole('heading', { name: 'The Shattered Collegium' })).toBeVisible();
+  await expect(picker.getByRole('heading', { name: 'East Branch Public Library' })).toBeVisible();
   await expect(picker.getByRole('heading', { name: 'The Overgrown Athenaeum' })).toBeVisible();
   await expect(picker.getByRole('status')).toHaveText('Page 1 of 2');
   await expect(picker.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-  const first = picker.getByRole('button', { name: /^The Ruined Scriptorium, [3-5] fragments. Beam down$/ });
+  const first = picker.getByRole('button', { name: /^East Branch Public Library, [2-4] fragments\. Beam down$/ });
   await expect(first).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(picker.getByRole('button', { name: /^The Overgrown Athenaeum,/ })).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(picker.getByRole('button', { name: /^The Drowned Quay,/ })).toBeFocused();
+  await expect(picker.getByRole('button', { name: /^Union Station,/ })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(picker.getByRole('button', { name: /^The Last Opera House,/ })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -207,7 +207,9 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
   await expect(picker.getByRole('button', { name: 'Next page' })).toBeDisabled();
   await expect(picker.getByRole('button', { name: /^The Aurora Observatory,/ })).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(picker.getByRole('button', { name: /^The House of Caravans,/ })).toBeFocused();
+  await expect(picker.getByRole('button', { name: /^Maple Street Middle School,/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(picker.getByRole('button', { name: /^Riverside Rec Center,/ })).toBeFocused();
   await expectAxeClean(page, 'second destination page');
   await page.keyboard.press('PageUp');
   await expect(first).toBeFocused();
@@ -269,9 +271,12 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
 test('the picker holds its fragment count through a page turn and an unseeded landing', async ({ page }) => {
   await launchToShip(page, { seed: '' });
   const picker = await openMissionPicker(page);
-  const first = picker.getByRole('article', { name: 'The Ruined Scriptorium' });
-  const count = first.getByText(/^\d+ fragments$/);
-  await expect(first.getByRole('button', { name: /Beam down$/ })).toBeFocused();
+  // Move past East Branch to a destination whose total includes a vault.
+  await expect(picker.getByRole('button', { name: /^East Branch Public Library,/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  const scriptorium = picker.getByRole('article', { name: 'The Ruined Scriptorium' });
+  const count = scriptorium.getByText(/^\d+ fragments$/);
+  await expect(scriptorium.getByRole('button', { name: /Beam down$/ })).toBeFocused();
   const preview = await count.innerText();
   const opened = await page.evaluate(() => Date.now());
   await page.keyboard.press('PageDown');
@@ -300,7 +305,7 @@ for (const remaining of [1, 0]) {
     const picker = await openMissionPicker(page);
     const copy = remaining ? '1 fragment' : '0 fragments';
     await expect(picker.getByText(copy, { exact: true })).toHaveCount(6);
-    await expect(picker.getByRole('button', { name: 'The Ruined Scriptorium, ' + copy + '. Beam down' })).toBeFocused();
+    await expect(picker.getByRole('button', { name: 'East Branch Public Library, ' + copy + '. Beam down' })).toBeFocused();
   });
 }
 
@@ -308,6 +313,8 @@ test('narrow destination cards, notes and page controls stay within the viewport
   await launchToShip(page, { seed: 'picker-narrow' });
   await page.setViewportSize({ width: 320, height: 480 });
   const picker = await openMissionPicker(page);
+  await expect(picker.getByRole('button', { name: /^East Branch Public Library,/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await expect(picker.getByRole('button', { name: /^The Ruined Scriptorium,/ })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(picker.getByRole('button', { name: /^Cathedral of the Last Canticle,/ })).toBeFocused();

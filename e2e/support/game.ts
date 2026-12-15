@@ -86,15 +86,21 @@ export async function openMissionPicker(page: Page): Promise<Locator> {
   return picker;
 }
 
-export async function chooseTheme(page: Page, picker: Locator, themeId: ThemeId): Promise<E2ESnapshot> {
-  const heading = picker.getByRole('heading', { name: themeTitles[themeId] });
-  if (!(await heading.isVisible())) {
-    const next = picker.getByRole('button', { name: 'Next page' });
-    const previous = picker.getByRole('button', { name: 'Previous page' });
-    await (await next.isEnabled() ? next : previous).click();
+export async function findDestinationCard(picker: Locator, themeId: ThemeId): Promise<Locator> {
+  const card = picker.getByRole('article', { name: themeTitles[themeId], exact: true });
+  // The picker remembers its last page. Find the card by name from either end.
+  for (const [label, key] of [['Next page', 'PageDown'], ['Previous page', 'PageUp']]) {
+    const turn = picker.getByRole('button', { name: label });
+    while (!(await card.isVisible()) && await turn.isEnabled()) {
+      await picker.getByRole('button', { name: /Beam down$/ }).first().press(key);
+    }
   }
-  await expect(heading).toBeVisible();
-  const card = picker.getByRole('article').filter({ hasText: themeTitles[themeId] });
+  await expect(card).toBeVisible();
+  return card;
+}
+
+export async function chooseTheme(page: Page, picker: Locator, themeId: ThemeId): Promise<E2ESnapshot> {
+  const card = await findDestinationCard(picker, themeId);
   const depart = card.getByRole('button', { name: /Beam down$/ });
   await expect(depart).toBeVisible();
   await depart.focus();

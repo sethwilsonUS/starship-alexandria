@@ -26,7 +26,7 @@ NODE_PATH="$tools_dir/node_modules" node scripts/lamplight-cast/build.cjs --chec
 
 After changing the source, omit `--check` to write the twenty-seven portraits, twenty-eight sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
 
-The render pass tests all 224 Earth poses against the painted lantern cores and compares the soles in each gesture to the resting pose. Each shipboard frame must have a transparent area where the handle was and match its Earth counterpart's footwork pixel for pixel. Every sheet is checked for duplicate frames, clear cell margins and grounded feet.
+The render pass tests all 288 Earth poses against the painted lantern cores and compares the soles in each victory gesture to the resting pose. Each shipboard frame must have a transparent area where the handle was and match its Earth counterpart's footwork pixel for pixel. Every sheet is checked for duplicate frames, clear cell margins and grounded feet.
 
 ## Drawing and animation
 
@@ -36,13 +36,17 @@ Both [archivist](archivist.mjs) sheets share the first eight rows of 16 columns.
 
 On Earth, `sheet('lamplight')` draws the swinging lantern in `archivist-sheet.webp`. Aboard Alexandria, `sheet('deck')` draws `deck-archivist.webp` with a relaxed gloved hand, opposing arm swing and a cool reflection on the hood. The shipboard poses have no lantern offsets. Both versions share one portrait.
 
-The six extra Earth rows carry three gestures. Each uses eight poses per direction in the same down, left, right and up order. Pose 6 slightly overshoots, pose 7 settles into the hold and poses 5 through 1 bring the arm back down. Reduced motion shows only pose 7.
+The first six extra Earth rows carry three victory gestures. Each uses eight poses per direction in the same down, left, right and up order. Pose 6 slightly overshoots, pose 7 settles into the hold and poses 5 through 1 bring the arm back down. Reduced motion shows only pose 7.
 
 | Rows | Frames | Gesture |
 | --- | --- | --- |
 | 8–9 | 128–159 | Cradle the recovered leaf and close the eyes |
 | 10–11 | 160–191 | Lift the lantern to see into a newly opened vault |
 | 12–13 | 192–223 | Raise the last leaf in the area, revealing the gold star |
+| 14–15 | 224–255 | Bend to stroke Haven on the floor, facing right or left |
+| 16–17 | 256–287 | Reach up to Haven on a chair, cart or terminal, facing right or left |
+
+During a pet the archivist carries the lantern behind the satchel. Six drawings lead into two slow strokes and an answering blink. Reduced motion holds pose 11. The [glove and lantern positions](../../src/game/lamplight/petDrawing.mjs) drive both the vector drawings and the [contact points](../../src/game/lamplight/petting.ts). The archivist steps closer to a perch so Haven can keep all four paws on its surface.
 
 [Kit Finch](bookbinder.mjs) looks over her half-moon glasses and tips a newly bound book toward the light. Her hands follow the boards, the ribbon swings from its stitch and the soles stay planted.
 
@@ -74,7 +78,7 @@ The crew and the [survivors](survivors.mjs), including the [travelers](travelers
 | Ivo Kovač | Tests his spanner while holding a spare nut |
 | Zahra Haddad | Airs a freshly dyed indigo shawl with a swinging fringe |
 | Samir Darzi | Raises a quill and looks over his spectacles |
-| Dot Price | Tilts a dry mop in her gloved hand as the strands drag along the locker hall floor |
+| Dot Price | Tilts a dry mop in her gloved hand as the strands drag along the hallway floor |
 | Luis Vega | Points out the landing with the eraser of his pencil on a folded treasure map |
 | June Kim | Gives the dragon puppet a voice by working its hinged jaw |
 | Walter Hill | Adjusts the shoulder strap of a bag laden with hardbacks |

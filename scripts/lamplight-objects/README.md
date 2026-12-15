@@ -23,7 +23,7 @@ Call `preloadObjects(scene)` during Phaser preload. Use `objectKey(kind, themeId
 | Aurora Observatory | Night log | Plate case | A winter reading room beside a cracked telescope dome |
 | House of Caravans | Weaver’s tally | Merchant’s coffer | A book stall opposite hanging rugs at sunset |
 | Maple Street Middle School | — | — | A solar system and a treasure map inside a locker |
-| East Branch Public Library | — | — | Haven on the returns desk under the green lamp |
+| East Branch Public Library | — | — | Haven on the circulation desk under the green lamp |
 | Riverside Rec Center | — | — | Lane markers drifting under a broken roof |
 | Union Station | — | — | A headlamp in the rain |
 

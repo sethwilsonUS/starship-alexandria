@@ -5,6 +5,7 @@ import {
   DEFAULT_FRAGMENT_CATALOG,
   EXPEDITION_THEME_IDS,
   EXPEDITION_THEMES,
+  TRANSPORTER_ORDER,
   chooseSurpriseTheme,
   generateExpedition,
   type GeneratedExpedition,
@@ -81,6 +82,10 @@ describe('expedition theme registry', () => {
       expect(theme.vault?.clueContentId).toContain(id);
       expect(theme.vault?.label.length).toBeGreaterThan(5);
     }
+  });
+
+  it('shows each registered destination exactly once on the transporter', () => {
+    expect([...TRANSPORTER_ORDER].sort()).toEqual([...EXPEDITION_THEME_IDS].sort());
   });
 
   it('chooses Surprise Me deterministically without immediately repeating', () => {
