@@ -5,10 +5,11 @@ export interface RoomContentSummary {
   journals: number;
   npcs: string[];
   maps: number;
+  vault?: string;
 }
 
-export type RoomContentType = 'book' | 'journal' | 'map' | 'npc';
-type NonNpcRoomContentType = Exclude<RoomContentType, 'npc'>;
+type NamedRoomContentType = 'npc' | 'vault';
+export type RoomContentType = 'book' | 'journal' | 'map' | NamedRoomContentType;
 
 export function tileKey(position: Position): string {
   return `${position.x},${position.y}`;
@@ -28,19 +29,19 @@ export function createRoomContentSummary(): RoomContentSummary {
 export function summarizeRoomContent(
   summaries: Map<string, RoomContentSummary>,
   zoneId: string,
-  type: NonNpcRoomContentType
+  type: Exclude<RoomContentType, NamedRoomContentType>
 ): void;
 export function summarizeRoomContent(
   summaries: Map<string, RoomContentSummary>,
   zoneId: string,
-  type: 'npc',
-  npcName: string
+  type: NamedRoomContentType,
+  name: string
 ): void;
 export function summarizeRoomContent(
   summaries: Map<string, RoomContentSummary>,
   zoneId: string,
   type: RoomContentType,
-  npcName?: string
+  name?: string
 ): void {
   if (!summaries.has(zoneId)) {
     summaries.set(zoneId, createRoomContentSummary());
@@ -50,10 +51,9 @@ export function summarizeRoomContent(
   if (type === 'book') summary.books += 1;
   if (type === 'journal') summary.journals += 1;
   if (type === 'map') summary.maps += 1;
-  if (type === 'npc') {
-    if (!npcName) {
-      throw new Error('NPC room content requires an npcName');
-    }
-    summary.npcs.push(npcName);
+  if (type === 'npc' || type === 'vault') {
+    if (!name) throw new Error(type === 'npc' ? 'NPC room content requires an npcName' : 'Vault requires a name');
+    if (type === 'npc') summary.npcs.push(name);
+    else summary.vault = name;
   }
 }

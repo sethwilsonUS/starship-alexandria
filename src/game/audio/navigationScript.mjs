@@ -28,8 +28,8 @@ export const mapDetails = {
   book: 'Fragment',
   npc: 'Survivor',
   transporter: 'Return to ship',
-  opened: 'Opened',
-  vault: 'Vault',
+  opened: 'Open',
+  vault: 'Locked',
   journal: 'Manuscript',
   current: 'Current room',
   visited: 'Visited',
@@ -42,6 +42,15 @@ export function labelId(kind, name) {
   const slug = name.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'’]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return 'nav.' + kind + '.' + slug;
+}
+
+// Record the whole phrase so “open” describes the object, rather than
+// sounding like a command to open it. A clue alone doesn't turn the lock.
+export function vaultCue(label, opened) {
+  return {
+    lineId: labelId(opened ? 'vault-open' : 'vault-locked', label),
+    text: (opened ? 'an open ' : 'a locked ') + label.toLowerCase(),
+  };
 }
 
 export const bookCount = (n) => n + (n === 1 ? ' book fragment' : ' book fragments');

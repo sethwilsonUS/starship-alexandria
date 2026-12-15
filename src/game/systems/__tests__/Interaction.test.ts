@@ -4,7 +4,7 @@ import { playDiscoveryChime, speak } from '@/utils/speech';
 import { EventBridge } from '../../EventBridge';
 import { InteractionSystem, unlockInteractions } from '../Interaction';
 
-const session = vi.hoisted(() => ({ gamePhase: 'exploring', activeUtility: null as string | null }));
+const session = vi.hoisted(() => ({ gamePhase: 'exploring', activeUtility: null as string | null, vaultOpened: false }));
 vi.mock('@/store/gameStore', () => ({
   useGameStore: { getState: () => ({ session }) },
 }));
@@ -13,6 +13,43 @@ vi.mock('@/utils/speech', () => ({ speak: vi.fn(), playDiscoveryChime: vi.fn() }
 beforeEach(() => {
   vi.clearAllMocks();
   session.activeUtility = null;
+  session.vaultOpened = false;
+  session.gamePhase = 'exploring';
+});
+
+it('refreshes a safe after opening it in place and waits for dialogue to finish before speaking', () => {
+  const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
+  const player = { getGridPosition: () => ({ x: 4, y: 5 }) } as IControllablePlayer;
+  const interaction = new InteractionSystem();
+  const available = vi.fn();
+  const cleanup = EventBridge.subscribe('interaction-available', available);
+  interaction.attach(scene, player);
+  try {
+    interaction.register({ id: 'lock', type: 'vault', label: 'Tide chest', gridX: 4, gridY: 4, interactionRange: 'adjacent' });
+    interaction.update();
+    expect(available).toHaveBeenCalledWith(expect.objectContaining({ label: 'a locked tide chest, North' }));
+    expect(speak).toHaveBeenCalledWith('a locked tide chest, North. E or Space to interact.', {
+      voiceLineId: ['nav.vault-locked.tide-chest', 'nav.bearing.north', 'nav.interact'],
+    });
+    EventBridge.emit('input-action', { action: 'interact' });
+    session.gamePhase = 'dialogue';
+    session.vaultOpened = true;
+    interaction.update();
+    expect(speak).toHaveBeenCalledTimes(1);
+    session.gamePhase = 'exploring';
+    unlockInteractions();
+    interaction.update();
+    interaction.update();
+    expect(available).toHaveBeenLastCalledWith(expect.objectContaining({ label: 'an open tide chest, North' }));
+    expect(speak).toHaveBeenCalledTimes(2);
+    expect(speak).toHaveBeenLastCalledWith('an open tide chest, North. E or Space to interact.', {
+      voiceLineId: ['nav.vault-open.tide-chest', 'nav.bearing.north', 'nav.interact'],
+    });
+    expect(interaction.getLandmarks()[0].label).toBe('Tide chest');
+  } finally {
+    cleanup();
+    interaction.detach();
+  }
 });
 
 it('announces the pad again after crossing empty floor but stays quiet while standing still', () => {

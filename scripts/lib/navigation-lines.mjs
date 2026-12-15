@@ -1,6 +1,6 @@
 import {
   bearings, bookCount, journalCount, labelId, lastWholeNumber, mapDetails, mapIntro,
-  prompts, remainingText, roundNumbers, totalText,
+  prompts, remainingText, roundNumbers, totalText, vaultCue,
 } from '../../src/game/audio/navigationScript.mjs';
 
 // Read a vault zero as "zero" even at the front of a combination. A route
@@ -75,6 +75,10 @@ export function navigationLines({ books, journals, npcs, sites }) {
     for (const name of site.roomNames) label('room', name);
     if (site.vault) {
       label('vault', site.vault.label);
+      for (const opened of [false, true]) {
+        const cue = vaultCue(site.vault.label, opened);
+        add(cue.lineId, cue.text);
+      }
       label('clue', site.vault.clueLabel);
     }
   }

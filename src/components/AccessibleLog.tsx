@@ -22,16 +22,16 @@ export function formatLocationCardEntry({ title, kicker }: { title: string; kick
  * Add ?debug to the URL to show the log on screen for testing.
  */
 export default function AccessibleLog() {
-  const [entries, setEntries] = useState<string[]>([]);
-  const logRef = useRef<HTMLDivElement>(null);
+  const [entries, setEntries] = useState<{ id: number; text: string }[]>([]);
+  const nextId = useRef(0);
 
   useEffect(() => {
     const onPet = () => addEntry(prompts.petted);
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {
       addEntry(`Moved to position ${x}, ${y}`);
     };
-    const onAreaEntered = ({ areaName }: { areaName: string }) => {
-      addEntry(`You entered ${areaName}`);
+    const onAreaEntered = ({ areaName, description }: EventBridgeEvents['area-entered']) => {
+      addEntry(`You entered ${description ?? areaName}`);
     };
     const onAreaDiscovered = ({ areaName }: { areaName: string }) => {
       addEntry(`Discovered ${areaName}`);
@@ -94,10 +94,9 @@ export default function AccessibleLog() {
     };
 
     function addEntry(text: string) {
-      setEntries((prev) => {
-        const next = [...prev.slice(-4), text];
-        return next;
-      });
+      // Keep retained nodes stable so another footstep doesn't reread the room.
+      const entry = { id: nextId.current++, text };
+      setEntries((prev) => [...prev.slice(-4), entry]);
     }
 
     EventBridge.on('haven-petted', onPet);
@@ -123,15 +122,14 @@ export default function AccessibleLog() {
 
   return (
     <div
-      ref={logRef}
       className={`accessible-log${DEBUG_VISIBLE ? ' accessible-log--visible' : ''}`}
       aria-live="polite"
       aria-atomic="false"
       aria-label="Game event log"
       role="log"
     >
-      {entries.map((text, i) => (
-        <p key={`${i}-${text}`} className="accessible-log__entry">
+      {entries.map(({ id, text }) => (
+        <p key={id} className="accessible-log__entry">
           {text}
         </p>
       ))}

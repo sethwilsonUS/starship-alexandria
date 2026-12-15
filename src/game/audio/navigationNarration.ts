@@ -1,8 +1,8 @@
-import type { Interactive } from '@/types/game';
+import type { Interactive, Position } from '@/types/game';
 import type { ThemeId } from '@/game/expeditions/types';
 import type { RoomContentSummary } from '@/game/systems/PlacementSystem';
 import {
-  bookCount, journalCount, labelId, lastWholeNumber, mapIntro, prompts, remainingText, totalText,
+  bearings, bookCount, journalCount, labelId, lastWholeNumber, mapIntro, prompts, remainingText, totalText, vaultCue,
 } from './navigationScript.mjs';
 
 export interface NavigationLine {
@@ -36,8 +36,27 @@ function landmarkClips({ type, id, bookId, label = type }: Interactive): string[
   }
 }
 
-export function interactionAnnouncement(item: Interactive): NavigationLine {
+export function bearing(a: Position, b: Position) {
+  const x = b.x - a.x,
+    y = b.y - a.y;
+  if (!x && !y) return 'Here';
+  return bearings[(Math.round((Math.atan2(y, x) * 4) / Math.PI) + 8) % 8];
+}
+
+export function vaultApproach(item: Interactive, opened: boolean, player: Position): NavigationLine {
+  const cue = vaultCue(item.label ?? 'vault', opened);
+  const direction = bearing(player, { x: item.gridX, y: item.gridY });
+  return {
+    text: cue.text + ', ' + direction,
+    voiceLineId: [cue.lineId, labelId('bearing', direction)],
+  };
+}
+
+export function interactionAnnouncement(item: Interactive, approach?: NavigationLine): NavigationLine {
   const { type } = item;
+  if (type === 'vault' && approach) {
+    return { text: approach.text + '. ' + prompts.interact, voiceLineId: [...approach.voiceLineId, 'nav.interact'] };
+  }
   const label = type === 'map' ? prompts.map : type === 'transporter' ? prompts.pad : (item.label ?? type);
   const hint = type === 'npc' ? 'talk' : type === 'transporter' ? 'beam' : 'interact';
   const prefix = type === 'book' || type === 'journal' ? type : undefined;
@@ -48,7 +67,7 @@ export function interactionAnnouncement(item: Interactive): NavigationLine {
 }
 
 /** One request keeps the room name and all contents together as the player walks. */
-export function roomAnnouncement(name: string, contents?: RoomContentSummary): NavigationLine {
+export function roomAnnouncement(name: string, contents?: RoomContentSummary, vaultOpened = false): NavigationLine {
   const parts: string[] = [];
   const roomId = labelId('room', name);
   const clips: string[] = [];
@@ -59,6 +78,11 @@ export function roomAnnouncement(name: string, contents?: RoomContentSummary): N
   if (contents?.journals) {
     parts.push(journalCount(contents.journals));
     clips.push('nav.journals.' + contents.journals);
+  }
+  if (contents?.vault) {
+    const cue = vaultCue(contents.vault, vaultOpened);
+    parts.push(cue.text);
+    clips.push(cue.lineId);
   }
   if (contents?.npcs.length) {
     parts.push(contents.npcs.join(' and '));

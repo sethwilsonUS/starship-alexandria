@@ -195,7 +195,7 @@ Every page load begins behind an HTML launch gate. New players receive How to Pl
 - Each successful step draws from four shuffled sounds for the landing surface, with slight variation in pitch and volume. Each surface remembers its last sound across shuffles. The ship uses the wood set.
 - A blocked move plays one short impact through the effects channel. Holding the direction against a wall does not repeat it or interrupt narration.
 - Approaching a fragment gives a short location cue. A new recovery rings D4, A4 and E5 as the page opens. The final fragment at the site adds A5 and D6. The count includes an unread vault excerpt and is checked before the save changes. Rereads never replay these bells.
-- George announces the room and what remains in it. Interaction chimes and controls work immediately. The current spoken prompt waits for the introduction to end. Leaving early cancels that introduction and allows a new attempt on return.
+- George announces the room and what remains in it. The screen reader log includes the same inventory. A vault is named as locked or open, separately from loose fragments. Walking up to it adds a compass direction. Finding its clue leaves it locked until the player opens it. Interaction chimes and controls work immediately. The current spoken prompt waits for the introduction to end. Leaving early cancels that introduction and allows a new attempt on return.
 - Hidden pages pause ambience.
 - CSS and Phaser share the `system | reduce | full` motion preference.
 

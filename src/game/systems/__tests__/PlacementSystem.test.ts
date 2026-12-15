@@ -60,6 +60,14 @@ describe('PlacementSystem helpers', () => {
     });
   });
 
+  it('keeps the safe in its own room without counting its reward as a loose book', () => {
+    const summaries = new Map<string, RoomContentSummary>();
+    summarizeRoomContent(summaries, 'Nave', 'journal');
+    summarizeRoomContent(summaries, 'Crypt', 'vault', 'Reliquary');
+    expect(summaries.get('Crypt')).toEqual({ books: 0, journals: 0, npcs: [], maps: 0, vault: 'Reliquary' });
+    expect(summaries.get('Nave')?.vault).toBeUndefined();
+  });
+
   it('throws when JavaScript callers summarize an NPC without a name', () => {
     const summaries = new Map<string, RoomContentSummary>();
 

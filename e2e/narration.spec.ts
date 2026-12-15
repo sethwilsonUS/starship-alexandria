@@ -7,6 +7,7 @@ import {
   moveToEntity,
   moveToPoint,
   openMissionPicker,
+  planPath,
 } from './support/game';
 
 type VoiceWindow = typeof window & {
@@ -49,6 +50,27 @@ test('the transporter reminder plays on consecutive landings at the same pad', a
     await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
       .filter(({ id }) => id === 'story.deck.pad').length)).toBe(visit);
   }
+});
+
+test('the room announces a locked safe before the player reaches it or finds the clue', async ({ page }) => {
+  await launchToShip(page, { seed: 'safe-355' });
+  const site = await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+  const safe = site.vault!.position;
+  const zone = site.cells[safe.y][safe.x].zoneId;
+  const entrance = planPath(site, safe, 'adjacent').find(({ to }) => site.cells[to.y][to.x].zoneId === zone)!.to;
+  expect(Math.abs(entrance.x - safe.x) + Math.abs(entrance.y - safe.y)).toBeGreaterThan(1);
+
+  const locked = 'nav.vault-locked.archive-safe';
+  const cues = () => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .map(({ id }) => id).filter(id => id.startsWith('nav.vault-') || id.startsWith('nav.bearing.')));
+  await moveToPoint(page, entrance);
+  await expect(page.getByRole('log')).toContainText(/a locked archive safe/i);
+  await expect.poll(cues).toEqual([locked]);
+
+  // Three more steps put the safe immediately west of the player.
+  await moveToPoint(page, { x: safe.x + 1, y: safe.y });
+  await expectInteractionPrompt(page, /locked archive safe/i);
+  await expect.poll(cues).toEqual([locked, locked, 'nav.bearing.west']);
 });
 
 test('recorded choices, books, journals and vault digits play without system speech', async ({ page }) => {

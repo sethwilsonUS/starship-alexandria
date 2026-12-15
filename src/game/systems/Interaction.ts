@@ -4,7 +4,7 @@ import { useGameStore } from '@/store/gameStore';
 import type { IControllablePlayer, Interactive, Position } from '@/types/game';
 import { speak, playDiscoveryChime } from '@/utils/speech';
 import { prompts } from '@/game/audio/navigationScript.mjs';
-import { interactionAnnouncement } from '@/game/audio/navigationNarration';
+import { interactionAnnouncement, vaultApproach, type NavigationLine } from '@/game/audio/navigationNarration';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { asPlayerInteractive, resolveInteractionTarget } from '@/game/player/playerContract';
 
@@ -35,6 +35,8 @@ export class InteractionSystem {
   private player: IControllablePlayer | null = null;
   private interactives: Interactive[] = [];
   private currentInteractive: Interactive | typeof petHaven | null = null;
+  private currentVaultOpened = false;
+  private approach?: NavigationLine;
   private boundKeyHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
   private isPlayerMoving = false;
   private readonly pickupCooldowns = new WeakMap<Interactive, number>();
@@ -168,11 +170,16 @@ export class InteractionSystem {
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)
       : this.haven?.inReach(pos) && this.canPet() ? petHaven : undefined;
 
-    if (found && found.id !== this.currentInteractive?.id) {
+    // Turning the lock changes the prompt even if the player hasn't moved.
+    const opened = found?.type === 'vault' && useGameStore.getState().session.vaultOpened;
+    if (found && (found.id !== this.currentInteractive?.id || opened !== this.currentVaultOpened)) {
+      if (opened !== this.currentVaultOpened) this.clearPromptAudio();
+      this.currentVaultOpened = opened;
+      this.approach = found.type === 'vault' ? vaultApproach(found, opened, pos) : undefined;
       this.currentInteractive = found;
       EventBridge.emit('interaction-available', {
         type: found.type,
-        label: found.label,
+        label: this.approach?.text ?? found.label,
         id: found.id,
       });
 
@@ -214,7 +221,7 @@ export class InteractionSystem {
     this.lastAnnouncedId = interactive.id;
     const line = interactive.type === 'pet'
       ? { text: prompts.pet, voiceLineId: 'nav.pet' }
-      : interactionAnnouncement(interactive);
+      : interactionAnnouncement(interactive, this.approach);
     this.stopPrompt = speak(line.text, { voiceLineId: line.voiceLineId });
   }
 }

@@ -125,7 +125,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
 
   const snapshot = await readSnapshot(page);
   await moveToPoint(page, snapshot.vault!.position, 'adjacent');
-  await expectInteractionPrompt(page, /Archive Safe/i);
+  await expectInteractionPrompt(page, /a locked archive safe/i);
   const vaultDialogue = await interact(page);
   await expect(vaultDialogue).toContainText(/archive|mechanism|dials/i);
   await expect(vaultDialogue.locator('.dialogue-box__code')).toHaveText(code);
@@ -133,7 +133,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await vaultDialogue.getByRole('button', { name: 'Close dialogue' }).click();
 
   // Reopening a vault with an unread fragment must offer it immediately.
-  await expectInteractionPrompt(page, /Archive Safe/i);
+  await expectInteractionPrompt(page, /an open archive safe/i);
   const pending = await interact(page);
   await expect(pending).toContainText(/your excerpt from/i);
   await expect(pending).not.toContainText(/empty shelves/i);
