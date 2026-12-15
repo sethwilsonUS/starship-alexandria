@@ -1,0 +1,134 @@
+import { expect, test } from './fixtures';
+import {
+  chooseTheme,
+  expectInteractionPrompt,
+  interact,
+  launchToShip,
+  moveToEntity,
+  moveToPoint,
+  openMissionPicker,
+} from './support/game';
+
+type VoiceWindow = typeof window & {
+  playedVoices: Array<{ id: string; audio: HTMLMediaElement }>;
+  systemSpeech: string[];
+};
+
+test.use({ launchOptions: { args: ['--disable-webgl'] } });
+
+test('recorded choices, books, journals and vault digits play without system speech', async ({ page }) => {
+  if (process.env.CI) test.setTimeout(240_000);
+
+  // Detached Audio elements never reach the DOM. Count only local clips the
+  // browser actually started playing, excluding preloads and failed decodes.
+  await page.addInitScript(() => {
+    const log = window as VoiceWindow;
+    log.playedVoices = [];
+    log.systemSpeech = [];
+    window.speechSynthesis.speak = (utterance) => { log.systemSpeech.push(utterance.text); };
+
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.startsWith(location.origin + '/audio/voices/')) {
+        this.addEventListener('playing', () => {
+          const file = new URL(this.currentSrc).pathname.split('/').pop()!;
+          log.playedVoices.push({ id: file.replace(/\.(mp3|ogg)$/, ''), audio: this });
+        }, { once: true });
+      }
+      return play.call(this);
+    };
+  });
+
+  const expectSequence = async (...ids: string[]) => {
+    const latest = () => page.evaluate(
+      (count) => (window as VoiceWindow).playedVoices.slice(-count).map(({ id }) => id),
+      ids.length,
+    );
+    await expect.poll(latest, { timeout: 30_000 }).toEqual(ids);
+  };
+  const latestAudio = () => page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!.audio);
+  const returnToGame = async (key = 'Escape') => {
+    await page.keyboard.press(key);
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.locator('#game-controls')).toBeFocused();
+  };
+
+  // Nineteen steps from the pad to Milton, the diary and a repeated digit.
+  await launchToShip(page, { seed: 'listen-1675' });
+  const site = await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+  await moveToPoint(page, site.extraction);
+  await expectInteractionPrompt(page, /Transporter pad/i);
+  await interact(page);
+  await expectSequence('story.transporter.none', 'story.choice.y.leave-anyway', 'story.choice.n.keep-searching');
+  await returnToGame('n');
+
+  await moveToEntity(page, 'fragment');
+  const reader = await interact(page);
+  await expect(reader).toContainText('The Invocation');
+  await expectSequence('book.paradise-lost-book-1');
+  // Follow the original element so restarting with a fresh one fails this check.
+  const book = await latestAudio();
+  const elapsed = () => book.evaluate((audio) => audio.currentTime);
+  await expect.poll(elapsed).toBeGreaterThan(0.3);
+  await reader.getByRole('button', { name: 'Pause narration' }).press('Enter');
+  expect(await book.evaluate((audio) => audio.paused)).toBe(true);
+  const bookmark = await elapsed();
+  await reader.getByRole('button', { name: 'Resume narration' }).press('Enter');
+  await expect.poll(elapsed).toBeGreaterThan(bookmark);
+  await returnToGame();
+  expect(await book.evaluate((audio) => audio.paused)).toBe(true);
+  await expect.poll(elapsed).toBe(0);
+
+  await moveToEntity(page, 'journal');
+  const diary = await interact(page);
+  const entry = 'story.journal-diary-1.0';
+  await expect(diary).toContainText('March 14');
+  await expectSequence(entry);
+  const firstRead = await latestAudio();
+  await expect.poll(() => firstRead.evaluate((audio) => audio.currentTime)).toBeGreaterThan(0.3);
+  await diary.getByRole('button', { name: 'Stop narration' }).press('Enter');
+  expect(await firstRead.evaluate((audio) => audio.paused)).toBe(true);
+  await diary.getByRole('button', { name: 'Play narration' }).press('Enter');
+  await expectSequence(entry, entry);
+  // Honour the recorded Space instruction when a keyboard user has
+  // just replayed a journal line, even with focus on the playback button.
+  await expectSequence(entry, 'story.controls.continue');
+  await expect(diary.getByRole('button', { name: 'Continue' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(diary).toContainText('March 15');
+  await expectSequence('story.journal-diary-1.1');
+  await returnToGame();
+
+  await moveToEntity(page, 'clue');
+  const clue = await interact(page);
+  const code = clue.locator('.dialogue-box__code');
+  await expect(code).toHaveText(/^\d-\d-\d-\d\.$/);
+  const digits = (await code.innerText()).slice(0, -1).split('-');
+  await expectSequence(
+    'story.vault.scriptorium.clue.0.0',
+    ...digits.map((digit) => 'nav.number.' + digit),
+    'story.controls.continue',
+  );
+  await returnToGame();
+  await page.keyboard.press('i');
+  const summary = page.getByRole('dialog', { name: 'Dialogue' });
+  await expect(summary).toContainText('Area explored');
+  const text = await summary.innerText();
+  const remaining = text.match(/(\d+) book fragments? remaining/i);
+  const count = text.match(/Collection progress: (\d+) of (\d+)/i);
+  const percent = text.match(/Area explored: (\d+) percent/i);
+  expect(remaining && count && percent).toBeTruthy();
+  await expectSequence(
+    'nav.remaining.' + remaining![1],
+    'nav.inside',
+    'nav.collection',
+    'nav.number.' + count![1],
+    'nav.total.' + count![2],
+    'nav.explored',
+    'nav.number.' + percent![1],
+    'nav.percent',
+    'story.controls.close',
+  );
+  await returnToGame();
+  expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
+});

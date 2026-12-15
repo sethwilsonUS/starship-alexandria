@@ -1,0 +1,33 @@
+import { useEffect, useRef } from 'react';
+import type { EventBridgeEvents } from '@/game/EventBridge';
+import { prompts } from '@/content/storyScript.mjs';
+import { useGameStore } from '@/store/gameStore';
+import { speak } from '@/utils/speech';
+
+type Station = EventBridgeEvents['deck-station']['station'];
+
+/** Allow time for someone walking past a station. Opening a reading, the
+ * picker or a conversation always takes precedence over the E reminder. */
+export function useDeckHints(station: Station) {
+  const active = useGameStore(({ session }) => session.gamePhase === 'ship' &&
+    !session.launchGateOpen && !session.activeUtility && session.contentReady);
+  const last = useRef<Station | undefined>(undefined);
+  useEffect(() => {
+    if (!active || last.current === station) return;
+    const firstVisit = last.current === undefined;
+    if (!station && !firstVisit) {
+      last.current = null;
+      return;
+    }
+    const id = `story.deck.${station ?? 'walk'}` as const;
+    let stop: (() => void) | undefined;
+    const timer = setTimeout(() => {
+      last.current = station;
+      stop = speak(prompts[id], { voiceLineId: id });
+    }, firstVisit ? 950 : 200);
+    return () => {
+      clearTimeout(timer);
+      stop?.();
+    };
+  }, [active, station]);
+}

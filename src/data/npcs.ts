@@ -30,7 +30,7 @@ export function yamlToNPC(yaml: NPCYaml): NPC {
     entries.map(({ speaker, text }, index) => ({
       speaker,
       text,
-      // A stage direction with no speaker is still read by browser narration.
+      // Uncast stage directions and custom templates remain visible as text.
       ...(speaker && !text.includes('{{') ? { voiceLineId: `npc.${yaml.id}.${stage}.${index}` } : {}),
     }));
 
@@ -58,7 +58,7 @@ export function marthaBookHint(
   const roomText = rooms.map((name) => name.charAt(0).toUpperCase() + name.slice(1) + '.').join(' ');
   const text = hint.template.replace('{rooms}', roomText);
   const indexes = rooms.map((name) => EXPEDITION_THEMES.scriptorium.roomNames.indexOf(name));
-  // A custom area should use browser speech rather than an unrelated recording.
+  // A custom area has no matching room recording.
   if (indexes.includes(-1)) return { speaker: 'Martha', text };
   return {
     speaker: 'Martha',

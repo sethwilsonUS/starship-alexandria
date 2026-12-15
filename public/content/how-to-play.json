@@ -21,6 +21,24 @@
       "kind": "controls",
       "items": [
         {
+          "keyGroups": [["L"]],
+          "keyGroupJoiner": "or",
+          "description": "Browse the archive aboard ship. Walk to the desk or the pad and press E to use it.",
+          "spoken": "Press L to browse the archive aboard ship. Walk to the desk or the pad and press E to use it."
+        },
+        {
+          "keyGroups": [["K"], ["F"]],
+          "keyGroupJoiner": "or",
+          "description": "Visit Kit Finch, the bookbinder, or Felix Moss, the archive keeper. You can also click either of them.",
+          "spoken": "Press K to visit Kit Finch, the bookbinder, or F to visit Felix Moss, the archive keeper. You can also click either of them."
+        },
+        {
+          "keyGroups": [["Click"]],
+          "keyGroupJoiner": "or",
+          "description": "Walk to a visible object or explored floor. Click the action prompt to interact.",
+          "spoken": "Click to walk to a visible object or explored floor. Click the action prompt to interact."
+        },
+        {
           "keyGroups": [["Arrow keys"], ["W", "A", "S", "D"]],
           "keyGroupJoiner": "or",
           "description": "Move one tile while exploring.",

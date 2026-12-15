@@ -15,6 +15,8 @@ import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/lamplight/ship';
 import type { DialogueLine } from '@/types/store';
 import type { BookFragment } from '@/types/books';
+import { speak } from '@/utils/speech';
+import { useDeckHints } from './useDeckHints';
 import { useModalFocus } from './useModalFocus';
 import Bench from './Bench';
 import styles from './LibraryShelf.module.css';
@@ -29,6 +31,8 @@ const paths = {
   gem: 'M2 9l5-6h10l5 6-10 12ZM2 9h20M12 3 8 9l4 12 4-12Z',
   close: 'M5 5l14 14M5 19 19 5',
   read: 'M5 12h14m-7-7 7 7-7 7',
+  play: 'M6 4v16l13-8Z',
+  stop: 'M5 5h14v14H5Z',
 };
 
 function Icon({ name }: { name: keyof typeof paths }) {
@@ -133,6 +137,7 @@ export default function LibraryShelf() {
   const archive = useGameStore((s) => s.session.activeUtility === 'archive');
   const actions = useGameStore((s) => s.actions);
   const [station, setStation] = useState<Station>(null);
+  useDeckHints(station);
   const [description, setDescription] = useState<string>();
   useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
   useEffect(() => EventBridge.subscribe('deck-station', (event) => setStation(event.station)), []);
@@ -265,6 +270,48 @@ function indexLibrary(library: BookFragment[]) {
 type Archive = ReturnType<typeof indexLibrary>;
 type Work = Archive['works'][number];
 
+/** Browsing stays quiet. Only the recording started by this button stops
+ * when the selection changes or a book or conversation covers the archive. */
+function ArchiveRecording({ voiceLineId, text, label }: { voiceLineId: string; text: string; label: string }) {
+  const onDeck = useGameStore((s) => s.session.gamePhase === 'ship');
+  const cancel = useRef<(() => void) | null>(null);
+  const [state, setState] = useState<'idle' | 'playing' | 'error'>('idle');
+
+  useEffect(() => {
+    if (onDeck) return () => cancel.current?.();
+  }, [onDeck]);
+
+  function toggle() {
+    if (cancel.current) return cancel.current();
+    const finish = () => {
+      cancel.current = null;
+      setState('idle');
+    };
+    setState('playing');
+    cancel.current = speak(text, {
+      voiceLineId,
+      manualPlayback: true,
+      onEnd: finish,
+      onCancel: finish,
+      onError: () => {
+        cancel.current = null;
+        setState('error');
+      },
+    });
+  }
+
+  const playing = state === 'playing';
+  return (
+    <>
+      <button type="button" onClick={toggle}>
+        <Icon name={playing ? 'stop' : 'play'} />
+        {playing ? 'Stop' : 'Play'} {label}
+      </button>
+      {state === 'error' && <span role="status">Audio unavailable. Try again.</span>}
+    </>
+  );
+}
+
 function CatalogPage({
   work,
   recovered,
@@ -344,6 +391,11 @@ function CatalogPage({
         <aside>
           <h4>Archivist’s note</h4>
           <p>{book.archivistNote}</p>
+          <ArchiveRecording
+            voiceLineId={'story.archive.' + book.id}
+            text={book.archivistNote}
+            label="archivist’s note"
+          />
           {note && (
             <button
               type="button"
@@ -503,6 +555,7 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
   const archive = useMemo(() => indexLibrary(library), [library]);
   const all = getAllArtifacts();
   const treasures = all.filter((item) => artifacts.includes(item.id));
+  const emptyHint = getGameloopCacheSync().archive.emptyCuriosities;
   const [examining, setExamining] = useState<string>();
   const selected = treasures.find((item) => item.id === examining);
   const back = useCallback(() => {
@@ -586,7 +639,12 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
             className={styles.curiosities}
             tabIndex={0}
           >
-            {treasures.length === 0 && <p>{getGameloopCacheSync().archive.emptyCuriosities}</p>}
+            {treasures.length === 0 && (
+              <div>
+                <p>{emptyHint}</p>
+                <ArchiveRecording voiceLineId="story.archive.empty" text={emptyHint} label="keepsake hint" />
+              </div>
+            )}
             {treasures.map((item) => {
               const site = cabinetFor(item.id);
               return (
@@ -609,6 +667,11 @@ function ArchiveDialog({ visible }: { visible: boolean }) {
                       Examine <Icon name="read" />
                     </button>
                   )}
+                  <ArchiveRecording
+                    voiceLineId={'story.' + item.id}
+                    text={item.name + '. ' + item.description}
+                    label={'description of ' + item.name}
+                  />
                 </article>
               );
             })}

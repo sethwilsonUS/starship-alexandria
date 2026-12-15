@@ -3,6 +3,7 @@ import { EventBridge } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import type { IControllablePlayer, Interactive } from '@/types/game';
 import { speak, playDiscoveryChime } from '@/utils/speech';
+import { interactionAnnouncement } from '@/game/audio/navigationNarration';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { asPlayerInteractive, resolveInteractionTarget } from '@/game/player/playerContract';
 
@@ -29,6 +30,7 @@ export class InteractionSystem {
   private isPlayerMoving = false;
   private readonly pickupCooldowns = new WeakMap<Interactive, number>();
   private interactionInFlight = false;
+  private stopPrompt?: () => void;
   private lastAnnouncedId: string | null = null; // Prevent double-announcing same interactive
   private onPlayerMoving = () => {
     this.isPlayerMoving = true;
@@ -52,13 +54,16 @@ export class InteractionSystem {
     return this.interactives.map(entry => ({ ...entry }));
   }
 
-  unregister(id: string): void {
-    this.interactives = this.interactives.filter((i) => i.id !== id);
+  unregister(id: string): Interactive | undefined {
+    const index = this.interactives.findIndex((entry) => entry.id === id);
+    if (index < 0) return;
+    const [removed] = this.interactives.splice(index, 1);
     if (this.currentInteractive?.id === id) {
+      this.clearPromptAudio();
       this.currentInteractive = null;
-      this.lastAnnouncedId = null;
       EventBridge.emit('interaction-available', { type: '', label: undefined });
     }
+    return removed;
   }
 
   /** Attach to scene and player; call from ExploreScene.create() */
@@ -98,6 +103,7 @@ export class InteractionSystem {
   }
 
   detach(): void {
+    this.clearPromptAudio();
     if (this.currentInteractive) {
       EventBridge.emit('interaction-available', { type: '', label: undefined });
     }
@@ -112,7 +118,6 @@ export class InteractionSystem {
     this.interactives = [];
     this.currentInteractive = null;
     this.boundKeyHandler = null;
-    this.lastAnnouncedId = null;
     this.interactionInFlight = false;
   }
 
@@ -123,7 +128,7 @@ export class InteractionSystem {
     if (this.isPlayerMoving || this.player.celebrating) {
       // Movement clears the prompt before the new tile is evaluated. A return
       // to this tile is a fresh discovery cue, even after crossing empty floor.
-      if (this.isPlayerMoving) this.lastAnnouncedId = null;
+      if (this.isPlayerMoving) this.clearPromptAudio();
       if (this.currentInteractive) {
         this.currentInteractive = null;
         EventBridge.emit('interaction-available', { type: '', label: undefined });
@@ -157,7 +162,7 @@ export class InteractionSystem {
       }
     } else if (!found && this.currentInteractive) {
       this.currentInteractive = null;
-      this.lastAnnouncedId = null; // Reset so re-stepping on it will announce again
+      this.clearPromptAudio();
       EventBridge.emit('interaction-available', { type: '', label: undefined });
     } else if (found) {
       this.currentInteractive = found;
@@ -169,35 +174,18 @@ export class InteractionSystem {
     }
   }
 
+  private clearPromptAudio(): void {
+    this.stopPrompt?.();
+    this.stopPrompt = undefined;
+    this.lastAnnouncedId = null;
+  }
+
   private announceInteractive(interactive: Interactive): void {
     const { session } = useGameStore.getState();
     if (session.gamePhase !== 'exploring' || session.activeUtility || this.interactionInFlight) return;
     
     this.lastAnnouncedId = interactive.id;
-    // Build announcement based on type
-    const keyHint = interactive.type === 'npc' ? 'E or Space to talk' : 'E or Space to interact';
-    let announcement = '';
-    
-    switch (interactive.type) {
-      case 'book':
-        announcement = `Book fragment: ${interactive.label}. ${keyHint}.`;
-        break;
-      case 'journal':
-        announcement = `Journal: ${interactive.label}. ${keyHint}.`;
-        break;
-      case 'map':
-        announcement = `Area map. ${keyHint}.`;
-        break;
-      case 'npc':
-        announcement = `${interactive.label}. ${keyHint}.`;
-        break;
-      case 'transporter':
-        announcement = `Transporter pad. ${keyHint} to beam up.`;
-        break;
-      default:
-        announcement = `${interactive.label}. ${keyHint}.`;
-    }
-    
-    speak(announcement);
+    const line = interactionAnnouncement(interactive);
+    this.stopPrompt = speak(line.text, { voiceLineId: line.voiceLineId });
   }
 }

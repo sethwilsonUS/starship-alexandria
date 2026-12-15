@@ -1,17 +1,5 @@
 import { speakAnnouncement } from '@/utils/speech';
-import type { RoomContentSummary } from './PlacementSystem';
-
-/** One utterance gives the voice as much time as it needs to say the name. */
-export function roomAnnouncement(name: string, contents?: RoomContentSummary): string {
-  const parts: string[] = [];
-  if (contents?.books)
-    parts.push(`${contents.books} book ${contents.books === 1 ? 'fragment' : 'fragments'}`);
-  if (contents?.journals)
-    parts.push(`${contents.journals} ${contents.journals === 1 ? 'journal or clue' : 'journals or clues'}`);
-  if (contents?.npcs.length) parts.push(contents.npcs.join(' and '));
-  if (contents?.maps) parts.push('area map');
-  return parts.length ? `${name}. Contains ${parts.join(', ')}.` : `${name}.`;
-}
+import type { NavigationLine } from '@/game/audio/navigationNarration';
 
 export interface CancellableDelay {
   cancel: () => void;
@@ -48,12 +36,12 @@ export class AnnouncementQueue {
     return this.activeDelay !== null || !!this.speech?.pending();
   }
 
-  announce(delayMs: number, message: () => string | undefined): void {
+  announce(delayMs: number, message: () => NavigationLine | undefined): void {
     this.play([{
       delayMs,
       run: () => {
-        const text = message();
-        if (text) this.speech = speakAnnouncement(text);
+        const line = message();
+        if (line) this.speech = speakAnnouncement(line.text, line.voiceLineId);
       },
     }]);
   }

@@ -110,11 +110,11 @@ npcs:
 ```
 
 - `firstMeet` is used before this NPC has been discovered.
-- Every named, static survivor line gets a local recording. Unnamed stage directions and custom lines with live room substitutions use browser speech.
+- Every spoken line needs a local recording. For a new line with variable text, provide a sequence of recordings for all possible substitutions, as in Martha’s room list.
 - `return` is used for later conversations before the current expedition's vault opens.
 - `returnWithClue` is used instead of `return` once the vault clue has been discovered and the vault is still sealed; it should acknowledge the clue and point toward the vault. Required.
 - `postVault` is used after the current vault opens.
-- `speaker` is optional; omit it for narration.
+- Give each survivor line a speaker. Put narrated stage directions and variable phrases in the [story script](../src/content/storyScript.mjs) and assign a reader before adding them to the dialogue.
 
 Keep each voice distinct and useful without making one NPC mandatory. A player may receive either eligible character, so both should point toward the destination's clue in their own way. Keep the site’s `npcIds` in `sites.yaml` synchronized with this pool. Use `workplaces` to associate a character with a named room, such as Bea in the wardrobe.
 
@@ -192,16 +192,18 @@ If a take clips the final syllable, append `"[short pause]"` as the last entry o
 4. Use FFmpeg 8.1 with libmp3lame, libvorbis and ffprobe on the path. Run `npm run generate-voices:npcs -- --publish` to measure loudness and pack the reviewed performances in both formats. This step runs offline. To remix a reviewed cached take, use `--publish --replace` with its line ID.
 5. Run `npm run validate-assets` and `npm test`. Commit the direction and cast edits, changed audio pairs and manifest together. If you retire a line, remove its two audio files, direction and manifest entry as well.
 
-## How to Play narration
+## Recording the rest of the game
 
-`public/content/how-to-play.json` is the single source for both the visible guide and its prerecorded briefing. Keep each control's `spoken` value natural when read aloud; key names should be unambiguous rather than copied as punctuation. After changing guide copy, run:
+`npm run generate-voices` plans the entire script offline. To work on a single performance, append its ID, for example `npm run generate-voices -- book.dickinson-hope`. Use the same review workflow as for the cast. Only `--record` contacts ElevenLabs. Put `--record` or `--publish` after the npm separator. Install FFmpeg 8.1 and ffprobe with the audio filters including `apad`, libmp3lame and libvorbis before recording navigation lists or publishing.
 
-```bash
-npm run generate-voices:how-to-play
-npm run validate-assets
-```
+- Each fragment in `books.yaml` needs a reader and direction in [book-directions.json](../scripts/lib/book-directions.json). Use the same actor for a whole book. Check the [cast notes](READING_CAST.md) and listen to the title, editorial context and whole passage together. Pronunciation substitutions affect only the recording. A final pause gives the voice space to finish. Set `endPause` to false for a take that needs no extra time.
+- Assign journal readers, handwritten quotations, shelf notes and changes of delivery in [story-lines.mjs](../scripts/lib/story-lines.mjs). Keep the actual dialogue in the content documents. The [shared story script](../src/content/storyScript.mjs) also supplies keyboard prompts, vault splits and transporter questions. Preserve the pauses and leading zeroes in a four-digit combination.
+- [Navigation](../scripts/lib/navigation-lines.mjs) records lists of up to twelve short items together. The splitter uses word timing and quiet intervals to find boundaries. Listen to each cut in isolation and in a complete route or room announcement. For a bad join, correct the cached WAV or pick up a single line. To split a cached session again offline, repeat the same selection with `--split` before publishing.
+- The visible guide and recorded briefing both use `public/content/how-to-play.json`. Keep each control’s `spoken` value natural to hear. Use `npm run generate-voices:how-to-play` to check only the guide.
 
-Generation requires `OPENAI_API_KEY` in the local environment. The script uses `gpt-4o-mini-tts` with the `marin` voice by default, then uses the project-pinned ffmpeg version to derive the matching OGG rendition from that same performance. Commit both the MP3 and OGG plus the disclosure manifest; the key is never shipped. The manifest records each rendition's byte count, SHA-256 hash, and encoding provenance. Asset validation checks both formats and compares the authored-text hash with the manifest so missing, modified, or stale narration fails CI.
+For an edited take, save a reviewed WAV with the same base name as the cached MP3. Both distribution formats come from the same mix. The generator checks the included account balance conservatively. A key can have a lower quota. For large sessions, work in small selections and check actual usage between them. Keep keys, raw performances and editor files out of Git.
+
+Run `npm run validate-assets` and `npm test` after publication. Validation compares the full authored script, roles, model, generation settings and both media hashes with the manifest. Tests assemble cues from real content, including route distances and vault combinations. Manually test pause, resume, replay, changing selections and closing a dialogue during its spoken hint.
 
 ## YAML style
 

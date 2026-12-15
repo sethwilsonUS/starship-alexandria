@@ -6,6 +6,8 @@ import { speak, cancelSpeech, playUiCue } from '@/utils/speech';
 import { EXPEDITION_THEMES } from '@/game/expeditions';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { coord, routesFrom } from '@/game/player/routes';
+import { chartIntro, routeAnnouncement, routeDistance } from '@/game/audio/navigationNarration';
+import { bearings, mapDetails, prompts } from '@/game/audio/navigationScript.mjs';
 import type { Position } from '@/types/game';
 import { EventBridge } from '@/game/EventBridge';
 import { TILE } from '@/data/tilesets';
@@ -16,9 +18,7 @@ function bearing(a: Position, b: Position) {
   const x = b.x - a.x,
     y = b.y - a.y;
   if (!x && !y) return 'Here';
-  return ['East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast'][
-    (Math.round((Math.atan2(y, x) * 4) / Math.PI) + 8) % 8
-  ];
+  return bearings[(Math.round((Math.atan2(y, x) * 4) / Math.PI) + 8) % 8];
 }
 
 export default function MapOverlay() {
@@ -51,24 +51,20 @@ function Chart() {
   const seed = resolveExpeditionSeed(activeExpeditionId, activeThemeId);
   const title = activeThemeId ? EXPEDITION_THEMES[activeThemeId].title : 'Expedition';
   const location = rooms.find((r) => r.id === currentZoneId)?.name ?? 'a passage';
+  const intro = useMemo(() => chartIntro(activeThemeId, title, location), [activeThemeId, title, location]);
   const explored = useMemo(() => new Set(exploredTiles), [exploredTiles]);
   const routes = useMemo(() => routesFrom(player, walls, landmarks), [player, walls, landmarks]);
   const points = landmarks.flatMap((i) => {
     const point = { x: i.gridX, y: i.gridY };
     if (i.type === 'map' || (i.type !== 'transporter' && !explored.has(coord(point)))) return [];
-    const label = i.type === 'transporter' ? 'Transporter pad' : i.label || i.type;
+    const label = i.type === 'transporter' ? prompts.pad : i.label || i.type;
     return [
       {
         name: label,
+        landmark: i,
         point,
         path: routes.landmark(i),
-        detail: {
-          book: 'Fragment',
-          npc: 'Survivor',
-          transporter: 'Return to ship',
-          vault: vaultOpened ? 'Opened' : 'Vault',
-          journal: 'Manuscript',
-        }[i.type],
+        detail: i.type === 'vault' && vaultOpened ? mapDetails.opened : mapDetails[i.type],
       },
     ];
   });
@@ -82,10 +78,10 @@ function Chart() {
         path,
         detail:
           r.id === currentZoneId
-            ? 'Current room'
+            ? mapDetails.current
             : visitedRooms.includes(r.x1 + ',' + r.y1)
-              ? 'Visited'
-              : 'Unvisited',
+              ? mapDetails.visited
+              : mapDetails.unvisited,
       };
     }),
   ];
@@ -123,15 +119,9 @@ function Chart() {
   };
   useEffect(() => {
     playUiCue('page-turn-2');
-    speak(
-      'Map of ' +
-        title +
-        '. You are in ' +
-        location +
-        '. Arrows preview routes. Enter walks there. Escape closes the map.',
-    );
+    speak(intro.text, { voiceLineId: intro.voiceLineId });
     return () => cancelSpeech();
-  }, [title, location]);
+  }, [intro]);
   const aim = (index: number) =>
     dialog.current?.querySelector<HTMLButtonElement>('[data-stop="' + index + '"]')?.focus();
   return (
@@ -296,10 +286,8 @@ function Chart() {
                     data-preview={s === current}
                     onFocus={() => {
                       select(i);
-                      const steps = s.path
-                        ? s.path.length + (s.path.length === 1 ? ' step away' : ' steps away')
-                        : 'No route';
-                      speak([s.name, s.detail, bearing(player, s.point), steps].join('. '));
+                      const line = routeAnnouncement(s, bearing(player, s.point));
+                      speak(line.text, { voiceLineId: line.voiceLineId });
                     }}
                     onClick={() => walk(i)}
                   >
@@ -310,11 +298,7 @@ function Chart() {
                         {s.detail} · {bearing(player, s.point)}
                       </small>
                     </span>
-                    <span>
-                      {s.path
-                        ? s.path.length + (s.path.length === 1 ? ' step away' : ' steps away')
-                        : 'No route'}
-                    </span>
+                    <span>{routeDistance(s.path?.length)}</span>
                   </button>
                 </li>
               ))}

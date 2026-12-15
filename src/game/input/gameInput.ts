@@ -1,4 +1,5 @@
 import { useGameStore } from '@/store/gameStore';
+import { mapMessage } from '@/content/storyVoice';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { EventBridge } from '../EventBridge';
 import { InputActionRouter, type GameInputAction, type InputActionContext } from './InputActionRouter';
@@ -42,7 +43,7 @@ export function dispatchGameInputAction(action: GameInputAction, code?: string):
   if (action === 'openMap') {
     const { actions, session } = useGameStore.getState();
     if (!session.hasAreaMap) {
-      actions.openDialogue([{ text: "You haven't found the map to this area yet." }]);
+      actions.openDialogue([mapMessage('missing')]);
     } else {
       actions.openMap();
     }

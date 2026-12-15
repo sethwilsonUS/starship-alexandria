@@ -35,7 +35,7 @@ describe('yamlToNPC', () => {
     expect(npc.postVault[0].voiceLineId).toBe('npc.martha.post-vault.0');
   });
 
-  it('leaves custom dialogue with runtime substitutions to browser speech', () => {
+  it('leaves custom dialogue with runtime substitutions unvoiced', () => {
     const npc = yamlToNPC({
       ...sampleNPCYaml,
       return: [{ speaker: 'Martha', text: 'Check {{eli_room}}.' }],

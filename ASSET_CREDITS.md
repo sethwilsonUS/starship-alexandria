@@ -76,9 +76,9 @@ disclosure.
 
 ## Audio
 
-The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. The opening also features the original score *The Call*. The How to Play guide uses OpenAI’s `marin` voice.
+The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. The opening also features the original score *The Call*. George also performs the How to Play briefing, navigation and epilogue.
 
-The archive adds 61 recorded lines. Chris returns from the radio exchange as Felix Moss, the archive keeper (36 lines). Evelyn plays Kit Finch, the bookbinder (12 lines). Janet plays Captain Venn over the intercom (13 lines). See the [literary sources for Felix’s dialogue](docs/ARCHIVE_NOTES.md) and the [local recordings](public/audio/voices/manifest.json).
+Aboard ship, Chris returns from the radio exchange as Felix Moss, the archive keeper (37 conversation lines and 32 shelf notes). Evelyn plays Kit Finch, the bookbinder. Janet plays Captain Venn over the intercom (13 lines). See the [literary sources for Felix’s dialogue](docs/ARCHIVE_NOTES.md) and the [local recordings](public/audio/voices/manifest.json).
 
 | Recovery site | First survivor | Second survivor |
 | --- | --- | --- |
@@ -90,6 +90,8 @@ The archive adds 61 recorded lines. Chris returns from the radio exchange as Fel
 | Last Opera House | Beatrice Okafor · Alice | Lucien Tran · Will |
 | Aurora Observatory | Dr. Yuna Park · Bella | Ivo Kovač · Callum |
 | House of Caravans | Zahra Haddad · River | Samir Darzi · Eric |
+
+Eleven readers perform the 155 excerpts. The [reading cast](docs/READING_CAST.md) lists their assignments and acting notes. The [story script](scripts/lib/story-lines.mjs) assigns the journals, including the entries in the damaged diary read by Sarah. The [navigation script](scripts/lib/navigation-lines.mjs) supplies the reusable names, directions and quantities. All performances use ElevenLabs v3.
 
 The [voice manifest](public/audio/voices/manifest.json) records the model, voice, text hash and file provenance. The [music generator](scripts/generate-music.mjs) creates the ship’s ambient score.
 

@@ -9,11 +9,13 @@ import Wings from './Wings';
 import IslandSchool from './IslandSchool';
 import { npcPortrait } from '@/game/lamplight/cast';
 import '@/styles/conversation.css';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { DialogueLine } from '@/types/store';
 import { useGameStore } from '@/store/gameStore';
 import { EventBridge } from '@/game/EventBridge';
-import { speak, cancelSpeech } from '@/utils/speech';
+import { cancelSpeech } from '@/utils/speech';
+import { choiceVoiceId } from '@/content/storyVoice';
+import LineNarration from './LineNarration';
 import { unlockInteractions } from '@/game/systems/Interaction';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { useModalFocus } from './useModalFocus';
@@ -22,62 +24,12 @@ import { useReducedMotion } from './useReducedMotion';
 const EMPTY: never[] = [];
 const TYPEWRITER_SPEED = 30; // ms per character
 
-/** A line owns its playback. Advancing, dismissing or stopping cancels the entire cue. */
-function LineNarration({
-  text,
-  voiceLineId,
-  automatic,
-}: {
-  text: string;
-  voiceLineId: string | readonly string[];
-  automatic: boolean;
-}) {
-  const [state, setState] = useState<'idle' | 'playing' | 'error'>(automatic ? 'playing' : 'idle');
-  const play = useCallback(
-    (manualPlayback: boolean) => {
-      speak(text, {
-        voiceLineId,
-        manualPlayback,
-        allowBrowserFallback: true,
-        onEnd: () => setState('idle'),
-        onError: () => setState('error'),
-      });
-    },
-    [text, voiceLineId],
-  );
-  useEffect(() => {
-    if (automatic) play(false);
-    return cancelSpeech;
-  }, [automatic, play]);
-
-  const toggle = () => {
-    if (state === 'playing') {
-      cancelSpeech();
-      setState('idle');
-    } else {
-      setState('playing');
-      play(true);
-    }
-  };
-
-  return (
-    <>
-      <button type="button" className="dialogue-box__voice-btn" onClick={toggle}>
-        {state === 'playing' ? 'Stop narration' : 'Play narration'}
-      </button>
-      <span className="dialogue-box__voice-note" role={state === 'error' ? 'status' : undefined}>
-        {state === 'error' ? 'Audio unavailable' : 'AI voice'}
-      </span>
-    </>
-  );
-}
-
 /**
  * Dialogue overlay. Renders lines one at a time with typewriter effect.
  * Advance with Space/Enter; close when dialogue ends.
  * Lines with `choices` show selectable options (press indicated key).
  * role="dialog" aria-modal="true" for accessibility.
- * TTS reads each line aloud when shown.
+ * Each line owns the recording and its spoken controls.
  */
 export default function DialogueBox() {
   const currentDialogue = useGameStore((s) => s.session.currentDialogue);
@@ -93,6 +45,8 @@ export default function DialogueBox() {
   const [view, setView] = useState<'film' | 'stills' | 'plate' | null>(null);
   const [examined, setExamined] = useState<DialogueLine | null>(null);
   const inspect = useRef<HTMLButtonElement>(null);
+  const advanceButton = useRef<HTMLButtonElement>(null);
+  const focusAdvance = useCallback(() => advanceButton.current?.focus(), []);
   const firstChoice = useRef<HTMLButtonElement>(null);
 
   const lines = currentDialogue ?? EMPTY;
@@ -101,7 +55,15 @@ export default function DialogueBox() {
   const returningToCase = currentLine === examined;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const survivor = currentLine?.survivor;
-  const recording = !hasChoices && (survivor || !currentLine?.speaker) ? currentLine?.voiceLineId : undefined;
+  // Keep the same sequence through typewriter ticks and the reveal of choices.
+  const recording = useMemo(() => {
+    const id = currentLine?.voiceLineId;
+    if (!id || currentLine.survivor) return id;
+    const prompts = currentLine.choices?.length
+      ? currentLine.choices.map(choiceVoiceId)
+      : [lineIndex < lines.length - 1 ? 'story.controls.continue' : 'story.controls.close'];
+    return [...(typeof id === 'string' ? [id] : id), ...prompts];
+  }, [currentLine, lineIndex, lines.length]);
   const fullText =
     currentLine?.speaker && !survivor
       ? `${currentLine.speaker}: ${currentLine.text}`
@@ -253,32 +215,6 @@ export default function DialogueBox() {
     return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  // Recorded lines have their own player. Browser speech includes choice and continuation hints.
-  useEffect(() => {
-    if (!isOpen || !currentLine || recording || view || returningToCase) return;
-    let text = currentLine.speaker ? `${currentLine.speaker}: ${currentLine.text}` : currentLine.text;
-
-    if (currentLine.choices && currentLine.choices.length > 0) {
-      const choiceText = currentLine.choices
-        .map((c) => `Press ${c.key.toUpperCase()} for ${c.label}`)
-        .join('. ');
-      text += /[.!?…]$/.test(text) ? ` ${choiceText}` : `. ${choiceText}`;
-    } else {
-      // Add continuation/close hint after a pause (... creates a pause in TTS)
-      if (lineIndex < lines.length - 1) {
-        text += ' ... Press space to continue.';
-      } else {
-        text += ' ... Press space to close.';
-      }
-    }
-    speak(text);
-    return () => cancelSpeech();
-  }, [isOpen, lineIndex, currentLine, lines.length, recording, view, returningToCase]);
-
-  useEffect(() => {
-    if (!isOpen) cancelSpeech();
-  }, [isOpen]);
-
   useEffect(() => {
     if (!isOpen || view) return;
     const consumeDialogKey = (event: KeyboardEvent) => {
@@ -416,21 +352,22 @@ export default function DialogueBox() {
             {hintText}
           </p>
         ) : null}
-        {!showChoices ? (
-          <div className="dialogue-box__actions">
-            <button type="button" className="dialogue-box__advance" onClick={advance} data-autofocus>
+        <div className="dialogue-box__actions">
+          {!showChoices && (
+            <button type="button" className="dialogue-box__advance" ref={advanceButton} onClick={advance} data-autofocus>
               {!isFullyRevealed ? 'Show full line' : lineIndex < lines.length - 1 ? 'Continue' : 'Close'}
             </button>
-            {recording && (
-              <LineNarration
-                key={lineIndex}
-                text={currentLine.text}
-                voiceLineId={recording}
-                automatic={ttsEnabled && !returningToCase}
-              />
-            )}
-          </div>
-        ) : null}
+          )}
+          {recording && (
+            <LineNarration
+              key={lineIndex}
+              text={currentLine.text}
+              voiceLineId={recording}
+              automatic={ttsEnabled && !returningToCase}
+              focusAdvance={!hasChoices && !survivor ? focusAdvance : undefined}
+            />
+          )}
+        </div>
         {currentLine?.illustration === 'plate' && (
           <button className={styles.trigger} ref={inspect} onClick={() => {
             // Examining the print also reveals the rest of this line. Returning

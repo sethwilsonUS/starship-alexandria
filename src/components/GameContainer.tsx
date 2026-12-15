@@ -9,6 +9,15 @@ import { useGameStore } from '@/store/gameStore';
 import { getFragmentById, getBookCatalogSync } from '@/data/books';
 import { getNPCById, marthaBookHint } from '@/data/npcs';
 import type { DialogueLine } from '@/types/store';
+import {
+  keepsakeLine,
+  lastNote,
+  mapMessage,
+  pendingExcerpt,
+  recoveredExcerpt,
+  vaultLines,
+  victoryDialogue,
+} from '@/content/storyVoice';
 import { getAllArtifacts } from '@/data/artifacts';
 import { nextKeepsake } from '@/game/lamplight/keepsakes';
 import { getJournalById } from '@/data/journalEntries';
@@ -33,6 +42,7 @@ import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
 import SettingsModal from './SettingsModal';
 import { getTotalFragments } from '@/utils/library';
+import { statusAnnouncement } from '@/game/audio/navigationNarration';
 import { pendingVaultFragment, recoveryEvent, remainingFragments } from '@/game/expeditions/recovery';
 import type { BookFragment } from '@/types/books';
 
@@ -45,35 +55,15 @@ function recoverFragment(fragment: BookFragment): void {
 
 function handleHudSummaryAction(): void {
   const state = useGameStore.getState();
-  const { exploredTiles, explorableTileCount } = state.session;
-  const booksRemainingOnThisMap = remainingFragments(state);
-  const fragmentCount = state.library.length;
-
-  const discoveryPercent =
-    explorableTileCount > 0 ? Math.round((exploredTiles.length / explorableTileCount) * 100) : 0;
-
-  const parts: string[] = [];
-
-  if (booksRemainingOnThisMap === 0) {
-    parts.push('No book fragments left in this area.');
-  } else if (booksRemainingOnThisMap === 1) {
-    parts.push('1 book fragment remaining.');
-  } else {
-    parts.push(`${booksRemainingOnThisMap} book fragments remaining.`);
-  }
-
-  if (pendingVaultFragment(state)) {
-    parts.push(
-      state.session.vaultOpened
-        ? 'A recovered fragment is waiting in the open vault.'
-        : 'One fragment is inside the vault.',
-    );
-  }
-  const totalFragments = getTotalFragments();
-  parts.push(`Collection progress: ${fragmentCount} of ${totalFragments} total.`);
-  parts.push(`Area explored: ${discoveryPercent} percent.`);
-
-  useGameStore.getState().actions.openDialogue([{ text: parts.join(' ... ') }]);
+  const { exploredTiles, explorableTileCount, vaultOpened } = state.session;
+  const summary = statusAnnouncement({
+    remaining: remainingFragments(state),
+    pending: pendingVaultFragment(state) ? (vaultOpened ? 'waiting' : 'inside') : null,
+    recovered: state.library.length,
+    total: getTotalFragments(),
+    percent: explorableTileCount > 0 ? Math.round((exploredTiles.length / explorableTileCount) * 100) : 0,
+  });
+  state.actions.openDialogue([summary]);
 }
 
 /**
@@ -184,12 +174,11 @@ export default function GameContainer() {
               return;
             }
             state.actions.discoverVaultClue(vaultInfo.clueId);
+            const clues = vaultLines(vault, 'clue', vaultInfo.code);
             state.actions.openDialogue(
-              vault.clue.lines.map((line) => ({
-                illustration: vault.id === 'vault-theatre-prompt-box' ? 'score' : undefined,
-                text: line.text.replaceAll('{code}', vaultInfo.code.split('').join('-')),
-                voiceLineId: line.voiceLineId,
-              })),
+              vault.id === 'vault-theatre-prompt-box'
+                ? clues.map((line) => ({ ...line, illustration: 'score' }))
+                : clues,
             );
             setTimeout(() => {
               EventBridge.emit('interactive-consumed', { type: 'journal', id });
@@ -217,11 +206,7 @@ export default function GameContainer() {
           useGameStore.getState().actions.openDialogue(lines);
         } else if (type === 'map' && id) {
           useGameStore.getState().actions.collectMap();
-          useGameStore.getState().actions.openDialogue([
-            {
-              text: 'You picked up the map. Press M to open it. Choose a room or a discovery, then press Enter to walk there.',
-            },
-          ]);
+          useGameStore.getState().actions.openDialogue([mapMessage('found')]);
           setTimeout(() => {
             EventBridge.emit('interactive-consumed', { type: 'map', id });
           }, 100);
@@ -249,25 +234,11 @@ export default function GameContainer() {
               const pendingBook = pendingFragment
                 ? getBookCatalogSync().find((item) => item.id === pendingFragment.bookId)
                 : undefined;
-              showCase([
-                {
-                  text: pendingBook
-                    ? `Your excerpt from ${pendingBook.title} is still waiting inside.`
-                    : 'Your excerpt is still waiting inside.',
-                  choices: [
-                    {
-                      label: 'Read recovered excerpt',
-                      key: 'r',
-                      action: `vault-reward-fragment:${pendingFragmentId}`,
-                    },
-                  ],
-                },
-              ]);
+              showCase([pendingExcerpt(pendingFragmentId, pendingBook)]);
             } else {
-              showCase(vault.dialogue.opened.map((line) => ({ text: line.text })));
+              showCase(vaultLines(vault, 'opened', vaultInfo.code));
             }
           } else if (hasReadHint) {
-            const formattedCode = vaultInfo.code.split('').join('-');
             state.actions.openVault();
             const keepsake = state.session.activeThemeId
               ? nextKeepsake(
@@ -278,18 +249,8 @@ export default function GameContainer() {
               : null;
             if (keepsake) state.actions.collectArtifact(keepsake.id);
             EventBridge.emit('vault-opened', { vaultId: vaultInfo.vaultId });
-            const opening = vault.dialogue.opening.map((line) => ({
-              text: line.text.replaceAll('{code}', formattedCode),
-            }));
-
-            if (keepsake)
-              opening.push({
-                text:
-                  keepsake.name +
-                  '. ' +
-                  keepsake.description +
-                  ' Filed under Curiosities aboard the Alexandria.',
-              });
+            const opening = vaultLines(vault, 'opening', vaultInfo.code);
+            if (keepsake) opening.push(keepsakeLine(keepsake));
 
             if (vaultInfo.reward.kind === 'fragment') {
               const fragment = await getFragmentById(vaultInfo.reward.fragmentId);
@@ -298,26 +259,14 @@ export default function GameContainer() {
                 return;
               }
               const book = getBookCatalogSync().find((item) => item.id === fragment.bookId);
-              showCase([
-                ...opening,
-                {
-                  text: `Inside is ${book?.title ?? 'a recovered text'}: ${fragment.label}.`,
-                  choices: [
-                    {
-                      label: 'Read recovered excerpt',
-                      key: 'r',
-                      action: `vault-reward-fragment:${fragment.id}`,
-                    },
-                  ],
-                },
-              ]);
+              showCase([...opening, recoveredExcerpt(fragment, book)]);
             } else {
               state.actions.readJournal(vaultInfo.reward.loreJournalId ?? `lore-${vaultInfo.contentId}`);
-              showCase([...opening, { text: vault.exhaustedReward.journalText }]);
+              showCase([...opening, lastNote(vault)]);
             }
           } else {
             EventBridge.emit('vault-locked', { vaultId: vaultInfo.vaultId });
-            state.actions.openDialogue(vault.dialogue.locked.map((line) => ({ text: line.text })));
+            state.actions.openDialogue(vaultLines(vault, 'locked', vaultInfo.code));
           }
         } else {
           const lines = getDialogueForInteraction(type, id);
@@ -365,8 +314,7 @@ export default function GameContainer() {
   useEffect(() => {
     const onShowVictory = () => {
       const gameloop = getGameloopCacheSync();
-      const victoryLines = gameloop.victory.lines.map((line) => ({ text: line.text, choices: line.choices }));
-      useGameStore.getState().actions.openDialogue(victoryLines);
+      useGameStore.getState().actions.openDialogue(victoryDialogue(gameloop));
     };
     EventBridge.on('show-victory', onShowVictory);
     return () => {
