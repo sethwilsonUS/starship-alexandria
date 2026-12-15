@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T05:10:15.722Z",
+  "generatedAt": "2026-12-15T06:04:05.926Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -1357,18 +1357,18 @@
     },
     {
       "lineId": "book.douglass-bread-of-knowledge",
-      "textHash": "562e2a5f69f3a75a",
-      "generationHash": "db70bdc66530619a",
+      "textHash": "eb6f8fc67e6993a0",
+      "generationHash": "1fdc7f01bf9e7a4c",
       "path": "/audio/voices/book/book.douglass-bread-of-knowledge.mp3",
       "model": "eleven_v3",
       "voice": "Brian",
-      "durationMs": 68500,
+      "durationMs": 63700,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/book/book.douglass-bread-of-knowledge.mp3",
-          "bytes": 960044,
-          "sha256": "9e7d82f3363ad62384c89bc254ad2c022c6e17b5a5ce50b5378d72a2b76edd52",
+          "bytes": 892753,
+          "sha256": "38aa53521459610ca5774c573e39d05003ef89a61e786aa95549955bed23c455",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -1378,8 +1378,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/book/book.douglass-bread-of-knowledge.ogg",
-          "bytes": 696415,
-          "sha256": "ae025580b82bdb8435a9bae9ad41a6acea6cbbacd7e61fc2ccfc3677b28e5345",
+          "bytes": 658198,
+          "sha256": "d022c6d9d3ab5eaff8f89f4678bd0f6bf0ede795bc0fecbb0edd9ec474131008",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
