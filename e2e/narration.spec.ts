@@ -16,9 +16,7 @@ type VoiceWindow = typeof window & {
 
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
-test('recorded choices, books, journals and vault digits play without system speech', async ({ page }) => {
-  if (process.env.CI) test.setTimeout(240_000);
-
+test.beforeEach(async ({ page }) => {
   // Detached Audio elements never reach the DOM. Count only local clips the
   // browser actually started playing, excluding preloads and failed decodes.
   await page.addInitScript(() => {
@@ -38,6 +36,23 @@ test('recorded choices, books, journals and vault digits play without system spe
       return play.call(this);
     };
   });
+});
+
+test('the transporter reminder plays on consecutive landings at the same pad', async ({ page }) => {
+  await launchToShip(page, { seed: 'archive-17' });
+  for (const visit of [1, 2]) {
+    await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+    await page.waitForFunction(() => window.__STARSHIP_E2E__?.inputReady);
+    await page.locator('#game-controls').focus();
+    const transporter = await interact(page);
+    await transporter.getByRole('button', { name: /Leave anyway/ }).click();
+    await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
+      .filter(({ id }) => id === 'story.deck.pad').length)).toBe(visit);
+  }
+});
+
+test('recorded choices, books, journals and vault digits play without system speech', async ({ page }) => {
+  if (process.env.CI) test.setTimeout(240_000);
 
   const expectSequence = async (...ids: string[]) => {
     const latest = () => page.evaluate(

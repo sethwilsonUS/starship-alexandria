@@ -13,7 +13,13 @@ export function useDeckHints(station: Station, deferred: boolean) {
     !session.launchGateOpen && !session.activeUtility && session.contentReady);
   const last = useRef<Station | undefined>(undefined);
   useEffect(() => {
-    if (!active || deferred || last.current === station) return;
+    // Two trips can land on the same pad without crossing another station.
+    // Forget that visit in transit, but keep it when closing a menu on deck.
+    if (deferred) {
+      last.current = null;
+      return;
+    }
+    if (!active || last.current === station) return;
     const firstVisit = last.current === undefined;
     if (!station && !firstVisit) {
       last.current = null;

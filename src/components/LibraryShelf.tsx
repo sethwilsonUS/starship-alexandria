@@ -137,12 +137,12 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
   const archive = useGameStore((s) => s.session.activeUtility === 'archive');
   const actions = useGameStore((s) => s.actions);
   const [{ station, deferHint }, setStation] = useState<EventBridgeEvents['deck-station']>({ station: null });
-  useDeckHints(station, transporting || Boolean(deferHint));
   const [description, setDescription] = useState<string>();
   useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
   useEffect(() => EventBridge.subscribe('deck-station', setStation), []);
   // A picker or reader can cover the ship without changing the displayed shelf.
   const aboard = useGameStore((s) => s.player.currentMapId === 'ship' || s.player.currentMapId === 'default');
+  useDeckHints(station, !aboard || transporting || Boolean(deferHint));
   if (!aboard || !ready) return null;
   const total = getBookCatalogSync().reduce((sum, book) => sum + book.fragments.length, 0);
   const complete = total > 0 && count >= total;
