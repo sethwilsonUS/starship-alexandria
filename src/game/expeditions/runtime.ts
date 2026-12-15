@@ -3,6 +3,7 @@ import { getNPCCatalogSync } from '@/data/npcs';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { generateExpedition } from './generateExpedition';
+import { availableFragments } from './recovery';
 import type { ThemeId } from './types';
 
 /** Both the transporter and the landing use the same seed, shelf and runtime
@@ -33,4 +34,17 @@ export function planExpedition(
       },
     },
   });
+}
+
+/** One cache per open picker and shelf. Keep only the numbers, so comparing
+ * pages does not regenerate visited maps or retain thousands of cells. */
+export function previewFragmentCounts(expeditionId: string, collectedFragmentIds: readonly string[]) {
+  const counts = new Map<ThemeId, number>();
+  return (id: ThemeId) => {
+    const known = counts.get(id);
+    if (known !== undefined) return known;
+    const count = availableFragments(planExpedition(id, expeditionId, collectedFragmentIds));
+    counts.set(id, count);
+    return count;
+  };
 }

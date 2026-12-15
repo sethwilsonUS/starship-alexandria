@@ -7,8 +7,7 @@ import {
   chooseSurpriseTheme,
   type ThemeId,
 } from '@/game/expeditions';
-import { planExpedition } from '@/game/expeditions/runtime';
-import { availableFragments } from '@/game/expeditions/recovery';
+import { previewFragmentCounts } from '@/game/expeditions/runtime';
 import { siteArt } from '@/game/lamplight/objects';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
@@ -34,13 +33,12 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
   // Reserve the landing seed once, even if the player turns pages or opens notes.
   const [expeditionId] = useState(() => 'earth-expedition-' + Date.now());
   const savedFragmentIds = useGameStore((state) => state.savedFragmentIds);
-  const sites = useMemo(() => {
-    const start = page * pageSize;
-    return EXPEDITION_THEME_IDS.slice(start, start + pageSize).map((id) => ({
-      id,
-      fragments: availableFragments(planExpedition(id, expeditionId, savedFragmentIds)),
-    }));
-  }, [page, expeditionId, savedFragmentIds]);
+  const countAt = useMemo(
+    () => previewFragmentCounts(expeditionId, savedFragmentIds),
+    [expeditionId, savedFragmentIds],
+  );
+  const start = page * pageSize;
+  const sites = EXPEDITION_THEME_IDS.slice(start, start + pageSize);
   const previousThemeId = useGameStore((state) => state.previousThemeId);
   const actions = useGameStore((state) => state.actions);
   const close = useCallback(() => actions.closeMissionPicker(), [actions]);
@@ -159,12 +157,12 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
         </header>
 
         <div id="mission-sites" className={styles.grid} ref={gridRef}>
-          {sites.map(({ id, fragments }, index) => (
+          {sites.map((id, index) => (
             <Destination
               key={id}
               id={id}
               first={index === 0}
-              fragments={fragments}
+              fragments={countAt(id)}
               previous={id === previousThemeId}
               onDepart={() => depart(id)}
               assign={(element) => {
