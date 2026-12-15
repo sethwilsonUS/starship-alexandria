@@ -26,15 +26,15 @@
     },
     {
       "file": "scripts/lamplight-cast/bookbinder.mjs",
-      "sha256": "689b720791e5af8c2fa166b22b2d14c8d4d2262790c188337e01961583145839"
+      "sha256": "707c626722c34bddcb11838f4627ad2c8d888552c95bd3832866194c13490a94"
     },
     {
       "file": "scripts/lamplight-cast/keeper.mjs",
-      "sha256": "701be41c7ce0be935e588f7935cbcd5e2cbed220e55b3c6d4a0eaaf60912b357"
+      "sha256": "d3fa00a0cfdf98151a4d05ba19989d6dd41ab30b913813aadecdcffa2a5034a8"
     },
     {
       "file": "scripts/lamplight-cast/brush.mjs",
-      "sha256": "cb8cf33694c3ad5d3e6aeff72807e70e2fe2aa25ac76d8cc51c5b805b10cac98"
+      "sha256": "5bcc535ec20fd68b2a30566dcf7b43b2ea4c6ad6fc02fd502608d5e19ce1094b"
     },
     {
       "file": "scripts/lamplight-cast/pixels.mjs",
@@ -42,7 +42,7 @@
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "e8d198abefe851b401591618d5f14ceabc2bcbfeacf594771422bc3f2a5998ed"
+      "sha256": "b26d222c40e7bc667bff455e5ef1017b71ee87ee02579a831819efaea591e317"
     }
   ],
   "assets": [
@@ -392,11 +392,11 @@
       "file": "kit-sheet.webp",
       "source": "scripts/lamplight-cast/bookbinder.mjs",
       "width": 1152,
-      "height": 768,
-      "frames": 24,
+      "height": 1344,
+      "frames": 42,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "e4516103daa1e9e4aba23683585b0d28408d6ea62527206c56e0d49c0d3dbd33",
-      "rgbaSha256": "6f250ffbb6c509677c0351095970f4e30fa2edc3f6aa95cfb5520fa7567bcb52"
+      "sha256": "584b798f13978ce7ee9e5aa6acb1af78f73d6f5446d361f242aa01bf18d63faa",
+      "rgbaSha256": "8549f957eb3c449c4bc66e1edd2406df5031a10a55fb40fc17e4c7f280f671b5"
     },
     {
       "file": "felix.png",
@@ -411,11 +411,11 @@
       "file": "felix-sheet.webp",
       "source": "scripts/lamplight-cast/keeper.mjs",
       "width": 1152,
-      "height": 768,
-      "frames": 24,
+      "height": 1344,
+      "frames": 42,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "ac759bcae6b8642a6fc89a5fe1bf9c7d12bf5cecca4db58f9cc50c5eae631b71",
-      "rgbaSha256": "dbcb649022e6268a1b6ae3a9d9e81f9f4a3b8b5c0a04b02c4e27b6b5603df136"
+      "sha256": "68993b1f1a1adc2097f37d0ef3d51f1d468a0a499719bc8ebe2394cf242f4c17",
+      "rgbaSha256": "1bf6d5e78f1e734274c90228394fe4c8ac5b5ed6c368946c80498b8654b22f87"
     }
   ]
 }

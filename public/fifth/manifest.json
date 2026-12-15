@@ -1,0 +1,311 @@
+{
+  "license": "Original Starship Alexandria art and sound under the project MIT license. See ASSET_CREDITS.md for the lunar elevation source.",
+  "files": [
+    {
+      "file": "bench/chess-piece-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 228410,
+      "sha256": "3cb922077c157124eaa715616196c120c52da6c96df0eaf65cc8534a119db271",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/chess-piece-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 225500,
+      "sha256": "d903c374fd36819ba2ab83456bc8ea8bcdb3b3a5bb7e981fcbe7984c50405413",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/comb.mp4",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 556919,
+      "sha256": "6110d148a9f9509621c6b2b53726fc82803d30339858774a86f469e856392571"
+    },
+    {
+      "file": "bench/comb.webm",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 391525,
+      "sha256": "8c2f96fc8e2cc6ae4144ac22be9376581b2dc57a1d55031519ad7a17842bf70c"
+    },
+    {
+      "file": "bench/drawing-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 193678,
+      "sha256": "6a1a26ceb884a4dea597a7586c7c4f2b46ac2e78b463b04495992cf00c8a19cf",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/drawing-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 166426,
+      "sha256": "ea498d217cdc312201f5ebd804deaff212f243ac2163a83b3d340e73d18c7ae5",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/glasses-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 185136,
+      "sha256": "6b7d3df1bbf2ef74a9828c7870579ee5372990c51260897fe2824d403fc61afb",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/glasses-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 194564,
+      "sha256": "ba615972031ba06368d555bf371a1835b12814dbafb0bac34dfda51eda36d429",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/letter-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 185508,
+      "sha256": "ee6cb86efa7c644d8a17cbf57e29981205fe116eab96e75f6c95b3ca6a5af04b",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/letter-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 180806,
+      "sha256": "26eb71b7633dd262f5185a482a730e35c6b846c971fd0b0b0c20b6a9d95f4b34",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/lid.mp4",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 893328,
+      "sha256": "f4351cbae1774f54d392095c63032e58b596563079ede68ec9aaa57c69e7c31b"
+    },
+    {
+      "file": "bench/lid.webm",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 637487,
+      "sha256": "7601016e05a7bb17abfeb5a561e568dd8d5125d02302754a0230b9f583195611"
+    },
+    {
+      "file": "bench/locket-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 229282,
+      "sha256": "9b43d73116f252a5f7de3e683197bbed201d5cdc4329b40d8211da60bbb0023b",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/locket-open.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 224438,
+      "sha256": "98b22790393e0f3a713b9a7e4f81f52dd199bb9fa0d718285166337b1e6b2786",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/locket-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 239420,
+      "sha256": "d52126382e6304e339eaa39f13c64718ac5113bd04690018e0f43c254f5b2dd5",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/music-box-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 225868,
+      "sha256": "fdf7e483ef032b9d945abda0717ee128ef2361577253fb67391a5970c0c887dd",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/music-box-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 216856,
+      "sha256": "d1f2baff28bc32f711e4c46d295c1a7fb980f28ba12d084c821b474014203846",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/pocket-watch-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 236150,
+      "sha256": "37ea552f69823c91ca0c1f5098d24233c9a83bbae63dfe58b8dcc7bd254ff168",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/pocket-watch-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 260402,
+      "sha256": "83e16d49bdfc8eb2bb8ebd0ff5e7a175993ad6cd2061920a1aa0eb9ec6308ce5",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/pressed-flower-front.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 203252,
+      "sha256": "933e90582d9e4dd003c01caeac345df72865511eeb9176e56d65fb5a3ca508f0",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "bench/pressed-flower-reverse.webp",
+      "source": "scripts/fifth-bench/README.md",
+      "bytes": 184610,
+      "sha256": "d219ecc7a2ced1edb3bba5ceb2fc2bf9315f210da9c59a93b7426304e5c41a2a",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "choir/east.webp",
+      "source": "scripts/fifth-choir/README.md",
+      "bytes": 9790,
+      "sha256": "445851e9ff40773b2330d335991e00d730e822874268369803a808db54f6a47a",
+      "width": 160,
+      "height": 192
+    },
+    {
+      "file": "choir/screen.webp",
+      "source": "scripts/fifth-choir/README.md",
+      "bytes": 142844,
+      "sha256": "64225ad01371c985c72705baf4218550024a9ec6fbaeeacd53daef63efc9e745",
+      "width": 1320,
+      "height": 480
+    },
+    {
+      "file": "choir/west.webp",
+      "source": "scripts/fifth-choir/README.md",
+      "bytes": 8248,
+      "sha256": "ebb97ba2ccb099d62cc2326c2efbff5bd50ee5fa7fbcb43851d51d3a6189dd3b",
+      "width": 160,
+      "height": 192
+    },
+    {
+      "file": "film/answer.webp",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 117146,
+      "sha256": "f425c237744c700163bd53cb90f91e3a5b5a0780e03d24e7ede54d9db4227831",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "film/binding.webp",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 173528,
+      "sha256": "cb9de30239b19727ed91d38612e8ded854cbc15fd4b93d6ab7755027d7219e87",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "film/blind.webp",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 138754,
+      "sha256": "7c41ed28ba6ad84c9c83669f54a612dc51ac44b15daf3410663399cab7c57b2f",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "film/crossing.webp",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 76490,
+      "sha256": "622188bbffa251798bfbd42d2e31f2a45c12922294cc43db29971f6a37d36461",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "file": "film/red-silk.mp4",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 4378317,
+      "sha256": "0b66e42b8962ae68f3dda473881647c677273a2a0c4765b3713f3b1e55e04773"
+    },
+    {
+      "file": "film/red-silk.vtt",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 361,
+      "sha256": "6f91f175972ab5f711334453d1c1cfb43d440809c594919757c00247fcf963a8"
+    },
+    {
+      "file": "film/red-silk.webm",
+      "source": "scripts/fifth-film/README.md",
+      "bytes": 2820835,
+      "sha256": "27bd83f68a5ae7f85a048cdf2256e4e9031c888d70c12e78d7a57c34e27a8d4f"
+    },
+    {
+      "file": "harbour.webp",
+      "source": "scripts/fifth-quay/inlet.py + scripts/fifth-quay/exposure.mjs",
+      "bytes": 142538,
+      "sha256": "ca28bcf3fe789e77edbd04a46f7e6ac23b3e457a4c56f7618d7a2223a6f81156",
+      "width": 1200,
+      "height": 400
+    },
+    {
+      "file": "island.webp",
+      "source": "scripts/fifth/school.mjs",
+      "bytes": 125884,
+      "sha256": "8c7479aa4dc3a9c43ec3d5d1f1f2d6d7a7f3fd30bd43aa41c867ce75d1968a5a",
+      "width": 1200,
+      "height": 675
+    },
+    {
+      "file": "plate.webp",
+      "source": "scripts/fifth/plate.mjs + NASA/GSFC/Arizona State University, LRO LOLA elevation",
+      "bytes": 660760,
+      "sha256": "aab1727991b26b18f7dab7d436c1a15861fac7d7a39c88ec935dca88b0e6e015",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "file": "reader/dickinson.svg",
+      "source": "scripts/fifth-reader/README.md",
+      "bytes": 35734,
+      "sha256": "ad5b7430a2e2848d1281d4246130621a849c63ada3b698f1a0ea6d52fca60731",
+      "width": 320,
+      "height": 400
+    },
+    {
+      "file": "reader/secret-garden.svg",
+      "source": "scripts/fifth-reader/README.md",
+      "bytes": 38085,
+      "sha256": "7f6fe4a194386b063367fcab4b90bcf3cde3266a111fb20a1b49a0505f744b89",
+      "width": 320,
+      "height": 400
+    },
+    {
+      "file": "reader/willows.svg",
+      "source": "scripts/fifth-reader/README.md",
+      "bytes": 31188,
+      "sha256": "fe4b908c97f674700302b539344acd686cdb1779a1b8fc8728b7bbe23886815b",
+      "width": 320,
+      "height": 400
+    },
+    {
+      "file": "score.webp",
+      "source": "scripts/fifth/wings.mjs",
+      "bytes": 67128,
+      "sha256": "cf2f1a1ad22e78b44285206f6df027ebed01039b4bb54572985563a5f01e03dc",
+      "width": 1440,
+      "height": 540
+    },
+    {
+      "file": "supper.webp",
+      "source": "scripts/fifth/wings.mjs",
+      "bytes": 79278,
+      "sha256": "821b8df5bd9a214433ad7d43dca628a78a3ce1924938bfa934cbc554c5212b7f",
+      "width": 1440,
+      "height": 540
+    },
+    {
+      "file": "transit.webp",
+      "source": "scripts/fifth-film/transit.cpp + scripts/fifth/plate.mjs",
+      "bytes": 5228,
+      "sha256": "87dac4cbd4e5c017e7f48631018ec015f2bbcdcaf3db656ae7bd4b46c8574c0e",
+      "width": 600,
+      "height": 225
+    }
+  ]
+}

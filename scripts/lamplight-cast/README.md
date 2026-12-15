@@ -48,9 +48,13 @@ The six extra Earth rows carry three gestures. Each uses eight poses per directi
 
 [Felix Moss](keeper.mjs) checks his index cards while cradling the accession book. Each card pivots around his thumb. His pencil follows his head as he glances down at the stack.
 
-The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. The portraits and reduced-motion poses use the first frame of each crew member’s cycle.
+The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. Both dialogue portraits retain the original drawing. The two crew sheets add three rows after the regular idle cycle. [`welcomeFrame`](../../src/game/lamplight/cast.ts) samples these rows on the same clock as the arriving book.
 
-The crew and the [survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). Their sprite sheets have six columns and four rows. Their 24-pose idle cycles run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
+- Kit marks her place with her index finger. Her other hand releases the board, takes the chipped cup by its handle in frame 33 and raises it to frame 41. Reversing the reach brings the cup back to its saucer at 2.11 seconds. The tea stand sits beside her on deck. The original steaming cup remains on the foreground table.
+- Felix listens at the radio as the traveller materializes. He drops his hand, lets out a breath in frame 34 and draws his cards from his waistcoat. The earpiece stays over the same ear while he works.
+- The first homecoming of the session includes an empty-handed return. Later recoveries repeat the welcome. With motion reduced, frames 41 and 34 hold still and the Deck tab describes the gestures.
+
+The crew and the [survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). The first four rows of six columns hold 24-pose idle cycles that run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
 
 | Survivor | Distinguishing gesture |
 | --- | --- |

@@ -165,3 +165,64 @@
     padding: 0.65rem 0.8rem;
   }
 }
+
+.island-view {
+  margin: 0 auto 1rem;
+  max-width: min(100%, 66vh);
+}
+.island-view canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-size: cover;
+  border-radius: 0.5rem;
+}
+.island-view figcaption {
+  line-height: 1.45;
+  margin-top: 0.5rem;
+  color: #d0e3f6;
+}
+.opera-view {
+  max-width: min(100%, 80vh);
+  margin: 0 auto 1rem;
+  line-height: 1.4;
+  color: #d0e3f6;
+}
+.opera-stage {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.opera-stage img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+/* At high magnification keep the description beside its miniature, with
+   room for a complete spoken line and the focused dialogue controls. */
+@media (max-height: 560px), (max-width: 540px) {
+  .dialogue-box:has(.island-view, .opera-view) {
+    position: fixed;
+    width: 96%;
+    max-height: 96%;
+    bottom: 2%;
+    padding: 0.65rem 0.8rem;
+  }
+  .island-view, .opera-view {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    max-width: 100%;
+    margin: 0 auto 0.5rem;
+  }
+  .island-view canvas, .opera-stage {
+    flex: none;
+    max-width: min(39%, 45vh);
+    margin: auto;
+  }
+  .island-view figcaption, .opera-view figcaption {
+    margin: 0;
+    line-height: 1.3;
+  }
+}

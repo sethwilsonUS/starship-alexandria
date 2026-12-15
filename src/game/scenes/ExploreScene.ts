@@ -1,3 +1,5 @@
+import { preloadChoir } from '../lamplight/choir';
+import { harbourImage, islandKey } from '../lamplight/island';
 import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
 import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scale, Scene } from 'phaser';
@@ -96,6 +98,26 @@ export default class ExploreScene extends Scene {
     super({ key: 'ExploreScene' });
   }
 
+  preload() {
+    const theme = useGameStore.getState().session.activeThemeId;
+    // A stalled optional painting must not hold the landing hostage. Phaser
+    // copies maxRetries when queuing each file. Leave later room loads alone.
+    const retries = this.load.maxRetries;
+    const picture = (key: string, url: string) => {
+      if (!this.textures.exists(key)) this.load.image(key, url, { responseType: 'blob', timeout: 2500 });
+    };
+    try {
+      this.load.maxRetries = 0;
+      if (theme === 'cathedral') preloadChoir(picture);
+      if (theme === 'theatre') {
+        for (const key of ['score', 'supper']) picture('wings-' + key, '/fifth/' + key + '.webp');
+      }
+      if (theme === 'harbor') picture(islandKey, harbourImage);
+    } finally {
+      this.load.maxRetries = retries;
+    }
+  }
+
   create(): void {
     this.resetSceneCollections();
     const state = useGameStore.getState();
@@ -161,8 +183,8 @@ export default class ExploreScene extends Scene {
     const worldHeight = this.expedition.height * TILE_SIZE;
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.camera = this.cameras.main;
-    this.watchCameraBounds(worldWidth, worldHeight);
     this.camera.startFollow(this.player.getSprite(), false, 0.15, 0.15);
+    this.watchCameraBounds(worldWidth, worldHeight);
     this.createAtmosphere();
     this.publishE2ESnapshot();
     const ready = () => {
@@ -203,9 +225,11 @@ export default class ExploreScene extends Scene {
     let top = 0;
     let bottom = 0;
     let zoom = 0;
+    let offset = 0;
     const fit = () => {
       if (zoom === camera.zoom) return;
       zoom = camera.zoom;
+      camera.setFollowOffset(0, offset / zoom);
       // A raised page reaches 17px above the north wall. At the south wall
       // the boots have 78px of clearance. These distances scale with the actor.
       const north = top / zoom + 24;
@@ -215,6 +239,10 @@ export default class ExploreScene extends Scene {
     const measure = () => {
       const view = canvas.getBoundingClientRect();
       const shell = world?.getBoundingClientRect() ?? view;
+      if (this.expedition.themeId === 'harbor' && this.textures.exists(islandKey)) {
+        const reserve = (view.height < 550 ? 127 : 140) * camera.height / Math.max(view.height, 1);
+        offset = Math.min(174, Math.max(0, camera.height / 2 - reserve - 85));
+      }
       const scale = camera.height / (view.height || camera.height);
       // Account for the letterbox on narrow screens. The lifted icon can
       // extend above the wall even when the HUD clears the canvas.
@@ -238,9 +266,10 @@ export default class ExploreScene extends Scene {
       viewHeight = camera.height;
       // Reframe immediately, even with smooth follow or a zoom in progress.
       // Otherwise the previous top-left scroll can put the actor off screen.
-      camera.centerOn(this.player.container.x, this.player.container.y);
+      camera.centerOn(this.player.container.x, this.player.container.y - camera.followOffset.y);
     };
     measure();
+    camera.centerOn(this.player.container.x, this.player.container.y - camera.followOffset.y);
     this.scale.on(Scale.Events.RESIZE, resize);
     const observer = new ResizeObserver(measure);
     for (const element of [canvas, world, hud, objective, controls]) {
@@ -311,7 +340,7 @@ export default class ExploreScene extends Scene {
       this.camera.setZoom(this.preVictoryZoom);
       this.preVictoryZoom = null;
     }
-    this.ruins.update?.(time, reduced);
+    this.ruins.update?.(time, reduced, session.currentDialogue?.[0]?.illustration === 'count');
     // A desk can cover the boots one row behind it. Only raise its painted
     // face where it overlaps the player, leaving shadows and rugs on the floor.
     const actor = this.player.container;

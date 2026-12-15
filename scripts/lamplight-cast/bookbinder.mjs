@@ -1,5 +1,5 @@
 // Kit Finch reads over her half-moons, tilting a fresh binding to catch the light.
-// The hips and soles stay put. Both hands and the book turn as one rigid group.
+// Her thumb bears the weight of the boards as she marks her place.
 import {
   ink,
   rim,
@@ -10,6 +10,8 @@ import {
   shape,
   spot,
   at,
+  arm,
+  group,
   sparkle,
   cut,
   shoes,
@@ -87,21 +89,28 @@ function face(a) {
   return hair() + features + specs + fringe;
 }
 
-function apron() {
+function apron(deck) {
   return (
     shoes(1.13) +
     cut('M32 57L29 78L45 79L48 73L52 79L66 78L63 58Z', '#342042') +
-    cut('M33 46Q23 47 19 58Q15 63 27 68L35 64L32 74Q47 78 66 74L63 63L74 66Q84 54 64 46Z', '#c27c5a') +
-    path('M20 59Q23 48 34 47L27 57L25 54L25 58Z M62 48Q73 49 77 57L69 54L66 57Z', pearl) +
+    cut(
+      deck
+        ? 'M33 46Q23 47 19 58Q15 63 27 68L35 64L32 74Q47 78 66 74L64 46Z'
+        : 'M33 46Q23 47 19 58Q15 63 27 68L35 64L32 74Q47 78 66 74L63 63L74 66Q84 54 64 46Z',
+      '#c27c5a'
+    ) +
+    path('M20 59Q23 48 34 47L27 57L25 54L25 58Z' + (deck ? '' : ' M62 48Q73 49 77 57L69 54L66 57Z'), pearl) +
     cut('M33 46L40 47L42 53H56L58 47L65 47L63 58L70 76Q49 82 26 76L33 59Z', deep) +
     path('M34 48H38L39 57L59 56L60 49L63 48L59 60L64 75L49 76L48 73L42 77L31 75L37 58Z', sea) +
     stroke('M29 75Q47 80 67 75M36 49L36 57M61 49L60 55', mint, 1.2) +
     cut('M18 56L29 59L28 66L16 62Z', '#f5cf8a', 1.3) +
     path('M18 57L27 60L25 63L17 61Z', pearl) +
-    cut('M69 56L79 53L81 59L73 63Z', '#f5cf8a', 1.3) +
-    path('M70 57L78 54L79 56L73 60Z', pearl) +
-    cut('M17 62Q19 69 32 70L33 63L26 64Z', skin, 1.35) +
-    cut('M74 60L79 59Q81 67 71 68Z', skin, 1.35)
+    (deck
+      ? ''
+      : cut('M69 56L79 53L81 59L73 63Z', '#f5cf8a', 1.3) +
+        path('M70 57L78 54L79 56L73 60Z', pearl) +
+        cut('M17 62Q19 69 32 70L33 63L26 64Z', skin, 1.35) +
+        cut('M74 60L79 59Q81 67 71 68Z', skin, 1.35))
   );
 }
 
@@ -124,8 +133,86 @@ function book(a) {
     path('M31 57L37 58L31 62Z M74 54L69 56L75 59Z M75 68L70 70L75 64Z', brass) +
     sparkle(65, 64, 4.8, light) +
     stroke('M38 64L43 65M38 66L41 66.5', light, 1.05) +
-    mitten(30, 66, skin, shade, 1, 0.95) +
-    mitten(75, 63, skin, shade, -1, 0.9)
+    (a.deck ? '' : mitten(30, 66, skin, shade, 1, 0.95) + mitten(75, 63, skin, shade, -1, 0.9))
+  );
+}
+
+// A brass tea stand at elbow height, with its own saucer. The steaming cup
+// at the far edge of the deck painting belongs to a different table.
+function stand() {
+  return (
+    cut('M76 84Q81 83 80 74H84Q83 83 88 84L89 86H75Z', '#9d5336', 1.3) +
+    stroke('M77 84Q82 83 81 76M78 85H87', brass, 1.25) +
+    cut('M72 70Q81 66 91 70L90 74Q82 77 73 74Z', '#8a4937', 1.3) +
+    stroke('M74 73Q82 75 89 73', brass, 1.25) +
+    cut('M71 69Q82 66 92 69Q90 74 81 73Q72 73 71 69Z', ice, 1.2) +
+    spot(81.5, 69.5, 8.9, pearl, 1.45) +
+    spot(81.5, 69.5, 6.1, silver, 1)
+  );
+}
+
+// A crescent of missing glaze interrupts the gilded rim. The fingers
+// close on the loop itself so the bowl can stay level through the lift.
+function cup() {
+  return (
+    cut('M-7-4C-19-11-19 8-6 5L-6 2C-16 4-15-5-7-1Z', ice, 1.2) +
+    cut('M-9-5Q-3-9 4-7L5-4L7-6L9-5Q9 5 5 6L5 8Q0 9-5 8L-5 6Q-9 5-9-5Z', silver, 1.5) +
+    path('M-8-5L8-5Q7 8-3 5L-5 4Z', ice) +
+    path('M-6-4L8-4Q7 3 1 4L-4 3Z', pearl) +
+    stroke('M-4 7H4M-8-3Q-2-1 3-2M7-3L8-3.4', brass, 1.1) +
+    path('M-7-5Q-3-7 3-6L5-4L7-5Q2-2-7-5Z', ruby) +
+    stroke('M4-7L5-4L7-6', ink, 1.35) +
+    sparkle(1, 1.3, 3.45, red)
+  );
+}
+
+function markPlace(mark) {
+  // The index curls over the top edge while the thumb holds the cover.
+  return (
+    group(
+      `translate(22 62) scale(${0.32 + 0.68 * mark} ${0.19 + 0.81 * mark})`,
+      cut('M-1 1Q-1-8 7-10Q13-12 14-7L12-5Q9-8 5-4L4 2Z', skin, 1.25) +
+        stroke('M3-6Q6-9 10-9', '#ffdf9f', 1.1)
+    ) +
+    cut('M20 62Q19 59 23 59L27 61L32 59Q36 59 33 63L29 66Q25 70 20 67Z', skin, 1.45) +
+    stroke('M22 65Q25 68 29 64M27 61L25 62', shade, 1.2)
+  );
+}
+
+function offer(a) {
+  const { mark, reach, lift } = a;
+  const x = 81.5 + 1.45 * lift;
+  const y = 61 - 16.5 * lift;
+  const wristX = 60 - 6 * mark + reach * (x - 75 + 6 * mark);
+  const wristY = 63 + 2 * mark + reach * (y - 63 - 2 * mark) - 4 * Math.sin(Math.PI * reach);
+  const sleeve = arm([61, 49], [66 + 6 * lift, 57 - 5 * lift], [wristX, wristY], {
+    cloth: '#c27c5a',
+    highlight: pearl,
+    cuff: '#f5cf8a',
+    skin,
+    shade,
+  });
+  const grip = at(
+    wristX,
+    wristY,
+    swing(
+      0,
+      0,
+      -40 * (1 - reach),
+      cut('M-4 1Q-6-2-3-5Q-1-6 2-5L5-4Q6-2 3-2Q6-2 5 1L4 3Q2 6-3 4Z', skin, 1.5) +
+        stroke('M-2-2H3M1 1L4 1M-3 3Q0 5 3 3', shade, 1.1) +
+        stroke('M-2-4L1-4', '#ffdf9f', 1.2)
+    )
+  );
+  const boards = group(`translate(1 ${a.breath * 0.4}) scale(${0.79 - 0.08 * mark} 1)`, book(a));
+  return (
+    stand() +
+    apron(true) +
+    sleeve +
+    head(a, face(a), 1.45) +
+    swing(25, 63, 5 * mark + 1.2 * a.sway, boards + markPlace(mark)) +
+    at(x, y, cup()) +
+    grip
   );
 }
 
@@ -133,9 +220,30 @@ function paint(a) {
   return apron() + head(a, face(a), 1.45) + at(0, a.breath * 0.51, swing(49, 64, a.sway * 2.25, book(a)));
 }
 
-export function bookbinder(frame = 0) {
+export function bookbinder(frame = 0, deck = false) {
   const t = (frame * Math.PI) / 12;
-  return outlined(paint, {
+  if (frame >= 24) {
+    const step = frame - 24;
+    const ease = (start, span) =>
+      0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (step - start) / span)));
+    const look = ease(3, 7);
+    const lift = ease(9, 8);
+    return outlined(offer, {
+      deck,
+      mark: ease(0, 5),
+      reach: ease(5, 4),
+      lift,
+      breath: 1 - 2.4 * look + 0.45 * lift,
+      sway: 1.65 - 3.8 * look - 0.6 * lift,
+      read: 1 - 3 * look,
+      lid: step === 4 ? 0 : step === 5 ? 0.67 : 1,
+    });
+  }
+  return outlined(deck ? offer : paint, {
+    deck,
+    mark: 0,
+    reach: 0,
+    lift: 0,
     breath: -0.86 * Math.sin(t),
     sway: 0.9 * Math.sin(t) + 0.36 * Math.sin(2 * t),
     read: (1 - Math.cos(t)) / 2,

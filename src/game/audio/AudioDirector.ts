@@ -42,6 +42,7 @@ const fadeGenerations = new WeakMap<VolumeSound, number>();
 /** While narration speaks, the loop channels sit back at this fraction. */
 const NARRATION_DUCK_FACTOR = 0.35;
 let narrationDucked = false;
+let quietViews = 0;
 
 function currentPolicy() {
   // E2E exercises audio policy and asset requests without sending output to
@@ -127,7 +128,7 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
   const activeSounds = new Set<VolumeSound>();
 
   const targetVolume = () =>
-    selectVolume(currentPolicy()) * volumeScale * (narrationDucked ? NARRATION_DUCK_FACTOR : 1);
+    quietViews ? 0 : selectVolume(currentPolicy()) * volumeScale * (narrationDucked ? NARRATION_DUCK_FACTOR : 1);
 
   const detachIfCurrent = (sound: VolumeSound) => {
     if (sound !== current) return;
@@ -309,6 +310,16 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
 const ambienceChannel = createLoopChannel(0.18, (policy) => policy.ambienceVolume);
 const musicChannel = createLoopChannel(0.14, (policy) => policy.musicVolume);
 const loopChannels = [ambienceChannel, musicChannel];
+
+/** Give a short film or silent print the room without changing saved preferences. */
+export function quietRoom() {
+  quietViews++;
+  for (const channel of loopChannels) channel.syncPolicy();
+  return () => {
+    quietViews--;
+    for (const channel of loopChannels) channel.syncPolicy();
+  };
+}
 
 export function startAmbience(scene: Phaser.Scene, key: string): void {
   ambienceChannel.start(scene, key);

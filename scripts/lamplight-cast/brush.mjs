@@ -58,6 +58,30 @@ const eye = (a, x, y, w = 2.62, h = 4.12) => {
   );
 };
 const smile = (x = 48, y = 47) => at(x, y, stroke('M-3.2-.7 Q-.2 2.3 3.2-.7', '#652e33', 1.35));
+
+// Draw the upper arm and forearm on their own axes. The cuff follows the
+// sleeve and the wrist always meets the hand, even in foreshortened poses.
+export function arm(shoulder, elbow, wrist, { cloth, highlight, cuff, skin, shade }) {
+  const between = ([x, y], [u, v], draw) =>
+    at(x, y, swing(0, 0, (Math.atan2(v - y, u - x) * 180) / Math.PI, draw(Math.hypot(u - x, v - y))));
+  return (
+    between(
+      shoulder,
+      elbow,
+      (length) =>
+        cut(`M0-5Q${length / 2}-7 ${length}-5V5Q${length / 2} 6-2 4Q-7 0 0-5Z`, cloth) +
+        path(`M-3 0Q-3-5 ${length - 2}-4L${length - 3} 1L${length - 5}-1L${length - 6} 2Z`, highlight) +
+        at(length, 0, cut('M-4-5Q-3 0-4 5L0 6Q2 0 0-6Z', cuff, 1.25) + stroke('M-2-4V2', highlight, 1.3))
+    ) +
+    between(
+      elbow,
+      wrist,
+      (length) =>
+        cut(`M-1-3.5L${length}-3V3L0 4Q-5 3-1-3.5Z`, skin, 1.25) + path(`M-1 0Q0 3 ${length} 1V2L0 3Z`, shade)
+    )
+  );
+}
+
 const mitten = (x, y, normal, shade, facing = 1, scale = 1) =>
   at(
     x,

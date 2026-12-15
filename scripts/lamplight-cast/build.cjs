@@ -167,19 +167,23 @@ async function paint(id) {
       '" stroke-linejoin="round" stroke-linecap="round">' +
       art +
       '</svg>';
+    const aboard = crew.has(id);
     const pose = crew.get(id)?.draw ?? ((frame) => survivor(id, frame));
     face = canvas(96, 96, 5, pose(0));
+    // Three extra rows for each homecoming. Keep the dialogue portraits
+    // in their original poses, away from the stand and the radio.
+    const rows = aboard ? 7 : 4;
     let poses = '';
-    for (let i = 0; i < 24; i++)
+    for (let i = 0; i < rows * 6; i++)
       poses +=
         '<g transform="translate(' +
         (i % 6) * 96 +
         ' ' +
         Math.floor(i / 6) * 96 +
         ')">' +
-        pose(i) +
+        pose(i, aboard) +
         '</g>';
-    atlas = canvas(6 * 96, 4 * 96, 2, poses);
+    atlas = canvas(6 * 96, rows * 96, 2, poses);
   }
   const img = raster(atlas);
   inspectFrames(id, img);
@@ -196,7 +200,7 @@ async function paint(id) {
   const siteSource = Object.hasOwn(travelers, id) ? sourceFiles.travelers : sourceFiles.survivors;
   const sourceFile = hero ? sourceFiles.archivist : crew.get(id)?.source ?? siteSource;
   await writeImage(id + '.png', raster(face, 480), 1, sourceFile);
-  await writeImage(id + '-sheet.webp', img, hero ? offsets.length : 24, sourceFile);
+  await writeImage(id + '-sheet.webp', img, (img.width * img.height) / 192 ** 2, sourceFile);
   console.log(id, img.width, img.height);
   if (hero) await paintDeck(img, offsets);
 }

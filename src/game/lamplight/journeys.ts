@@ -53,6 +53,7 @@ export class JourneyScenery extends Scenery {
   constructor(
     world: GeneratedExpedition,
     private readonly theme: Journey,
+    private readonly harbour = false,
   ) {
     super(world);
     const leak = stageLeak(world);
@@ -312,6 +313,10 @@ export class JourneyScenery extends Scenery {
           north(x + 2, y) &&
           this.headroom(x + 2, y) >= 2
         ) {
+          if (this.harbour) {
+            x += 2;
+            continue;
+          }
           const west = x < spawn.x;
           this.shade(u + STEP, v + 24, 251, 109, 0.78);
           this.place(this.walls, west ? 'barge' : 'wreck1', u + STEP, v, west ? 0.85 : 1.25);
@@ -512,6 +517,7 @@ export class JourneyScenery extends Scenery {
     this.shade(u + 7, v + 3, 299, 272, 0.22);
     switch (this.theme) {
       case 'harbor':
+        if (this.harbour) break;
         this.place(this.walls, 'beacon', u, v - beacon.rise, beacon.scale);
         this.fire(u, v - BEACON_LIGHT, 0xffb040, 250, 1.22);
         this.halo(u, v - 216, 246, 154, 0x8ccfff, 0.21);

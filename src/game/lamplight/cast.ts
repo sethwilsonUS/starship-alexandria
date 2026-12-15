@@ -49,6 +49,27 @@ export function npcFrame(id: string, elapsedMs: number, reduced = false): number
   return Math.floor(Math.max(0, elapsedMs) / (IDLE_MS.get(id) ?? 140)) % 24;
 }
 
+// On the book's clock. Give the catch at 1810 ms room to finish before
+// the saucer sounds. The crew keep their 24-frame idles after the welcome.
+export const SAUCER_MS = 2110;
+export function welcomeFrame(id: typeof BOOKBINDER_ID | typeof FELIX_ID, elapsedMs: number, reduced: boolean) {
+  if (id === BOOKBINDER_ID) {
+    if (reduced) return 41;
+    // Read, mark the page, grip the handle (33), lift and hold (41).
+    // Reverse the grip in order so the hand never leaves a moving cup.
+    if (elapsedMs < 1680) return 24 + Math.min(17, Math.max(0, Math.floor((elapsedMs - 240) / 53)));
+    if (elapsedMs < SAUCER_MS) return 41 - Math.floor((elapsedMs - 1680) / ((SAUCER_MS - 1680) / 8));
+    if (elapsedMs < SAUCER_MS + 500) return 33 - Math.floor((elapsedMs - SAUCER_MS) / 50);
+    return npcFrame(id, elapsedMs - SAUCER_MS - 500);
+  }
+  // Listen through the scan, let go, exhale (34), then draw the cards.
+  if (reduced) return 34;
+  if (elapsedMs < 1870) return 24 + Math.max(0, Math.floor((elapsedMs - 1100) / 70));
+  if (elapsedMs < 2120) return 34;
+  if (elapsedMs < 2610) return 35 + Math.floor((elapsedMs - 2120) / 70);
+  return npcFrame(id, elapsedMs - 2610);
+}
+
 /**
  * Pass the fractional number of footsteps from movement, or null while idle.
  * A 12-frame cycle covers two steps, with the lamp on the same frame as its hand.

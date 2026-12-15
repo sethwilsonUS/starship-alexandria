@@ -40,6 +40,7 @@ export type EventBridgeEvents = {
   'dialogue-choice': { action: string };
   /** Show victory message when all fragments collected */
   'show-victory': void;
+  'supper': void;
   /** Semantic gameplay input routed from browser/React to game systems */
   'input-action': { action: GameInputAction; code?: string };
   /** Debug: despawn all books on current map */

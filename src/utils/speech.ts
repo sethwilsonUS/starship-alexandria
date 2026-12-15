@@ -55,9 +55,8 @@ export function setAudioUnlockedGlobal(unlocked: boolean): void {
  */
 export function unlockAudioSystem(): void {
   audioUnlocked = true;
-  if (audioContext?.state === 'suspended') {
-    void audioContext.resume();
-  }
+  const context = getAudioContext();
+  if (context?.state === 'suspended') void context.resume().catch(() => {});
 }
 
 export function setBrowserTtsFallbackEnabled(enabled: boolean): void {
@@ -429,4 +428,12 @@ export function playUiCue(name: UiCueName, volume = 0.4): void {
   void audio.play().catch(() => {
     // UI cues are decoration; a blocked or missing clip stays silent.
   });
+}
+
+/** Short, incidental sounds yield to narration, including a pending voice download. */
+export function quietEffectsBus() {
+  if (speechPending || narrationActive) return;
+  const context = getAudioContext();
+  if (!context || context.state !== 'running') return;
+  return { context, masterVolume };
 }

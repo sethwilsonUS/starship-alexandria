@@ -154,3 +154,19 @@ Checked the hashes of all **443 files across 30 jobs**. The Cycles device record
 - Moved the reading case and adjusted the posts, balcony tips and planters. The sky and moving light stay behind the mullions. The shelf sockets have the same coordinates in every image. Testing at 32:9 and 200% browser zoom caught a prompt over the traveller’s legs and a camera that could outrun a northward walk.
 - Reworked the Observatory cable towers after snow read as floating white bars. Moved the lighthouse and fountain behind the navigation outline. The placement audit covered 2,400 generated maps. The two animated Earth layers close on their starting frame before packing.
 - The three new orbital shots contain 371 Cycles frames at 3,200 × 1,800. The flight home retains the continuous book animation. In the last colour pass we softened the brass behind the book, leaving the gilt wren in focus. A clean extraction of the source ZIP reproduced all five standalone MP4s byte for byte.
+
+## The Fifth Light · 15 December 2026 UTC
+
+Seth lifted the project CU cap for this pass. The starting balance was 2,755.50 CU with zero live sessions. The following conservative estimate includes allocation queues, setup, transfer and confirmed release, including an interrupted connection. All completed cloud plates used Blender 5.3.0, Cycles and L4 OptiX. Elapsed time is measured outside the command at 2.73 CU/hour. Billing can post later.
+
+| Assignment | UTC start to release | Seconds | Estimated CU | Delivery |
+| --- | --- | ---: | ---: | --- |
+| 1691141eca | 04:33:21–04:34:44 | 83 | 0.062942 | Choir, 192 samples, 24.279 s |
+| e05cfd5cce | 04:40:28–04:46:59 | 391 | 0.296508 | Locket and cylinder, 96 outputs |
+| 30c6482b87 | 04:47:07–04:51:50 | 283 | 0.214608 | Six more keepsakes, 25 outputs |
+| 1c3459962b | 04:55:05–04:57:53 | 168 | 0.127400 | Connection lost during setup, no render, release confirmed |
+| a31826fba7 | 04:58:02–05:01:20 | 198 | 0.150150 | Harbour, 160 samples plus a two-sample matte, 33.908 s |
+
+Total time 1,123 seconds, **0.851608 CU**. The earlier refused concurrent request 381660fb24 created no assignment. With 19.075525 CU for Nocturne, this puts the two passes at 19.927133 CU, leaving 30.072867 CU on the former 50 CU reference. The immediate post-render check reported 2,755.44 CU, zero active assignments, zero hourly rate and no live or tracked sessions. The balance change and the elapsed estimate overlap.
+
+The [harbour](../scripts/fifth/README.md) passed four file hashes and a four-angle Metal inspection. Its 204,276 triangles include the submerged ends of the mooring piles at −0.2188 scene units. Only a 142,538-byte painting and a small animated light canvas are needed on the landing. We kept the deeper composition and retired the isolated tower and boats from that view. The [choir](../scripts/fifth-choir/README.md) retains the arch and wet sill. Its underwater roofs, the binding table and the ferry floor deliberately cross the studio ground plane. The [bench](../scripts/fifth-bench/README.md) includes a closer local Metal lid retake. The [film](../scripts/fifth-film/README.md) used Metal plus the original ship renderer. The cup, print, school drawing, score, reader and audio used local tools. No new cast lines were recorded for this release.

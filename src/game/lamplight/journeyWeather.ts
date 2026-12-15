@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { GeneratedExpedition } from '@/game/expeditions/types';
 import { SeededRandom } from '@/game/expeditions/rng';
+import { beaconSweep } from './fifthLight';
 import { center } from './scenery';
 import { BEACON_LIGHT, stageLeak } from './journeys';
 
@@ -95,16 +96,18 @@ export function journeyWeather(
   theme: GeneratedExpedition['themeId'],
   ratio: number,
   poolScale = 1,
+  harbour = false,
 ) {
   const x = center(world.spawn.x) * ratio;
   const y = center(world.spawn.y) * ratio;
   const shafts: Phaser.GameObjects.Image[] = [];
   if (theme === 'harbor') {
-    shafts.push(
-      beam(scene)
-        .setPosition(x, y - BEACON_LIGHT * ratio)
-        .setScale(ratio),
-    );
+    const glass = beam(scene);
+    if (harbour) {
+      glass.setPosition(x + 244 * ratio, y - 476 * ratio)
+        .setDisplaySize(765 * ratio, 91 * ratio).setDepth(4.16);
+    } else glass.setPosition(x, y - BEACON_LIGHT * ratio).setScale(ratio);
+    shafts.push(glass);
   } else if (theme === 'theatre') {
     for (const side of [-1, 1]) {
       shafts.push(
@@ -144,9 +147,14 @@ export function journeyWeather(
   let lastFrame = -1;
   function update(time: number, reduced: boolean) {
     if (theme === 'harbor') {
-      const angle = reduced ? 0.27 : (time * 0.00033) % (Math.PI * 2);
-      const bearing = Math.atan2(0.52 * Math.sin(angle), Math.cos(angle));
-      shafts[0].setRotation(bearing).setAlpha(0.59 + 0.09 * Math.sin(angle));
+      if (harbour) {
+        const { tilt, brightness } = beaconSweep(time / 1000, reduced);
+        shafts[0].setRotation(Math.PI + tilt).setAlpha(brightness);
+      } else {
+        const angle = reduced ? 0.27 : (time * 0.00033) % (Math.PI * 2);
+        const bearing = Math.atan2(0.52 * Math.sin(angle), Math.cos(angle));
+        shafts[0].setRotation(bearing).setAlpha(0.59 + 0.09 * Math.sin(angle));
+      }
     }
     for (const veil of veils) {
       const phase = reduced ? 0 : Math.sin(time * 0.00062 + veil.x);

@@ -14,6 +14,7 @@ export interface DialogueChoice {
 }
 
 export interface DialogueLine {
+  illustration?: 'count' | 'school' | 'plate' | 'invitation' | 'score';
   survivor?: { id: string; name: string; role: string };
   speaker?: string;
   text: string;
