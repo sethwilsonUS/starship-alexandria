@@ -102,6 +102,26 @@ it('refuses a pet during a dash or jump even at arm’s length', () => {
   haven.destroy();
 });
 
+it('allows a diagonal pet around one corner, but never through a wall and a book cart', () => {
+  const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
+  const feet = { x: world.spawn.x + 3, y: world.spawn.y };
+  const player = { x: feet.x - 1, y: feet.y + 1 };
+  world.cells[feet.y][player.x].walkable = false;
+  const cart = world.entities.find((e) => e.kind === 'prop' && e.propId === 'returnCart')!;
+  const scene = {
+    textures: { exists: () => true },
+    add: { ellipse: sprite, sprite },
+  } as unknown as Phaser.Scene;
+  for (const blocked of [false, true]) {
+    if (blocked) cart.position = { x: feet.x, y: player.y };
+    const haven = createHaven(scene, world, [])!;
+    haven.setSight(new Set([coord(feet)]));
+    expect(haven.inReach(player)).toBe(!blocked);
+    expect(haven.pet(player)).toBe(!blocked);
+    haven.destroy();
+  }
+});
+
 it('checks the new view before the next paint and leans inward when sharing a tile', () => {
   const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
   const cat = sprite(), shadow = sprite();

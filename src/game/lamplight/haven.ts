@@ -41,8 +41,15 @@ export function createHaven(
   let leanLeft = false;
   // The grid's movement callback can update sight before Phaser paints.
   const seen = () => sight.has(Math.round(pose.x) + ',' + Math.round(pose.y));
-  const inReach = (player: Point) => seen() && !pose.running &&
-    Math.max(Math.abs(pose.x - player.x), Math.abs(pose.y - player.y)) <= 1;
+  const open = (x: number, y: number) => world.cells[y][x].walkable &&
+    !world.entities.some((item) => item.blocksMovement && item.position.x === x && item.position.y === y);
+  const inReach = (player: Point) => {
+    if (pose.running || !seen()) return false;
+    const dx = Math.abs(pose.x - player.x), dy = Math.abs(pose.y - player.y);
+    if (dx > 1 || dy > 1) return false;
+    // A hand can reach around a corner, but not through two solid objects.
+    return !dx || !dy || open(player.x, pose.y) || open(pose.x, player.y);
+  };
   return {
     inReach,
     followStep(to: Point) {
