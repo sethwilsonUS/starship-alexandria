@@ -28,7 +28,7 @@ export function resolveRovingTarget(
   }
 
   if (key === 'ArrowUp' || key === 'ArrowDown') {
-    if (count <= 1) return null;
+    if (count <= columns) return null;
     const step = key === 'ArrowDown' ? columns : -columns;
     return ((activeIndex + step) % count + count) % count;
   }

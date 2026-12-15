@@ -41,6 +41,22 @@ describe('resolveDirectionalMove', () => {
       grid({ blockedEntityIdsAt: () => ['npc-imani'] }),
     )).toMatchObject({ type: 'movement.blocked', reason: 'entity', entityIds: ['npc-imani'] });
   });
+
+  it('checks both sides of a diagonal and the landing tile without stepping on any of them', () => {
+    const step = { position: { x: 1, y: 1 }, direction: 'up-right' } as const;
+    const open = () => ({ walkable: true, surface: 'stone' as const });
+    expect(resolveDirectionalMove(step, grid())).toMatchObject({
+      type: 'movement.blocked', reason: 'terrain', attempted: { x: 2, y: 0 },
+    });
+    for (const [x, y] of [[1, 0], [2, 1], [2, 0]]) {
+      expect(resolveDirectionalMove(step, grid({
+        cellAt: open,
+        blockedEntityIdsAt: (p) => p.x === x && p.y === y ? ['desk'] : [],
+      }))).toMatchObject({ type: 'movement.blocked', reason: 'entity', entityIds: ['desk'] });
+    }
+    expect(resolveDirectionalMove({ ...step, position: { x: 1, y: 0 } }, grid()))
+      .toMatchObject({ type: 'movement.blocked', reason: 'edge' });
+  });
 });
 
 describe('resolveInteractionTarget', () => {

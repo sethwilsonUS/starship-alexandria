@@ -4,11 +4,12 @@
  */
 
 import type { DialogueLine } from '@/types/store';
+import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
 import type { ContentThemeId } from '@/types/content';
 import {
   getAllNPCs,
   getNPCById as getContentNPCById,
-  getMarthaBookHint as getContentMarthaBookHint,
+  type DialogueContentYaml,
   type NPCYaml,
 } from '@/utils/contentLoader';
 
@@ -25,27 +26,44 @@ export interface NPC {
 }
 
 export function yamlToNPC(yaml: NPCYaml): NPC {
+  const lines = (stage: string, entries: NPCYaml['firstMeet']): DialogueLine[] =>
+    entries.map(({ speaker, text }, index) => ({
+      speaker,
+      text,
+      // Uncast stage directions and custom templates remain visible as text.
+      ...(speaker && !text.includes('{{') ? { voiceLineId: `npc.${yaml.id}.${stage}.${index}` } : {}),
+    }));
+
   return {
     id: yaml.id,
     name: yaml.name,
     role: yaml.role,
     themeIds: [...yaml.themeIds],
-    firstMeet: yaml.firstMeet.map((line) => ({
-      speaker: line.speaker,
-      text: line.text,
-    })),
-    return: yaml.return.map((line) => ({
-      speaker: line.speaker,
-      text: line.text,
-    })),
-    returnWithClue: yaml.returnWithClue.map((line) => ({
-      speaker: line.speaker,
-      text: line.text,
-    })),
-    postVault: yaml.postVault.map((line) => ({
-      speaker: line.speaker,
-      text: line.text,
-    })),
+    firstMeet: lines('first-meet', yaml.firstMeet),
+    return: lines('return', yaml.return),
+    returnWithClue: lines('return-with-clue', yaml.returnWithClue ?? []),
+    postVault: lines('post-vault', yaml.postVault ?? []),
+  };
+}
+
+/** The recorded room order comes from sites.yaml. Speak only rooms that still contain pages. */
+export function marthaBookHint(
+  roomNames: readonly string[],
+  hint: DialogueContentYaml['marthaHint'],
+): DialogueLine {
+  if (!roomNames.length) {
+    return { speaker: 'Martha', text: hint.fallback, voiceLineId: 'npc.martha.hint.fallback' };
+  }
+  const rooms = [...new Set(roomNames)];
+  const roomText = rooms.map((name) => name.charAt(0).toUpperCase() + name.slice(1) + '.').join(' ');
+  const text = hint.template.replace('{rooms}', roomText);
+  const indexes = rooms.map((name) => EXPEDITION_THEMES.scriptorium.roomNames.indexOf(name));
+  // A custom area has no matching room recording.
+  if (indexes.includes(-1)) return { speaker: 'Martha', text };
+  return {
+    speaker: 'Martha',
+    text,
+    voiceLineId: ['npc.martha.hint.intro', ...indexes.map((index) => `npc.martha.hint.room.${index}`)],
   };
 }
 
@@ -57,10 +75,6 @@ export async function loadNPCCatalog(): Promise<NPC[]> {
 export async function getNPCById(id: string): Promise<NPC | undefined> {
   const yaml = await getContentNPCById(id);
   return yaml ? yamlToNPC(yaml) : undefined;
-}
-
-export async function getMarthaBookHint(roomNames: string[]): Promise<string> {
-  return getContentMarthaBookHint(roomNames);
 }
 
 // Phaser scenes use this catalog only after BootScene has loaded canonical content.

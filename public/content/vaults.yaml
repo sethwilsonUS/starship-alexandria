@@ -35,7 +35,7 @@ vaults:
         - text: "The stone reliquary remains sealed. Four brass numerals sit beneath a worn choir emblem."
         - text: "The inscription repeats a fragment of a processional hymn, but its memorial reference is missing."
       opening:
-        - text: "You follow the hymnal’s memorial numerals—{code}—without needing to enter them by hand."
+        - text: "You trace the memorial number from the hymnal, {code}, on the brass plate."
         - text: "Hidden counterweights stir. The reliquary opens on a breath of cool, incense-scented air."
       opened:
         - text: "The reliquary remains open beneath the broken rose window."
@@ -79,10 +79,98 @@ vaults:
         - text: "The seed-bank cache is sealed against floodwater and time. Four numbered specimen slots ring the latch."
         - text: "The labels are intact, but their intended order belongs in the missing greenhouse log."
       opening:
-        - text: "You match the greenhouse log’s sequence—{code}—to the specimen slots."
+        - text: "You fit the tags into their slots in the order given in the greenhouse log, {code}."
         - text: "The gasket releases. Damp soil, old paper, and a trace of green life scent the air."
       opened:
         - text: "The seed-bank cache rests open among roots that have begun to explore it."
     exhaustedReward:
       journalTitle: Germination record
       journalText: "The final entry reads: “Not every seed wakes in our season. Preserve it anyway.”"
+
+  - id: vault-harbor-tide-chest
+    themeId: harbor
+    name: Tide chest
+    clue:
+      id: clue-harbor-tide-table
+      title: Tide table
+      lines:
+        - text: "The tide table opens along a soft fold. Nell’s pencil has worn a groove in the paper under four digits, {code}."
+        - text: "On the back, a child has drawn a ferry with wings. It’s towing the lighthouse."
+    dialogue:
+      locked:
+        - text: "Four brass wheels sit beneath the handle of the tide chest. Each has a rim of fresh grease."
+        - text: "A label under the handle reads “See tide table for lantern room combination.”"
+      opening:
+        - text: "You turn the wheels to {code}, following the pencil marks on Nell’s tide table."
+        - text: "The lid lifts. A seal from the island lending library shines in the lamplight. You catch a drip before it hits the paper."
+      opened:
+        - text: "The open tide chest catches the drip from the roof with a hollow ping."
+    exhaustedReward:
+      journalTitle: The ferry designer’s second draft
+      journalText: "The wings fold in when we land so Dad can still get her into the shed. For the lighthouse we shall need a bigger shed."
+
+  - id: vault-theatre-prompt-box
+    themeId: theatre
+    name: Prompt box
+    clue:
+      id: clue-theatre-marked-score
+      title: Marked score
+      lines:
+        - text: "Gold thread glitters along the spine of a marked score. Four numbers stand out in raised stitches, {code}."
+        - text: "Lucien has written “Breathe here” above a stretch of music long enough to make your chest ache."
+    dialogue:
+      locked:
+        - text: "A crate stamped “Touring Library” serves as the prompt box. Four little dials sit below the brass catch."
+        - text: "A slip pinned to the velvet says “Lucien, look at the spine of your marked score. Love, Bea.”"
+      opening:
+        - text: "You follow the gold stitches on the score and set the dials to {code}."
+        - text: "The catch snags a wisp of velvet as you lift the lid. A folded note flutters into the booth."
+      opened:
+        - text: "The prompt box stands open. Every sound you make here carries right up to the stage."
+    exhaustedReward:
+      journalTitle: The prompter’s first review
+      journalText: "Mother came on opening night. Swears she could hear me from the back row. I shall have to speak more softly."
+
+  - id: vault-observatory-plate-case
+    themeId: observatory
+    name: Plate case
+    clue:
+      id: clue-observatory-night-log
+      title: Night log
+      lines:
+        - text: "In the night log, a red circle encloses exposure {code}. Beside it lies a tiny ink drawing of the Alexandria."
+        - text: "A little red arrow points to a dent in the hull. Someone has added a large, greasy question mark."
+    dialogue:
+      locked:
+        - text: "The plate case has a padded lid and four numbered wheels. Frost has gathered in the grooves."
+        - text: "Under a smear of ice you can make out the words “Circled exposure in night log.”"
+      opening:
+        - text: "You brush the frost away and dial the circled exposure number, {code}."
+        - text: "The latch springs up. Between two packets of black paper, a sliver of moon appears."
+      opened:
+        - text: "The plate case lies open. An overdue notice from the winter reading room peeks out of a felt slot in the lid."
+    exhaustedReward:
+      journalTitle: Inscription on a lunar print
+      journalText: "For my sister, who held the ladder for an hour while I tried to get the whole moon into a little square of glass."
+
+  - id: vault-caravan-coffer
+    themeId: caravan
+    name: Merchant’s coffer
+    clue:
+      id: clue-caravan-tally
+      title: Weaver’s tally
+      lines:
+        - text: "Four tags hang from the indigo thread of a weaver’s tally. Starting at the knot, they read {code}."
+        - text: "The clerk crossed out an arrow pointing towards the knot. The replacement points away from it."
+    dialogue:
+      locked:
+        - text: "The merchant’s coffer is half buried in fine red sand. Four ivory wheels gleam through the dust."
+        - text: "A scrap of blue thread is caught under a nail beside the words “Weaver’s tally.”"
+      opening:
+        - text: "You read the tally from the knot and turn the wheels to {code}."
+        - text: "Red sand runs off the lid as it opens. Beneath it, the linen wrappings are clean."
+      opened:
+        - text: "The inn’s lending stamp sits in a little well in the cedar lining. It smells faintly of cloves."
+    exhaustedReward:
+      journalTitle: Accounts for the dye yard
+      journalText: "Received from twelve travellers for the demonstration of indigo dyeing, twelve coppers. Paid to my assistant Zahra, one honey cake. Balance, nothing. Cake is getting dear."

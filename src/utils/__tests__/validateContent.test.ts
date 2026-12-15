@@ -11,6 +11,8 @@ import path from 'path';
 import { spawnSync } from 'child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 
+const furtherSites = ['harbor', 'theatre', 'observatory', 'caravan'];
+const additions = [...furtherSites, 'school', 'library', 'rec', 'depot'];
 const validatorPath = path.resolve(process.cwd(), 'scripts/validate-content.js');
 let tempDirs: string[] = [];
 
@@ -24,6 +26,7 @@ function createValidContentTree(gameloopYaml: string): string {
 
   const contentRoot = path.join(root, 'public', 'content');
   mkdirSync(path.join(contentRoot, 'texts'), { recursive: true });
+  writeContentFile(root, 'sites.yaml', readFileSync('public/content/sites.yaml', 'utf8'));
 
   writeContentFile(
     root,
@@ -98,6 +101,14 @@ npcs:
     return: [{ text: "Welcome back." }]
     returnWithClue: [{ text: "That is the clue." }]
     postVault: [{ text: "The cache is open." }]
+${additions.flatMap((id) => ['a','b'].map((suffix) => `  - id: npc-${id}-${suffix}
+    name: ${id} ${suffix}
+    role: Keeper
+    themeIds: [${id}]
+    firstMeet: [{ text: "Hello." }]
+    return: [{ text: "Welcome back." }]
+    returnWithClue: [{ text: "That is the clue." }]
+    postVault: [{ text: "Open." }]`)).join('\n')}
 `
   );
   writeContentFile(
@@ -122,6 +133,10 @@ journals:
     title: Fourth Note
     themeIds: [gardens]
     lines: [{ text: "Remember this." }]
+${additions.map((id) => `  - id: journal-${id}
+    title: Field note
+    themeIds: [${id}]
+    lines: [{ text: "Remember this." }]`).join('\n')}
 `
   );
   writeContentFile(
@@ -173,7 +188,7 @@ transporter:
         key: "l"
         action: "beam-up"
 marthaHint:
-  template: "Try {rooms}."
+  template: "Try these rooms. {rooms}"
   fallback: "Keep looking."
 `
   );
@@ -237,6 +252,15 @@ vaults:
       opening: [{ text: "You recall {code}." }]
       opened: [{ text: "Open." }]
     exhaustedReward: { journalTitle: Note, journalText: "Keep reading." }
+${furtherSites.map((id) => `  - id: vault-${id}
+    themeId: ${id}
+    name: Chest
+    clue: { id: clue-${id}, title: Log, lines: [{ text: "The figures are {code}." }] }
+    dialogue:
+      locked: [{ text: "Locked." }]
+      opening: [{ text: "You recall {code}." }]
+      opened: [{ text: "Open." }]
+    exhaustedReward: { journalTitle: Note, journalText: "Keep reading." }`).join('\n')}
 `
   );
   writeContentFile(root, 'gameloop.yaml', gameloopYaml);
@@ -258,9 +282,27 @@ afterEach(() => {
   tempDirs = [];
 });
 
-describe('validate-content gameloop voiceLineId validation', () => {
+describe('validate-content opening and completion dialogue', () => {
+  it('rejects missing, blank or non-text prologue lines', () => {
+    const root = createValidContentTree(`
+prologue:
+  readingRoom: "   "
+  alexandria: 42
+archive: { emptyCuriosities: "Look in the vaults." }
+victory:
+  lines: [{ text: "You made it." }]
+`);
+    const result = runValidator(root);
+    expect(result.status).toBe(1);
+    for (const speaker of ['narrator', 'readingRoom', 'alexandria']) {
+      expect(result.stdout + result.stderr).toContain(`prologue.${speaker}: Expected a non-empty string`);
+    }
+  });
+
   it('rejects duplicate gameloop voiceLineId values across victory lines', () => {
     const root = createValidContentTree(`
+prologue: { narrator: "Earth.", readingRoom: "Hello?", alexandria: "We hear you." }
+archive: { emptyCuriosities: "Look in the vaults." }
 victory:
   lines:
     - text: "You made it."
@@ -279,16 +321,34 @@ victory:
 
 describe('validate-content literary and destination schema validation', () => {
   const validGameloop = `
+prologue: { narrator: "Earth.", readingRoom: "Hello?", alexandria: "We hear you." }
+archive: { emptyCuriosities: "Look in the vaults." }
 victory:
   lines: [{ text: "You made it." }]
 `;
 
-  it('accepts a fully sourced catalog with two NPCs and one vault per theme', () => {
+  it('accepts a fully sourced catalog with two NPCs per theme and eight vaults', () => {
     const root = createValidContentTree(validGameloop);
     const result = runValidator(root);
 
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
     expect(result.stdout).toContain('All content files valid');
+  });
+
+  it('requires a hint for the empty Curiosities tab', () => {
+    const root = createValidContentTree(validGameloop.replace('Look in the vaults.', '  '));
+    const result = runValidator(root);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('archive.emptyCuriosities: Expected a non-empty string');
+  });
+
+  it('rejects a keeper assigned to an unknown room', () => {
+    const root = createValidContentTree(validGameloop);
+    const sites = readFileSync('public/content/sites.yaml', 'utf8');
+    writeContentFile(root, 'sites.yaml', sites.replace('nell: the lantern room', 'nell: a missing room'));
+    const result = runValidator(root);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('Invalid workplace for nell');
   });
 
   it('rejects deprecated totalFragments and unknown theme affinities', () => {

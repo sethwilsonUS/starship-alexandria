@@ -1,363 +1,383 @@
-import { Scene } from 'phaser';
-import { EventBridge } from '../EventBridge';
+import { Scene, Math as PMath } from 'phaser';
+import { EventBridge, type EventBridgeEvents } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import { transitionGuard } from '@/game/input/gameInput';
-import { FxController } from '../systems/FxController';
+import { MovementKeys } from '../input/MovementKeys';
+import { STEP_DELTAS } from '../player/playerContract';
 import { ASSET_KEYS } from '@/game/assets/assetManifest';
-import type { SavedThemeId } from '@/store/saveMigration';
-import { playCue, startAmbience, startMusic } from '@/game/audio/AudioDirector';
+import { resolveSavedFragments, type SavedThemeId } from '@/store/saveMigration';
+import type { Direction, Position } from '@/types/game';
+import { playCue, playFootstep, startAmbience, startMusic } from '@/game/audio/AudioDirector';
+import { playPorcelain } from '@/game/audio/fifth';
 import { shouldUseMotion } from '@/game/motionPolicy';
+import { Archivist, LitCharacter } from '../lamplight/bearer';
+import { bookbinderDialogue } from '../lamplight/bookbinder';
+import { keeperDialogue } from '../lamplight/keeper';
+import {
+  BOOKBINDER_ID, DECK_ARCHIVIST_KEY, FELIX_ID, SAUCER_MS, npcFrame, npcKey, welcomeFrame,
+} from '../lamplight/cast';
+import {
+  createShip,
+  preloadRoom,
+  deckCenterY,
+  departureCenter,
+  SHIP_ART,
+  SHIP_PAD,
+  SHIP_TERMINAL,
+  SHIP_WALK,
+  type ShipDeck,
+} from '../lamplight/ship';
+import { transport } from '../lamplight/transport';
 
-/** Covers the full animated departure (beam column 1000ms) plus a small margin. */
-const BEAM_DOWN_INPUT_BLOCK_MS = 1150;
+type Station = EventBridgeEvents['deck-station']['station'];
+const STACKS = { x: 720, y: SHIP_WALK.top };
+const CREW = [
+  { id: BOOKBINDER_ID, x: 563, y: 518, approachX: 571 },
+  { id: FELIX_ID, x: 944, y: 518, approachX: 898 },
+] as const;
+const clamp = PMath.Clamp;
+const onPad = (p: Position) => Math.hypot(p.x - SHIP_PAD.x, (p.y - SHIP_PAD.y) * 1.5) < 138;
+const DECK_LIGHTS = [
+  { ...SHIP_PAD, color: 0x41dcd9, radius: 212, intensity: 0.86 },
+  { x: 374, y: 425, color: 0xffb244, radius: 307, intensity: 0.72 },
+];
 
-/** Deterministic 0..1 stream for scatter placement — keeps renders reproducible. */
-const unit = (index: number, salt: number): number => ((index * 73 + salt * 37 + 29) % 97) / 97;
-
-/** Muted book-spine palette for the progress shelves. */
-const SPINE_COLORS = [0xa8623a, 0x8a4b45, 0x4a6b8a, 0x6b8a4a, 0xc9a35f, 0x72533c] as const;
-
-const VIEWPORT = { w: 300, h: 100, y: 20 } as const;
-const SHELF_TOP = 150;
-const SHELF_WIDTH = 80;
-const SHELF_LINE_START = 180;
-const SHELF_LINE_STEP = 50;
-
-/**
- * ShipScene: The Starship Alexandria library deck.
- * A cozy interior where players return after expeditions.
- * The library shelf UI is rendered via React (LibraryShelf.tsx).
- */
 export default class ShipScene extends Scene {
-  private beamDownListener: ((payload: { themeId: SavedThemeId }) => void) | null = null;
-  private launchAcceptedListener: (() => void) | null = null;
-  private fx!: FxController;
-  private hasShownVictory = false;
-  private isBeamingDown = false;
-  private padOrigin = { x: 0, y: 0 };
+  private deck!: ShipDeck;
+  private actor!: Phaser.GameObjects.Container;
+  private archivist!: Archivist;
+  private crew: LitCharacter[] = [];
+  private conversations = { kit: 0, felix: 0 };
+  private newlyReceived = 0;
+  private returning = false;
+  // Phaser restarts this scene instance on each return. Nothing crosses a reload.
+  private welcomed = false;
+  private welcome: 'offering' | 'settled' | 'still' | null = null;
+  private facing: Direction = 'down';
+  private readonly keys = new MovementKeys();
+  private stride = 0;
+  private destination: (Position & { station: Station }) | null = null;
+  private departure: Position | null = null;
+  private endingPending = false;
+  private station: Station = null;
+  private hintDeferred = false;
 
   constructor() {
     super({ key: 'ShipScene' });
   }
 
-  create() {
-    const { width, height } = this.cameras.main;
-    this.fx = new FxController(this);
-
-    // Fade in from beam-up when decorative motion is enabled.
-    if (this.shouldAnimate()) this.cameras.main.fadeIn(500, 30, 30, 46);
-
-    this.drawShipInterior(width, height);
-    this.createViewportStarfield(width);
-    this.createLibraryProgress(width, height);
-    this.createTransporterPad(width, height);
-    this.placeShipProps(width, height);
-    this.createDustMotes(width, height);
-
-    // Listen for beam-down request from React UI
-    this.beamDownListener = ({ themeId }) => {
-      // Only beam down if not in reading phase
-      const gamePhase = useGameStore.getState().session.gamePhase;
-      if (gamePhase === 'reading' || gamePhase === 'dialogue') return;
-      this.beamDown(themeId);
-    };
-    EventBridge.on('beam-down-requested', this.beamDownListener);
-    this.events.once('shutdown', () => this.cleanupOnShutdown());
-
-    // Emit area-entered for accessibility
-    EventBridge.emit('area-entered', { areaName: 'Starship Alexandria - Library Deck' });
-
-    // Check if first-time player and show welcome
-    this.launchAcceptedListener = () => this.beginShipExperience();
-    EventBridge.on('launch-accepted', this.launchAcceptedListener);
-    if (!useGameStore.getState().session.launchGateOpen) this.beginShipExperience();
-
-    // Any beam-up block was a ceiling for the animated transition; the deck is live.
-    transitionGuard.release();
+  init(data: { returned?: boolean } = {}) {
+    this.returning = Boolean(data.returned);
   }
 
-  private beginShipExperience(): void {
+  preload() {
+    if (this.returning) return;
+    // Boot prefetches from the save before the catalogue is available. A
+    // retired fragment can change both the gallery and the time of day.
+    const { savedFragmentIds } = useGameStore.getState();
+    const fragments = getBookCatalogSync().flatMap((book) => book.fragments);
+    this.load.maxRetries = 1;
+    preloadRoom(this, resolveSavedFragments(savedFragmentIds, fragments).length, 5500);
+  }
+
+  create(data: { returned?: boolean; newlyReceived?: number } = {}) {
+    // Keep Resume disabled through preload. Otherwise a player can choose a
+    // destination while the scene still has no beam-down listener.
+    if (!this.returning) useGameStore.getState().actions.setContentReady();
+    const state = useGameStore.getState();
+    const total = getBookCatalogSync().reduce((n, b) => n + b.fragments.length, 0);
+    const collected = state.library.length;
+    this.deck = createShip(this, { collected, total }, () => this.motion(), data.newlyReceived);
+    this.conversations = { kit: 0, felix: 0 };
+    this.newlyReceived = data.newlyReceived ?? 0;
+    this.welcome = this.returning && (!this.welcomed || this.newlyReceived > 0)
+      ? (this.motion() ? 'offering' : 'still')
+      : null;
+    this.welcomed ||= this.returning;
+    this.crew = CREW.map(({ id, x, y }) =>
+      new LitCharacter(this.add.container(x, y).setDepth(7), 0, 129, npcKey(id)),
+    );
+    this.facing = 'down';
+    this.station = null;
+    this.hintDeferred = false;
+    EventBridge.emit('deck-station', { station: null });
+    this.departure = null;
+    this.stop();
+    const start = data.returned ? SHIP_PAD : { x: 720, y: 631 };
+    this.actor = this.add.container(start.x, start.y).setDepth(10);
+    this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
+    const crewView = this.welcome
+      ? 'Kit marks her place with a finger, looks up and lifts a chipped cup to you. Felix lets go of his radio earpiece and breathes out. Porcelain taps the saucer.'
+      : 'A chipped cup waits beside Kit’s book. Felix wears a radio earpiece.';
+    EventBridge.emit('deck-view', { description: this.deck.description + ' ' + crewView });
+    const { left, top, width, height } = SHIP_ART;
+    this.cameras.main.setBounds(left, top, width, height);
+    this.frameDeck();
+    // An immediate manual replay fulfils this arrival's invitation too.
+    let opened = false;
+    this.endingPending = false;
+    const listen = [
+      EventBridge.subscribe('show-victory', () => {
+        opened = true;
+        this.endingPending = false;
+      }),
+      EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
+      EventBridge.subscribe('beam-down-requested', ({ themeId, expeditionId }) => this.beamDown(themeId, expeditionId)),
+      EventBridge.subscribe('launch-accepted', () => {
+        this.game.resume();
+        this.begin();
+      }),
+      EventBridge.subscribe('input-action', ({ action, code }) => {
+        if (!this.canWalk()) return;
+        if (action.startsWith('move.')) {
+          this.destination = null;
+          // Even a press released before the next animation frame moves a little.
+          if (this.keys.press(action, code)) this.walkHeld(12);
+        }
+        if (action === 'interact') this.interact();
+        if (action === 'visitKit') this.visitCrew('kit');
+        if (action === 'visitFelix') this.visitCrew('felix');
+      }),
+      useGameStore.subscribe(({ session }) => {
+        if (session.activeUtility || session.gamePhase !== 'ship') this.stop();
+      }),
+    ];
+    this.input.on('pointerdown', this.click, this);
+    window.addEventListener('keyup', this.keys.release);
+    window.addEventListener('blur', this.stop);
+    this.events.once('shutdown', () => {
+      listen.forEach((off) => off());
+      this.input.off('pointerdown', this.click, this);
+      window.removeEventListener('keyup', this.keys.release);
+      window.removeEventListener('blur', this.stop);
+    });
+    EventBridge.emit('area-entered', { areaName: 'Starship Alexandria - Library Deck' });
+    // The title screen and its film fully cover the deck. Save the first
+    // turn of the wren for boarding and give the film the render budget.
+    // The launch button is outside Phaser, so it can resume the game.
+    if (state.session.launchGateOpen) this.game.pause();
+    else this.begin();
+    const ready = () => {
+      transitionGuard.release();
+      EventBridge.emit('transport', { active: false });
+      if (total > 0 && collected >= total && (data.newlyReceived ?? 0) > 0) {
+        this.time.delayedCall(this.motion() ? 1580 : 50, () => {
+          if (!opened) this.endingPending = true;
+        });
+      }
+    };
+    if (data.returned && this.motion()) {
+      this.cameras.main.fadeIn(300, 9, 39, 63);
+      transport(this, this.actor, this.archivist, 'return', this.deck.setCharge, ready);
+    } else ready();
+  }
+
+  private begin = () => {
     startAmbience(this, ASSET_KEYS.audio.ambience.ship);
     startMusic(this, ASSET_KEYS.audio.music.ship);
-    this.showCompletionDialogue();
+  };
+  private canWalk() {
+    const { session } = useGameStore.getState();
+    return (
+      !this.departure &&
+      !session.launchGateOpen &&
+      !session.activeUtility &&
+      session.gamePhase === 'ship' &&
+      transitionGuard.canAcceptAction()
+    );
   }
-
-  private isGameComplete(): boolean {
-    const { collected, total } = this.libraryProgress();
-    return total > 0 && collected >= total;
+  private motion() {
+    return shouldUseMotion(useGameStore.getState().settings.motionPreference);
   }
-
-  private libraryProgress(): { collected: number; total: number } {
-    const library = useGameStore.getState().library;
-    try {
-      const catalog = getBookCatalogSync();
-      const total = catalog.reduce((sum, book) => sum + book.fragments.length, 0);
-      return { collected: Math.min(library.length, total), total };
-    } catch {
-      return { collected: library.length, total: 0 };
-    }
+  private stop = () => {
+    this.keys.clear();
+    this.destination = null;
+  };
+  private visitCrew(id: (typeof CREW)[number]['id']) {
+    if (!this.canWalk()) return;
+    const crew = CREW.find((person) => person.id === id);
+    if (!crew) return;
+    this.stop();
+    this.destination = { x: crew.approachX, y: 644, station: id };
   }
-
-  private drawShipInterior(width: number, height: number): void {
-    const bg = this.add.graphics();
-
-    // Floor - warm wood tones
-    bg.fillStyle(0x3d2817, 1);
-    bg.fillRect(0, 0, width, height);
-
-    // Wood plank pattern
-    bg.fillStyle(0x4a3020, 0.3);
-    for (let y = 0; y < height; y += 40) {
-      bg.fillRect(0, y, width, 2);
-    }
-    for (let x = 0; x < width; x += 120) {
-      const offset = (Math.floor(x / 120) % 2) * 60;
-      for (let y = offset; y < height; y += 80) {
-        bg.fillRect(x, y, 2, 40);
-      }
-    }
-
-    // Walls (darker)
-    bg.fillStyle(0x1a1a2e, 1);
-    bg.fillRect(0, 0, width, 130);
-    bg.fillStyle(0x2a2a3e, 1);
-    bg.fillRect(0, 125, width, 8);
-
-    // Viewport (window to space) — stars live in their own parallax layers.
-    const viewportX = width / 2 - VIEWPORT.w / 2;
-    bg.fillStyle(0x0a0a1a, 1);
-    bg.fillRoundedRect(viewportX, VIEWPORT.y, VIEWPORT.w, VIEWPORT.h, 8);
-
-    // Earth (small, distant)
-    bg.fillStyle(0x4477aa, 0.6);
-    bg.fillCircle(viewportX + VIEWPORT.w - 40, VIEWPORT.y + 30, 15);
-    bg.fillStyle(0x335588, 0.4);
-    bg.fillCircle(viewportX + VIEWPORT.w - 35, VIEWPORT.y + 28, 8);
-
-    // Viewport frame
-    bg.lineStyle(4, 0x5a5a7a, 1);
-    bg.strokeRoundedRect(viewportX, VIEWPORT.y, VIEWPORT.w, VIEWPORT.h, 8);
-
-    // Bookshelves on sides (silhouettes for atmosphere - actual shelves in React UI)
-    bg.fillStyle(0x2d1f12, 1);
-    bg.fillRect(30, SHELF_TOP, SHELF_WIDTH, height - 200);
-    bg.fillRect(width - 110, SHELF_TOP, SHELF_WIDTH, height - 200);
-
-    // Shelf lines
-    bg.fillStyle(0x3d2817, 0.5);
-    for (let y = SHELF_LINE_START; y < height - 100; y += SHELF_LINE_STEP) {
-      bg.fillRect(32, y, 76, 4);
-      bg.fillRect(width - 108, y, 76, 4);
-    }
-
-    // Warm ambient light pools
-    bg.fillStyle(0xffcc66, 0.05);
-    bg.fillCircle(width / 2, height / 2, 300);
-    bg.fillCircle(150, 300, 150);
-    bg.fillCircle(width - 150, 300, 150);
-
-    bg.setDepth(-1);
+  private click(pointer: Phaser.Input.Pointer) {
+    if (!this.canWalk() || !pointer.leftButtonDown()) return;
+    document.getElementById('game-controls')?.focus({ preventScroll: true });
+    this.stop();
+    const { worldX: x, worldY: y } = pointer;
+    const crew = CREW.find((person) => Math.abs(x - person.x) <= 56 && y >= person.y - 118 && y <= person.y + 9);
+    if (crew) this.visitCrew(crew.id);
+    else if (x > 216 && x < 514 && y > 345 && y < 676) this.destination = { ...SHIP_TERMINAL, station: 'desk' };
+    else if (x > 931 && x < 1290 && y > 506 && y < 738) this.destination = { ...SHIP_PAD, station: 'pad' };
+    else if (x > 453 && x < 987 && y > 83 && y < 516) this.destination = { ...STACKS, station: 'shelves' };
+    else if (y > 490)
+      this.destination = {
+        x: clamp(x, SHIP_WALK.left, SHIP_WALK.right),
+        y: clamp(y, SHIP_WALK.top, SHIP_WALK.bottom),
+        station: null,
+      };
   }
-
-  /**
-   * Two star layers drifting at different speeds behind the viewport glass.
-   * No mask: geometry masks are unsupported in Phaser 4 WebGL, so stars are
-   * placed with enough inset (14px) that the ±10px parallax drift can never
-   * carry one outside the window frame.
-   */
-  private createViewportStarfield(width: number): void {
-    const viewportX = width / 2 - VIEWPORT.w / 2;
-
-    const drawStars = (count: number, salt: number, size: number, alpha: number) => {
-      const layer = this.add.graphics().setDepth(-0.5);
-      layer.fillStyle(0xffffff, alpha);
-      for (let i = 0; i < count; i++) {
-        const sx = viewportX + 14 + unit(i, salt) * (VIEWPORT.w - 28);
-        const sy = VIEWPORT.y + 12 + unit(i, salt + 3) * (VIEWPORT.h - 24);
-        layer.fillCircle(sx, sy, i % 4 === 0 ? size + 1 : size);
-      }
-      return layer;
-    };
-
-    const far = drawStars(18, 1, 1, 0.55);
-    const near = drawStars(9, 2, 1.5, 0.9);
-
-    if (this.shouldAnimate()) {
-      this.tweens.add({ targets: far, x: 6, duration: 11000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      this.tweens.add({ targets: near, x: -10, duration: 7000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      this.tweens.add({ targets: near, alpha: 0.7, duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    }
-  }
-
-  /**
-   * The shelves fill with recovered book spines and glow warmer as the
-   * library grows — the collection is visible in the room itself.
-   */
-  private createLibraryProgress(width: number, height: number): void {
-    const { collected, total } = this.libraryProgress();
-    const progress = total > 0 ? collected / total : 0;
-
-    const glow = this.add.graphics().setDepth(-0.4);
-    glow.fillStyle(0xffcc66, 0.04 + 0.18 * progress);
-    glow.fillCircle(70, height / 2, 130);
-    glow.fillCircle(width - 70, height / 2, 130);
-
-    const spines = this.add.graphics().setDepth(-0.3);
-    const shelfLeft = [34, width - 106];
-    for (let i = 0; i < collected; i++) {
-      const shelf = i % 2;
-      const slot = Math.floor(i / 2);
-      const row = Math.floor(slot / 6);
-      const col = slot % 6;
-      const lineY = SHELF_LINE_START + row * SHELF_LINE_STEP;
-      if (lineY >= height - 100) break;
-
-      const spineHeight = 22 + unit(i, 5) * 8;
-      const x = shelfLeft[shelf] + col * 12 + unit(i, 9) * 3;
-      spines.fillStyle(SPINE_COLORS[i % SPINE_COLORS.length], 0.95);
-      spines.fillRect(x, lineY - spineHeight, 7, spineHeight);
-      spines.fillStyle(0xf5ecd5, 0.25);
-      spines.fillRect(x + 1, lineY - spineHeight + 3, 5, 2);
-    }
-  }
-
-  /** The transporter alcove the departure beam fires from. */
-  private createTransporterPad(width: number, height: number): void {
-    this.padOrigin = { x: width / 2, y: height - 96 };
-    const pad = this.add.graphics().setDepth(-0.4);
-
-    pad.fillStyle(0x2a3a4a, 1);
-    pad.fillEllipse(this.padOrigin.x, this.padOrigin.y, 156, 48);
-    pad.fillStyle(0x16222e, 1);
-    pad.fillEllipse(this.padOrigin.x, this.padOrigin.y, 116, 32);
-    pad.lineStyle(2, 0x5cb3ff, 0.5);
-    pad.strokeEllipse(this.padOrigin.x, this.padOrigin.y, 156, 48);
-
-    // Emitter studs around the rim
-    pad.fillStyle(0x5ed9d0, 0.9);
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2;
-      pad.fillCircle(
-        this.padOrigin.x + Math.cos(angle) * 70,
-        this.padOrigin.y + Math.sin(angle) * 20,
-        2.5,
+  private interact() {
+    const { library, actions } = useGameStore.getState();
+    if (this.station === 'kit') {
+      const total = getBookCatalogSync().reduce((n, book) => n + book.fragments.length, 0);
+      actions.openDialogue(
+        bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived, this.deck.room),
       );
     }
-
-    const glow = this.add.graphics().setDepth(-0.35);
-    glow.fillStyle(0x5ed9d0, 0.1);
-    glow.fillEllipse(this.padOrigin.x, this.padOrigin.y, 132, 36);
-    if (this.shouldAnimate()) {
-      this.tweens.add({ targets: glow, alpha: 0.45, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (this.station === 'felix') actions.openDialogue(keeperDialogue(library, this.conversations.felix++));
+    if (this.station === 'pad') actions.openMissionPicker();
+    if (this.station === 'desk' || this.station === 'shelves') actions.openArchive();
+  }
+  private walkHeld(speed: number) {
+    if (!this.keys.direction) return this.walk(0, 0);
+    const { x, y } = STEP_DELTAS[this.keys.direction];
+    const k = speed / Math.hypot(x, y);
+    return this.walk(k * x, k * y * 0.72);
+  }
+  private walk(dx: number, dy: number) {
+    const { x, y } = this.actor;
+    const { left, right, top, bottom } = SHIP_WALK;
+    this.actor.setPosition(clamp(x + dx, left, right), clamp(y + dy, top, bottom));
+    dx = this.actor.x - x;
+    dy = this.actor.y - y;
+    const distance = Math.hypot(dx, dy);
+    if (distance) {
+      this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      const prev = this.stride;
+      this.stride += distance / 63;
+      if (Math.floor(prev) !== Math.floor(this.stride)) playFootstep(this, 'wood');
     }
+    const near = (p: Position, range: number) =>
+      Math.hypot(this.actor.x - p.x, (this.actor.y - p.y) * 1.5) < range;
+    const station = near(SHIP_TERMINAL, 143)
+      ? 'desk'
+      : onPad(this.actor)
+        ? 'pad'
+        : near(STACKS, 93)
+          ? 'shelves'
+          : CREW.find(({ approachX }) => near({ x: approachX, y: 602 }, 86))?.id ?? null;
+    // Show the pad control immediately, but let Kit set down her cup before
+    // the spoken reminder. Use the animation clock so slow frames stay in sync.
+    const deferHint = station === 'pad' && this.welcome !== null && this.welcome !== 'still'
+      && this.deck.elapsedMs < SAUCER_MS + 500;
+    if (station !== this.station || deferHint !== this.hintDeferred) {
+      this.station = station;
+      this.hintDeferred = deferHint;
+      EventBridge.emit('deck-station', { station, deferHint });
+    }
+    return distance > 0;
+  }
+  // The perspective painting extends beyond both axes. A very short window
+  // favours the playable floor. In a tall narrow window, pan only when the
+  // archivist approaches an edge.
+  private frameDeck() {
+    const camera = this.cameras.main;
+    if (this.departure) {
+      const { x, y } = departureCenter(this.departure, this.actor, camera);
+      camera.centerOn(x, y);
+      return;
+    }
+    const margin = Math.min(camera.width * 0.3, 137);
+    const free = camera.width / 2 - margin;
+    const x = clamp(720, this.actor.x - free, this.actor.x + free);
+    // Reduced motion keeps the floor still unless the entire walk and
+    // the traveller cannot fit above the controls in a very short window.
+    const feet = this.motion() || camera.height < 480 ? this.actor.y : SHIP_WALK.bottom;
+    const y = deckCenterY(camera.height, feet, this.scale.parentSize.height, this.deck.room === 'rose');
+    camera.centerOn(x, y);
   }
 
-  private placeShipProps(width: number, height: number): void {
-    const leftShelf = this.add.image(70, height / 2 + 20, ASSET_KEYS.sprites.bookshelfProp);
-    leftShelf.setScale(2.8);
-    leftShelf.setDepth(0);
-    leftShelf.setAlpha(0.88);
-
-    const rightShelf = this.add.image(width - 70, height / 2 + 20, ASSET_KEYS.sprites.bookshelfProp);
-    rightShelf.setScale(2.8);
-    rightShelf.setDepth(0);
-    rightShelf.setAlpha(0.88);
-
-    const terminal = this.add.image(width / 2, 165, ASSET_KEYS.sprites.shipTerminalProp);
-    terminal.setScale(2.2);
-    terminal.setDepth(1);
-    terminal.setAlpha(0.95);
-
-    if (this.shouldAnimate()) {
-      this.tweens.add({
-        targets: terminal,
-        alpha: 0.74,
-        duration: 1400,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
+  update(time: number, dt: number) {
+    if (!this.actor?.active) return;
+    const speed = Math.min(dt, 60) * 0.347;
+    let moving = false;
+    if (this.canWalk()) {
+      if (this.endingPending) {
+        this.endingPending = false;
+        EventBridge.emit('show-victory');
+        return;
+      }
+      const d = this.destination;
+      if (d) {
+        const dx = d.x - this.actor.x,
+          dy = d.y - this.actor.y;
+        const k = Math.min(1, speed / Math.max(0.01, Math.hypot(dx, dy)));
+        moving = this.walk(dx * k, dy * k);
+        if (k === 1) {
+          this.destination = null;
+          if (d.station) this.interact();
+        }
+      } else {
+        moving = this.walkHeld(speed);
+      }
+      this.archivist.pose(this.facing, dt, moving ? this.stride : null, !this.motion());
     }
-  }
-
-  /** Slow warm dust motes drifting through the lamplight. Decorative only. */
-  private createDustMotes(width: number, height: number): void {
-    if (!this.shouldAnimate()) return;
-
-    for (let i = 0; i < 12; i++) {
-      const mote = this.add.graphics().setDepth(2);
-      mote.fillStyle(0xffe8b0, 1);
-      mote.fillCircle(0, 0, 1.5);
-      mote.setAlpha(0);
-      mote.setPosition(40 + unit(i, 13) * (width - 80), 200 + unit(i, 17) * (height - 320));
-
-      this.tweens.add({
-        targets: mote,
-        y: '-=70',
-        duration: 9000 + unit(i, 19) * 5000,
-        repeat: -1,
-        ease: 'Linear',
-      });
-      this.tweens.add({
-        targets: mote,
-        alpha: 0.13,
-        duration: 3500 + unit(i, 23) * 2000,
-        yoyo: true,
-        repeat: -1,
-        delay: unit(i, 29) * 3000,
-        ease: 'Sine.easeInOut',
-      });
+    this.frameDeck();
+    const reduced = !this.motion();
+    const elapsed = this.deck.elapsedMs;
+    // Never replay a delayed contact after motion is turned back on.
+    if (this.welcome && reduced) this.welcome = 'still';
+    if (this.welcome === 'offering' && elapsed >= SAUCER_MS) {
+      this.welcome = 'settled';
+      if (this.canWalk()) playPorcelain(this);
     }
+    this.crew.forEach((person, index) => {
+      const id = CREW[index].id;
+      person.sprite.setFrame(this.welcome && (this.welcome !== 'still' || reduced)
+        ? welcomeFrame(id, elapsed, reduced)
+        : npcFrame(id, time, reduced));
+      person.illuminate(this.deck.phase, 'wood', DECK_LIGHTS);
+    });
+    this.archivist.illuminate(this.deck.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
   }
-
-  private showCompletionDialogue(): void {
-    if (this.isGameComplete() && !this.hasShownVictory) {
-      this.hasShownVictory = true;
-      this.time.delayedCall(300, () => EventBridge.emit('show-victory'));
-    }
-  }
-
-  private beamDown(themeId: SavedThemeId): void {
-    if (this.isBeamingDown) return;
-    this.isBeamingDown = true;
-    transitionGuard.beginTransition(Date.now(), BEAM_DOWN_INPUT_BLOCK_MS);
-    playCue(this, ASSET_KEYS.audio.cues.transporter, 0.55);
-
+  private beamDown(themeId: SavedThemeId, expeditionId: string) {
+    if (this.departure || useGameStore.getState().session.gamePhase !== 'departing') return;
+    const camera = this.cameras.main;
+    // Tween a point on the deck. A scroll offset is tied to the window size
+    // at the start of a pan and drifts if the player resizes mid-flight.
+    this.departure = { x: camera.scrollX + camera.width / 2, y: camera.scrollY + camera.height / 2 };
+    transitionGuard.beginTransition(Date.now(), Infinity);
+    this.stop();
+    EventBridge.emit('transport', { active: true });
     const finish = () => {
-      // Generate new map ID
-      const mapId = `earth-expedition-${Date.now()}`;
-      useGameStore.getState().actions.beamToSurface(mapId, themeId);
+      useGameStore.getState().actions.beamToSurface(expeditionId, themeId);
       this.scene.start('ExploreScene');
     };
-
-    if (!this.shouldAnimate()) {
+    if (!this.motion()) {
+      playCue(this, ASSET_KEYS.audio.cues.transporter, 0.46);
       finish();
       return;
     }
-
-    // Beam column rises from the transporter pad, then the deck fades away.
-    this.fx.playBeamColumn(
-      this.padOrigin,
-      () => this.cameras.main.fadeOut(400, 92, 180, 255),
-      finish,
-    );
-  }
-
-  private shouldAnimate(): boolean {
-    return shouldUseMotion(useGameStore.getState().settings.motionPreference);
-  }
-
-  private cleanupOnShutdown(): void {
-    this.fx?.destroy();
-    if (this.beamDownListener) {
-      EventBridge.off('beam-down-requested', this.beamDownListener);
-      this.beamDownListener = null;
-    }
-    if (this.launchAcceptedListener) {
-      EventBridge.off('launch-accepted', this.launchAcceptedListener);
-      this.launchAcceptedListener = null;
-    }
-    this.isBeamingDown = false;
+    const { x, y } = this.actor;
+    const dx = SHIP_PAD.x - x,
+      dy = SHIP_PAD.y - y;
+    const duration = Math.max(50, Math.hypot(dx, dy) / 0.46);
+    this.tweens.add({
+      targets: this.departure,
+      x: SHIP_PAD.x,
+      y: SHIP_PAD.y - 100,
+      duration: duration + 1300,
+      ease: 'Sine.easeInOut',
+    });
+    camera.zoomTo(1.95, duration + 1430, 'Sine.easeInOut');
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration,
+      onUpdate: (t) => {
+        const k = t.getValue() ?? 0;
+        this.walk(x + dx * k - this.actor.x, y + dy * k - this.actor.y);
+        this.archivist.pose(this.facing, 0, this.stride, false);
+      },
+      onComplete: () => {
+        this.actor.setPosition(SHIP_PAD.x, SHIP_PAD.y);
+        this.archivist.pose('down', 0, null, true);
+        playCue(this, ASSET_KEYS.audio.cues.transporter, 0.58);
+        transport(this, this.actor, this.archivist, 'depart', this.deck.setCharge, finish);
+        this.time.delayedCall(1440, () => camera.fadeOut(345, 9, 39, 63));
+      },
+    });
   }
 }

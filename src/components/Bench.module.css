@@ -1,0 +1,109 @@
+.bench {
+  display: grid;
+  grid-template-columns: 1.7fr minmax(17rem, 1fr);
+  grid-template-rows: auto auto;
+  align-content: safe center;
+  min-height: 0;
+  overflow: auto;
+  column-gap: 1.5em;
+  padding: 0.3em;
+  scroll-padding: 0.5em;
+}
+.picture {
+  position: relative;
+  grid-area: 1 / 1 / span 2 / 2;
+  align-self: center;
+  background: #0b182c;
+  border: 1px solid #cfa96085;
+  border-radius: 0.75em;
+  overflow: hidden;
+}
+.picture img,
+.picture video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+}
+.picture img {
+  object-fit: contain;
+}
+.picture video {
+  position: absolute;
+  inset: 0;
+}
+.choices {
+  margin-block: auto;
+  line-height: 1.52;
+}
+.name > span {
+  color: var(--ice);
+}
+.name h3 {
+  font: 600 1.5em/1.3 var(--font-reading);
+  margin: 0.18em 0 0.45em;
+  color: var(--gold);
+}
+.choices p {
+  margin-block: 0.72em;
+}
+.detail {
+  color: #b8e5e5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65em;
+  padding-bottom: 0.3em;
+}
+.bench .actions button {
+  min-height: 44px;
+  background: #112b41;
+  border-color: #608392;
+}
+.bench .actions button:not(:disabled):hover {
+  background: #24566c;
+}
+.bench .actions button[aria-pressed='true'] {
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.bench .actions button:disabled {
+  cursor: default;
+  color: #c5cedc;
+}
+.bench .actions button:last-child {
+  flex-basis: 100%;
+  justify-content: space-between;
+}
+@media (max-width: 860px), (max-height: 565px) {
+  .bench {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6em;
+    overflow: visible;
+    flex: none;
+  }
+  .picture {
+    width: min(100%, 42rem, 79vh);
+    scroll-margin-top: 0.4em;
+  }
+  .name h3 {
+    margin: 0;
+  }
+  .name > span {
+    display: none;
+  }
+  .actions {
+    gap: 0.35em;
+  }
+  .bench .actions button {
+    padding: 0.35em 0.55em;
+  }
+  .bench .actions button:last-child {
+    flex-basis: auto;
+  }
+}

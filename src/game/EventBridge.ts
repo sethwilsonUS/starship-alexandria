@@ -1,3 +1,4 @@
+import type {Position} from '@/types/game';
 import { EventEmitter } from 'events';
 import type { GameInputAction } from './input/InputActionRouter';
 import type { SavedThemeId } from '@/store/saveMigration';
@@ -8,14 +9,26 @@ import type { FootstepSurface } from './expeditions';
  * Add new events here as the game grows.
  */
 export type EventBridgeEvents = {
+  'ship-bay': {index: number};
+  'deck-view': { description: string };
+  'deck-station': {
+    station: 'desk' | 'pad' | 'shelves' | 'kit' | 'felix' | null;
+    deferHint?: boolean;
+  };
+  'transport': {active: boolean; waitingForDeck?: boolean};
+  'walk-to': { point: Position; label: string };
+  'walk-status': { label: string; remaining: number; stopped?: boolean };
+  'cancel-walk': void;
   'player-moving': void;
   'player-moved': { x: number; y: number; surface: FootstepSurface };
   'movement-blocked': { reason: string };
   'interaction-available': { type: string; label?: string; id?: string };
+  'haven-petted': void;
+  'haven-tag': void;
   'interaction-triggered': { type: string; id?: string };
   /** Emitted by GameContainer after successfully handling an interaction. ExploreScene uses this to destroy/remove. */
   'interactive-consumed': { type: string; id?: string };
-  'book-found': { fragmentId: string; bookId: string };
+  'book-found': { fragmentId: string; bookId: string; areaComplete: boolean };
   'npc-dialogue': { npcId: string; lines: string[] };
   'area-entered': { areaName: string };
   'area-discovered': { areaName: string };
@@ -25,21 +38,21 @@ export type EventBridgeEvents = {
   'open-inventory': void;
   /** Ship scene events */
   'beam-up-confirmed': void;
-  'beam-down-requested': { themeId: SavedThemeId };
+  'beam-down-requested': { themeId: SavedThemeId; expeditionId: string };
   /** Fresh user gesture accepted; audio and onboarding may begin. */
   'launch-accepted': void;
   /** Dialogue choice selection */
   'dialogue-choice': { action: string };
-  /** Room announcement TTS completed */
-  'room-announcements-complete': void;
   /** Show victory message when all fragments collected */
   'show-victory': void;
+  'supper': void;
   /** Semantic gameplay input routed from browser/React to game systems */
-  'input-action': { action: GameInputAction };
+  'input-action': { action: GameInputAction; code?: string };
   /** Debug: despawn all books on current map */
   'debug-despawn-all-books': void;
   /** Vault interaction - player attempts to open vault */
   'vault-interaction': { vaultId: string; code: string; roomName: string };
+  'vault-locked': { vaultId: string };
   'vault-opened': { vaultId: string };
 };
 
@@ -50,6 +63,9 @@ type MessageUnion<Keys extends keyof EventBridgeEvents> = {
 }[Keys];
 
 export type GameCommand = MessageUnion<
+  | 'ship-bay'
+  | 'walk-to'
+  | 'cancel-walk'
   | 'input-action'
   | 'beam-down-requested'
   | 'beam-up-confirmed'

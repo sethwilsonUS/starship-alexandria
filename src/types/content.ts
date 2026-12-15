@@ -4,6 +4,8 @@ export const CONTENT_THEME_IDS = [
   'cathedral',
   'university',
   'gardens',
+  'harbor', 'theatre', 'observatory', 'caravan',
+  'school', 'library', 'rec', 'depot',
 ] as const;
 
 export type ContentThemeId = (typeof CONTENT_THEME_IDS)[number];

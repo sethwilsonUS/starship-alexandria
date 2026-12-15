@@ -1,13 +1,15 @@
+import { CONTENT_THEME_IDS, type ContentThemeId } from '@/types/content';
 import type { BookFragment } from '@/types/books';
 
 export type MotionPreference = 'system' | 'reduce' | 'full';
-export type SavedThemeId = 'scriptorium' | 'cathedral' | 'university' | 'gardens';
+export type SavedThemeId = ContentThemeId;
 
 export interface SavedSettingsV7 {
   narrationEnabled: boolean;
   sfxEnabled: boolean;
   ambienceEnabled: boolean;
   musicEnabled: boolean;
+  intercomEnabled: boolean;
   masterVolume: number;
   motionPreference: MotionPreference;
 }
@@ -36,6 +38,7 @@ const DEFAULT_SETTINGS: SavedSettingsV7 = {
   sfxEnabled: true,
   ambienceEnabled: true,
   musicEnabled: true,
+  intercomEnabled: true,
   masterVolume: 0.7,
   motionPreference: 'system',
 };
@@ -57,7 +60,7 @@ function finiteNumber(value: unknown, fallback: number, min = -Infinity, max = I
 }
 
 function isThemeId(value: unknown): value is SavedThemeId {
-  return value === 'scriptorium' || value === 'cathedral' || value === 'university' || value === 'gardens';
+  return CONTENT_THEME_IDS.some((id) => id === value);
 }
 
 function isMotionPreference(value: unknown): value is MotionPreference {
@@ -124,6 +127,9 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
       musicEnabled: typeof oldSettings.musicEnabled === 'boolean'
         ? oldSettings.musicEnabled
         : DEFAULT_SETTINGS.musicEnabled,
+      intercomEnabled: typeof oldSettings.intercomEnabled === 'boolean'
+        ? oldSettings.intercomEnabled
+        : DEFAULT_SETTINGS.intercomEnabled,
       masterVolume: finiteNumber(oldSettings.masterVolume, DEFAULT_SETTINGS.masterVolume, 0, 1),
       motionPreference: isMotionPreference(oldSettings.motionPreference)
         ? oldSettings.motionPreference

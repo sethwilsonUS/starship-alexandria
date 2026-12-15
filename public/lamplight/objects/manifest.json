@@ -1,0 +1,416 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "origin": "Original vector objects and expedition illustrations for Starship Alexandria",
+  "renderer": "@resvg/resvg-js@2.6.2",
+  "recipe": "node scripts/lamplight-objects/build.cjs",
+  "sources": [
+    {
+      "file": "scripts/lamplight-objects/brush.mjs",
+      "sha256": "cc75fb63106ba7b4ba3381cefee28c0a63d7a265be10a3bb67050f6320cdd165"
+    },
+    {
+      "file": "scripts/lamplight-objects/haven.mjs",
+      "sha256": "d8b95ca6273f1830668d9f92a071eff536b64541df6c4fe4ff866f00ed9b369e"
+    },
+    {
+      "file": "scripts/lamplight-objects/pickups.mjs",
+      "sha256": "84fa63972785480f77f886b6a2647c6faea003f111a4d252bf3e59483fa52377"
+    },
+    {
+      "file": "scripts/lamplight-objects/vaults.mjs",
+      "sha256": "fb6dc24af9321ae8f80bfe4f669e3961190b4e37ae6b7dc2a671dcc20348a17d"
+    },
+    {
+      "file": "scripts/lamplight-objects/sites.mjs",
+      "sha256": "e1a80dc3985ef58c7a10781d9972e49e88512ed7b816e23d819a749f997398ae"
+    },
+    {
+      "file": "scripts/lamplight-objects/landscape.mjs",
+      "sha256": "457dc29e28e0b3dfecc56d9c330ea05842c5d3917637d4a5a63974facdd13f9c"
+    },
+    {
+      "file": "scripts/lamplight-objects/neighborhoods.mjs",
+      "sha256": "5114e150ea388ccafd6a43b88c4754fcbbff048d1a882fa5729ac3be71baa6cc"
+    },
+    {
+      "file": "scripts/lamplight-objects/voyages.mjs",
+      "sha256": "841a65a0e214bc001ff22e24e979cd4c8260aba1bfc3e2190bef29d7024fd461"
+    },
+    {
+      "file": "scripts/lamplight-objects/build.cjs",
+      "sha256": "91edda0ef1c6993adc00628337dc849f4c5daa05f6f1d0ecf24ed0c97c08bd63"
+    }
+  ],
+  "assets": [
+    {
+      "file": "haven.png",
+      "source": "scripts/lamplight-objects/haven.mjs",
+      "width": 1024,
+      "height": 1024,
+      "frames": 64,
+      "transform": "8 by 8 frames, 128px each",
+      "sha256": "caf4670709be319bd4ee3fbe4c624c067e36b8ea65302635c6ebfaa2d23c6ab0"
+    },
+    {
+      "file": "book.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "37f0c823aa6b80b9152ada9578914ee1a4dcc7067a476eeca6a0685cff2afad7"
+    },
+    {
+      "file": "journal.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "2218e491b07a1ad0fc3437ec7bbc2752ee6f2d424bf8a8109ce503b211ce9de3"
+    },
+    {
+      "file": "map.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "1e105b0637796dd36a3ee16f95ffeb93547baca34f58027218e780370a7009b0"
+    },
+    {
+      "file": "transporter.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "27089bfec2f64bb48fbecae056dc3b6fccb92b05ef83df085900a246e5522ca5"
+    },
+    {
+      "file": "clue-scriptorium.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "c9026432d53c6f1fd53a2fe9a5b8d62905184dd436cf640f606e4520e658f2f1"
+    },
+    {
+      "file": "vault-scriptorium.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "421b83f125192d7970278c031b5aa7b786d9fc55d0bae8f585ef7349b0b0bda2"
+    },
+    {
+      "file": "vault-scriptorium-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "f81728299e3d52a4ca3515211fa66d7d7ffe637ed6b06683a78863bc14e32fe2"
+    },
+    {
+      "file": "site-scriptorium.png",
+      "source": "scripts/lamplight-objects/sites.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "642d9c91aaa83c5ba85c636af5641c50de789d261bc25bbad427b112b30007ca"
+    },
+    {
+      "file": "clue-cathedral.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "4dc65f4ec9585ac763965c3612e15822820bc0f3f92ae7ee106f283ea834e06c"
+    },
+    {
+      "file": "vault-cathedral.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "b7b0ef7e68b52e1eb83b561d3dcf75513f14a29e02a9b60fcd8df0e8df9123c3"
+    },
+    {
+      "file": "vault-cathedral-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "bc32d5d92718cf7f866c9675ab8deca48ccc1f82f1bf064c750902e76e438d62"
+    },
+    {
+      "file": "site-cathedral.png",
+      "source": "scripts/lamplight-objects/sites.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "52fd759cd48778526d427dcd3858c971419e355380403f4b2a216c839a75d7a9"
+    },
+    {
+      "file": "clue-university.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "cb74a0d9b52db2c1cdc009e7465b72f3c167b60f2a8511d2ca6e64475dd59bda"
+    },
+    {
+      "file": "vault-university.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "2e87146c980fe288991ab24f7679b4d54f980cdf17500ce3bc151f625da45a13"
+    },
+    {
+      "file": "vault-university-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "c231c263c92f727077b56ede88037036a65629c6617a8e50e3375973fa95e374"
+    },
+    {
+      "file": "site-university.png",
+      "source": "scripts/lamplight-objects/sites.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "c80493ee01266dba81d680d1f78265a1854837390394f5c5da56ffec4cfe8998"
+    },
+    {
+      "file": "clue-gardens.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "18337876c02a52030dd952013a08699aed44748e5a8b8385ed1d913f6a6dc096"
+    },
+    {
+      "file": "vault-gardens.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "c1ff5c3a0b6b4d519a87adce41574d87e3fc960b08fb93b53cbe53230c5c0521"
+    },
+    {
+      "file": "vault-gardens-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "59e03045da1a3b649663125808930699c3be0d7f12d52d5f397c4b71aa7ec6d7"
+    },
+    {
+      "file": "site-gardens.png",
+      "source": "scripts/lamplight-objects/sites.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "30674926924e032ccfaba61f115e32d6d923e581085fee669cd38fd04811fdde"
+    },
+    {
+      "file": "clue-harbor.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "056baf0aac59bb96ac51a9ffa6415956756ee08483fc3930093e391837d79882"
+    },
+    {
+      "file": "vault-harbor.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "eb56e5fb1df4e513fb62c4aea569d1c7672a399214255278ebe5311b14a85d91"
+    },
+    {
+      "file": "vault-harbor-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "769c79e01935d034457067ec031603281dd8b8b1cdc60081949c9ba89f783eed"
+    },
+    {
+      "file": "site-harbor.png",
+      "source": "scripts/lamplight-objects/voyages.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "8dc767f524fd7e4f59619a02d97b04d0201f2e01684f4b40379b5713f3954b26"
+    },
+    {
+      "file": "clue-theatre.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "e732b3edc495605000125d7bd5f42cfd74995096569909aac1ae5f943250da82"
+    },
+    {
+      "file": "vault-theatre.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "51c8ca4e4ab0b64b070d92a5ad48cc699e4fb812e2e7b0c3eccb387681f38474"
+    },
+    {
+      "file": "vault-theatre-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "766e6a388959923aa9a1fc5a3af88e71784c09603ec45174adbbbcc05a4ba341"
+    },
+    {
+      "file": "site-theatre.png",
+      "source": "scripts/lamplight-objects/voyages.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "013ac0cec792847b38de68f1f90ecb1a32740af239323fb7b1990a43d24547c2"
+    },
+    {
+      "file": "clue-observatory.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "b663783dac2b58f0a6046cbc532a2cd27abeb3f1c6b4ee4c434599c93b84f092"
+    },
+    {
+      "file": "vault-observatory.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "a4c70110790c630133fca039291d6b47513dd043ae04b295c9644197bf5a3adf"
+    },
+    {
+      "file": "vault-observatory-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "c46a470e566f2762aec402a0dc1afb2b28b78e8a7d43b69c6f42ff3868398ea2"
+    },
+    {
+      "file": "site-observatory.png",
+      "source": "scripts/lamplight-objects/voyages.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "2a6c06dd1f7b1a9a12e3c2d9bb56b4485602a3be040b84b496959f7ac3abdded"
+    },
+    {
+      "file": "clue-caravan.png",
+      "source": "scripts/lamplight-objects/pickups.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "7c397ab78fe5200888fc9b17768b3ef66d9195d389f147286043d2f447a8c8ef"
+    },
+    {
+      "file": "vault-caravan.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "28e5ab98279563e45bdc0fe443a5c431d6fb634b6bc2ba8bb436098d6d8fbc51"
+    },
+    {
+      "file": "vault-caravan-open.png",
+      "source": "scripts/lamplight-objects/vaults.mjs",
+      "width": 256,
+      "height": 256,
+      "frames": 1,
+      "transform": "96-unit drawing padded to 256x256 RGBA, pivot at (128,128)",
+      "sha256": "9430a2afc1d7ca27007e56bfd215db148a50d356edbbba2ea928dbaa3ee7f984"
+    },
+    {
+      "file": "site-caravan.png",
+      "source": "scripts/lamplight-objects/voyages.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "d83ac95275e93ef3140e2ad77c7af8ffb53fb28c145eeefc445f8ba22409f719"
+    },
+    {
+      "file": "site-school.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "99c93a0a38a8a82ce1783d886cdf8ef36dff68ca7e65f22968a934853900bd07"
+    },
+    {
+      "file": "site-library.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "168ec4fa3c7d47b5f3f2efb5250b9b39e25afd2fcc88412a4cac5d9846788eab"
+    },
+    {
+      "file": "site-rec.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "2dd608be64d7139dbd78552f5677aff44ea5a741c8a1978a68db83bc818b5eb3"
+    },
+    {
+      "file": "site-depot.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "9043200c476db94e25011608a2352e7b95b868d5858847d3ec1956d528f91aca"
+    }
+  ]
+}

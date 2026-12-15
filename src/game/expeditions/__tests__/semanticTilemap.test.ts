@@ -16,6 +16,14 @@ describe('expeditionToTilemap', () => {
   it('maps semantic terrain to compatible tile layers without losing collision or surface data', () => {
     const expedition = {
       width: 2,
+      entities: [{
+        id: 'desk-1',
+        kind: 'prop',
+        zoneId: 'zone-1',
+        propId: 'writing-desk',
+        position: { x: 0, y: 1 },
+        blocksMovement: true,
+      }],
       height: 2,
       cells: [
         [cell(), cell({ terrain: 'wall', walkable: false, opaque: true, renderRole: 'wall' })],
@@ -34,6 +42,7 @@ describe('expeditionToTilemap', () => {
     const view = expeditionToTilemap(expedition);
 
     expect(view.walls).toEqual([[-1, 4], [-1, -1]]);
+    expect(view.navigation).toEqual([[-1, 4], [4, -1]]);
     expect(view.floodedTiles).toEqual(new Set(['1,1']));
     expect(view.reachableTiles).toEqual(new Set(['0,0', '0,1', '1,1']));
     expect(view.rooms[0]).toMatchObject({ name: 'the test archive', centerX: 0, centerY: 0 });

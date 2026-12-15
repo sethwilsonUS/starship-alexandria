@@ -60,7 +60,10 @@ export default function SettingsModal() {
                   checked={settings.narrationEnabled}
                   onChange={(event) => actions.setNarrationEnabled(event.target.checked)}
                 />
-                <span><strong>Narration</strong><small>Play recorded guides and read game text aloud</small></span>
+                <span>
+                  <strong>Narration</strong>
+                  <small>Read aloud automatically. You can still play individual lines and readings when this is off.</small>
+                </span>
               </label>
               <label className="launch-toggle">
                 <input
@@ -85,6 +88,17 @@ export default function SettingsModal() {
                   onChange={(event) => actions.setMusicEnabled(event.target.checked)}
                 />
                 <span><strong>Music</strong><small>A warm generative pad aboard the ship</small></span>
+              </label>
+              <label className="launch-toggle">
+                <input
+                  type="checkbox"
+                  checked={settings.intercomEnabled}
+                  onChange={(event) => actions.setIntercomEnabled(event.target.checked)}
+                />
+                <span>
+                  <strong>Captain’s intercom</strong>
+                  <small>Announcements every five minutes aboard. Turn off sound effects for captions only.</small>
+                </span>
               </label>
             </div>
 

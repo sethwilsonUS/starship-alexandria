@@ -30,5 +30,5 @@ transporter:
         action: stay
 
 marthaHint:
-  template: "I've spotted fragments in {rooms}. That's where the remaining texts would be."
+  template: "Here’s where I saw loose pages. {rooms}"
   fallback: "The archives had the rarest editions. If any room survived intact, it would be there."

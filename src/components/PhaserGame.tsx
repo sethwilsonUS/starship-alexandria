@@ -1,4 +1,4 @@
-import { forwardRef, useLayoutEffect, useRef, type ForwardedRef } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, type ForwardedRef } from 'react';
 import StartGame from '@/game/main';
 
 export interface IRefPhaserGame {
@@ -37,17 +37,21 @@ export const PhaserGame = forwardRef<IRefPhaserGame>(function PhaserGame(_, ref)
     transferPhaserGameRef(previousRef, ref, game.current);
   }, [ref]);
 
-  useLayoutEffect(() => {
-    if (game.current === null) {
+  useEffect(() => {
+    // Let Strict Mode finish its setup/cleanup probe before creating a renderer.
+    // Phaser can recycle a discarded opaque canvas as a transparent shadow mask.
+    let disposed = false;
+    queueMicrotask(() => {
+      if (disposed) return;
       game.current = StartGame('game-container');
       assignPhaserGameRef(latestRef.current, { game: game.current, scene: null });
-    }
+    });
 
     return () => {
-      if (game.current) {
-        game.current.destroy(true);
-        game.current = null;
-      }
+      disposed = true;
+      if (!game.current) return;
+      game.current.destroy(true);
+      game.current = null;
       assignPhaserGameRef(latestRef.current, null);
     };
   }, []);

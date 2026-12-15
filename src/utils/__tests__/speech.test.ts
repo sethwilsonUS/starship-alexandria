@@ -2,14 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearVoiceManifestCacheForTests, type VoiceManifest } from '../voiceManifest';
 import {
   cancelSpeech,
+  getTTSEnabled,
+  onNarrationActivity,
   playBumpSound,
   playDiscoveryChime,
   setAudioUnlockedGlobal,
-  setBrowserTtsFallbackEnabled,
   setMasterVolumeGlobal,
   setSfxEnabledGlobal,
   setTTSEnabledGlobal,
   speak,
+  tryPlayIntercom,
 } from '../speech';
 
 const voiceManifest: VoiceManifest = {
@@ -20,8 +22,8 @@ const voiceManifest: VoiceManifest = {
       lineId: 'opening.welcome.01',
       textHash: 'hash-1',
       path: '/audio/voices/opening/opening.welcome.01.mp3',
-      model: 'gpt-4o-mini-tts',
-      voice: 'marin',
+      model: 'eleven_v3',
+      voice: 'George',
       durationMs: null,
       formats: [
         {
@@ -30,9 +32,9 @@ const voiceManifest: VoiceManifest = {
           bytes: 100,
           sha256: 'a'.repeat(64),
           provenance: {
-            encoder: 'openai-audio-speech',
-            encoderVersion: 'gpt-4o-mini-tts',
-            sourceFormat: 'text',
+            encoder: 'ffmpeg',
+            encoderVersion: '8.1',
+            sourceFormat: 'mp3',
           },
         },
         {
@@ -82,24 +84,19 @@ function installManifestFetch(manifest: unknown = voiceManifest) {
 }
 
 function installAudio(playImpl: () => Promise<void> = () => Promise.resolve()) {
-  const instances: Array<{
-    src: string;
-    pause: ReturnType<typeof vi.fn>;
-    currentTime: number;
-    volume: number;
-  }> = [];
+  const instances: TestAudio[] = [];
   const playMock = vi.fn(playImpl);
 
-  class TestAudio {
+  class TestAudio extends EventTarget {
     currentTime = 0;
     volume = 1;
     pause = vi.fn();
 
     constructor(public src: string) {
+      super();
       instances.push(this);
     }
 
-    addEventListener = vi.fn();
     play = playMock;
   }
 
@@ -114,7 +111,6 @@ beforeEach(() => {
   setTTSEnabledGlobal(true);
   setSfxEnabledGlobal(true);
   setMasterVolumeGlobal(0.7);
-  setBrowserTtsFallbackEnabled(false);
 });
 
 afterEach(() => {
@@ -124,9 +120,59 @@ afterEach(() => {
   setTTSEnabledGlobal(true);
   setSfxEnabledGlobal(true);
   setMasterVolumeGlobal(0.7);
-  setBrowserTtsFallbackEnabled(false);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('tryPlayIntercom', () => {
+  const id = 'opening.welcome.01';
+
+  it('plays over the sound effects channel at master volume when automatic narration is off', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    setTTSEnabledGlobal(false);
+    setMasterVolumeGlobal(0.35);
+    const start = vi.fn();
+    const stop = tryPlayIntercom(id, start);
+    await flushPromises();
+    expect(start).toHaveBeenCalledOnce();
+    expect(instances[0].volume).toBe(0.35);
+    expect(getTTSEnabled()).toBe(false);
+    stop?.();
+    expect(instances[0].pause).toHaveBeenCalledOnce();
+  });
+
+  it('permits captions without requesting sound when muted and waits for the launch gesture', () => {
+    const fetch = installManifestFetch();
+    setAudioUnlockedGlobal(false);
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
+    setAudioUnlockedGlobal(true);
+    setSfxEnabledGlobal(false);
+    expect(tryPlayIntercom(id, vi.fn())).toBeTypeOf('function');
+    setSfxEnabledGlobal(true);
+    setMasterVolumeGlobal(0);
+    expect(tryPlayIntercom(id, vi.fn())).toBeTypeOf('function');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('yields to speech during loading, playback and cancellation', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    speak('Earlier line.', { voiceLineId: id });
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
+    await flushPromises();
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
+    instances[0].dispatchEvent(new Event('ended'));
+    const stop = tryPlayIntercom(id, vi.fn());
+    await flushPromises();
+    speak('Higher-priority line.', { voiceLineId: id });
+    await flushPromises();
+    stop?.();
+    expect(instances[1].pause).toHaveBeenCalledOnce();
+    expect(instances[2].pause).not.toHaveBeenCalled();
+  });
 });
 
 describe('speak', () => {
@@ -136,10 +182,9 @@ describe('speak', () => {
     const { instances, play } = installAudio();
     setAudioUnlockedGlobal(false);
 
-    speak('Dynamic room announcement.');
+    speak('Dynamic room announcement.', { voiceLineId: ['nav.room.crypt'] });
     speak('Welcome aboard the Starship Alexandria.', {
       voiceLineId: 'opening.welcome.01',
-      allowBrowserFallback: true,
     });
     await flushPromises();
 
@@ -149,15 +194,16 @@ describe('speak', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
-  it('uses browser TTS for dynamic text without a voice line id', () => {
+  it('keeps unrecorded and recorded greetings silent when narration is off', () => {
     const synth = installBrowserSpeech();
+    const fetchMock = installManifestFetch();
+    setTTSEnabledGlobal(false);
 
-    speak('Dynamic room announcement.');
+    speak('Nell, a lighthouse keeper.', { voiceLineId: 'nav.npc.nell' });
+    speak('Hello from the library.', { voiceLineId: 'npc.martha.first-meet.0' });
 
-    expect(synth.speak).toHaveBeenCalledTimes(1);
-    expect(synth.speak).toHaveBeenCalledWith(
-      expect.objectContaining({ text: 'Dynamic room announcement.' })
-    );
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('plays a local voice clip for a matching voice line id', async () => {
@@ -178,7 +224,150 @@ describe('speak', () => {
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  it('does not fall back to browser TTS for missing local clips by default', async () => {
+  it('makes a manual replay possible without changing the narration preference or unlocking audio', async () => {
+    installBrowserSpeech();
+    const fetch = installManifestFetch();
+    const { instances } = installAudio();
+    const options = { voiceLineId: 'opening.welcome.01', manualPlayback: true };
+    setTTSEnabledGlobal(false);
+    setAudioUnlockedGlobal(false);
+    speak('Welcome aboard.', options);
+    expect(fetch).not.toHaveBeenCalled();
+    setAudioUnlockedGlobal(true);
+    setMasterVolumeGlobal(0.35);
+    speak('Welcome aboard.', options);
+    await flushPromises();
+    expect(instances[0].volume).toBe(0.35);
+    expect(getTTSEnabled()).toBe(false);
+    speak('Another line.', { voiceLineId: options.voiceLineId });
+    await flushPromises();
+    expect(instances).toHaveLength(1);
+  });
+
+  it('keeps the music ducked through the entire room list and releases it once', async () => {
+    installBrowserSpeech();
+    const ids = ['npc.martha.hint.intro', 'npc.martha.hint.room.3', 'npc.martha.hint.room.2'];
+    installManifestFetch({
+      ...voiceManifest,
+      clips: ids.map((lineId) => ({ ...voiceManifest.clips[0], lineId, path: '/' + lineId + '.mp3' })),
+    });
+    const { instances } = installAudio();
+    const activity = vi.fn();
+    const unsubscribe = onNarrationActivity(activity);
+    const onStart = vi.fn();
+    const onEnd = vi.fn();
+    try {
+      speak('Look here. The refectory. The reading room.', { voiceLineId: ids, onStart, onEnd });
+      for (let i = 0; i < ids.length; i++) {
+        await flushPromises();
+        expect(instances).toHaveLength(Math.min(i + 2, ids.length));
+        expect(instances[i].src).toBe('/' + ids[i] + '.mp3');
+        expect(activity.mock.calls).toEqual([[true]]);
+        expect(onEnd).not.toHaveBeenCalled();
+        instances[i].dispatchEvent(new Event('ended'));
+      }
+      expect(activity.mock.calls).toEqual([[true], [false]]);
+      expect(onStart).toHaveBeenCalledTimes(1);
+      expect(onEnd).toHaveBeenCalledTimes(1);
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it('drops late audio callbacks when a different line has started or narration is disabled', async () => {
+    const synth = installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    const id = 'opening.welcome.01';
+    const onEnd = vi.fn();
+    const options = { voiceLineId: [id, id], onEnd };
+    speak('First line.', options);
+    await flushPromises();
+    speak('Next line.', options);
+    await flushPromises();
+    expect(instances[0].pause).toHaveBeenCalledOnce();
+    instances[0].dispatchEvent(new Event('ended'));
+    instances[0].dispatchEvent(new Event('error'));
+    setTTSEnabledGlobal(false);
+    expect(instances[2].pause).toHaveBeenCalledOnce();
+    instances[2].dispatchEvent(new Event('ended'));
+    expect(instances).toHaveLength(4);
+    expect(onEnd).not.toHaveBeenCalled();
+    expect(synth.speak).not.toHaveBeenCalled();
+  });
+
+  it('stops just the displaced reading and ignores cleanup from a previous control', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    const voiceLineId = 'opening.welcome.01';
+    const cancelled = vi.fn();
+    const ended = vi.fn();
+    const stop = speak('On the shelf.', { voiceLineId, onCancel: cancelled });
+    await flushPromises();
+    const next = speak('Open the book.', { voiceLineId, onCancel: cancelled, onEnd: ended });
+    await flushPromises();
+    stop();
+    expect(cancelled).toHaveBeenCalledOnce();
+    expect(instances[0].pause).toHaveBeenCalledOnce();
+    expect(instances[1].pause).not.toHaveBeenCalled();
+    instances[1].dispatchEvent(new Event('ended'));
+    next();
+    expect(ended).toHaveBeenCalledOnce();
+    expect(cancelled).toHaveBeenCalledOnce();
+  });
+
+  it('never starts a cancelled line when the manifest arrives', async () => {
+    const synth = installBrowserSpeech();
+    installManifestFetch();
+    const { play } = installAudio();
+    speak('First line.', { voiceLineId: 'opening.welcome.01' });
+    setTTSEnabledGlobal(false);
+    await flushPromises();
+    expect(play).not.toHaveBeenCalled();
+    expect(synth.speak).not.toHaveBeenCalled();
+  });
+
+  it('reports a rejected play and subsequent error just once', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio(() => Promise.reject(new Error('Audio blocked')));
+    const onError = vi.fn();
+    speak('First line.', { voiceLineId: 'opening.welcome.01', onError });
+    await flushPromises();
+    instances[0].dispatchEvent(new Event('error'));
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('rejects the whole room announcement when any recording is missing', async () => {
+    const synth = installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    const text = 'Look here. The reading room.';
+    const onError = vi.fn();
+    speak(text, { voiceLineId: ['opening.welcome.01', 'missing.room'], onError });
+    await flushPromises();
+    expect(instances).toHaveLength(0);
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('handles a recording that fails after playback has begun', async () => {
+    const synth = installBrowserSpeech();
+    installManifestFetch();
+    const { instances } = installAudio();
+    const onEnd = vi.fn();
+    const onError = vi.fn();
+    speak('The refectory.', { voiceLineId: 'opening.welcome.01', onEnd, onError });
+    await flushPromises();
+    instances[0].dispatchEvent(new Event('error'));
+    instances[0].dispatchEvent(new Event('ended'));
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(onEnd).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('never falls back to browser speech for missing local clips', async () => {
     const synth = installBrowserSpeech();
     installManifestFetch({ ...voiceManifest, clips: [] });
     installAudio();
@@ -194,37 +383,94 @@ describe('speak', () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to browser TTS for missing clips when explicitly allowed', async () => {
+  it('tries the same performance in OGG if its MP3 cannot load', async () => {
     const synth = installBrowserSpeech();
-    installManifestFetch({ ...voiceManifest, clips: [] });
-    installAudio();
-
-    speak('Welcome aboard the Starship Alexandria.', {
-      voiceLineId: 'opening.welcome.01',
-      allowBrowserFallback: true,
-    });
+    installManifestFetch();
+    const { instances } = installAudio();
+    const onError = vi.fn();
+    speak('Welcome aboard.', { voiceLineId: 'opening.welcome.01', onError });
     await flushPromises();
-
-    expect(synth.speak).toHaveBeenCalledWith(
-      expect.objectContaining({ text: 'Welcome aboard the Starship Alexandria.' })
-    );
+    Object.assign(instances[0], { error: { code: 4 }, canPlayType: () => 'probably' });
+    instances[0].dispatchEvent(new Event('error'));
+    await flushPromises();
+    expect(instances[1].src).toBe(voiceManifest.clips[0].formats[1].path);
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
   });
 
-  it('falls back to browser TTS for missing clips when global fallback is enabled', async () => {
-    const synth = installBrowserSpeech();
-    installManifestFetch({ ...voiceManifest, clips: [] });
-    installAudio();
-    setBrowserTtsFallbackEnabled(true);
+  it('pauses a reading in place, restores music, and cannot resume after close', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const onStart = vi.fn();
+    const activity = vi.fn();
+    const unsubscribe = onNarrationActivity(activity);
+    try {
+      speak('Hope', { voiceLineId: 'opening.welcome.01', onStart });
+      await flushPromises();
+      instances[0].currentTime = 14;
+      const controls = onStart.mock.calls[0][0];
+      controls.pause();
+      expect(instances[0].pause).toHaveBeenCalledOnce();
+      expect(instances[0].currentTime).toBe(14);
+      controls.resume();
+      await flushPromises();
+      expect(activity.mock.calls).toEqual([[true], [false], [true]]);
+      expect(instances).toHaveLength(1);
+      cancelSpeech();
+      controls.resume();
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(instances[0].currentTime).toBe(0);
+    } finally {
+      unsubscribe();
+    }
+  });
 
-    speak('Welcome aboard the Starship Alexandria.', {
-      voiceLineId: 'opening.welcome.01',
-      allowBrowserFallback: false,
-    });
+  it('keeps the bookmark when pausing interrupts a buffering resume', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const onStart = vi.fn();
+    const onError = vi.fn();
+    speak('Hope', { voiceLineId: 'opening.welcome.01', onStart, onError });
     await flushPromises();
+    const controls = onStart.mock.calls[0][0];
+    instances[0].currentTime = 14;
+    controls.pause();
+    let interrupt!: (reason: Error) => void;
+    play.mockImplementationOnce(() => new Promise<void>((_, reject) => { interrupt = reject; }));
+    controls.resume();
+    controls.pause();
+    controls.resume();
+    interrupt(new DOMException('Interrupted by pause', 'AbortError'));
+    await flushPromises();
+    expect(onError).not.toHaveBeenCalled();
+    expect(instances[0].pause).toHaveBeenCalledTimes(2);
+    expect(instances[0].currentTime).toBe(14);
+    controls.pause();
+    expect(instances[0].pause).toHaveBeenCalledTimes(3);
+  });
 
-    expect(synth.speak).toHaveBeenCalledWith(
-      expect.objectContaining({ text: 'Welcome aboard the Starship Alexandria.' })
-    );
+  it('cancels a spoken hint in the breath after a journal reading', async () => {
+    installBrowserSpeech();
+    const ids = ['story.diary', 'story.controls.close'];
+    installManifestFetch({
+      ...voiceManifest,
+      clips: ids.map((lineId) => ({ ...voiceManifest.clips[0], lineId })),
+    });
+    const { instances, play } = installAudio();
+    speak('I hope she’s right.', { voiceLineId: ids });
+    await flushPromises();
+    vi.useFakeTimers();
+    try {
+      instances[0].dispatchEvent(new Event('ended'));
+      expect(play).toHaveBeenCalledOnce();
+      cancelSpeech();
+      await vi.runAllTimersAsync();
+      expect(play).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('cancels active local audio', async () => {
@@ -323,6 +569,10 @@ describe('sound effects', () => {
     setMasterVolumeGlobal(0.5);
 
     playBumpSound();
+    playBumpSound();
+    expect(createOscillator).toHaveBeenCalledTimes(1);
+    expect(gainParams[0].setValueAtTime).toHaveBeenCalledWith(0, 12);
+    expect(gainParams[0].linearRampToValueAtTime).toHaveBeenNthCalledWith(1, 0.05, 12.003);
     playDiscoveryChime();
 
     expect(gainParams[0].cancelScheduledValues).toHaveBeenCalledWith(12);

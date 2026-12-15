@@ -60,3 +60,129 @@ journals:
     lines:
       - text: "Seeds are not tiny promises. Promises expect fulfillment; seeds wait without demanding it."
       - text: "Packet 41: milkweed. Packet 88: amaranth. Packet 103: lavender from the old reading court. Plant when there is somewhere safe to bloom."
+
+  - id: journal-harbor-crossings
+    title: Friday ferry manifest
+    themeIds: [harbor]
+    lines:
+      - text: "Outward cargo, one sack of schoolbooks, two sacks of potatoes, one stowaway mouse. Inward cargo, seventeen library returns and a model ferry made of cork."
+      - text: "Passengers, one. The mouse came back."
+
+  - id: journal-harbor-lens
+    title: A letter to the light
+    themeIds: [harbor]
+    lines:
+      - text: "Dear Miss Byrne, we have put a lamp in each of the five windows so you can find us too."
+      - text: "Please excuse the one on the end going out sometimes. We need it to go to the privy."
+
+  - id: journal-theatre-programme
+    title: A programme folded into a fan
+    themeIds: [theatre]
+    lines:
+      - text: "The house regrets that tonight’s performance must end here. Ushers will lead patrons in the stalls to the upper circle."
+      - text: "Someone added in pencil, “The soprano came up and finished the aria on the stairs. I was close enough to see her ribs move.”"
+
+  - id: journal-theatre-stitches
+    title: Wardrobe alterations
+    themeIds: [theatre]
+    lines:
+      - text: "Take six inches off the king. Let the moon out at the waist. Sew a pocket in Death for his spectacles."
+      - text: "Mend the straps on the library trunk. Find out whether Lucien likes onions."
+
+  - id: journal-observatory-plates
+    title: Instructions for printing the lunar transit
+    themeIds: [observatory]
+    lines:
+      - text: "Keep the entire moon in the frame. On the first print I enlarged the ship until it filled the page. All I could see was grain."
+      - text: "On the small one, there she is. You can even tell which end is going first."
+
+  - id: journal-observatory-repairs
+    title: Workshop requisition
+    themeIds: [observatory]
+    lines:
+      - text: "Wanted, one bicycle chain, any length. Can collect at the foot of the mountain. Will pay in books from the winter reading room."
+      - text: "Second request. Please stop sending me photographs of bicycles."
+
+  - id: journal-caravan-recipe
+    title: A dyer’s recipe, written on linen
+    themeIds: [caravan]
+    lines:
+      - text: "Lift one corner of the cloth and sing the song about the seven brothers. When the youngest gets married, lift the rest."
+      - text: "Zahra, I know how you skip the verses about the goats. Sing them all."
+
+  - id: journal-caravan-ledger
+    title: A cook’s note in the guest register
+    themeIds: [caravan]
+    lines:
+      - text: "The clerk speaks three languages and snores in a fourth."
+      - text: "A careful translation runs beneath the original, with a question mark under “snores.”"
+
+  - id: journal-school-yearbook
+    title: Inside the back cover of a yearbook
+    themeIds: [school]
+    lines:
+      - text: "To Dot, who always knew when I needed to sit inside at lunch. Save me a spot by the radiator."
+      - text: "P.S. I grew two inches since the picture on page nine."
+
+  - id: journal-school-substitute
+    title: Notes for the substitute
+    themeIds: [school]
+    lines:
+      - text: "Give the class ten minutes to read. If anyone tells you we always do the pirate voices, that’s true."
+      - text: "If anyone tells you we always stand on the desks, that happened once."
+
+  - id: journal-library-holds
+    title: A request on the back of a receipt
+    themeIds: [library]
+    lines:
+      - text: "I’d like the one about the girl with red hair. I think it was green. I mean the book was green."
+      - text: "Actually, for a little while the hair was green too."
+
+  - id: journal-library-deliveries
+    title: Bicycle route, penciled in the margin
+    themeIds: [library]
+    lines:
+      - text: "At the blue house, knock hard and wait. She needs a little time to get to the door."
+      - text: "Allow twenty minutes for tea. Take the biscuits out of your bag before you sit down."
+
+  - id: journal-library-haven
+    title: Haven, assistant branch manager
+    themeIds: [library]
+    lines:
+      - text: "Haven, our gray tabby, is in charge of returns. Slide your book under his chin and wait for the slow blink."
+      - text: "That’s your receipt. We used to print them, but he likes to sleep on the printer."
+
+  - id: journal-rec-swim
+    title: Adult beginners, last lesson
+    themeIds: [rec]
+    lines:
+      - text: "My dad let go of the side today. He floated all the way across on his back."
+      - text: "When I blew the whistle he pretended he couldn’t hear me. He wanted to go back the other way."
+
+  - id: journal-rec-clay
+    title: Glaze test on a scrap of cardboard
+    themeIds: [rec]
+    lines:
+      - text: "One coat gives a pale blue. Two coats give a deep blue with tiny white stars."
+      - text: "Three coats and your bookend is a permanent part of the kiln."
+
+  - id: journal-depot-transfers
+    title: A note folded around two tickets
+    themeIds: [depot]
+    lines:
+      - text: "Change trains at the river. Give the conductor the blue ticket and keep the yellow one for the boat."
+      - text: "I put your name in the collar of your coat. I put mine there too."
+
+  - id: journal-depot-specials
+    title: Today’s specials, written in chalk
+    themeIds: [depot]
+    lines:
+      - text: "Soup and a roll, two dollars. Soup and a roll and a mystery, three dollars."
+      - text: "For the last time, the mystery is a book. The soup is tomato."
+
+  - id: journal-depot-cashbox
+    title: Under the cash tray
+    themeIds: [depot]
+    lines:
+      - text: "Head office wants to know how a branch of Booked Solid can have a hundred feet of shelving and two books."
+      - text: "I checked “Sold.” There’s no box for “Gave ’em away.”"

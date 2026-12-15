@@ -47,8 +47,10 @@ next-env.d.ts
 .superpowers/
 .codex-playtest-*.png
 
-# Downloaded source assets used to generate committed Phaser PNGs
+# Local asset production and Python caches
 .asset-cache/
+__pycache__/
+.ruff_cache/
 
 # Claude Code local settings and launch config
 .claude/settings.local.json

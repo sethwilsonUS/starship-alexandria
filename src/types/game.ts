@@ -21,13 +21,15 @@ export interface Interactive {
   gridX: number;
   gridY: number;
   label?: string;
+  /** Pair the fragment ID with its title recording without parsing a printed label. */
+  bookId?: string;
   /** 'on' = stand on tile (books, journals, transporter); 'adjacent' = stand next to (NPCs) */
   interactionRange?: 'on' | 'adjacent';
 }
 
 /** Context needed for movement collision checks */
 export interface MovementContext {
-  wallLayer: Phaser.Tilemaps.TilemapLayer;
+  wallLayer?: Phaser.Tilemaps.TilemapLayer;
   mapWidth: number;
   mapHeight: number;
   /** Optional: tiles blocked by entities (e.g. NPCs). Returns coord strings "x,y". */
@@ -42,6 +44,8 @@ export interface MovementContext {
 
 /** Minimal player API required by MovementController and InteractionSystem */
 export interface IControllablePlayer {
+  /** World actions wait for the actor to finish a recovery gesture. */
+  readonly celebrating?: boolean;
   getGridPosition(): Position;
   setGridPosition(x: number, y: number): void;
   getDirection(): Direction;

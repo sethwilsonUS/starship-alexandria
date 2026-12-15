@@ -1,0 +1,74 @@
+{
+  "title": "Keep That Light On",
+  "recipe": "scripts/lamplight-film/README.md",
+  "voices": "ElevenLabs synthetic voices · George, Laura and Chris",
+  "durationSeconds": 22,
+  "frames": 660,
+  "sources": [
+    {
+      "file": "scripts/lamplight-film/reel.py",
+      "sha256": "1c0c7f6324939f8d4f3e54ed46d27620f19c9975236db12a6b6aa964c58e8946"
+    },
+    {
+      "file": "scripts/lamplight-film/nocturne.py",
+      "sha256": "e11e87eede321b5646ae614fb6341a14fc63f33fe3308f204a4b7a103ffd1c1e"
+    },
+    {
+      "file": "scripts/lamplight-film/stage.sh",
+      "sha256": "f82c5b55d722b136bc1b737580ec246100cf4258985443b7917726c8de93d4f9"
+    },
+    {
+      "file": "scripts/lamplight-film/transfer.mm",
+      "sha256": "835d3649b701aa9570d58fb88d55de3e6f308cc51d2e8302813e5db7b315be12"
+    },
+    {
+      "file": "scripts/lamplight-film/capture.mjs",
+      "sha256": "8aa78fb073e7a26cb5148e7ebd67b9c143c4e11cba6656fd09db032aaab6b2f7"
+    },
+    {
+      "file": "scripts/lamplight-film/hope.mjs",
+      "sha256": "418ec21fa17d5f96119b187a2f085579db38c0b97aab047bbb65a895223aa102"
+    },
+    {
+      "file": "scripts/lamplight-film/edit.py",
+      "sha256": "4fd3c1718921149cffc4582912ee61687d52d864a847a1c4f9465fc142767dcb"
+    },
+    {
+      "file": "scripts/lamplight-film/interlude.py",
+      "sha256": "9b542ba5e60cf9177860b1e61f036056b378ed2643e980c6bdc421ea84355c42"
+    },
+    {
+      "file": "scripts/lamplight-film/radio.py",
+      "sha256": "a1db2c40cd19f242215ee220f7626e563fb12c2faaa85212698cefd3364d2c07"
+    },
+    {
+      "file": "scripts/lamplight-orbit/ship.h",
+      "sha256": "152977df2c707f900a0c9bb3df0f63b65e5087a22d5bac9076d66162524457d9"
+    },
+    {
+      "file": "scripts/lamplight-orbit/cinema.mm",
+      "sha256": "75a20bf0d78253f9b0ae9f6e56203661a28434af8174b65932ff8a5fe4d68e0e"
+    },
+    {
+      "file": "scripts/lamplight-orbit/vault.metal",
+      "sha256": "79d70dcf6fc09d62be2f1fce657467baafe024189b742327ba875d334def3ca8"
+    }
+  ],
+  "assets": [
+    {
+      "file": "opening.vtt",
+      "bytes": 773,
+      "sha256": "e963842d5866edb0907417f00c032bf562723d4185aefe270846da1cccca3fc3"
+    },
+    {
+      "file": "opening.mp4",
+      "bytes": 8383172,
+      "sha256": "e83363430a387756dc7c5c9c2db45d22b64635be640c37d8a3a70404e210d885"
+    },
+    {
+      "file": "opening.webm",
+      "bytes": 8153653,
+      "sha256": "a4492437f7de0395ae442a8198c63d8076d3590b2efe861be4434db0e1835209"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
 
-export type ThemeId = 'scriptorium' | 'cathedral' | 'university' | 'gardens';
+export type ThemeId = 'scriptorium' | 'cathedral' | 'university' | 'gardens' | 'harbor' | 'theatre' | 'observatory' | 'caravan' | 'school' | 'library' | 'rec' | 'depot';
 export type EntityKind = 'fragment' | 'npc' | 'journal' | 'map' | 'clue' | 'prop';
 
 export interface Point {
@@ -14,6 +14,7 @@ export interface E2ESnapshot {
   inputReady: boolean;
   motionEnabled: boolean;
   playerMidStep: boolean;
+  animatedStepsCompleted: number;
   seed: string;
   themeId: ThemeId;
   cells: Array<Array<{ walkable: boolean; surface: string; zoneId: string | null }>>;
@@ -25,7 +26,7 @@ export interface E2ESnapshot {
     position: Point;
     blocksMovement: boolean;
   }>;
-  vault: { id: string; position: Point; clueId: string };
+  vault: { id: string; position: Point; clueId: string } | null;
 }
 
 const themeTitles: Record<ThemeId, string> = {
@@ -33,6 +34,14 @@ const themeTitles: Record<ThemeId, string> = {
   cathedral: 'Cathedral of the Last Canticle',
   university: 'The Shattered Collegium',
   gardens: 'The Overgrown Athenaeum',
+  harbor: 'The Drowned Quay',
+  theatre: 'The Last Opera House',
+  observatory: 'The Aurora Observatory',
+  caravan: 'The House of Caravans',
+  school: 'Maple Street Middle School',
+  library: 'East Branch Public Library',
+  rec: 'Riverside Rec Center',
+  depot: 'Union Station',
 };
 
 export async function expectAxeClean(page: Page, surface: string): Promise<void> {
@@ -77,11 +86,22 @@ export async function openMissionPicker(page: Page): Promise<Locator> {
   return picker;
 }
 
+export async function findDestinationCard(picker: Locator, themeId: ThemeId): Promise<Locator> {
+  const card = picker.getByRole('article', { name: themeTitles[themeId], exact: true });
+  // The picker remembers its last page. Find the card by name from either end.
+  for (const [label, key] of [['Next page', 'PageDown'], ['Previous page', 'PageUp']]) {
+    const turn = picker.getByRole('button', { name: label });
+    while (!(await card.isVisible()) && await turn.isEnabled()) {
+      await picker.getByRole('button', { name: /Beam down$/ }).first().press(key);
+    }
+  }
+  await expect(card).toBeVisible();
+  return card;
+}
+
 export async function chooseTheme(page: Page, picker: Locator, themeId: ThemeId): Promise<E2ESnapshot> {
-  const heading = picker.getByRole('heading', { name: themeTitles[themeId] });
-  await expect(heading).toBeVisible();
-  const card = picker.getByRole('article').filter({ hasText: themeTitles[themeId] });
-  const depart = card.getByRole('button', { name: /Lock coordinates/ });
+  const card = await findDestinationCard(picker, themeId);
+  const depart = card.getByRole('button', { name: /Beam down$/ });
   await expect(depart).toBeVisible();
   await depart.focus();
   await page.keyboard.press('Enter');
@@ -115,7 +135,7 @@ export function planPath(snapshot: E2ESnapshot, target: Point, range: 'on' | 'ad
       .filter((entity) => entity.blocksMovement)
       .map((entity) => pointKey(entity.position)),
   );
-  blocked.add(pointKey(snapshot.vault.position));
+  if (snapshot.vault) blocked.add(pointKey(snapshot.vault.position));
 
   const goals = range === 'on'
     ? [target]
@@ -141,6 +161,8 @@ export async function moveToPoint(page: Page, target: Point, range: 'on' | 'adja
         return current?.x === x && current?.y === y;
       },
       step.to,
+      // Detect a stuck input promptly, even on a long software-rendered walk.
+      { timeout: 10_000 },
     );
   }
 }

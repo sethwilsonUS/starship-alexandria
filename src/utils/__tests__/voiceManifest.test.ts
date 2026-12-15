@@ -149,6 +149,17 @@ describe('loadVoiceManifest', () => {
     expect(json).toHaveBeenCalledTimes(1);
   });
 
+  it('allows a replay to recover from a temporary manifest failure', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValueOnce({ ok: true, json: async () => baseManifest });
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(loadVoiceManifest()).resolves.toBeNull();
+    await expect(loadVoiceManifest()).resolves.toEqual(baseManifest);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('returns null when the manifest response is not ok', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false });
     vi.stubGlobal('window', {});

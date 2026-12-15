@@ -2,32 +2,39 @@
 
 All runtime narrative content lives under `public/content/`. Edit that tree directly; do not create a second root-level `content/` directory. The validator rejects a legacy root tree so local play, tests, and production cannot read different versions of the archive.
 
-No TypeScript change is required when editing an existing excerpt, NPC line, journal, or vault line. New themed NPC, journal, and vault IDs must also be referenced by the appropriate destination registry; see [Theme authoring](THEME_AUTHORING.md). New excerpt IDs enter generation through the loaded catalog and their `themeAffinities`.
+No TypeScript change is required when editing an existing excerpt, NPC line, journal, or vault line. Reference each new NPC, journal and vault ID in its destination’s entry in [sites.yaml](../public/content/sites.yaml). See [Theme authoring](THEME_AUTHORING.md) for an example.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
+| `public/content/sites.yaml` | Destination names, field notes, room names, workplaces, vault locations and content references, keyed by site ID |
 | `public/content/books.yaml` | Work, edition, source, excerpt metadata, and the shelf's `archivistNote` |
 | `public/content/texts/<work-id>/*.txt` | Displayed public-domain excerpt bodies |
-| `public/content/npcs.yaml` | Destination NPC identity and dialogue states (`firstMeet`, `return`, `returnWithClue`, `postVault`) |
+| `public/content/npcs.yaml` | Destination NPC identity, first meeting, return visits and any vault dialogue |
 | `public/content/journals.yaml` | Themed environmental writing |
-| `public/content/vaults.yaml` | One clue/vault narrative loop per destination |
+| `public/content/vaults.yaml` | One clue and vault story for each of the eight destinations with a vault |
 | `public/content/dialogue.yaml` | Transporter choices and dynamic hint templates |
-| `public/content/gameloop.yaml` | Collection-completion dialogue; the final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
+| `public/content/gameloop.yaml` | Opening transmission, empty Curiosities hint and collection-completion dialogue. The final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
 | `public/content/how-to-play.json` | Shared visible guide copy and spoken control phrasing |
 | `public/content/artifacts.yaml` | Persistent curiosity metadata |
 
+## Refresh the game index
+
+`npm run dev` and `npm run build` generate [contentIndex.ts](../src/game/expeditions/contentIndex.ts) from the site and book catalogs. During an editing session, run `node scripts/refresh-game-index.mjs` after changing a site, an excerpt ID, the excerpt order in the YAML or any affinities. Include the regenerated file with the YAML changes. Editing the text of a passage alone needs no refresh.
+
 ## Add a public-domain excerpt
 
-An excerpt has two parts: plain text and catalog metadata.
+Each excerpt pairs a plain text file with a catalog entry.
 
 1. Confirm that the exact edition is public domain in the United States. Record the source before editing the excerpt.
 2. Copy only the intended passage into a UTF-8 `.txt` file below `public/content/texts/`. Preserve the edition's wording, spelling, capitalization, lineation, and punctuation.
 3. Remove Project Gutenberg headers, footers, transcriber boilerplate, and navigation material.
 4. Add or update the work in `public/content/books.yaml`.
-5. Write the work's `archivistNote` — one or two sentences in the ship archivist's voice, shown on the library shelf once the work has a recovered fragment.
-6. Run `npm run validate-content` and the catalog tests.
+5. For a new work, write an `archivistNote` in the ship archivist’s voice. Add its SVG under `public/lamplight/plates/` and register its ID in [bookplates.ts](../src/game/lamplight/bookplates.ts). Works without an illustration use the ship’s emblem.
+6. Refresh the game index and run `npm run validate-content` and `npm test`. The tests compare the generated data with the YAML.
+
+The production build bundles the listed text files into one static response at `/content/fragment-texts`. Keep editing the individual files. The loader can fetch any missing passage from its original URL.
 
 ```yaml
 books:
@@ -43,7 +50,7 @@ books:
     archivistNote: "Milton dictated a lost world he could not see. We carried one back to him."
     fragments:
       - id: paradise-lost-book-1
-        label: Book I — The Invocation
+        label: The Invocation (Book I)
         order: 1
         textFile: paradise-lost/book-1-invocation.txt
         sourceLocation: Book I, opening invocation
@@ -71,16 +78,16 @@ Do not add `totalFragments`. Collection progress is the number of included `frag
 - `order`: integer used to sort excerpts within the work.
 - `textFile`: path relative to `public/content/texts/`; it may not escape that directory.
 - `sourceLocation`: exact book/chapter/canto/scene/line context for the selected edition.
-- `themeAffinities`: one or more of `scriptorium`, `cathedral`, `university`, or `gardens`.
+- `themeAffinities` accepts one or more of `scriptorium`, `cathedral`, `university`, `gardens`, `harbor`, `theatre`, `observatory`, `caravan`, `school`, `library`, `rec` and `depot`.
 - `editorialContext`: optional concise context written by the project, clearly separate from the source text.
 
-Theme affinity affects deterministic placement and vault reward preference; it does not make an excerpt exclusive to that destination. A vault first prefers an uncollected affiliated excerpt, then any uncollected excerpt.
+Affinities guide placement without making excerpts exclusive to a site. The generator prefers uncollected excerpts with the matching affinity, reserving a vault reward first if the site has one. For example, Luis taught *Treasure Island* in room twelve, so the school is a good place to find a page from his class set.
 
 Because fragment IDs are persisted, renaming one makes an older save lose that collected reference. If a rename is unavoidable, add an explicit migration and a regression test.
 
 ## Add or revise an NPC
 
-Each destination has exactly two eligible NPCs. An expedition places one or two of them without duplication.
+Each destination has exactly two eligible NPCs. An expedition places one or two of them without duplication. For a site without a vault, follow Dot’s example in [npcs.yaml](../public/content/npcs.yaml) and write just `firstMeet` and `return`. A character assigned to any site with a vault needs all four stages.
 
 ```yaml
 npcs:
@@ -103,16 +110,25 @@ npcs:
 ```
 
 - `firstMeet` is used before this NPC has been discovered.
-- `return` is used for later conversations before the current expedition's vault opens.
-- `returnWithClue` is used instead of `return` once the vault clue has been discovered and the vault is still sealed; it should acknowledge the clue and point toward the vault. Required.
+- Every spoken line needs a local recording. For a new line with variable text, provide a sequence of recordings for all possible substitutions, as in Martha’s room list.
+- `return` is the usual conversation on later visits.
+- `returnWithClue` replaces `return` when the player has the clue and the vault is still sealed. Acknowledge the clue and point toward the vault.
 - `postVault` is used after the current vault opens.
-- `speaker` is optional; omit it for narration.
+- Give each survivor line a speaker. Put narrated stage directions and variable phrases in the [story script](../src/content/storyScript.mjs) and assign a reader before adding them to the dialogue.
 
-Keep each voice distinct and useful without making one NPC mandatory. A player may receive either eligible character, so both should point toward the destination's clue in their own way. After changing the pool, keep `EXPEDITION_THEMES[themeId].npcIds` synchronized.
+Either survivor may appear alone. Give each a reason to be there and a way to help the player find the books or the clue. Keep the site’s `npcIds` in `sites.yaml` synchronized with this pool. Use `workplaces` to associate a character with a named room, such as Bea in the wardrobe.
 
 ## Add a journal
 
-Every destination needs at least one eligible journal; registry entries name the preferred pool.
+Every destination needs at least one eligible journal. The game uses `themeIds` in `journals.yaml` to build each pool. Also list new entries in `sites.yaml` under `journalIds` for generation without a loaded catalog.
+
+Three entries have fixed locations in [the generator](../src/game/expeditions/generateExpedition.ts). Preserve these IDs so the notes stay with their surroundings. The generator also picks one entry from the remaining pool when available.
+
+| Journal ID | Location |
+| --- | --- |
+| `journal-school-yearbook` | By the lockers |
+| `journal-library-haven` | At the circulation desk |
+| `journal-depot-cashbox` | Beside the open cashbox in Booked Solid |
 
 ```yaml
 journals:
@@ -128,7 +144,7 @@ Journal IDs are durable progression identifiers except for vault clues. Do not u
 
 ## Author a vault loop
 
-There must be exactly one vault record per destination and every vault and clue ID must be unique. The interaction is discovery-based: the player finds the clue, then interacts with the vault. The player never has to type or remember the four-digit value.
+[The validator](../scripts/validate-content.js) requires one vault record for each destination in `VAULT_THEMES`. Omit the vault record and the `sites.yaml` vault field for the school, library, rec center and station. Every vault and clue ID must be unique. The player finds the clue, then interacts with the vault. The player never has to type or remember the four-digit value.
 
 ```yaml
 vaults:
@@ -154,13 +170,13 @@ vaults:
 
 At least one clue line and one opening line must include `{code}`. The runtime substitutes the expedition's deterministic code. `exhaustedReward` is used after every catalog excerpt has been collected; it supplies a lore note instead of inventing another excerpt.
 
-The expedition registry also contains a structural vault definition—placement label, preferred zone, and content IDs. Keep it aligned with `vaults.yaml`.
+Keep the vault label, preferred room and content IDs in `sites.yaml` aligned with `vaults.yaml`.
 
 ## Transporter and game-loop dialogue
 
 `dialogue.yaml` contains the three transporter states: no new fragments, fragments still present, and all fragments recovered. Choice `action` values are runtime contracts; reuse existing values instead of inventing prose-like action names.
 
-`gameloop.yaml` contains the completion sequence shown when the archive is complete:
+`gameloop.yaml` opens with the three required fields `prologue.narrator`, `prologue.readingRoom` and `prologue.alexandria`. These lines appear on the first launch. The required `archive.emptyCuriosities` hint appears until the first keepsake is recovered. Keep it aligned with the [sites that hold keepsakes](../src/game/lamplight/keepsakes.ts). The `victory` section plays once the last fragment reaches the ship.
 
 ```yaml
 victory:
@@ -168,16 +184,34 @@ victory:
     - text: The final fragment has been recovered.
 ```
 
-## How to Play narration
+## Recording the cast
 
-`public/content/how-to-play.json` is the single source for both the visible guide and its prerecorded briefing. Keep each control's `spoken` value natural when read aloud; key names should be unambiguous rather than copied as punctuation. After changing guide copy, run:
+Each survivor has a distinct ElevenLabs voice in [the cast list](../scripts/lib/survivor-cast.json). Edit the spoken words in `public/content/npcs.yaml`. Keep performance tags in [the direction file](../scripts/lib/survivor-directions.json). A single tag sets the opening delivery. An array assigns one tag per sentence, with an empty string for natural delivery. The tags stay out of the player’s transcript.
 
-```bash
-npm run generate-voices:how-to-play
-npm run validate-assets
-```
+IDs use the NPC key, conversation stage and zero-based line index. Check the directions after reordering lines. Martha’s hint uses the short introduction before `{rooms}` in `dialogue.yaml` followed by the names of rooms that still contain pages. A separate clip covers the empty list. Keep the names in the same order as the Scriptorium entry in `sites.yaml`.
 
-Generation requires `OPENAI_API_KEY` in the local environment. The script uses `gpt-4o-mini-tts` with the `marin` voice by default, then uses the project-pinned ffmpeg version to derive the matching OGG rendition from that same performance. Commit both the MP3 and OGG plus the disclosure manifest; the key is never shipped. The manifest records each rendition's byte count, SHA-256 hash, and encoding provenance. Asset validation checks both formats and compares the authored-text hash with the manifest so missing, modified, or stale narration fails CI.
+Aboard ship, edit [Kit’s lines](../public/content/bookbinder.json), [Felix’s lines](../public/content/felix.json) or [the captain’s announcements](../public/content/captain.json). Each key identifies one spoken line and must remain stable when the words change. For example, `ladder` becomes `npc.kit.ladder`. Kit responds to the collection and gallery milestones. Felix answers the opening call, so keep him on the same Chris voice used by Alexandria. The [voice mixer](../scripts/lib/mix-survivor-voice.mjs) gives only `npc.captain.*` clips the band-limited intercom sound. Keep cue tones separate from the spoken lines. None of these roles belongs to an Earth destination pool.
+
+If a take clips the final syllable, append `"[short pause]"` as the last entry of its direction array. The voice mixer trims excess silence. The [recording script](../scripts/lib/survivor-lines.mjs) supplies spoken spellings for Currer Bell, Du Bois and Noman, preserving the original spelling on screen.
+
+1. Run `npm run generate-voices:npcs` to see the number of changed recordings and input characters. This is local. Add `-- npc.bea.return.1` to select a specific line.
+2. To spend included credits, set `ELEVENLABS_API_KEY` in the editor’s environment and run `npm run generate-voices:npcs -- --record`. The generator checks the plan balance and leaves a reserve. It keeps the raw takes in `.asset-cache/voices` or `VOICE_CACHE_DIR`. Keep this cache and the key out of Git. Unchanged takes are reused.
+3. Review the files against the script. To try a different delivery, adjust the direction and repeat the recording step. The opening transmission and Martha’s first line are film takes. If either text changes, supply the revised master at the path printed by the planning command.
+4. Use FFmpeg 8.1 with libmp3lame, libvorbis and ffprobe on the path. Run `npm run generate-voices:npcs -- --publish` to measure loudness and pack the reviewed performances in both formats. This step runs offline. To remix a reviewed cached take, use `--publish --replace` with its line ID.
+5. Run `npm run validate-assets` and `npm test`. Commit the direction and cast edits, changed audio pairs and manifest together. If you retire a line, remove its two audio files, direction and manifest entry as well.
+
+## Recording the rest of the game
+
+`npm run generate-voices` plans the entire script offline. To work on a single performance, append its ID, for example `npm run generate-voices -- book.dickinson-hope`. Use the same review workflow as for the cast. Only `--record` contacts ElevenLabs. Put `--record` or `--publish` after the npm separator. Install FFmpeg 8.1 and ffprobe with the audio filters including `apad`, libmp3lame and libvorbis before recording navigation lists or publishing.
+
+- Each fragment in `books.yaml` needs a reader and direction in [book-directions.json](../scripts/lib/book-directions.json). Use the same actor for a whole book. Check the [cast notes](READING_CAST.md) and listen to the title, editorial context and whole passage together. Pronunciation substitutions affect only the recording. A final pause gives the voice space to finish. Set `endPause` to false for a take that needs no extra time.
+- Assign journal readers, handwritten quotations, shelf notes and changes of delivery in [story-lines.mjs](../scripts/lib/story-lines.mjs). Keep the actual dialogue in the content documents. The [shared story script](../src/content/storyScript.mjs) also supplies keyboard prompts, vault splits and transporter questions. Preserve the pauses and leading zeroes in a four-digit combination.
+- [Navigation](../scripts/lib/navigation-lines.mjs) records lists of up to twelve short items together. The splitter uses word timing and quiet intervals to find boundaries. Listen to each cut in isolation and in a complete route or room announcement. For a bad join, correct the cached WAV or pick up a single line. To split a cached session again offline, repeat the same selection with `--split` before publishing.
+- The visible guide and recorded briefing both use `public/content/how-to-play.json`. Keep each control’s `spoken` value natural to hear. Use `npm run generate-voices:how-to-play` to check only the guide.
+
+For an edited take, save a reviewed WAV with the same base name as the cached MP3. Both distribution formats come from the same mix. The generator checks the included account balance conservatively. A key can have a lower quota. For large sessions, work in small selections and check actual usage between them. Keep keys, raw performances and editor files out of Git.
+
+Run `npm run validate-assets` and `npm test` after publication. Validation compares the full authored script, roles, model, generation settings and both media hashes with the manifest. Tests assemble cues from real content, including route distances and vault combinations. Manually test pause, resume, replay, changing selections and closing a dialogue during its spoken hint.
 
 ## YAML style
 
@@ -197,17 +231,18 @@ npm run typecheck
 npm run build
 ```
 
-Content validation rejects:
+Check for these common validation errors.
 
-- missing or duplicate IDs;
-- unknown or duplicate theme references;
-- missing text files or paths outside `public/content/texts/`;
-- empty excerpts and Gutenberg header/footer boilerplate;
-- missing or inconsistent Project Gutenberg metadata;
-- the deprecated `totalFragments` field;
-- any destination without exactly two NPCs and one vault;
-- vault clues/opening copy without `{code}`;
-- duplicate recorded-narration IDs;
-- a legacy root `content/` directory.
+- Missing or duplicate IDs
+- Unknown or duplicate theme references
+- Missing text files or paths outside `public/content/texts/`
+- Empty excerpts and Gutenberg header/footer boilerplate
+- Missing or inconsistent Project Gutenberg metadata
+- The deprecated `totalFragments` field
+- A destination with fewer or more than two NPCs, or no eligible journal
+- A missing or extra vault at a site in `VAULT_THEMES`, or any vault elsewhere
+- Vault clues or opening copy without `{code}`
+- Duplicate recorded-narration IDs
+- A legacy root `content/` directory
 
 Finally, play the affected destination with narration on and off. Confirm the copy makes sense when read linearly, survives narrow layouts/200% zoom, and does not rely on color, audio, or canvas position alone.

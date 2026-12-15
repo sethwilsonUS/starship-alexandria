@@ -42,6 +42,7 @@ const fadeGenerations = new WeakMap<VolumeSound, number>();
 /** While narration speaks, the loop channels sit back at this fraction. */
 const NARRATION_DUCK_FACTOR = 0.35;
 let narrationDucked = false;
+let quietViews = 0;
 
 function currentPolicy() {
   // E2E exercises audio policy and asset requests without sending output to
@@ -65,16 +66,47 @@ export function playCue(scene: Phaser.Scene, key: string, baseVolume = 1): void 
   scene.sound.play(key, { volume });
 }
 
-export function playFootstep(
-  scene: Phaser.Scene,
-  surface: FootstepSurface,
-  sequenceIndex: number,
-): number {
-  const volume = currentPolicy().sfxVolume * 0.42;
-  if (volume <= 0) return sequenceIndex;
-  const keys = footstepKeys(surface);
-  scene.sound.play(keys[sequenceIndex % keys.length], { volume });
-  return sequenceIndex + 1;
+/** The lock answers immediately, just before the dialogue starts speaking. */
+export function playVaultLatch(scene: Phaser.Scene, result: 'open' | 'locked'): void {
+  const { vaultOpen, vaultLocked } = ASSET_KEYS.audio.cues;
+  const key = result === 'open' ? vaultOpen : vaultLocked;
+  if (!scene.cache.audio.exists(key)) return;
+  const { narrationEnabled } = useGameStore.getState().settings;
+  try {
+    playCue(scene, key, narrationEnabled ? 0.48 : 0.6);
+  } catch {
+    // A lost audio backend must never interrupt the vault dialogue or reward.
+  }
+}
+
+interface StepBag {
+  remaining: string[];
+  last: string;
+}
+
+const footstepBags = new WeakMap<Phaser.Scene, Partial<Record<FootstepSurface, StepBag>>>();
+
+/** Draw each take once per surface, keeping the last one out of the next draw even after a refill. */
+export function playFootstep(scene: Phaser.Scene, surface: FootstepSurface): void {
+  const volume = currentPolicy().sfxVolume;
+  if (volume <= 0) return;
+
+  let bags = footstepBags.get(scene);
+  if (!bags) {
+    bags = {};
+    footstepBags.set(scene, bags);
+  }
+  const bag = bags[surface] ??= { remaining: [], last: '' };
+  if (!bag.remaining.length) bag.remaining = [...ASSET_KEYS.audio.footsteps[surface]];
+  const choices = bag.remaining.filter((key) => key !== bag.last);
+  bag.last = choices[Math.floor(Math.random() * choices.length)];
+  bag.remaining.splice(bag.remaining.indexOf(bag.last), 1);
+
+  // Vary the weight of the landing without moving it off the animation's contact frame.
+  scene.sound.play(bag.last, {
+    volume: volume * (0.39 + Math.random() * 0.06),
+    rate: 0.97 + Math.random() * 0.06,
+  });
 }
 
 /**
@@ -86,17 +118,18 @@ interface LoopChannel {
   stop(scene: Phaser.Scene): void;
   syncPolicy(): void;
   handleVisibility(hidden: boolean): void;
+  input(scene: Phaser.Scene): GainNode | undefined;
 }
 
 function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnType<typeof currentPolicy>) => number): LoopChannel {
-  let current: VolumeSound | null = null;
+  let current: (VolumeSound & { muteNode?: GainNode }) | null = null;
   let currentKey: string | null = null;
   let requested: { scene: Phaser.Scene; key: string } | null = null;
   let pausedForVisibility = false;
   const activeSounds = new Set<VolumeSound>();
 
   const targetVolume = () =>
-    selectVolume(currentPolicy()) * volumeScale * (narrationDucked ? NARRATION_DUCK_FACTOR : 1);
+    quietViews ? 0 : selectVolume(currentPolicy()) * volumeScale * (narrationDucked ? NARRATION_DUCK_FACTOR : 1);
 
   const detachIfCurrent = (sound: VolumeSound) => {
     if (sound !== current) return;
@@ -272,12 +305,31 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
     pausedForVisibility = false;
   };
 
-  return { start, stop, syncPolicy, handleVisibility };
+  function input(scene: Phaser.Scene) {
+    if (requested?.scene !== scene || !current?.isPlaying || targetVolume() <= 0) return;
+    return current.muteNode;
+  }
+
+  return { start, stop, syncPolicy, handleVisibility, input };
 }
 
 const ambienceChannel = createLoopChannel(0.18, (policy) => policy.ambienceVolume);
 const musicChannel = createLoopChannel(0.14, (policy) => policy.musicVolume);
 const loopChannels = [ambienceChannel, musicChannel];
+
+/** Route a local accent through the playing bed's mute, volume and ducking
+ * nodes. HTML audio and silent backends simply keep the original loop. */
+export const ambienceInput = ambienceChannel.input;
+
+/** Give a short film or silent print the room without changing saved preferences. */
+export function quietRoom() {
+  quietViews++;
+  for (const channel of loopChannels) channel.syncPolicy();
+  return () => {
+    quietViews--;
+    for (const channel of loopChannels) channel.syncPolicy();
+  };
+}
 
 export function startAmbience(scene: Phaser.Scene, key: string): void {
   ambienceChannel.start(scene, key);
@@ -303,17 +355,6 @@ export function setNarrationDucking(active: boolean): void {
 }
 
 onNarrationActivity(setNarrationDucking);
-
-function footstepKeys(surface: FootstepSurface): readonly string[] {
-  switch (surface) {
-    case 'stone': return ASSET_KEYS.audio.footsteps.stone;
-    case 'water': return ASSET_KEYS.audio.footsteps.water;
-    case 'sand': return ASSET_KEYS.audio.footsteps.sand;
-    case 'wood': return ASSET_KEYS.audio.footsteps.gear;
-    case 'grass':
-    case 'dirt': return ASSET_KEYS.audio.footsteps.dirt;
-  }
-}
 
 function fadeSound(
   scene: Phaser.Scene,

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { EventBridge } from '@/game/EventBridge';
+import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
+import { prompts } from '@/game/audio/navigationScript.mjs';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book, FragmentDef } from '@/types/books';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
@@ -25,6 +26,7 @@ export default function AccessibleLog() {
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const onPet = () => addEntry(prompts.petted);
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {
       addEntry(`Moved to position ${x}, ${y}`);
     };
@@ -47,7 +49,7 @@ export default function AccessibleLog() {
       if (id && id !== lastFacingId) {
         lastFacingId = id;
         addEntry(
-          label ? `${label} nearby — press E to interact` : `${type} nearby`
+          type === 'pet' ? prompts.pet : label ? `${label} nearby. Press E to interact.` : `${type} nearby`
         );
       } else if (!id) {
         lastFacingId = null;
@@ -76,7 +78,8 @@ export default function AccessibleLog() {
       };
       addEntry(labels[type] ?? `Interacted with ${type}`);
     };
-    const onBookFound = ({ fragmentId }: { fragmentId: string; bookId: string }) => {
+    const onBookFound = ({ fragmentId, areaComplete }: EventBridgeEvents['book-found']) => {
+      const completion = areaComplete ? '. All fragments recovered in this area.' : '';
       try {
         const books = getBookCatalogSync();
         let frag: FragmentDef | undefined;
@@ -84,9 +87,9 @@ export default function AccessibleLog() {
           frag = book.fragments.find((f: FragmentDef) => f.id === fragmentId);
           if (frag) break;
         }
-        if (frag) addEntry(`Recovered: ${frag.label}`);
+        addEntry((frag ? `Recovered: ${frag.label}` : 'Recovered a book fragment') + completion);
       } catch {
-        addEntry('Recovered a book fragment');
+        addEntry('Recovered a book fragment' + completion);
       }
     };
 
@@ -97,6 +100,7 @@ export default function AccessibleLog() {
       });
     }
 
+    EventBridge.on('haven-petted', onPet);
     EventBridge.on('player-moved', onPlayerMoved);
     EventBridge.on('area-entered', onAreaEntered);
     EventBridge.on('area-discovered', onAreaDiscovered);
@@ -106,6 +110,7 @@ export default function AccessibleLog() {
     EventBridge.on('book-found', onBookFound);
 
     return () => {
+      EventBridge.off('haven-petted', onPet);
       EventBridge.off('player-moved', onPlayerMoved);
       EventBridge.off('area-entered', onAreaEntered);
       EventBridge.off('area-discovered', onAreaDiscovered);

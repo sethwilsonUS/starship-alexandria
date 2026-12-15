@@ -1,38 +1,71 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
-  EXPEDITION_THEME_IDS,
   EXPEDITION_THEMES,
+  TRANSPORTER_ORDER,
   chooseSurpriseTheme,
   type ThemeId,
 } from '@/game/expeditions';
+import { previewFragmentCounts } from '@/game/expeditions/runtime';
+import { siteArt } from '@/game/lamplight/objects';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { playUiCue } from '@/utils/speech';
 import { resolveRovingTarget } from '@/utils/rovingFocus';
 import { useModalFocus } from './useModalFocus';
+import styles from './MissionPicker.module.css';
+
+const pageSize = 6;
+const pageCount = Math.ceil(TRANSPORTER_ORDER.length / pageSize);
 
 export default function MissionPicker() {
+  const open = useGameStore((state) => state.session.gamePhase === 'mission-select');
+  const [page, setPage] = useState(0);
+  return open ? <Picker page={page} setPage={setPage} /> : null;
+}
+
+function Picker({ page, setPage }: { page: number; setPage: (page: number) => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const cardButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const phase = useGameStore((state) => state.session.gamePhase);
+  const focusAfterTurn = useRef(false);
+  // Reserve the landing seed once, even if the player turns pages or opens notes.
+  const [expeditionId] = useState(() => 'earth-expedition-' + Date.now());
+  const savedFragmentIds = useGameStore((state) => state.savedFragmentIds);
+  const countAt = useMemo(
+    () => previewFragmentCounts(expeditionId, savedFragmentIds),
+    [expeditionId, savedFragmentIds],
+  );
+  const start = page * pageSize;
+  const sites = TRANSPORTER_ORDER.slice(start, start + pageSize);
   const previousThemeId = useGameStore((state) => state.previousThemeId);
   const actions = useGameStore((state) => state.actions);
-  const open = phase === 'mission-select';
   const close = useCallback(() => actions.closeMissionPicker(), [actions]);
 
-  useModalFocus(open, dialogRef, close);
+  useModalFocus(true, dialogRef, close);
   useEffect(() => {
-    if (open) playUiCue('select');
-  }, [open]);
-  if (!open) return null;
+    playUiCue('select');
+  }, []);
+  useEffect(() => {
+    if (focusAfterTurn.current) {
+      focusAfterTurn.current = false;
+      dialogRef.current?.scrollIntoView({ block: 'start' });
+      cardButtonRefs.current[0]?.focus();
+    }
+  }, [page]);
+
+  const showPage = (to: number) => {
+    if (to < 0 || to >= pageCount || to === page) return;
+    focusAfterTurn.current = true;
+    playUiCue('select');
+    setPage(to);
+  };
 
   const depart = (themeId: ThemeId) => {
     playUiCue('confirm');
     actions.selectExpeditionTheme(themeId);
-    EventBridge.emit('beam-down-requested', { themeId });
+    EventBridge.emit('beam-down-requested', { themeId, expeditionId });
   };
 
   /**
@@ -41,6 +74,11 @@ export default function MissionPicker() {
    * visual order, and focus on other controls (close, surprise) is left alone.
    */
   const onGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'PageDown' || event.key === 'PageUp') {
+      event.preventDefault();
+      if (!event.repeat) showPage(page + (event.key === 'PageDown' ? 1 : -1));
+      return;
+    }
     if (event.repeat) return;
 
     const buttons = cardButtonRefs.current.filter(Boolean) as HTMLButtonElement[];
@@ -61,10 +99,10 @@ export default function MissionPicker() {
   };
 
   return (
-    <div className="mission-picker" role="presentation">
+    <div className={styles.overlay}>
       <div
         ref={dialogRef}
-        className="mission-picker__panel"
+        className={styles.panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mission-picker-title"
@@ -72,59 +110,169 @@ export default function MissionPicker() {
         tabIndex={-1}
         onKeyDown={onGridKeyDown}
       >
-        <header className="mission-picker__header">
+        <header className={styles.header}>
+          <div className={styles.crest} aria-hidden="true" />
           <div>
-            <p className="mission-picker__eyebrow">Transporter destination registry</p>
+            <p>Alexandria &nbsp; / &nbsp; Transporter</p>
             <h2 id="mission-picker-title">Choose the next recovery site</h2>
-            <p id="mission-picker-description">
-              Each signal resolves to a different ruin, population, soundscape, and path through the archive.
-            </p>
           </div>
-          <button type="button" className="modal-close" onClick={close} aria-label="Close destination picker">
-            <span aria-hidden="true">×</span>
+          <div role="group" aria-label="Destination pages" className={styles.pages}>
+            <button
+              type="button"
+              disabled={page === 0}
+              aria-label="Previous page"
+              aria-controls="mission-sites"
+              onClick={() => showPage(page - 1)}
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+                <path d="m13 3-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+              Previous
+            </button>
+            <span role="status">Page {page + 1} of {pageCount}</span>
+            <button
+              type="button"
+              disabled={page === pageCount - 1}
+              aria-label="Next page"
+              aria-controls="mission-sites"
+              onClick={() => showPage(page + 1)}
+            >
+              Next
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+                <path d="m7 3 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
+          <button
+            type="button"
+            className={styles.close}
+            onClick={close}
+            aria-label="Close destination picker (Esc)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+              <path d="M5 5l14 14m-14 0L19 5" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            <span>Esc</span>
           </button>
         </header>
 
-        <div className="mission-picker__grid" ref={gridRef}>
-          {EXPEDITION_THEME_IDS.map((themeId, index) => {
-            const theme = EXPEDITION_THEMES[themeId];
-            const wasPrevious = previousThemeId === themeId;
-            return (
-              <article
-                key={theme.id}
-                className="mission-card"
-                style={{ '--mission-accent': theme.accentColor } as React.CSSProperties}
-              >
-                <p className="mission-card__index" aria-hidden="true">0{index + 1}</p>
-                <p className="mission-card__kicker">{theme.kicker}</p>
-                <h3>{theme.title}</h3>
-                <p className="mission-card__description">{theme.description}</p>
-                <dl>
-                  <div><dt>Terrain</dt><dd>{theme.environment}</dd></div>
-                  <div><dt>Hazard</dt><dd>{theme.hazard}</dd></div>
-                  <div><dt>Recovery brief</dt><dd>{theme.objective}</dd></div>
-                </dl>
-                <button
-                  type="button"
-                  className="mission-card__button"
-                  onClick={() => depart(themeId)}
-                  ref={(element) => { cardButtonRefs.current[index] = element; }}
-                  data-autofocus={index === 0 ? '' : undefined}
-                >
-                  Lock coordinates{wasPrevious ? ' · recently visited' : ''}
-                </button>
-              </article>
-            );
-          })}
+        <div id="mission-sites" className={styles.grid} ref={gridRef}>
+          {sites.map((id, index) => (
+            <Destination
+              key={id}
+              id={id}
+              first={index === 0}
+              fragments={countAt(id)}
+              previous={id === previousThemeId}
+              onDepart={() => depart(id)}
+              assign={(element) => {
+                cardButtonRefs.current[index] = element;
+              }}
+            />
+          ))}
         </div>
 
-        <footer className="mission-picker__footer">
-          <button type="button" className="archive-button" onClick={surprise}>
-            Surprise me—follow the strongest signal
+        <footer className={'mission-picker__footer ' + styles.footer}>
+          <p id="mission-picker-description">
+            <kbd>Arrow keys</kbd> choose a site. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> turn pages. <kbd>Enter</kbd> beams down.
+          </p>
+          <button type="button" className={styles.surprise} onClick={surprise}>
+            <svg aria-hidden="true" viewBox="0 0 26 24" width="26" height="24" fill="currentColor">
+              <path d="M11 3 Q11 12 2 13 Q11 14 11 23 Q12 14 21 13 Q12 12 11 3 M20 0 Q20 5 15 5 Q20 5 20 10 Q21 5 26 5 Q21 5 20 0" />
+            </svg>
+            Surprise me
           </button>
-          <p>The registry is data-driven; future destinations join this same flight plan without changing the picker.</p>
         </footer>
       </div>
     </div>
+  );
+}
+
+interface DestinationProps {
+  id: ThemeId;
+  first: boolean;
+  fragments: number;
+  previous: boolean;
+  onDepart: () => void;
+  assign: (button: HTMLButtonElement | null) => void;
+}
+
+function Destination({ id, first, fragments, previous, onDepart, assign }: DestinationProps) {
+  const [showNotes, setShowNotes] = useState(false);
+  const notesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showNotes) notesRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [showNotes]);
+  const theme = EXPEDITION_THEMES[id];
+  const notesId = 'notes-' + id;
+  const count = fragments + (fragments === 1 ? ' fragment' : ' fragments');
+  return (
+    <article
+      className={styles.card}
+      style={{ '--mission-accent': theme.accentColor } as React.CSSProperties}
+      aria-labelledby={'destination-' + id}
+    >
+      <div className={styles.cover}>
+        <div className={styles.art} style={{ backgroundImage: 'url(' + siteArt(id) + ')' }}>
+          {previous && <span className={styles.previous}>Last visit</span>}
+        </div>
+        <div className={styles.caption}>
+          <h3 aria-labelledby={'destination-' + id}>
+            <button
+              type="button"
+              className={'mission-card__button ' + styles.depart}
+              onClick={onDepart}
+              ref={assign}
+              data-autofocus={first ? '' : undefined}
+              aria-label={theme.title + ', ' + count + (previous ? ', last visited' : '') + '. Beam down'}
+            >
+              <span id={'destination-' + id}>{theme.title}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 16" width="24" height="16" fill="none">
+                <path d="M1 8h21m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          </h3>
+          <div className={styles.details}>
+            <span className={styles.count}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M5 2h10l4 4v15l-4-2-3 3-3-3-4 2z M14 2v5h5 M8 11h8 M8 15h5" />
+              </svg>
+              {count}
+            </span>
+            <button
+              type="button"
+              className={styles.notesButton}
+              aria-expanded={showNotes}
+              aria-controls={notesId}
+              aria-label={(showNotes ? 'Hide notes for ' : 'Field notes for ') + theme.title}
+              onClick={() => setShowNotes(!showNotes)}
+            >
+              {showNotes ? 'Hide notes' : 'Field notes'}
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+                <path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div ref={notesRef} id={notesId} hidden={!showNotes} className={styles.notes}>
+        <h4>{theme.kicker}</h4>
+        <p>{theme.description}</p>
+        <dl>
+          <div>
+            <dt>Terrain</dt>
+            <dd>{theme.environment}</dd>
+          </div>
+          <div>
+            <dt>Hazard</dt>
+            <dd>{theme.hazard}</dd>
+          </div>
+          <div>
+            <dt>Objective</dt>
+            <dd>{theme.objective}</dd>
+          </div>
+        </dl>
+      </div>
+    </article>
   );
 }

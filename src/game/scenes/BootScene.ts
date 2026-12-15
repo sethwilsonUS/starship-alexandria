@@ -1,3 +1,7 @@
+import { preloadRuins } from '../lamplight/ruins';
+import { preloadObjects } from '../lamplight/objects';
+import { preloadShip } from '../lamplight/ship';
+import { preloadCast } from '../lamplight/cast';
 import { Scene } from 'phaser';
 import { useGameStore } from '@/store/gameStore';
 import { preloadAllContent, loadArtifacts, loadGameloop } from '@/utils/contentLoader';
@@ -22,8 +26,25 @@ export default class BootScene extends Scene {
 
   preload() {
     this.assetFailures = [];
+    // An HTTP 200 with invalid bytes can fail decoding without a network
+    // error. Check the registered textures after procedural fallbacks run.
+    const expected = new Set<string>();
+    const trackImage = (key: string, type: string) => {
+      if (type === 'image' || type === 'spritesheet' || type === 'normalMap') expected.add(key);
+    };
+    this.load.on('addfile', trackImage);
     preloadGameAssets(this);
-    this.load.once('complete', () => ensureProceduralFallbackTextures(this));
+    preloadCast(this);
+    preloadShip(this, useGameStore.getState().savedFragmentIds.length);
+    preloadRuins(this);
+    preloadObjects(this);
+    this.load.off('addfile', trackImage);
+    this.load.once('complete', () => {
+      ensureProceduralFallbackTextures(this);
+      for (const key of expected) {
+        if (!this.textures.exists(key)) this.assetFailures.push(key);
+      }
+    });
     this.load.on('loaderror', (file: { key: string; src?: string }) => {
       this.assetFailures.push(file.key);
       console.warn(`Asset failed to load: ${file.key}`, file.src);
@@ -67,10 +88,11 @@ export default class BootScene extends Scene {
 
   private getUnresolvedAssetFailures(): string[] {
     const imageKeys = new Set(IMAGE_ASSETS.map((asset) => asset.key));
-    const audioKeys = new Set(AUDIO_ASSETS.map((asset) => asset.key));
+    const audio = new Map(AUDIO_ASSETS.map((asset) => [asset.key, asset]));
     return [...new Set(this.assetFailures)].filter((key) => {
       if (imageKeys.has(key)) return !this.textures.exists(key);
-      if (audioKeys.has(key)) return !this.cache.audio.exists(key);
+      const clip = audio.get(key);
+      if (clip) return !clip.optional && !this.cache.audio.exists(key);
       return true;
     });
   }
@@ -102,8 +124,6 @@ export default class BootScene extends Scene {
       const gameloop = await loadGameloop();
       setGameloopCache(gameloop);
 
-      // Signal to React components that content is ready
-      useGameStore.getState().actions.setContentReady();
       return true;
     } catch (error) {
       console.error('Failed to load content:', error);

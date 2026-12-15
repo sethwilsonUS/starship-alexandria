@@ -4,6 +4,7 @@ import {
   EXPEDITION_THEMES,
 } from './themes';
 import { decorateLayout, buildFallbackLayout, buildLayout, type LayoutCandidate } from './layouts';
+import { furnishExpedition } from './furnishings';
 import { hashSeed, SeededRandom } from './rng';
 import type {
   ExpeditionContentCatalog,
@@ -16,6 +17,7 @@ import type {
   Point,
   SemanticCell,
   ThemeId,
+  ThemeVaultDefinition,
   VaultReward,
   Zone,
 } from './types';
@@ -121,6 +123,79 @@ function uniqueNonEmpty(values: readonly string[]): string[] {
   return result;
 }
 
+function placeVault(
+  definition: ThemeVaultDefinition,
+  input: GenerateExpeditionInput,
+  layout: LayoutCandidate,
+  vaultRandom: SeededRandom,
+  reserved: Set<string>,
+  uncollected: ExpeditionFragmentRef[],
+  journalIds: string[],
+  entities: PlacedEntity[],
+): PlacedVault | null {
+  const preferredVaultZone =
+    layout.zones.find((zone) => zone.name === definition.preferredZoneName) ??
+    farthestZones(layout.zones, layout.spawn)[0];
+  if (!preferredVaultZone) return null;
+
+  const vaultSlot = takeSlot(
+    layout,
+    [preferredVaultZone, ...farthestZones(layout.zones, layout.spawn)],
+    vaultRandom,
+    reserved,
+    true
+  );
+  if (!vaultSlot) return null;
+
+  const clueZones = farthestZones(
+    layout.zones.filter((zone) => zone.id !== vaultSlot.zoneId),
+    vaultSlot.position
+  );
+  const clueSlot = takeSlot(layout, clueZones, vaultRandom, reserved, false);
+  if (!clueSlot) return null;
+
+  const vaultId = `vault-${input.themeId}-${hashSeed(`${input.seed}|${input.themeId}`).toString(36)}`;
+  const clueId = `clue-${vaultId}`;
+  const vaultCode = String(vaultRandom.int(0, 9_999)).padStart(4, '0');
+  const affineUncollected = uncollected.filter(
+    (fragment) => !fragment.themeIds?.length || fragment.themeIds.includes(input.themeId)
+  );
+  const rewardFragment = vaultRandom.pick(
+    affineUncollected.length > 0 ? affineUncollected : uncollected
+  );
+  const reward: VaultReward = rewardFragment
+    ? { kind: 'fragment', fragmentId: rewardFragment.id }
+    : { kind: 'lore', loreJournalId: journalIds[0] ?? null };
+
+  const vault: PlacedVault = {
+    id: vaultId,
+    contentId: definition.contentId,
+    code: vaultCode,
+    position: vaultSlot.position,
+    zoneId: vaultSlot.zoneId,
+    label: definition.label,
+    clueId,
+    clueContentId: definition.clueContentId,
+    cluePosition: clueSlot.position,
+    clueLabel: definition.clueLabel,
+    clueDescription: definition.clueDescription,
+    reward,
+  };
+
+  entities.push({
+    id: clueId,
+    kind: 'clue',
+    clueId,
+    clueContentId: definition.clueContentId,
+    vaultId,
+    label: definition.clueLabel,
+    position: clueSlot.position,
+    zoneId: clueSlot.zoneId,
+    blocksMovement: false,
+  });
+  return vault;
+}
+
 function populateExpedition(options: {
   input: GenerateExpeditionInput;
   theme: ExpeditionTheme;
@@ -142,81 +217,67 @@ function populateExpedition(options: {
     pointKey(layout.extraction),
   ]);
 
-  const preferredVaultZone =
-    layout.zones.find((zone) => zone.name === theme.vault.preferredZoneName) ??
-    farthestZones(layout.zones, layout.spawn)[0];
-  if (!preferredVaultZone) return null;
-
-  const vaultSlot = takeSlot(
-    layout,
-    [preferredVaultZone, ...farthestZones(layout.zones, layout.spawn)],
-    vaultRandom,
-    reserved,
-    true
-  );
-  if (!vaultSlot) return null;
-
-  const clueZones = farthestZones(
-    layout.zones.filter((zone) => zone.id !== vaultSlot.zoneId),
-    vaultSlot.position
-  );
-  const clueSlot = takeSlot(layout, clueZones, vaultRandom, reserved, false);
-  if (!clueSlot) return null;
-
-  const vaultId = `vault-${theme.id}-${hashSeed(`${input.seed}|${theme.id}`).toString(36)}`;
-  const clueId = `clue-${vaultId}`;
-  const vaultCode = String(vaultRandom.int(0, 9_999)).padStart(4, '0');
   const collected = new Set(input.collectedFragmentIds);
   const uncollected = catalog.fragments.filter((fragment) => !collected.has(fragment.id));
-  const affineUncollected = uncollected.filter(
-    (fragment) => !fragment.themeIds?.length || fragment.themeIds.includes(theme.id)
-  );
-  const rewardFragment = vaultRandom.pick(
-    affineUncollected.length > 0 ? affineUncollected : uncollected
-  );
-  const reward: VaultReward = rewardFragment
-    ? { kind: 'fragment', fragmentId: rewardFragment.id }
-    : { kind: 'lore', loreJournalId: catalog.journalIds[0] ?? null };
+  const entities: PlacedEntity[] = [];
+  const vault = theme.vault
+    ? placeVault(theme.vault, input, layout, vaultRandom, reserved, uncollected, catalog.journalIds, entities)
+    : null;
+  if (theme.vault && !vault) return null;
+  const rewardId = vault?.reward.kind === 'fragment' ? vault.reward.fragmentId : null;
+  const clue = entities.find((entity) => entity.kind === 'clue');
 
-  const vault: PlacedVault = {
-    id: vaultId,
-    contentId: theme.vault.contentId,
-    code: vaultCode,
-    position: vaultSlot.position,
-    zoneId: vaultSlot.zoneId,
-    label: theme.vault.label,
-    clueId,
-    clueContentId: theme.vault.clueContentId,
-    cluePosition: clueSlot.position,
-    clueLabel: theme.vault.clueLabel,
-    clueDescription: theme.vault.clueDescription,
-    reward,
-  };
-
-  const entities: PlacedEntity[] = [
-    {
-      id: clueId,
-      kind: 'clue',
-      clueId,
-      clueContentId: theme.vault.clueContentId,
-      vaultId,
-      label: theme.vault.clueLabel,
-      position: clueSlot.position,
-      zoneId: clueSlot.zoneId,
-      blocksMovement: false,
-    },
-  ];
+  // These pages belong to physical props. Reserve their approaches before
+  // placing people so a conversation can never mask the read prompt.
+  const shop = layout.zones.find((zone) => zone.kind === 'newsstand');
+  const journalPool = [...catalog.journalIds];
+  function pinJournal(journalId: string, position: Point, zoneId: string) {
+    const index = journalPool.indexOf(journalId);
+    if (index === -1) return;
+    journalPool.splice(index, 1);
+    reserved.add(pointKey(position));
+    protectedInteractivePositions.add(pointKey(position));
+    entities.push({
+      id: journalId, kind: 'journal', journalId, position, zoneId, blocksMovement: false,
+    });
+  }
+  const { x, y } = layout.spawn;
+  if (shop) {
+    const counter = { x: shop.center.x, y: shop.bounds.y1 + 1 };
+    reserved.add(pointKey(counter));
+    entities.push({
+      id: 'shop-counter', kind: 'prop', propId: 'cashbox', position: counter,
+      zoneId: shop.id, blocksMovement: true, scale: 0.94,
+    });
+    pinJournal('journal-depot-cashbox', { x: counter.x + 1, y: counter.y }, shop.id);
+  } else if (theme.id === 'school') {
+    pinJournal('journal-school-yearbook', { x: x - 2, y: y - 2 }, layout.zones[0].id);
+  } else if (theme.id === 'library') {
+    pinJournal('journal-library-haven', { x: x + 2, y }, layout.zones[0].id);
+  }
 
   const npcCount = Math.min(catalog.npcIds.length, 1 + npcRandom.int(0, 1));
   const npcIds = npcRandom.shuffle(catalog.npcIds).slice(0, npcCount);
   const npcZones = npcRandom.shuffle(
-    layout.zones.filter((zone) => zone.id !== vaultSlot.zoneId && zone.id !== clueSlot.zoneId)
+    layout.zones.filter((zone) => zone.id !== vault?.zoneId && zone.id !== clue?.zoneId)
   );
   const npcZoneIds = new Set<string>();
+  if (theme.workplaces && vault) {
+    // Reserve a full approach around the vault. The keeper's prompt must
+    // never compete with it, even when manually walking up from a side.
+    for (const approach of cardinalNeighbors(vault.position)) {
+      protectedInteractivePositions.add(pointKey(approach));
+    }
+    protectedInteractivePositions.add(pointKey(vault.position));
+    protectedInteractivePositions.add(pointKey(vault.cluePosition));
+  }
   for (let index = 0; index < npcIds.length; index += 1) {
+    const workplace = theme.workplaces?.[npcIds[index]];
+    const station = workplace && layout.zones.find((zone) => zone.name === workplace);
+    const choices = rotate(npcZones, index);
     const slot = takeProtectedSlot(
       layout,
-      rotate(npcZones, index),
+      station ? [station, ...choices] : choices,
       npcRandom,
       reserved,
       protectedInteractivePositions,
@@ -235,18 +296,22 @@ function populateExpedition(options: {
   }
 
   const fragmentTargetCount = 2 + contentPositionRandom.int(0, 2);
+  const fragmentZones = contentPositionRandom.shuffle(layout.zones.filter((zone) => !npcZoneIds.has(zone.id)));
+  // Even when the shelf is one page short of complete, the bookshop has a find.
+  if (shop && fragmentZones.includes(shop)) {
+    fragmentZones.splice(fragmentZones.indexOf(shop), 1);
+    fragmentZones.unshift(shop);
+  }
   const fragmentSlots = takeSlotsAcrossZones(
     layout,
-    contentPositionRandom.shuffle(layout.zones.filter((zone) => !npcZoneIds.has(zone.id))),
+    fragmentZones,
     contentPositionRandom,
     reserved,
     protectedInteractivePositions,
     fragmentTargetCount
   );
   const fragmentPool = orderFragmentPool(
-    catalog.fragments.filter(
-      (fragment) => !collected.has(fragment.id) && fragment.id !== rewardFragment?.id
-    ),
+    uncollected.filter((fragment) => fragment.id !== rewardId),
     theme.id,
     contentIdRandom
   );
@@ -269,7 +334,7 @@ function populateExpedition(options: {
     protectedInteractivePositions.delete(key);
   }
 
-  const journalIds = contentIdRandom.shuffle(catalog.journalIds).slice(0, 1);
+  const journalIds = contentIdRandom.shuffle(journalPool).slice(0, 1);
   for (let index = 0; index < journalIds.length; index += 1) {
     const slot = takeProtectedSlot(
       layout,
@@ -326,7 +391,7 @@ function populateExpedition(options: {
     });
   }
 
-  return {
+  return furnishExpedition({
     seed: input.seed,
     themeId: theme.id,
     topology: theme.topology,
@@ -339,7 +404,7 @@ function populateExpedition(options: {
     entities,
     vault,
     generation: { attempts, usedFallback },
-  };
+  });
 }
 
 function orderFragmentPool(
@@ -540,19 +605,19 @@ function isValidExpedition(
     ids.add(entity.id);
     occupied.add(key);
   }
-  if (occupied.has(pointKey(expedition.vault.position))) return false;
-  if (!expedition.cells[expedition.vault.position.y]?.[expedition.vault.position.x]?.walkable) {
-    return false;
-  }
-
+  const { vault } = expedition;
   const clue = expedition.entities.find((entity) => entity.kind === 'clue');
-  if (
-    !clue ||
-    clue.vaultId !== expedition.vault.id ||
-    clue.clueId !== expedition.vault.clueId ||
-    pointKey(clue.position) !== pointKey(expedition.vault.cluePosition) ||
-    clue.zoneId === expedition.vault.zoneId
-  ) {
+  if (vault) {
+    if (occupied.has(pointKey(vault.position))) return false;
+    if (!expedition.cells[vault.position.y]?.[vault.position.x]?.walkable) return false;
+    if (
+      !clue ||
+      clue.vaultId !== vault.id ||
+      clue.clueId !== vault.clueId ||
+      pointKey(clue.position) !== pointKey(vault.cluePosition) ||
+      clue.zoneId === vault.zoneId
+    ) return false;
+  } else if (clue) {
     return false;
   }
 
@@ -561,7 +626,7 @@ function isValidExpedition(
       .filter((entity) => entity.blocksMovement)
       .map((entity) => pointKey(entity.position))
   );
-  blockers.add(pointKey(expedition.vault.position));
+  if (vault) blockers.add(pointKey(vault.position));
   const reached = computeReachable(expedition.cells, expedition.spawn, blockers);
   if (!reached.has(pointKey(expedition.extraction))) return false;
   for (const entity of expedition.entities) {
@@ -571,7 +636,7 @@ function isValidExpedition(
       return false;
     }
   }
-  if (!cardinalNeighbors(expedition.vault.position).some((point) => reached.has(pointKey(point)))) {
+  if (vault && !cardinalNeighbors(vault.position).some((point) => reached.has(pointKey(point)))) {
     return false;
   }
   for (const zone of expedition.zones) {

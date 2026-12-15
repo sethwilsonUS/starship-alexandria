@@ -15,7 +15,7 @@ import type {
   UtilityOverlay,
 } from '@/types/store';
 import type { BookFragment } from '@/types/books';
-import type { Position } from '@/types/game';
+import type { Position, Interactive } from '@/types/game';
 import type { MapRoom } from '@/types/store';
 import {
   setAudioUnlockedGlobal,
@@ -69,6 +69,7 @@ const createInitialSession = () => ({
   fragmentsAtExpeditionStart: 0,
   hasAreaMap: false,
   mapRooms: [] as MapRoom[],
+  landmarks: [],
   mapWalls: [] as number[][],
   mapSpawn: { x: 0, y: 0 },
   currentZoneId: null as string | null,
@@ -233,6 +234,7 @@ const createActions = (
         explorableTileCount: 0,
         hasAreaMap: false,
         mapRooms: [],
+        landmarks: [],
         mapWalls: [],
         mapSpawn: { x: 0, y: 0 },
         currentZoneId: null,
@@ -262,6 +264,7 @@ const createActions = (
         gamePhase: 'exploring',
         hasAreaMap: false,
         mapRooms: [],
+        landmarks: [],
         mapWalls: [],
         mapSpawn: { x: 0, y: 0 },
         currentZoneId: null,
@@ -376,12 +379,13 @@ const createActions = (
     useGameStore.persist?.rehydrate();
   },
 
-  setMapLayoutData: (rooms: MapRoom[], walls: number[][], spawn: { x: number; y: number }) =>
+  setMapLayoutData: (rooms: MapRoom[], walls: number[][], spawn: Position, landmarks: Interactive[] = []) =>
     set((s) => ({
       session: {
         ...s.session,
         mapRooms: rooms,
         mapWalls: walls,
+        landmarks,
         mapSpawn: spawn,
       },
     })),
@@ -405,6 +409,7 @@ const createActions = (
         ...s.session,
         hasAreaMap: false,
         mapRooms: [],
+        landmarks: [],
         mapWalls: [],
         mapSpawn: { x: 0, y: 0 },
         currentZoneId: null,
@@ -456,6 +461,9 @@ const createActions = (
   setMusicEnabled: (enabled: boolean) =>
     set((s) => ({ settings: { ...s.settings, musicEnabled: enabled } })),
 
+  setIntercomEnabled: (enabled: boolean) =>
+    set((s) => ({ settings: { ...s.settings, intercomEnabled: enabled } })),
+
   setMasterVolume: (volume: number) => {
     const normalizedVolume = Number.isFinite(volume)
       ? Math.min(1, Math.max(0, volume))
@@ -488,6 +496,10 @@ const createActions = (
       session: { ...s.session, launchGateOpen: true, audioUnlocked: false },
     }));
   },
+
+  openArchive: () =>
+    set(({ session }) => session.gamePhase === 'ship' && !session.launchGateOpen && !session.activeUtility
+      ? { session: { ...session, activeUtility: 'archive' } } : {}),
 
   openHowToPlay: () =>
     set((s) => {

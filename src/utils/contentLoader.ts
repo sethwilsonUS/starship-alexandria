@@ -4,6 +4,7 @@
  */
 
 import { parse as parseYaml } from 'yaml';
+import { transporterLine } from '@/content/storyScript.mjs';
 import type { ContentThemeId, PublicDomainSource } from '@/types/content';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,8 +25,8 @@ export interface NPCYaml {
   firstMeet: DialogueLineYaml[];
   return: DialogueLineYaml[];
   /** Spoken while the vault clue is in hand and the vault is still sealed. */
-  returnWithClue: DialogueLineYaml[];
-  postVault: DialogueLineYaml[];
+  returnWithClue?: DialogueLineYaml[];
+  postVault?: DialogueLineYaml[];
 }
 
 export interface JournalYaml {
@@ -96,6 +97,12 @@ export interface GameloopDialogueLineYaml {
 }
 
 export interface GameloopYaml {
+  prologue: {
+    narrator: string;
+    readingRoom: string;
+    alexandria: string;
+  };
+  archive: { emptyCuriosities: string };
   victory: {
     lines: GameloopDialogueLineYaml[];
   };
@@ -271,8 +278,28 @@ export async function getFragmentById(id: string): Promise<FragmentWithText | un
   return undefined;
 }
 
+// Bundling cuts a full catalog sync from one round trip per leaf to one
+// request. An older deployment or a custom catalog can still serve loose pages.
+async function warmFragmentCache(books: BookYaml[]) {
+  const files = books.flatMap((book) => book.fragments.map((page) => page.textFile));
+  if (files.every((file) => textFileCache.has(file))) return;
+  try {
+    const response = await fetch('/content/fragment-texts');
+    if (!response.ok) return;
+    const bundle = await response.json();
+    for (const file of files) {
+      if (typeof bundle?.[file] === 'string' && bundle[file].trim()) {
+        textFileCache.set(file, bundle[file]);
+      }
+    }
+  } catch {
+    // loadFragmentText will surface failures for any missing individual file.
+  }
+}
+
 export async function getAllFragments(): Promise<FragmentWithText[]> {
   const books = await loadBooks();
+  await warmFragmentCache(books);
   const fragments: FragmentWithText[] = [];
   for (const book of books) {
     for (const fragment of book.fragments) {
@@ -329,39 +356,8 @@ export async function getTransporterDialogue(
   newFragmentsThisTrip: number,
   fragmentsRemaining: number
 ): Promise<{ text: string; voiceLineId?: string; choices?: DialogueChoiceYaml[] }[]> {
-  const dialogue = await loadDialogue();
-  
-  if (newFragmentsThisTrip === 0) {
-    const d = dialogue.transporter.noFragments;
-    return [{ text: d.text, voiceLineId: d.voiceLineId, choices: d.choices }];
-  }
-
-  if (fragmentsRemaining > 0) {
-    const d = dialogue.transporter.fragmentsRemaining;
-    const plural = fragmentsRemaining === 1 ? 'fragment' : 'fragments';
-    const text = d.text.replace('{count}', String(fragmentsRemaining)).replace('{plural}', plural);
-    return [{ text, voiceLineId: d.voiceLineId, choices: d.choices }];
-  }
-
-  const d = dialogue.transporter.allCollected;
-  return [{ text: d.text, voiceLineId: d.voiceLineId, choices: d.choices }];
-}
-
-export async function getMarthaBookHint(roomNames: string[]): Promise<string> {
-  const dialogue = await loadDialogue();
-  
-  if (roomNames.length === 0) {
-    return dialogue.marthaHint.fallback;
-  }
-  
-  const formatted =
-    roomNames.length === 1
-      ? `the ${roomNames[0]}`
-      : roomNames.length === 2
-        ? `the ${roomNames[0]} and the ${roomNames[1]}`
-        : roomNames.slice(0, -1).map((r) => `the ${r}`).join(", ") + ", and the " + roomNames[roomNames.length - 1];
-  
-  return dialogue.marthaHint.template.replace('{rooms}', formatted);
+  const { transporter } = await loadDialogue();
+  return [transporterLine(transporter, newFragmentsThisTrip, fragmentsRemaining)];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -22,6 +22,11 @@ describe('resolveRovingTarget', () => {
     expect(resolveRovingTarget('ArrowLeft', 2, 4, 1)).toBeNull();
   });
 
+  it('leaves vertical scrolling alone when there is only one row', () => {
+    expect(resolveRovingTarget('ArrowUp', 0, 2, 2)).toBeNull();
+    expect(resolveRovingTarget('ArrowDown', 1, 2, 3)).toBeNull();
+  });
+
   it('defines behavior for a shorter final row', () => {
     // Five items in two columns: the final row holds only index 4.
     expect(resolveRovingTarget('ArrowRight', 4, 5, 2)).toBeNull();

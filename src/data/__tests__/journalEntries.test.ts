@@ -25,6 +25,7 @@ describe('yamlToJournal', () => {
     const journal = yamlToJournal(sampleJournalYaml);
     expect(journal.lines).toHaveLength(3);
     expect(journal.lines[1]).toEqual({
+      voiceLineId: 'story.journal-001.1',
       speaker: 'Note',
       text: 'Day 47. The library at Fifth and Main is still standing.',
     });
@@ -32,6 +33,7 @@ describe('yamlToJournal', () => {
 
   it('handles lines without a speaker', () => {
     const journal = yamlToJournal(sampleJournalYaml);
+    expect(journal.lines[0].voiceLineId).toBe('story.journal-001.0');
     expect(journal.lines[0].speaker).toBeUndefined();
     expect(journal.lines[0].text).toBe('You find a crumpled note tucked inside a desk drawer.');
   });

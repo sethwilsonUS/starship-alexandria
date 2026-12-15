@@ -1,0 +1,439 @@
+# TRANSPORTER_ORDER in src/game/expeditions/themes.ts sets the order of the cards.
+scriptorium:
+  id: scriptorium
+  title: The Ruined Scriptorium
+  kicker: Ink, vellum, and broken vows
+  description: The monastery’s printing press has buckled. The last proofs lie face up in a trail of ink.
+  environment: Stone corridors, timber floors, flooded stacks
+  hazard: Unstable shelves and waterlogged passages
+  objective: Recover leaves scattered through the old manuscript rooms.
+  topology: digger
+  atlasKey: tiles-scriptorium
+  ambienceKey: ambience-scriptorium
+  accentColor: "#c9a35f"
+  ambientTint: "#f2e3c9"
+  roomNames:
+    - the scriptorium
+    - the chained stacks
+    - the reading room
+    - the refectory
+    - the illuminators’ workshop
+    - the sealed archives
+    - the west stacks
+    - the catalog room
+    - the old vestibule
+  npcIds:
+    - martha
+    - eli
+  journalIds:
+    - journal-diary-1
+    - journal-memo
+  propIds:
+    - bookshelf
+    - writing-desk
+    - paper-debris
+  vault:
+    contentId: vault-scriptorium-archive-safe
+    clueContentId: clue-scriptorium-catalog-card
+    label: Archive safe
+    clueLabel: Catalog card
+    clueDescription: A catalog card names the shelf mark that releases the archive safe.
+    preferredZoneName: the sealed archives
+
+cathedral:
+  id: cathedral
+  title: Cathedral of the Last Canticle
+  kicker: A hymn held under fallen stone
+  description: The great bell lies on the cathedral floor. Someone has set two candles beside its broken yoke.
+  environment: Mosaic floors, broken arches, candle soot
+  hazard: Collapsed masonry and flooded undercrofts
+  objective: Trace the surviving hymnals from nave to crypt.
+  topology: cross-plan
+  atlasKey: tiles-cathedral
+  ambienceKey: ambience-cathedral
+  accentColor: "#9cb3c9"
+  ambientTint: "#d3deee"
+  roomNames:
+    - the nave
+    - the crossing
+    - the choir
+    - the north chapel
+    - the south chapel
+    - the cloister
+    - the crypt
+    - the narthex
+  npcIds:
+    - imani
+    - anselm
+  journalIds:
+    - journal-cathedral-hymnal
+    - journal-cathedral-memorial
+  propIds:
+    - broken-pew
+    - fallen-column
+    - votive-stand
+  vault:
+    contentId: vault-cathedral-reliquary
+    clueContentId: clue-cathedral-hymnal
+    label: Reliquary
+    clueLabel: Annotated hymnal
+    clueDescription: Marginal notes pair a memorial verse with the reliquary seal.
+    preferredZoneName: the crypt
+
+university:
+  id: university
+  title: The Shattered Collegium
+  kicker: Dangerous knowledge keeps office hours
+  description: The brass rings of a model sky have come apart in the quadrangle. Weeds grow through the mosaic.
+  environment: Academic halls, laboratories, open quadrangle
+  hazard: Chemical spills and collapsed galleries
+  objective: Search the faculties and special collections for forbidden research.
+  topology: courtyard
+  atlasKey: tiles-university
+  ambienceKey: ambience-university
+  accentColor: "#b98f67"
+  ambientTint: "#e8dfd2"
+  roomNames:
+    - the great lecture hall
+    - the natural philosophy laboratory
+    - the registrar’s office
+    - the special collections room
+    - the north dormitory
+    - the student commons
+    - the observatory classroom
+    - the central quadrangle
+  npcIds:
+    - cora
+    - rowan
+  journalIds:
+    - journal-university-memo
+    - journal-university-notes
+  propIds:
+    - lecture-desk
+    - laboratory-console
+    - fallen-locker
+  vault:
+    contentId: vault-university-special-collections
+    clueContentId: clue-university-registrar-memo
+    label: Special-collections lockbox
+    clueLabel: Registrar memo
+    clueDescription: A registrar memo records the accession mark used by the lockbox.
+    preferredZoneName: the special collections room
+
+gardens:
+  id: gardens
+  title: The Overgrown Athenaeum
+  kicker: Every archive eventually puts down roots
+  description: A brass compass above the arch holds a lit lantern. Its reflection trembles in the flooded herbarium.
+  environment: Wild paths, glasshouses, flooded garden rooms
+  hazard: Deep water and dense overgrowth
+  objective: Recover texts preserved by the botanical seed keepers.
+  topology: cellular
+  atlasKey: tiles-gardens
+  ambienceKey: ambience-gardens
+  accentColor: "#79a879"
+  ambientTint: "#d8ecd2"
+  roomNames:
+    - the botanical conservatory
+    - the sculpture garden
+    - the flooded pavilion
+    - the seed bank
+    - the observatory grove
+    - the archive orchard
+  npcIds:
+    - noor
+    - theo
+  journalIds:
+    - journal-garden-log
+    - journal-garden-specimens
+  propIds:
+    - planter
+    - broken-statue
+    - seed-crate
+  vault:
+    contentId: vault-gardens-seed-bank
+    clueContentId: clue-gardens-greenhouse-log
+    label: Seed-bank cache
+    clueLabel: Greenhouse log
+    clueDescription: A greenhouse log matches specimen tags to the seed-bank cache.
+    preferredZoneName: the seed bank
+
+harbor:
+  id: harbor
+  title: The Drowned Quay
+  kicker: The floating library
+  description: The ferry ran a lending library for the island school. As the water rose, the crew carried the
+    books up the lighthouse stairs. Three schoolbags still wait on the quay.
+  environment: Plank walks, salt stores and a broken lighthouse
+  hazard: Missing spans between the piers
+  objective: Find the tide table and open the chest in the lantern room.
+  topology: piers
+  atlasKey: tiles-harbor
+  ambienceKey: ambience-harbor
+  accentColor: "#80d4de"
+  ambientTint: "#c6e9f6"
+  roomNames:
+    - the ferry landing
+    - the sail loft
+    - the customs pier
+    - the net shed
+    - the salt warehouse
+    - the lantern room
+  npcIds:
+    - nell
+    - tomas
+  workplaces:
+    nell: the lantern room
+    tomas: the ferry landing
+  journalIds:
+    - journal-harbor-crossings
+    - journal-harbor-lens
+  propIds:
+    - net-basket
+    - mooring-post
+    - cargo-crate
+  vault:
+    contentId: vault-harbor-tide-chest
+    clueContentId: clue-harbor-tide-table
+    label: Tide chest
+    clueLabel: Tide table
+    clueDescription: A penciled combination on the ferry’s tide table opens the chest in the lantern room.
+    preferredZoneName: the lantern room
+
+theatre:
+  id: theatre
+  title: The Last Opera House
+  kicker: A piano in the rain
+  description: The touring company kept its library in the wings. Rain drips from a torn velvet box. The piano
+    is missing four keys, but the score is still open.
+  environment: A timber stage, curved aisles and velvet boxes
+  hazard: Collapsed rows divide the auditorium
+  objective: Match the cues in a marked score to the prompt box.
+  topology: horseshoe
+  atlasKey: tiles-theatre
+  ambienceKey: ambience-theatre
+  accentColor: "#ffb595"
+  ambientTint: "#ffe0cd"
+  roomNames:
+    - the grand stage
+    - the orchestra pit
+    - the stalls
+    - the wardrobe
+    - the fly gallery
+    - the prompter’s booth
+  npcIds:
+    - bea
+    - lucien
+  workplaces:
+    bea: the wardrobe
+    lucien: the prompter’s booth
+  journalIds:
+    - journal-theatre-programme
+    - journal-theatre-stitches
+  propIds:
+    - music-stand
+    - costume-trunk
+    - stage-chair
+  vault:
+    contentId: vault-theatre-prompt-box
+    clueContentId: clue-theatre-marked-score
+    label: Prompt box
+    clueLabel: Marked score
+    clueDescription: Four numbers stitched into the score open the prompter’s box.
+    preferredZoneName: the prompter’s booth
+
+observatory:
+  id: observatory
+  title: The Aurora Observatory
+  kicker: The winter reading room
+  description: Before the pass closed each winter, crews hauled crates of books up the mountain. This year the
+    thaw came and nobody came to fetch them. Ice hangs from the face of the clock.
+  environment: Snowfields, narrow bridges and a mirror workshop
+  hazard: Ice cuts the ridge into isolated peaks
+  objective: Use the night log to find what the crew kept between the plates.
+  topology: constellation
+  atlasKey: tiles-observatory
+  ambienceKey: ambience-observatory
+  accentColor: "#9bdfff"
+  ambientTint: "#d4e8ff"
+  roomNames:
+    - the telescope dome
+    - the transit room
+    - the ice bridge
+    - the bunkhouse
+    - the mirror workshop
+    - the plate library
+  npcIds:
+    - yuna
+    - ivo
+  workplaces:
+    yuna: the telescope dome
+    ivo: the mirror workshop
+  journalIds:
+    - journal-observatory-plates
+    - journal-observatory-repairs
+  propIds:
+    - lens-stand
+    - plate-rack
+    - stove
+  vault:
+    contentId: vault-observatory-plate-case
+    clueContentId: clue-observatory-night-log
+    label: Plate case
+    clueLabel: Night log
+    clueDescription: A circled exposure in the night log opens the case in the plate library.
+    preferredZoneName: the plate library
+
+caravan:
+  id: caravan
+  title: The House of Caravans
+  kicker: A book for a bed
+  description: A traveler short of coin could pay for a bed with a book. The inn amassed a library in a dozen
+    languages. Sand covers the rug beneath the spice jars.
+  environment: Tiled courts, awnings and a maze of sand lanes
+  hazard: Buried doorways along the arcade
+  objective: Follow the weaver’s tally to the coffer in the counting house.
+  topology: souk
+  atlasKey: tiles-caravan
+  ambienceKey: ambience-caravan
+  accentColor: "#ffd08c"
+  ambientTint: "#ffdfbb"
+  roomNames:
+    - the fountain court
+    - the dye yard
+    - the paper market
+    - the guest hall
+    - the spice arcade
+    - the counting house
+  npcIds:
+    - zahra
+    - samir
+  workplaces:
+    zahra: the dye yard
+    samir: the guest hall
+  journalIds:
+    - journal-caravan-recipe
+    - journal-caravan-ledger
+  propIds:
+    - dye-vat
+    - carpet-roll
+    - water-jar
+  vault:
+    contentId: vault-caravan-coffer
+    clueContentId: clue-caravan-tally
+    label: Merchant’s coffer
+    clueLabel: Weaver’s tally
+    clueDescription: Four tags on an indigo thread give the combination for the merchant’s coffer.
+    preferredZoneName: the counting house
+
+school:
+  id: school
+  title: Maple Street Middle School
+  kicker: Friday book swap
+  description: On Fridays, the kids in Room Twelve put a milk crate outside their door. Leave a book, take a book.
+    By the last week of school there were crates all the way down to the cafeteria. In one locker, a tiny solar system hangs above a treasure map.
+  environment: Lockers line the hallway from Room Twelve to the auditorium
+  hazard: Desks pushed aside to dodge roof leaks narrow the aisles
+  objective: Check the classrooms and follow the book swap down the hall.
+  topology: school-wings
+  atlasKey: tiles-school
+  ambienceKey: ambience-school
+  accentColor: "#ffc577"
+  ambientTint: "#fff0d7"
+  roomNames:
+    - the seventh-grade wing
+    - room twelve
+    - the science lab
+    - the cafeteria
+    - the band room
+    - the auditorium
+  npcIds: [dot, luis]
+  workplaces:
+    dot: the seventh-grade wing
+    luis: room twelve
+  journalIds: [journal-school-yearbook, journal-school-substitute]
+  propIds: [backpack, books1, pupilDesk]
+
+library:
+  id: library
+  title: East Branch Public Library
+  kicker: No card required
+  description: When the catalog went offline, the branch put its most requested books on a cart by the door.
+    People brought them back with notes tucked inside for the next reader. A gray tabby named Haven still patrols the aisles.
+  environment: Two long rows of stacks lead from the circulation desk to the children’s room
+  hazard: Carts left in the stacks break the long sightlines
+  objective: Search the stacks for the paperbacks that never made it back to the cart.
+  topology: open-stacks
+  atlasKey: tiles-library
+  ambienceKey: ambience-library
+  accentColor: "#a5edc5"
+  ambientTint: "#edfbe5"
+  roomNames:
+    - the circulation desk
+    - the west stacks
+    - the east stacks
+    - the computer lab
+    - the reading room
+    - the children’s room
+  npcIds: [june, walter]
+  workplaces:
+    june: the children’s room
+    walter: the circulation desk
+  journalIds: [journal-library-holds, journal-library-deliveries, journal-library-haven]
+  propIds: [bookTruck, books2, armchair]
+
+rec:
+  id: rec
+  title: Riverside Rec Center
+  kicker: Half an hour until pickup
+  description: Swim lessons ran just long enough for a chapter. Parents started a paperback exchange on the bleachers.
+    By winter the pottery class was making bookends for it.
+  environment: A hardwood gym and an indoor track that wraps around the pool
+  hazard: Water from the pool has spread across the tiles
+  objective: Circle the track and check the studios for books left after class.
+  topology: track
+  atlasKey: tiles-rec
+  ambienceKey: ambience-rec
+  accentColor: "#77e7e5"
+  ambientTint: "#e3faff"
+  roomNames:
+    - the gym
+    - the indoor track
+    - the pool
+    - the pottery studio
+    - the game room
+    - the locker room
+  npcIds: [denise, ravi]
+  workplaces:
+    denise: the pool
+    ravi: the pottery studio
+  journalIds: [journal-rec-swim, journal-rec-clay]
+  propIds: [towelRack, books0, books1]
+
+depot:
+  id: depot
+  title: Union Station
+  kicker: A book for the ride
+  description: Booked Solid, the station bookshop, bought back finished books for half the cover price. On the last night,
+    the conductor walked the length of the train handing them out for free.
+  environment: A high-ceilinged waiting room and a concourse leading to two long platforms
+  hazard: The tracks separate the platforms beyond the concourse
+  objective: Check the open cashbox at Booked Solid and the benches on both platforms.
+  topology: rail-terminal
+  atlasKey: tiles-depot
+  ambienceKey: ambience-depot
+  accentColor: "#ffd694"
+  ambientTint: "#dee9ff"
+  roomNames:
+    - the waiting room
+    - the ticket office
+    - Booked Solid
+    - the concourse
+    - the west platform
+    - the east platform
+  npcIds: [pearl, benji]
+  workplaces:
+    pearl: the west platform
+    benji: the waiting room
+  journalIds: [journal-depot-transfers, journal-depot-specials, journal-depot-cashbox]
+  propIds: [suitcase, books0, newsRack]

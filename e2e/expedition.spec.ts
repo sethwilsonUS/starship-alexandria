@@ -11,13 +11,22 @@ import {
   readSnapshot,
 } from './support/game';
 
-test('@cross-browser completes a keyboard-only expedition using independently computed BFS paths', async ({ page }) => {
-  // This journey waits for every real 150 ms movement tween. GitHub's slower
-  // Chromium runners have historically needed about 106 seconds, so keep its
-  // headroom local to this intentionally long test instead of relaxing the suite.
-  test.setTimeout(180_000);
+// Use Canvas for the long Chromium walk. SwiftShader can spend seconds
+// repainting each step. The motion and screenshot journeys still use WebGL.
+test.use({
+  launchOptions: async ({ browserName }, use) => {
+    await use(browserName === 'chromium' ? { args: ['--disable-webgl'] } : {});
+  },
+});
 
-  await launchToShip(page, { seed: 'keyboard-full-loop' });
+test('@cross-browser completes a keyboard-only expedition using independently computed BFS paths', async ({
+  page,
+}) => {
+  // This seed visits all six stops in 86 steps instead of 290. Keep every
+  // keyboard press and position check even on software-rendered CI workers.
+  test.setTimeout(process.env.CI ? 420_000 : 180_000);
+
+  await launchToShip(page, { seed: 'lamplight-823' });
   const picker = await openMissionPicker(page);
   await chooseTheme(page, picker, 'scriptorium');
 
@@ -81,16 +90,24 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await sourceLink.evaluate((element) => {
     const testWindow = window as Window & { __SOURCE_LINK_ACTIVATED__?: boolean };
     testWindow.__SOURCE_LINK_ACTIVATED__ = false;
-    element.addEventListener('click', (event) => {
-      event.preventDefault();
-      testWindow.__SOURCE_LINK_ACTIVATED__ = true;
-    }, { once: true });
+    element.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault();
+        testWindow.__SOURCE_LINK_ACTIVATED__ = true;
+      },
+      { once: true },
+    );
   });
   await sourceLink.focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(
-    () => (window as Window & { __SOURCE_LINK_ACTIVATED__?: boolean }).__SOURCE_LINK_ACTIVATED__,
-  )).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as Window & { __SOURCE_LINK_ACTIVATED__?: boolean }).__SOURCE_LINK_ACTIVATED__,
+      ),
+    )
+    .toBe(true);
   await expect(reader).toBeVisible();
   const closeReader = reader.getByRole('button', { name: 'Close reading view' });
   await closeReader.focus();
@@ -100,15 +117,28 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await expectInteractionPrompt(page, /catalog card/i);
   const clueDialogue = await interact(page);
   await expect(clueDialogue).toContainText(/figures|catalog/i);
+  const combination = clueDialogue.locator('.dialogue-box__code');
+  await expect(combination).toHaveText(/^\d-\d-\d-\d\.$/);
+  await expect(combination).toHaveCSS('white-space', 'nowrap');
+  const code = await combination.innerText();
   await clueDialogue.getByRole('button', { name: 'Close dialogue' }).click();
 
   const snapshot = await readSnapshot(page);
-  await moveToPoint(page, snapshot.vault.position, 'adjacent');
+  await moveToPoint(page, snapshot.vault!.position, 'adjacent');
   await expectInteractionPrompt(page, /Archive Safe/i);
   const vaultDialogue = await interact(page);
   await expect(vaultDialogue).toContainText(/archive|mechanism|dials/i);
+  await expect(vaultDialogue.locator('.dialogue-box__code')).toHaveText(code);
   await expectAxeClean(page, 'vault dialogue');
   await vaultDialogue.getByRole('button', { name: 'Close dialogue' }).click();
+
+  // Reopening a vault with an unread fragment must offer it immediately.
+  await expectInteractionPrompt(page, /Archive Safe/i);
+  const pending = await interact(page);
+  await expect(pending).toContainText(/your excerpt from/i);
+  await expect(pending).not.toContainText(/empty shelves/i);
+  await expect(pending.getByRole('button', { name: /Read recovered excerpt/i })).toBeVisible();
+  await pending.getByRole('button', { name: 'Close dialogue' }).click();
 
   await moveToPoint(page, snapshot.extraction);
   await expectInteractionPrompt(page, /Transporter pad/i);
@@ -120,4 +150,20 @@ test('@cross-browser completes a keyboard-only expedition using independently co
 
   await expect(page.getByRole('region', { name: 'Library Collection' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => '__STARSHIP_E2E__' in window)).toBe(false);
+  await page.locator('#game-controls').focus();
+  await page.keyboard.press('KeyL');
+  const curiosities = page.getByRole('tab', { name: /Curiosities 1\/8/ });
+  await expect(curiosities).toBeVisible();
+  await curiosities.press('Enter');
+  const treasure = page
+    .getByRole('tabpanel', { name: /Curiosities/ })
+    .getByRole('heading')
+    .first();
+  await expect(treasure).toBeVisible();
+  const name = await treasure.innerText();
+  await launchToShip(page, { returning: true });
+  await page.keyboard.press('KeyL');
+  await expect(curiosities).toBeVisible();
+  await curiosities.press('Enter');
+  await expect(treasure).toHaveText(name);
 });

@@ -1,24 +1,28 @@
 /**
- * Browser/local narration + lightweight sound effects.
+ * Recorded narration + lightweight sound effects.
  *
  * The module starts locked on every page load. `unlockAudioSystem()` must be
  * called from the launch button's user gesture before any browser audio API is
  * created or used.
  */
 
-import { findVoiceClip, loadVoiceManifest } from './voiceManifest';
+import { createRecoveryChime } from '@/game/audio/recoveryChime';
+import { findVoiceClip, loadVoiceManifest, type VoiceClip } from './voiceManifest';
 
-// Global TTS state - avoids circular import with store
+// Shared audio preferences avoid a circular import with the store.
 let ttsEnabled = true;
 let sfxEnabled = true;
 let audioUnlocked = false;
 let masterVolume = 0.7;
-let browserTtsFallbackEnabled = false;
 let activeVoiceAudio: HTMLAudioElement | null = null;
 let speechRequestId = 0;
+let onPlaybackCancelled: (() => void) | undefined;
+// The intercom must also yield while a voice is loading, before music ducks.
+let speechPending = false;
 const e2eAudioMuted = process.env.NEXT_PUBLIC_E2E === '1';
 
 export function setTTSEnabledGlobal(enabled: boolean): void {
+  if (ttsEnabled && !enabled) cancelSpeech();
   ttsEnabled = enabled;
 }
 
@@ -28,17 +32,20 @@ export function getTTSEnabled(): boolean {
 
 export function setSfxEnabledGlobal(enabled: boolean): void {
   sfxEnabled = enabled;
+  updateChimeVolume();
 }
 
 export function setMasterVolumeGlobal(volume: number): void {
   masterVolume = Number.isFinite(volume)
     ? Math.min(1, Math.max(0, volume))
     : 0;
+  updateChimeVolume();
   if (activeVoiceAudio) activeVoiceAudio.volume = masterVolume;
 }
 
 export function setAudioUnlockedGlobal(unlocked: boolean): void {
   audioUnlocked = unlocked;
+  updateChimeVolume();
   if (!unlocked) cancelSpeech();
 }
 
@@ -48,26 +55,28 @@ export function setAudioUnlockedGlobal(unlocked: boolean): void {
  */
 export function unlockAudioSystem(): void {
   audioUnlocked = true;
-  if (audioContext?.state === 'suspended') {
-    void audioContext.resume();
-  }
+  const context = getAudioContext();
+  if (context?.state === 'suspended') void context.resume().catch(() => {});
 }
 
-export function setBrowserTtsFallbackEnabled(enabled: boolean): void {
-  browserTtsFallbackEnabled = enabled;
+export interface ReadingControls {
+  pause: () => void;
+  resume: () => void;
 }
 
 export interface SpeakOptions {
-  voiceLineId?: string;
-  allowBrowserFallback?: boolean;
-  onStart?: () => void;
+  voiceLineId: string | readonly string[];
+  /** Only set by an explicit Play button, never by an automatic announcement. */
+  manualPlayback?: boolean;
+  onStart?: (controls: ReadingControls) => void;
   onEnd?: () => void;
   onError?: () => void;
+  onCancel?: () => void;
 }
 
 /**
  * Narration activity broadcast: AudioDirector ducks its loop channels while a
- * voice (recorded clip or browser TTS) is speaking. Kept as a subscription so
+ * recording is playing. Kept as a subscription so
  * this module never imports the audio layer (avoids an import cycle).
  */
 type NarrationListener = (active: boolean) => void;
@@ -80,115 +89,180 @@ export function onNarrationActivity(listener: NarrationListener): () => void {
 }
 
 function setNarrationActive(active: boolean): void {
+  speechPending = false;
   if (narrationActive === active) return;
   narrationActive = active;
   narrationListeners.forEach((listener) => listener(active));
 }
 
-function getSynth(): SpeechSynthesis | null {
-  if (typeof window === 'undefined') return null;
-  return window.speechSynthesis;
+/** Optional asides must yield to navigation, including a clip that is still loading. */
+export function isNarrationBusy(): boolean {
+  return speechPending || narrationActive || !!activeVoiceAudio;
 }
 
-export function speak(text: string, options: SpeakOptions = {}): void {
-  if (!audioUnlocked || !ttsEnabled) return;
-  const trimmedText = text.trim();
-  if (!trimmedText) return;
+/** A recorded ship sound on the shared voice channel. Return null to defer
+ * while another voice has priority. A silent ship still gets the caption. */
+export function tryPlayIntercom(lineId: string, onStart: (durationMs: number) => void): (() => void) | null {
+  if (!audioUnlocked || isNarrationBusy()) return null;
+  if (!sfxEnabled || masterVolume <= 0) return () => {};
 
-  const requestId = beginSpeechRequest();
-
-  if (options.voiceLineId) {
-    const allowFallback = options.allowBrowserFallback === true || browserTtsFallbackEnabled;
-    void speakLocalVoiceLine(
-      options.voiceLineId,
-      trimmedText,
-      allowFallback,
-      requestId,
-      options
-    );
-    return;
-  }
-
-  speakWithBrowserTts(trimmedText);
+  const id = ++speechRequestId;
+  void speakLocalVoiceLine(id, {
+    voiceLineId: lineId,
+    onStart: () => {
+      const seconds = activeVoiceAudio?.duration ?? 0;
+      onStart(Number.isFinite(seconds) ? seconds * 1000 : 0);
+    },
+  });
+  return () => {
+    // A conversation may already have claimed the channel.
+    if (id === speechRequestId && (speechPending || narrationActive)) cancelSpeech();
+  };
 }
 
-function beginSpeechRequest(): number {
-  speechRequestId += 1;
+/** The returned cleanup owns only this request, even if a new line starts
+ * before the previous control or proximity prompt leaves the screen. */
+export function speak(text: string, options: SpeakOptions): () => void {
+  if (!audioUnlocked || (!ttsEnabled && !options.manualPlayback) || !text.trim()) return () => {};
+  const requestId = ++speechRequestId;
   cancelCurrentPlayback();
-  return speechRequestId;
+  onPlaybackCancelled = options.onCancel;
+  void speakLocalVoiceLine(requestId, options);
+  return () => {
+    if (requestId === speechRequestId) cancelSpeech();
+  };
 }
 
-async function speakLocalVoiceLine(
-  lineId: string,
-  fallbackText: string,
-  allowBrowserFallback: boolean,
-  requestId: number,
-  lifecycle: Pick<SpeakOptions, 'onStart' | 'onEnd' | 'onError'>
-): Promise<void> {
-  const manifest = await loadVoiceManifest();
-  if (!audioUnlocked || !ttsEnabled || requestId !== speechRequestId) return;
+/** Track a whole announcement, including the wait for its first recording. */
+export function speakAnnouncement(text: string, voiceLineId: SpeakOptions['voiceLineId']) {
+  const previous = speechRequestId;
+  let finished = false;
+  const finish = () => { finished = true; };
+  speak(text, { voiceLineId, onEnd: finish, onError: finish });
+  const id = speechRequestId;
+  // A new line or a change in settings can cancel playback without an end event.
+  const pending = () => previous !== id && !finished && id === speechRequestId;
+  return {
+    pending,
+    cancel: () => { if (pending()) cancelSpeech(); },
+  };
+}
 
-  const clip = manifest ? findVoiceClip(manifest, lineId) : null;
-  if (!clip) {
-    if (allowBrowserFallback) {
-      speakWithBrowserTts(fallbackText);
-    } else {
-      lifecycle.onError?.();
-    }
-    return;
+async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Promise<void> {
+  speechPending = true;
+  const manifest = await loadVoiceManifest();
+  if (requestId !== speechRequestId) return;
+
+  const unavailable = () => {
+    onPlaybackCancelled = undefined;
+    setNarrationActive(false);
+    options.onError?.();
+  };
+
+  // Check the complete sequence before starting. Never skip a missing
+  // digit, destination or choice, or switch to a system voice.
+  const ids = typeof options.voiceLineId === 'string' ? [options.voiceLineId] : options.voiceLineId;
+  if (!manifest || !ids?.length) return unavailable();
+  const clips: VoiceClip[] = [];
+  for (const id of ids) {
+    const clip = findVoiceClip(manifest, id);
+    if (!clip) return unavailable();
+    clips.push(clip);
   }
 
-  try {
-    const audio = new Audio(clip.path);
+  // Prepare one clip ahead to keep the cadence of short phrases and digits.
+  // Each request owns its own queue. No late event can start an old clip.
+  let next: HTMLAudioElement | undefined;
+  const play = async (index: number, alternate?: string) => {
+    if (requestId !== speechRequestId) return;
+    const clip = clips[index];
+    let audio: HTMLAudioElement;
+    try {
+      audio = alternate ? new Audio(alternate) : (next ?? new Audio(clip.path));
+      next = undefined;
+    } catch {
+      return unavailable();
+    }
     audio.volume = masterVolume;
-    // Browser journeys verify loading and playback state without broadcasting
-    // narration through the developer's speakers.
     audio.muted = e2eAudioMuted;
     activeVoiceAudio = audio;
-    audio.addEventListener(
-      'ended',
-      () => {
-        if (activeVoiceAudio === audio) {
-          activeVoiceAudio = null;
-          setNarrationActive(false);
-          lifecycle.onEnd?.();
+    const current = () => requestId === speechRequestId && activeVoiceAudio === audio;
+    const failed = () => {
+      if (!current()) return;
+      activeVoiceAudio = null;
+      audio.pause();
+      // A network or decoder error can leave the other rendition usable.
+      // Never restart a long reading in the middle or retry a blocked gesture.
+      const ogg = clip.formats?.find((format) => format.format === 'ogg');
+      if (!alternate && !audio.currentTime && audio.error && ogg && audio.canPlayType?.('audio/ogg; codecs="vorbis"')) {
+        void play(index, ogg.path);
+      } else {
+        unavailable();
+      }
+    };
+    audio.addEventListener('error', failed, { once: true });
+    audio.addEventListener('ended', () => {
+      if (!current()) return;
+      activeVoiceAudio = null;
+      if (index + 1 < clips.length) {
+        // Leave a breath before instructions, especially after a vault code.
+        // play() still checks ownership if the player advances in this pause.
+        if (/^story\.(controls|choice)\./.test(ids[index + 1])) {
+          setTimeout(() => void play(index + 1), 260);
+        } else {
+          void play(index + 1);
         }
-      },
-      { once: true }
-    );
-    await audio.play();
-    if (requestId !== speechRequestId) {
+      } else {
+        onPlaybackCancelled = undefined;
+        setNarrationActive(false);
+        options.onEnd?.();
+      }
+    }, { once: true });
+    try {
+      await audio.play();
+    } catch {
+      failed();
+      return;
+    }
+    if (!current()) {
       audio.pause();
       return;
     }
-    setNarrationActive(true);
-    lifecycle.onStart?.();
-  } catch (error) {
-    if (requestId !== speechRequestId) return;
-    activeVoiceAudio = null;
-    console.warn(`Voice clip failed for ${lineId}:`, error);
-    if (allowBrowserFallback) {
-      speakWithBrowserTts(fallbackText);
-    } else {
-      lifecycle.onError?.();
+    if (index === 0) {
+      setNarrationActive(true);
+      // Pausing can reject an outstanding play() even after a later resume.
+      // Only the latest attempt may change ducking or report a failure.
+      let attempt = 0;
+      options.onStart?.({
+        pause: () => {
+          if (!current()) return;
+          attempt++;
+          audio.pause();
+          setNarrationActive(false);
+        },
+        resume: () => {
+          if (!current()) return;
+          const token = ++attempt;
+          speechPending = true;
+          void audio.play().then(() => {
+            if (token === attempt && current() && !audio.paused) setNarrationActive(true);
+          }, () => {
+            if (token === attempt) failed();
+          });
+        },
+      });
     }
-  }
-}
+    if (current() && index + 1 < clips.length) {
+      try {
+        next = new Audio(clips[index + 1].path);
+        next.preload = 'auto';
+      } catch {
+        // Try again when playback reaches this clip.
+      }
+    }
+  };
 
-function speakWithBrowserTts(text: string): void {
-  if (e2eAudioMuted || !audioUnlocked || !ttsEnabled) return;
-  const synth = getSynth();
-  if (!synth || !text.trim()) return;
-
-  synth.cancel();
-  const utterance = new SpeechSynthesisUtterance(text.trim());
-  utterance.rate = 0.95;
-  utterance.pitch = 1;
-  utterance.volume = masterVolume;
-  utterance.onstart = () => setNarrationActive(true);
-  utterance.onend = () => setNarrationActive(false);
-  utterance.onerror = () => setNarrationActive(false);
-  synth.speak(utterance);
+  await play(0);
 }
 
 export function cancelSpeech(): void {
@@ -197,17 +271,24 @@ export function cancelSpeech(): void {
 }
 
 function cancelCurrentPlayback(): void {
-  getSynth()?.cancel();
+  const notify = onPlaybackCancelled;
+  onPlaybackCancelled = undefined;
   if (activeVoiceAudio) {
     activeVoiceAudio.pause();
     activeVoiceAudio.currentTime = 0;
     activeVoiceAudio = null;
   }
   setNarrationActive(false);
+  notify?.();
 }
 
 // Audio context for sound effects
 let audioContext: AudioContext | null = null;
+let recoveryChime: ReturnType<typeof createRecoveryChime> | undefined;
+
+function updateChimeVolume() {
+  recoveryChime?.setVolume(audioUnlocked && sfxEnabled ? masterVolume : 0);
+}
 
 function getAudioContext(): AudioContext | null {
   if (
@@ -221,48 +302,63 @@ function getAudioContext(): AudioContext | null {
     const AudioContextConstructor = window.AudioContext
       || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextConstructor) return null;
-    audioContext = new AudioContextConstructor();
+    try {
+      audioContext = new AudioContextConstructor();
+    } catch {
+      // The browser can expose Web Audio even when no device is available.
+      return null;
+    }
   }
   return audioContext;
 }
 
-/**
- * Play a short "bump" sound when hitting a wall or obstacle.
- * Uses Web Audio API for low latency.
- */
+let bumpEndsAt = 0;
+
+/** One soft contact per impact. Leave the speech channel alone. */
 export function playBumpSound(): void {
   const ctx = getAudioContext();
-  if (!ctx) return;
-  
-  // Resume context if suspended (browser autoplay policy)
-  if (ctx.state === 'suspended') {
-    ctx.resume();
-  }
-  
+  if (!ctx || ctx.currentTime < bumpEndsAt) return;
+  if (ctx.state === 'suspended') void ctx.resume();
+
+  const now = ctx.currentTime;
+  bumpEndsAt = now + 0.1;
   const oscillator = ctx.createOscillator();
   const gainNode = ctx.createGain();
-  
   oscillator.connect(gainNode);
   gainNode.connect(ctx.destination);
-  
-  // Low, dull thud sound
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(80, ctx.currentTime);
-  oscillator.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.1);
-  
-  gainNode.gain.cancelScheduledValues(ctx.currentTime);
-  gainNode.gain.setValueAtTime(0.3 * masterVolume, ctx.currentTime);
-  gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.1);
-  
-  oscillator.start(ctx.currentTime);
-  oscillator.stop(ctx.currentTime + 0.1);
+
+  // A short attack keeps the contact audible on small speakers without a click.
+  oscillator.type = 'triangle';
+  oscillator.frequency.setValueAtTime(165, now);
+  oscillator.frequency.exponentialRampToValueAtTime(72, now + 0.085);
+  gainNode.gain.cancelScheduledValues(now);
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(0.1 * masterVolume, now + 0.003);
+  gainNode.gain.linearRampToValueAtTime(0.028 * masterVolume, now + 0.032);
+  gainNode.gain.linearRampToValueAtTime(0, bumpEndsAt);
+  oscillator.start(now);
+  oscillator.stop(bumpEndsAt);
+}
+
+export function playRecoveryChime(areaComplete: boolean): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    recoveryChime ??= createRecoveryChime(ctx);
+    updateChimeVolume();
+    recoveryChime.play(areaComplete);
+  } catch {
+    // A missing audio node must never interrupt pickup cleanup or the reader.
+  }
 }
 
 export type DiscoveryKind = 'book' | 'journal' | 'map' | 'generic';
 
 /** Each discoverable gets its own small motif so the ear learns the difference. */
 const DISCOVERY_MOTIFS: Record<DiscoveryKind, readonly number[]> = {
-  book: [440, 554, 659],
+  // A short D on approach leaves the full melody for actually taking the fragment.
+  book: [587.33],
   journal: [392, 494, 587],
   map: [523, 659],
   generic: [440, 554, 659],
@@ -291,11 +387,16 @@ export function playDiscoveryChime(kind: DiscoveryKind = 'generic'): void {
   motif.forEach((frequency, index) => {
     oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + index * 0.1);
   });
-  const sustainEnd = motif.length * 0.1 + 0.1;
+  const sustainEnd = kind === 'book' ? 0.16 : motif.length * 0.1 + 0.1;
   
   gainNode.gain.cancelScheduledValues(ctx.currentTime);
-  gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime);
-  gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime + sustainEnd - 0.2);
+  if (kind === 'book') {
+    gainNode.gain.setValueAtTime(0, ctx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.1 * masterVolume, ctx.currentTime + 0.006);
+  } else {
+    gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime);
+    gainNode.gain.setValueAtTime(0.2 * masterVolume, ctx.currentTime + sustainEnd - 0.2);
+  }
   gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + sustainEnd);
   
   oscillator.start(ctx.currentTime);
@@ -332,4 +433,12 @@ export function playUiCue(name: UiCueName, volume = 0.4): void {
   void audio.play().catch(() => {
     // UI cues are decoration; a blocked or missing clip stays silent.
   });
+}
+
+/** Short, incidental sounds yield to narration, including a pending voice download. */
+export function quietEffectsBus() {
+  if (speechPending || narrationActive) return;
+  const context = getAudioContext();
+  if (!context || context.state !== 'running') return;
+  return { context, masterVolume };
 }

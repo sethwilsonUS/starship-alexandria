@@ -1,0 +1,114 @@
+{
+  "george": {
+    "name": "George",
+    "voiceId": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "martha": {
+    "name": "Lily",
+    "voiceId": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "eli": {
+    "name": "Charlie",
+    "voiceId": "IKne3meq5aSn9XLyUdCD"
+  },
+  "imani": {
+    "name": "Sarah",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "anselm": {
+    "name": "Bill",
+    "voiceId": "pqHfZKP75CvOlQylNhV4"
+  },
+  "cora": {
+    "name": "Jessica",
+    "voiceId": "cgSgspJ2msm6clMCkdW9"
+  },
+  "rowan": {
+    "name": "Daniel",
+    "voiceId": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "noor": {
+    "name": "Matilda",
+    "voiceId": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "theo": {
+    "name": "Roger",
+    "voiceId": "CwhRBWXzGAHq8TQ4Fs17"
+  },
+  "nell": {
+    "name": "Laura",
+    "voiceId": "FGY2WhTYpPnrIDTdsKH5"
+  },
+  "tomas": {
+    "name": "Brian",
+    "voiceId": "nPczCjzI2devNBz1zQrb"
+  },
+  "bea": {
+    "name": "Alice",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "lucien": {
+    "name": "Will",
+    "voiceId": "bIHbv24MWmeRgasZH58o"
+  },
+  "yuna": {
+    "name": "Bella",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  "ivo": {
+    "name": "Callum",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  "zahra": {
+    "name": "River",
+    "voiceId": "SAz9YHcvj6GT2YYXdXww"
+  },
+  "samir": {
+    "name": "Eric",
+    "voiceId": "cjVigY5qzO86Huf0OWal"
+  },
+  "kit": {
+    "name": "Evelyn",
+    "voiceId": "ThT5KcBeYPX3keUQqHPh"
+  },
+  "felix": {
+    "name": "Chris",
+    "voiceId": "iP95p4xoKVk53GoZ742B"
+  },
+  "captain": {
+    "name": "Janet",
+    "voiceId": "z9fAnlkpzviPz146aGWa"
+  },
+  "dot": {
+    "name": "Tess",
+    "voiceId": "4BAlflaQyhIcCfHiEI7x"
+  },
+  "luis": {
+    "name": "Darian",
+    "voiceId": "gOupLcAkjEnguROwi4oS"
+  },
+  "june": {
+    "name": "Maisie",
+    "voiceId": "QtY3JBOUKEB5xzrRfOKc"
+  },
+  "walter": {
+    "name": "Wyatt",
+    "voiceId": "FrS6cKLB1wg4WYgPa9GW"
+  },
+  "denise": {
+    "name": "Zoe",
+    "voiceId": "M6ic45wruJGWAxLFEMNK"
+  },
+  "ravi": {
+    "name": "Dev",
+    "voiceId": "GgVe95NYpJD9JDAl1QHe"
+  },
+  "pearl": {
+    "name": "Sloane",
+    "voiceId": "m8AHWg36LJTQWKmfeGVv"
+  },
+  "benji": {
+    "name": "Victor",
+    "voiceId": "ArXfhUVzPRAarfbwzkDv"
+  }
+}

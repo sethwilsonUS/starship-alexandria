@@ -1,11 +1,8 @@
 import { useGameStore } from '@/store/gameStore';
+import { mapMessage } from '@/content/storyVoice';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { EventBridge } from '../EventBridge';
-import {
-  InputActionRouter,
-  type GameInputAction,
-  type InputActionContext,
-} from './InputActionRouter';
+import { InputActionRouter, type GameInputAction, type InputActionContext } from './InputActionRouter';
 import { TransitionGuard } from './TransitionGuard';
 
 export const transitionGuard = new TransitionGuard({ cooldownMs: 350 });
@@ -22,7 +19,7 @@ export function getInputActionContext(now = Date.now()): InputActionContext {
   };
 }
 
-export function dispatchGameInputAction(action: GameInputAction): boolean {
+export function dispatchGameInputAction(action: GameInputAction, code?: string): boolean {
   if (action === 'openSettings') {
     useGameStore.getState().actions.openSettings();
     return true;
@@ -30,6 +27,11 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
 
   if (action === 'openHowToPlay') {
     useGameStore.getState().actions.openHowToPlay();
+    return true;
+  }
+
+  if (action === 'openArchive') {
+    useGameStore.getState().actions.openArchive();
     return true;
   }
 
@@ -41,7 +43,7 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
   if (action === 'openMap') {
     const { actions, session } = useGameStore.getState();
     if (!session.hasAreaMap) {
-      actions.openDialogue([{ text: "You haven't found the map to this area yet." }]);
+      actions.openDialogue([mapMessage('missing')]);
     } else {
       actions.openMap();
     }
@@ -53,12 +55,20 @@ export function dispatchGameInputAction(action: GameInputAction): boolean {
     return true;
   }
 
-  EventBridge.emit('input-action', { action });
+  EventBridge.emit('input-action', { action, code });
   return true;
 }
 
 export function handleKeyboardInput(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented) return false;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (
+    event.key === 'Escape' &&
+    getInputActionContext().phase === 'exploring' &&
+    !getInputActionContext().utilityOpen
+  ) {
+    EventBridge.emit('cancel-walk');
+    return true;
+  }
   if (isNativeInteractiveTarget(event.target)) return false;
   if (useGameStore.getState().session.launchGateOpen) return false;
 
@@ -66,5 +76,5 @@ export function handleKeyboardInput(event: KeyboardEvent): boolean {
   if (!action) return false;
 
   event.preventDefault();
-  return dispatchGameInputAction(action);
+  return dispatchGameInputAction(action, event.code);
 }

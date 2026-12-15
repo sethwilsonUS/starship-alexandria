@@ -1,3 +1,5 @@
+const footstepBank = (surface: string) => [1, 2, 3, 4].map((take) => `footstep-${surface}-${take}`);
+
 export const ASSET_KEYS = {
   /** Compatibility alias for the original scriptorium/library atlas. */
   tileset: 'tileset',
@@ -21,16 +23,18 @@ export const ASSET_KEYS = {
   },
   audio: {
     footsteps: {
-      stone: ['footstep-stone-1', 'footstep-stone-2'],
-      dirt: ['footstep-dirt-1', 'footstep-dirt-2'],
-      sand: ['footstep-sand-1', 'footstep-sand-2'],
-      water: ['footstep-water-1', 'footstep-water-2'],
-      gear: ['footstep-gear-1', 'footstep-gear-2'],
+      stone: footstepBank('stone'),
+      wood: footstepBank('wood'),
+      dirt: footstepBank('dirt'),
+      grass: footstepBank('grass'),
+      sand: footstepBank('sand'),
+      water: footstepBank('water'),
     },
     cues: {
       pageTurn: ['page-turn-1', 'page-turn-2'],
       bookOpen: 'book-open',
       vaultOpen: 'vault-open',
+      vaultLocked: 'vault-locked',
       uiConfirm: 'ui-confirm',
       uiSelect: 'ui-select',
       uiClose: 'ui-close',
@@ -45,6 +49,14 @@ export const ASSET_KEYS = {
         cathedral: 'ambience-ruins',
         university: 'ambience-ruins',
         gardens: 'ambience-gardens',
+        harbor: 'ambience-harbor',
+        theatre: 'ambience-theatre',
+        observatory: 'ambience-observatory',
+        caravan: 'ambience-caravan',
+        school: 'ambience-school',
+        library: 'ambience-library',
+        rec: 'ambience-rec',
+        depot: 'ambience-depot',
       },
     },
     music: {
@@ -63,6 +75,8 @@ export interface ImageAsset {
 export interface AudioAsset {
   key: string;
   paths: readonly [ogg: string, mp3: string];
+  /** Playback checks for the clip and can proceed silently if loading fails. */
+  optional?: boolean;
 }
 
 export interface FontAsset {
@@ -94,20 +108,22 @@ const pairedAudio = (key: string, folder: 'footsteps' | 'cues' | 'ambience' | 'm
 });
 
 export const AUDIO_ASSETS: AudioAsset[] = [
-  pairedAudio(ASSET_KEYS.audio.footsteps.stone[0], 'footsteps', 'stone-1'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.stone[1], 'footsteps', 'stone-2'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.dirt[0], 'footsteps', 'dirt-1'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.dirt[1], 'footsteps', 'dirt-2'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.sand[0], 'footsteps', 'sand-1'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.sand[1], 'footsteps', 'sand-2'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.water[0], 'footsteps', 'water-1'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.water[1], 'footsteps', 'water-2'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.gear[0], 'footsteps', 'gear-1'),
-  pairedAudio(ASSET_KEYS.audio.footsteps.gear[1], 'footsteps', 'gear-2'),
+  ...Object.values(ASSET_KEYS.audio.footsteps).flatMap((bank) =>
+    bank.map((key) => pairedAudio(key, 'footsteps', key)),
+  ),
   pairedAudio(ASSET_KEYS.audio.cues.pageTurn[0], 'cues', 'page-turn-1'),
   pairedAudio(ASSET_KEYS.audio.cues.pageTurn[1], 'cues', 'page-turn-2'),
   pairedAudio(ASSET_KEYS.audio.cues.bookOpen, 'cues', 'book-open'),
-  pairedAudio(ASSET_KEYS.audio.cues.vaultOpen, 'cues', 'vault-open'),
+  {
+    key: ASSET_KEYS.audio.cues.vaultOpen,
+    paths: ['/lamplight/locks/open.ogg', '/lamplight/locks/open.mp3'],
+    optional: true,
+  },
+  {
+    key: ASSET_KEYS.audio.cues.vaultLocked,
+    paths: ['/lamplight/locks/locked.ogg', '/lamplight/locks/locked.mp3'],
+    optional: true,
+  },
   pairedAudio(ASSET_KEYS.audio.cues.uiConfirm, 'cues', 'ui-confirm'),
   pairedAudio(ASSET_KEYS.audio.cues.uiSelect, 'cues', 'ui-select'),
   pairedAudio(ASSET_KEYS.audio.cues.uiClose, 'cues', 'ui-close'),
@@ -116,6 +132,10 @@ export const AUDIO_ASSETS: AudioAsset[] = [
   pairedAudio(ASSET_KEYS.audio.music.ship, 'music', 'music-ship'),
   pairedAudio(ASSET_KEYS.audio.ambience.ruins, 'ambience', 'ambience-ruins'),
   pairedAudio(ASSET_KEYS.audio.ambience.gardens, 'ambience', 'ambience-gardens'),
+  ...(['harbor', 'theatre', 'observatory', 'caravan', 'school', 'library', 'rec', 'depot'] as const).map((id): AudioAsset => ({
+    key: ASSET_KEYS.audio.ambience.byTheme[id],
+    paths: [`/lamplight/ambience/${id}.ogg`, `/lamplight/ambience/${id}.mp3`],
+  })),
 ];
 
 export const FONT_ASSETS: FontAsset[] = [

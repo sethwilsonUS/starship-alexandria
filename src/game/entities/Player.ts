@@ -1,156 +1,157 @@
 import type { IControllablePlayer, Position, Direction } from '@/types/game';
+import type { SessionState } from '@/types/store';
 import { TILE_SIZE } from '@/config/gameConfig';
+import { Bearer } from '../lamplight/bearer';
+import { PET_DURATION_MS, victoryFrame, victoryPeakMs, type Victory } from '../lamplight/cast';
+import { petGesture } from '../lamplight/petting';
 
-/** Highlight ring radius (pixels) — makes player easy to locate when tabbing back */
-const HIGHLIGHT_RADIUS = 20;
-const HIGHLIGHT_COLOR = 0xffffff;
-const HIGHLIGHT_ALPHA = 0.85;
-const STEP_BOB_PIXELS = 3;
-const STEP_BOB_HALF_DURATION = 75;
-const STEP_WADDLE_DEGREES = 2.4;
-const SHADOW_COLOR = 0x05080f;
-const SHADOW_ALPHA = 0.38;
-
-/**
- * Player entity: sprite + grid position + facing direction.
- * Uses composition; movement is delegated to a MovementController.
- * Includes a persistent highlight ring for accessibility (legally blind friendly).
- */
 export class Player implements IControllablePlayer {
   readonly container: Phaser.GameObjects.Container;
-  readonly sprite: Phaser.GameObjects.Sprite;
-  private readonly scene: Phaser.Scene;
-  private gridX: number;
-  private gridY: number;
-  private facing: Direction;
-  private walkTween: Phaser.Tweens.Tween | null = null;
-  private waddleTween: Phaser.Tweens.Tween | null = null;
-  private landTween: Phaser.Tweens.Tween | null = null;
-  private stepParity = 1;
+  readonly bearer: Bearer;
+  private readonly figure: Phaser.GameObjects.Container;
+  private readonly ring: Phaser.GameObjects.Ellipse;
+  private petting?: ReturnType<typeof petGesture>;
+  private petElapsed = 0;
+  private contact: ReturnType<ReturnType<typeof petGesture>> | null = null;
+  private facing: Direction = 'down';
+  private stepStart: Position | null = null;
+  private steps = 0;
+  private readonly victories: { kind: Victory; elapsed: number; advancing: boolean }[] = [];
+
+  get celebrating() {
+    return this.victories.length > 0;
+  }
 
   constructor(
     scene: Phaser.Scene,
-    textureKey: string,
-    startX: number,
-    startY: number
+    private gridX: number,
+    private gridY: number,
   ) {
-    const pixelX = startX * TILE_SIZE + TILE_SIZE / 2;
-    const pixelY = startY * TILE_SIZE + TILE_SIZE / 2;
-
-    this.scene = scene;
-    this.container = scene.add.container(pixelX, pixelY);
-    this.container.setDepth(10);
-
-    // Cast shadow grounds the sprite; the step bob lifts the sprite above it.
-    const shadow = scene.add.graphics();
-    shadow.fillStyle(SHADOW_COLOR, SHADOW_ALPHA);
-    shadow.fillEllipse(0, 12, 20, 7);
-    this.container.add(shadow);
-
-    // Highlight ring — drawn first so it sits behind the sprite
-    const ring = scene.add.graphics();
-    ring.lineStyle(3, HIGHLIGHT_COLOR, HIGHLIGHT_ALPHA);
-    ring.strokeCircle(0, 0, HIGHLIGHT_RADIUS);
-    this.container.add(ring);
-
-    this.sprite = scene.add.sprite(0, 0, textureKey);
-    this.container.add(this.sprite);
-
-    this.gridX = startX;
-    this.gridY = startY;
-    this.facing = 'down';
+    this.container = scene.add.container((gridX + 0.5) * TILE_SIZE, (gridY + 0.5) * TILE_SIZE).setDepth(10);
+    const feet = 0.38 * TILE_SIZE;
+    this.ring = scene.add
+      .ellipse(0, feet, 0.94 * TILE_SIZE, 0.37 * TILE_SIZE, 0x061222, 0.55)
+      .setStrokeStyle(Math.max(1.4, 0.022 * TILE_SIZE), 0x9ffff3, 0.88);
+    this.figure = scene.add.container(0, 0);
+    this.container.add(this.figure);
+    this.figure.add(this.ring);
+    this.bearer = new Bearer(this.figure, feet, TILE_SIZE * 1.26);
   }
-
   getGridPosition(): Position {
     return { x: this.gridX, y: this.gridY };
   }
-
   setGridPosition(x: number, y: number): void {
+    this.endPet();
     this.gridX = x;
     this.gridY = y;
   }
-
   getDirection(): Direction {
     return this.facing;
   }
-
   setDirection(dir: Direction): void {
+    this.endPet();
     this.facing = dir;
-    this.updateFacingVisual();
   }
-
-  beginStep(durationMs: number): void {
-    this.walkTween?.stop();
-    this.waddleTween?.stop();
-    this.landTween?.stop();
-    this.resetWalkPose();
-    this.stepParity = -this.stepParity;
-
-    const repeats = Math.max(0, Math.round(durationMs / (STEP_BOB_HALF_DURATION * 2)) - 1);
-    this.walkTween = this.scene.tweens.add({
-      targets: this.sprite,
-      y: -STEP_BOB_PIXELS,
-      duration: STEP_BOB_HALF_DURATION,
-      yoyo: true,
-      repeat: repeats,
-      ease: 'Sine.easeInOut',
-      onComplete: () => this.settleStep(),
-    });
-    // Alternating lean sells a walk cycle without extra frames.
-    this.waddleTween = this.scene.tweens.add({
-      targets: this.sprite,
-      angle: STEP_WADDLE_DEGREES * this.stepParity,
-      duration: STEP_BOB_HALF_DURATION,
-      yoyo: true,
-      repeat: repeats,
-      ease: 'Sine.easeInOut',
-    });
+  get petPose() {
+    return this.contact;
   }
-
-  endStep(): void {
-    this.walkTween?.stop();
-    this.waddleTween?.stop();
-    this.resetWalkPose();
+  petHaven(target: Position, height = 0, verticalSide: -1 | 1 = -1) {
+    if (this.stepStart || this.celebrating) return false;
+    this.petElapsed = 0;
+    this.petting = petGesture(
+      this.getPixelPosition(), this.getGridPosition(), target, height, verticalSide, this.bearer.feet, this.bearer.size,
+    );
+    // The glove crosses both ears, including when a desk has its face raised.
+    this.container.setDepth(10.75);
+    return true;
   }
-
-  getSprite(): Phaser.GameObjects.GameObject {
+  private endPet() {
+    if (!this.petting) return;
+    this.petting = undefined;
+    this.contact = null;
+    this.figure.setPosition(0, 0);
+    this.ring.setScale(1).setAlpha(1);
+    this.container.setDepth(10);
+  }
+  celebrate(kind: Victory, target?: Position) {
+    this.endPet();
+    // An adjacent vault can open to either side of the last step.
+    if (target) {
+      const dx = target.x - this.gridX;
+      this.facing = dx ? (dx > 0 ? 'right' : 'left') : target.y > this.gridY ? 'down' : 'up';
+    }
+    // Reading the reward immediately can put a page behind the vault gesture.
+    this.victories.push({ kind, elapsed: 0, advancing: false });
+  }
+  getSprite() {
     return this.container;
   }
-
-  getPixelPosition(): { x: number; y: number } {
+  getPixelPosition() {
     return { x: this.container.x, y: this.container.y };
   }
-
-  /** Update sprite position to match grid (after tween completes) */
-  setPixelPosition(pixelX: number, pixelY: number): void {
-    this.container.setPosition(pixelX, pixelY);
+  beginStep() {
+    this.endPet();
+    this.stepStart = this.getPixelPosition();
+  }
+  endStep() {
+    if (this.stepStart) this.steps = (this.steps + 1) % 2;
+    this.stepStart = null;
   }
 
-  /** Keep the Kenney player upright; facing is gameplay state, not sprite rotation. */
-  private updateFacingVisual(): void {
-    this.sprite.setAngle(0);
-    this.sprite.setFlipX(this.facing === 'left');
-  }
-
-  /** Brief squash when a step tween ran to completion — the landing beat. */
-  private settleStep(): void {
-    this.waddleTween?.stop();
-    this.resetWalkPose();
-    this.landTween?.stop();
-    this.sprite.setScale(1.05, 0.94);
-    this.landTween = this.scene.tweens.add({
-      targets: this.sprite,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 70,
-      ease: 'Sine.easeOut',
-    });
-  }
-
-  private resetWalkPose(): void {
-    this.walkTween = null;
-    this.waddleTween = null;
-    this.sprite.setY(0);
-    this.updateFacingVisual();
+  update(
+    delta: number,
+    reduced: boolean,
+    session: Pick<SessionState, 'gamePhase' | 'activeUtility'>,
+    elapsedMs = delta,
+  ) {
+    // Each axis travels at most one tile per step. Advance one footfall per
+    // landing, including longer diagonals and slower water crossings.
+    const start = this.stepStart;
+    const stride = start
+      ? this.steps +
+        Math.max(Math.abs(this.container.x - start.x), Math.abs(this.container.y - start.y)) / TILE_SIZE
+      : null;
+    // The page gesture waits until the reader closes. Lift the lantern on
+    // the latch cue and keep it up until the dialogue clears, even at high zoom.
+    const pose = this.victories[0];
+    const openingVault =
+      pose?.kind === 'vault' && pose.elapsed <= victoryPeakMs('vault') && session.gamePhase === 'dialogue';
+    const playing = !session.activeUtility && (session.gamePhase === 'exploring' || openingVault);
+    if (this.petting) {
+      this.petElapsed += Math.max(0, Math.min(delta, 100));
+      if (!playing || this.petElapsed >= PET_DURATION_MS) this.endPet();
+      else {
+        const pet = this.petting(this.petElapsed, reduced);
+        this.contact = pet;
+        this.facing = pet.side === 1 ? 'right' : 'left';
+        this.figure.setPosition(pet.x, pet.y);
+        // Keep a cyan locator around the boots without painting across
+        // Haven’s paws when the glove is in the foreground.
+        this.ring.setScale(1 - 0.45 * pet.reach, 1 - 0.3 * pet.reach).setAlpha(1 - 0.32 * pet.reach);
+        this.bearer.pose(this.facing, delta, null, reduced, pet.frame);
+        return null;
+      }
+    }
+    let frame = null;
+    let closeUpMs = null;
+    if (pose && (playing || pose.elapsed > 0)) {
+      frame = victoryFrame(pose.kind, this.facing, pose.elapsed, reduced);
+      if (frame === null) this.victories.shift();
+      else {
+        if (!reduced && pose.kind === 'complete') closeUpMs = pose.elapsed;
+        // The first interval can include time spent reading or in Options.
+        // A static pose needs no intermediate drawings. For an animated one,
+        // never step over the entire peak hold (at least 360 ms).
+        if (playing) {
+          const active = pose.advancing ? elapsedMs : Math.min(elapsedMs, 100);
+          const next = pose.elapsed + (reduced ? active : Math.min(active, 350));
+          pose.elapsed = openingVault ? Math.min(next, victoryPeakMs('vault')) : next;
+        }
+        const waitingAtLatch = openingVault && pose.elapsed === victoryPeakMs('vault');
+        pose.advancing = playing && elapsedMs > 0 && !waitingAtLatch;
+      }
+    }
+    this.bearer.pose(this.facing, delta, stride, reduced, frame);
+    return closeUpMs;
   }
 }

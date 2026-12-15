@@ -1,0 +1,132 @@
+import type Phaser from 'phaser';
+import landmarks from '../../../../public/lamplight/ruins/journeys.json';
+import neighborhoods from '../../../../public/lamplight/ruins/neighborhoods.json';
+import traces from '../../../../public/lamplight/ruins/traces.json';
+import { describe, expect, it, vi } from 'vitest';
+import { EXPEDITION_THEME_IDS, generateExpedition } from '../../expeditions';
+import { buildScenery, preloadRuins } from '../ruins';
+import { horizonMask } from '../ruinsHorizon';
+import { planTraces, traceFrames } from '../ruinsTraces';
+import { center, STEP, sceneryOccupants } from '../scenery';
+
+const frames = { ...traces, ...neighborhoods };
+
+describe('weathering and distant scenery', () => {
+  it('preloads the atlases without depending on separate frame metadata responses', () => {
+    const load = { image: vi.fn(), spritesheet: vi.fn(), json: vi.fn() };
+    preloadRuins({ textures: { exists: () => false }, load } as unknown as Phaser.Scene);
+    expect(load.image.mock.calls.map(([key]) => key)).toEqual(
+      expect.arrayContaining(['lamplight-ruins', 'lamplight-traces', 'lamplight-journeys', 'lamplight-aftermath', 'lamplight-neighborhoods']),
+    );
+    expect(load.json).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['harbor', 'beacon'],
+    ['caravan', 'cistern'],
+    ['observatory', 'dome'],
+    ['theatre', 'stage'],
+  ] as const)('keeps the %s landmark behind the navigation line', (themeId, name) => {
+    const world = generateExpedition({ themeId, seed: 'theme-' + themeId, collectedFragmentIds: [] });
+    const art = buildScenery(world);
+    const stamp = art.walls.find((item) => item.name === name)!;
+    const { h, oy } = landmarks[name];
+    const edge = center(world.spawn.y) - 2.5 * STEP;
+    // The atlas has at least two transparent pixels at the bottom.
+    const base = stamp.y + (h - 2 - oy) * stamp.scale;
+    expect(base).toBeLessThanOrEqual(edge - 2);
+    expect(base).toBeGreaterThan(edge - 8);
+    if (name !== 'stage') expect(stamp.y - oy * stamp.scale).toBeGreaterThan(center(world.spawn.y) - 356);
+    expect(art.details.some((item) =>
+      item.name.startsWith('folio') && Math.abs(item.x - stamp.x) < STEP &&
+      item.y > edge && item.y < edge + STEP,
+    )).toBe(false);
+  });
+
+  it.each(EXPEDITION_THEME_IDS)('keeps %s deposits on the ground and clear of pickups', (themeId) => {
+    for (const seed of [
+      'theme-' + themeId,
+      'winter',
+      'lamplight-823',
+      'steady-lantern',
+      'meridian',
+      'alexandria-49',
+      'after-rain',
+    ]) {
+      const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+      const art = buildScenery(world);
+      const snapshot = JSON.stringify(world);
+      const plan = planTraces(world, art, frames);
+      expect(plan, seed).toEqual(planTraces(world, art, frames));
+      expect(JSON.stringify(world)).toBe(snapshot);
+      if (seed === 'theme-' + themeId) expect(plan.marks, themeId).toHaveLength(2);
+      for (const { left, right, top, bottom } of plan.footprints) {
+        for (let y = Math.floor(top / STEP); y <= Math.floor(bottom / STEP); y++) {
+          for (let x = Math.floor(left / STEP); x <= Math.floor(right / STEP); x++) {
+            const cell = world.cells[y]?.[x];
+            expect(cell?.walkable && cell.surface !== 'water', seed).toBe(true);
+          }
+        }
+        const collisions = sceneryOccupants(world).filter(
+          ({ position: { x, y } }) =>
+            center(x) + 38 > left &&
+            center(x) - 38 < right &&
+            center(y) + 38 > top &&
+            center(y) - 38 < bottom,
+        );
+        expect(collisions, seed).toEqual([]);
+      }
+      if (themeId === 'observatory') {
+        const compasses = art.floors.filter((f) => f.name === 'tileStar3');
+        expect(compasses.length).toBeLessThanOrEqual(1);
+        for (const { x, y } of compasses) {
+          const coversCompass = plan.footprints.some(
+            (f) =>
+              f.left < x + STEP / 2 &&
+              f.right > x - STEP / 2 &&
+              f.top < y + STEP / 2 &&
+              f.bottom > y - STEP / 2,
+          );
+          expect(coversCompass, seed).toBe(false);
+        }
+      }
+    }
+  });
+
+  it.each(['harbor', 'observatory', 'caravan'] as const)(
+    'never paints scenery on a walkable %s cell',
+    (themeId) => {
+      for (const seed of ['theme-' + themeId, 'snowflake', 'meridian']) {
+        const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+        const { values, w, h } = horizonMask(world);
+        let inside = 0,
+          outside = 0;
+        for (let j = 0; j < h; j++)
+          for (let i = 0; i < w; i++) {
+            if (!values[j * w + i]) continue;
+            const x = Math.floor((center(world.spawn.x) + (i + 0.5 - w / 2) * 8) / STEP);
+            const y = Math.floor((center(world.spawn.y) + (j + 0.5 - h / 2) * 8) / STEP);
+            if (world.cells[y]?.[x]?.walkable) inside++;
+            else outside++;
+          }
+        expect(inside).toBe(0);
+        expect(outside).toBeGreaterThan(0);
+      }
+    },
+  );
+  it('skips the duplicate end frames and holds both loops absolutely still in reduced motion', () => {
+    const water = new Set<number>(),
+      sun = new Set<number>();
+    for (let t = 0; t < 16000; t += 20) {
+      const f = traceFrames(t, false);
+      water.add(f.water);
+      sun.add(f.sun);
+      expect(traceFrames(t, true)).toEqual({ water: 0, sun: 0 });
+      expect(traceFrames(t + 16000, false)).toEqual(f);
+    }
+    expect(water.size).toBe(96);
+    expect(sun.size).toBe(100);
+    expect(traceFrames(8000, false)).toEqual({ water: 0, sun: 50 });
+    expect(traceFrames(15999, false)).toEqual({ water: 95, sun: 99 });
+  });
+});

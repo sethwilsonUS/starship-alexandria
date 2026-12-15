@@ -13,4 +13,17 @@ export const test = base.extend<{ browserErrors: string[] }>({
   }, { auto: true }],
 });
 
+// On CI, Chromium's software WebGL renderer can spend seconds repainting
+// each step of a keyboard route. Use the game's Canvas fallback for these
+// journeys. Visual, motion and resize checks keep the default renderer.
+export const navigationTest = test.extend({
+  launchOptions: async ({ browserName, launchOptions }, use) => {
+    if (process.env.CI && browserName === 'chromium') {
+      await use({ ...launchOptions, args: [...(launchOptions.args ?? []), '--disable-webgl'] });
+    } else {
+      await use(launchOptions);
+    }
+  },
+});
+
 export { expect };

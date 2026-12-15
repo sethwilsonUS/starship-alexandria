@@ -1,0 +1,34 @@
+{
+  "origin": "Original synthesized vault Foley for Starship Alexandria",
+  "license": "MIT (see LICENSE at the project root)",
+  "source": "scripts/lamplight-locks/foley.py",
+  "sourceSha256": "63f177f14ad016303127904e1d0c471227f0696a10ad81bb3ce6a864dfbae550",
+  "recipe": "python3 scripts/lamplight-locks/foley.py",
+  "reference": "NumPy 2.5.5 and FFmpeg 9.0.2, libvorbis and libmp3lame, mono at 48000 Hz",
+  "clips": [
+    {
+      "key": "vault-open",
+      "file": "open.ogg",
+      "bytes": 15868,
+      "sha256": "ffa4424cb63451c177eb3e2a423fae9fd17b7623333a2b9c7fcb26b466d9650a"
+    },
+    {
+      "key": "vault-open",
+      "file": "open.mp3",
+      "bytes": 24788,
+      "sha256": "5d39eeba51cbb87bf41dab260ebb5d85388319a14d90c917f0ef71723fe1851d"
+    },
+    {
+      "key": "vault-locked",
+      "file": "locked.ogg",
+      "bytes": 8196,
+      "sha256": "772bbcc5d4c538d6da2ecb458d31c3c1e8cae7cdc629ed8c5709f98aee3c1723"
+    },
+    {
+      "key": "vault-locked",
+      "file": "locked.mp3",
+      "bytes": 12692,
+      "sha256": "12e8a3015323028177e9b0423b5e98f41d18ec9ebec5752cb8c36b0162024313"
+    }
+  ]
+}

@@ -9,29 +9,36 @@
 
 A quiet, keyboard-first roguelike about recovering lost literature from the ruins of Earth.
 
-From the orbiting library ship *Alexandria*, choose a recovery signal, beam down, explore a procedurally generated archive, meet its survivors, follow a vault clue, and bring public-domain writing home. There is no combat, player death, or timer—only exploration, discovery, and the words that endure.
+Most of humanity made it to the colony. Earth's libraries are still down there. As archivist of the colony's library ship *Alexandria*, you beam down to save what you can. Meet the people still tending the stacks, follow their clues and bring the books home. Explore at your own pace, free of combat, death and timers.
 
 [Play the live demo](https://starship-alexandria.vercel.app)
 
-![Starship Alexandria hovers above a moonlit Arcadian city of temples and a ruined cathedral while a lone archivist stands in a blue transporter beam.](public/images/starship-alexandria-key-art.png)
+Choose **Watch opening film** on the title screen to hear the call from Earth. The 22-second opening has captions and a still-image option, which is the default with reduced motion. Press `Esc` to return to the title screen. You can also start playing without watching the film. [Read the scene descriptions and dialogue](scripts/lamplight-film/Transcript.md).
 
-*AI-generated “Celestial Acropolis” key art for Starship Alexandria; the same composition supplies the social-preview crop. Generation details are recorded in the [image manifest](public/images/manifest.json).*
+![Sunrise touches the hull of Alexandria above a blue Earth. Light spills from the library ship’s twin domes.](public/lamplight/dawn.webp)
+
+*The [orbital renderer](scripts/lamplight-orbit/README.md) builds this view from the ship’s 3D model and a procedural Earth.*
 
 ## Screenshots
 
 | Aboard the Alexandria | On the surface |
 | --- | --- |
-| ![The library deck aboard the Alexandria: side shelves filling with recovered book spines beside the Archives panel listing six works at 13 of 21 fragments.](docs/images/ship-deck.png) | ![Lantern-lit exploration of the Ruined Scriptorium: the archivist stands in warm light that fades toward remembered rooms and darkness.](docs/images/surface-scriptorium.png) |
-| ![The expanded Inferno shelf entry showing the archivist's handwritten-style note above two recovered canto fragments.](docs/images/shelf-note.png) | ![Meeting Eli Ward in the illuminators' workshop; the dialogue box reads "You with the Alexandria? Saw the beam. Hard entrance to miss."](docs/images/dialogue.png) |
+| ![A clockwork wren looks out over the reading room at sunrise. Kit reads by the desk on the left. Felix stands by the ladder on the right, near the transporter.](docs/images/ship-deck.png) | ![The archivist’s lantern lights the Ruined Scriptorium. The room fades into darkness beyond the light.](docs/images/surface-scriptorium.png) |
 
 ## What is in the game
 
-- Four destinations with different map structures, tiles, room vocabularies, NPC pools, and vault stories.
-- Twenty-one sourced excerpts across ten public-domain works, including *Paradise Lost*, *The Canterbury Tales*, *The Faerie Queene*, *Frankenstein*, *A Vindication of the Rights of Woman*, and Frederick Douglass's *Narrative*.
-- Deterministic expeditions: a seed reproduces the layout, placements, clue, and reward; the active seed is shown in Options and on the area map so runs can be shared.
-- A nonviolent collection loop with a lantern-soft fog of war, journals, maps, NPC dialogue, clue-driven vaults that never require code entry, and a browsable ship library.
-- A lived-in library deck whose shelves visibly fill with recovered book spines, plus a transporter cinematic in both directions and a generative ambient music bed with its own Options toggle.
-- Eight survivors with distinct recorded first-meeting voices, dialogue that reacts once the vault clue is in hand, an archivist's note for every recovered work, and an epilogue that ends the completed archive on the recovered words themselves.
+- Twelve destinations with distinct layouts, architecture and soundscapes. Look for loose proofs beside the press, a collapsed stage fan in the opera house and a tiny solar system in a school locker. On a quiet stretch, watch the [rain and shadows](scripts/lamplight-ruins/NOCTURNE.md) move.
+- On Earth, the archivist holds a recovered page close, raises his lantern at a vault and lifts the last page of an expedition in salute. Each gesture plays through. The camera moves in briefly on the final salute. Reduced motion keeps the camera still and holds one drawing.
+- 155 excerpts from 32 works in the US public domain, including *The Canterbury Tales*, *Frankenstein*, *The Odyssey*, *Gitanjali*, *The Souls of Black Folk* and *The Wind in the Willows*. Each passage has an edition and a source link.
+- Each work has an illustrated bookplate. In the reader, use A− and A+ to set the text size from 100% to 200%. At high browser zoom the illustration moves above the text.
+- A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements and any vault clue and reward. Check the seed in Options or on the area map.
+- Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
+- The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
+- Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. Choose **Play archivist’s note** to hear him read what’s pencilled on the shelf. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
+- Spend five minutes aboard and Captain Venn may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
+- Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
+- The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. The reading room grows a hanging garden, two towers of books and a rose window. A tiny clockwork wren stirs over the shelves. Watch for a telescope passing between the domes. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
+- Twenty-four survivors remember your visits. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
 - A reusable How to Play guide with deterministic prerecorded narration, plus sound-effects, ambience, music, volume, and motion preferences available from both ship and surface. Audio never starts without the player's gesture.
 - Visible game-event announcements and a textual map equivalent for information that would otherwise exist only on the canvas.
@@ -39,34 +46,56 @@ From the orbiting library ship *Alexandria*, choose a recovery signal, beam down
 
 ## Destinations
 
-| Destination | Topology | Notable spaces | Vault thread |
-| --- | --- | --- | --- |
-| The Ruined Scriptorium | rot.js Digger rooms and corridors | chained stacks, reading room, refectory, manuscript workshop | catalog card and archive safe |
-| Cathedral of the Last Canticle | custom ruined cross-plan | nave, transepts, chapels, cloister, crypt | annotated hymnal and reliquary |
-| The Shattered Collegium | academic rooms around a courtyard loop | lecture hall, laboratory, dormitory, special collections | registrar memo and lockbox |
-| The Overgrown Athenaeum | cellular clearings connected by paths | conservatory, sculpture garden, flooded pavilion, seed bank | greenhouse log and seed cache |
+The transporter shows two pages of six sites. Each card tells you how many new fragments you can recover on this trip, including any unread vault excerpt. The count can change when you reopen the transporter.
 
-“Surprise Me” selects from the same registry and avoids immediately repeating the previous destination.
+Use **Next** or **Previous** to turn the page, or press `Page Down` or `Page Up`. Arrow keys move between sites. Press `Enter` to beam down or open **Field notes** for the terrain, hazards and recovery objective.
+
+Both pages mix four sites with vaults and two with loose pages only. At the school, public library, rec center and station, all the pages are out in the open. The books a place once held turn up there more often. Look for *Treasure Island* at the school or a Sherlock Holmes mystery at the branch.
+
+| Destination | Where the books came from | What to look for |
+| --- | --- | --- |
+| East Branch Public Library | Readers returned the branch’s most popular books with notes tucked inside for the next reader. | Listen for Haven, the gray tabby. When he settles beside you or on the returns cart, press **E** to pet him. Hear June and Walter explain his duties in the journal at the circulation desk. |
+| The Ruined Scriptorium | Monastic scribes copied manuscripts beside the chained stacks. | Catalog card and archive safe |
+| Cathedral of the Last Canticle | The choir kept hymnals and memorial verses in the chapels. | Annotated hymnal and reliquary |
+| The Overgrown Athenaeum | Seed keepers tended an outdoor archive among the greenhouses and reading pavilions. | Greenhouse log and seed bank |
+| Union Station | The conductor handed out paperbacks from Booked Solid on the last train. | A note under the cash tray in the nearly empty bookshop |
+| The Last Opera House | A touring company left its traveling library, scripts and libretti in the wings. | Marked score and prompt box |
+| The Aurora Observatory | Crews stocked a winter reading room before snow closed the mountain pass. | Night log and plate case |
+| Maple Street Middle School | A Friday book swap spilled out of Room Twelve and down the hall to the cafeteria. | A yearbook by the lockers and a treasure map in chalk |
+| The House of Caravans | Travelers could pay for a bed with a book. The inn built up a library in a dozen languages. | Weaver’s tally and merchant’s coffer |
+| The Drowned Quay | The ferry crew carried the island school’s lending library up the lighthouse stairs as the water rose. | Tide table and tide chest |
+| Riverside Rec Center | Parents swapped paperbacks on the bleachers during swim lessons. | A pot still on the wheel across the track from the game room |
+| The Shattered Collegium | The university kept its rare books in special collections across the quadrangle. | Registrar memo and lockbox |
+
+“Surprise me” avoids sending you straight back to the last site.
 
 ## Controls
 
-The game targets desktop keyboard play. Native controls inside dialogs continue to use their standard browser behavior.
+The game fills the desktop browser window. Resize it as you play with the keyboard or mouse. Focus the game controls to use these shortcuts. Buttons, search fields and other browser controls keep their usual behavior.
 
 | Key | Action |
 | --- | --- |
-| Arrow keys or `W` `A` `S` `D` | Move one tile while exploring |
-| `Space` or `E` | Interact with the adjacent object or person |
-| `Space` or `Enter` | Advance dialogue; open the destination picker from the ship |
-| `M` | Open or close the recovered area map |
-| `I` | Hear/read a concise status summary |
+| Arrow keys or `W` `A` `S` `D` | Hold two directions together to walk diagonally. Tap for one tile on Earth or hold to keep walking. |
+| `E` on deck | Talk to Kit or Felix, or use the reading desk, shelves or transporter |
+| `K` or `F` on deck | Walk straight to Kit or Felix and start a conversation. These buttons follow the Deck tab in keyboard order. |
+| `L` on deck | Open the library from anywhere on deck |
+| `Space` or `Enter` on deck | Open the destination picker |
+| `Page Up` / `Page Down` in the picker | Change pages. Use the arrows to choose a site, then press `Enter` to beam down. |
+| `E`, `Space` or `Enter` on Earth | Stand on a pickup or pad, or next to a survivor or vault, and interact |
+| `Space` or `Enter` in dialogue | Advance the conversation. Press the indicated letter to make a choice. |
+| `M` on Earth | Open or close the area map once you have found it |
+| Arrows, then `Enter` on the map | Preview a route and walk to the selected place |
+| `I` on Earth | Hear or read a status summary |
 | `?` | Open How to Play during normal play |
 | `O` | Open Options during normal play |
-| `Escape` | Close the active HTML overlay |
+| `Escape` | Stop a guided walk or close the active overlay |
 | `Tab` / `Shift`+`Tab` | Move through HTML controls and dialog actions |
+
+With a mouse, click a deck station to walk over and use it. On Earth, click explored floor or a visible object to walk there. Click the action prompt to interact.
 
 ## Run locally
 
-Prerequisites: Node.js 22 (the exact version is in [`.nvmrc`](.nvmrc)) and npm.
+Use Node.js 22 (the exact version is in [`.nvmrc`](.nvmrc)) and npm.
 
 ```bash
 git clone https://github.com/sethwilsonUS/starship-alexandria.git
@@ -88,28 +117,29 @@ Open [http://localhost:8080](http://localhost:8080).
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run test:e2e` | Run the Playwright browser suite |
 | `npm run test:e2e:update` | Intentionally refresh Playwright visual baselines |
-| `npm run generate:social-preview` | Rebuild the 1200×630 social card from the README key art |
-| `npm run generate-voices:how-to-play` | Regenerate the committed How to Play narration with OpenAI TTS |
+| `npm run generate:social-preview` | Rebuild the 1200×630 social card from the original concept art |
+| `npm run generate-voices` | Check the whole script for missing or changed recordings and estimate the input size locally |
+| `npm run generate-voices:npcs` | List stale survivor lines and estimate recording length without contacting ElevenLabs |
+| `npm run generate-voices:how-to-play` | Check the recorded ElevenLabs briefing against the guide |
 | `npm run smoke` | Run the representative browser smoke journey |
 | `npm run lint` | Check source files with ESLint |
 | `npm run typecheck` | Run strict TypeScript checks without emitting files |
 | `npm run validate-content` | Validate YAML, text paths, metadata, theme references, and catalog invariants |
+| `node scripts/refresh-game-index.mjs` | Regenerate the destination registry and fallback fragment index from the YAML catalogs |
 | `npm run validate-assets` | Verify local runtime assets, hashes, formats, dimensions, and licenses |
 | `npm run build` | Validate content and create a production Next.js build |
-| `npm run refresh-assets` | Rebuild committed runtime assets from pinned maintainer sources |
+| `npm run refresh-assets` | Rebuild the original pixel art and audio from pinned sources |
 
-For the full local quality gate, run `npm run check`.
+Run `npm run check` to validate the checkout. The local art is ready to play. [Asset credits and build instructions](ASSET_CREDITS.md) explain how to reproduce individual illustrations, the deck and the ruins.
 
 To smoke-test a deployed build, set `PLAYWRIGHT_BASE_URL` before `npm run smoke`.
 Protected Vercel previews are supported through either
-`VERCEL_AUTOMATION_BYPASS_SECRET` or a short-lived `VERCEL_OIDC_TOKEN`; neither
-credential is stored in the repository.
+`VERCEL_AUTOMATION_BYPASS_SECRET` or a short-lived `VERCEL_OIDC_TOKEN`. Keep
+both credentials out of the repository.
 
 ## How it is built
 
-Starship Alexandria uses Next.js 16 and React 19 for the application shell and accessible HTML overlays, Phaser 4 for the 1024×768 game world, Zustand 5 for progression/settings/modal state, and rot.js for selected topology builders. The procedural generator is a synchronous, Phaser-free TypeScript module whose semantic output is adapted for rendering.
-
-The ownership rule is intentionally sharp:
+Starship Alexandria uses Next.js 16 and React 19 for the application shell, Phaser 4 for a resizable view of the game world, Zustand 5 for state and rot.js for selected layouts. A synchronous TypeScript generator describes the terrain, rooms and landmarks independently of the renderer.
 
 - React owns documents, dialogs, focus, tabs, reading, settings, and screen-reader-facing equivalents.
 - Phaser owns world rendering, visibility, collision presentation, movement effects, and spatial sound.
@@ -124,14 +154,16 @@ See [Architecture](docs/ARCHITECTURE.md) for the generator contract, state bound
 public/
 ├── audio/voices/            # Committed prerecorded narration and disclosure manifest
 ├── content/                 # Sole source for narrative data and excerpt text
-├── game-assets/             # Committed local tiles, sprites, audio, and provenance manifest
+├── game-assets/             # Original pixel assets, audio, and provenance manifest
+├── lamplight/               # Deck, ruins, cast, destinations, pickups, and keepsakes
 └── fonts/                   # Self-hosted OFL interface and reading fonts
 src/
 ├── app/                     # Next.js App Router entry points and metadata
 ├── components/              # Accessible React overlays and game shell
 ├── game/
 │   ├── expeditions/         # Pure theme registry, layouts, RNG, generator, and adapter
-│   ├── player/              # Pure movement and interaction contracts
+│   ├── lamplight/           # Scene artwork, character animation, lighting, and transport
+│   ├── player/              # Movement, interaction, and walking routes
 │   ├── scenes/              # Phaser boot, ship, and expedition scenes
 │   ├── systems/             # FOV, movement, placement, effects, and announcements
 │   └── EventBridge.ts       # Typed React ↔ Phaser boundary
@@ -148,16 +180,24 @@ docs/                        # Architecture and authoring guides
 - [Architecture](docs/ARCHITECTURE.md)
 - [Content authoring](docs/CONTENT_AUTHORING.md)
 - [Destination theme authoring](docs/THEME_AUTHORING.md)
+- [Opening and trailer production](scripts/lamplight-film/README.md)
+- [Colab render ledger and benchmark](docs/RENDER_LEDGER.md)
 - [Contributing](CONTRIBUTING.md)
 - [Asset credits and licenses](ASSET_CREDITS.md)
 - [Runtime asset provenance](public/game-assets/README.md)
 
-`public/content/` is the only runtime content source. The legacy root `content/` tree is intentionally rejected by validation so the browser, tests, and editing docs cannot silently drift apart.
+`public/content/` holds the game catalogs, dialogue data and excerpts. The legacy root `content/` tree is intentionally rejected by validation so the browser, tests, and editing docs cannot silently drift apart.
 
 ## Literature, media, and licenses
 
-Project code is available under the [MIT License](LICENSE). Bundled literature is separate from the code license: each work records its Project Gutenberg eBook number, edition, source URL, source location, and “Public domain in the USA” notice in [`public/content/books.yaml`](public/content/books.yaml).
+The [MIT License](LICENSE) covers project code. Each bundled literary work has its own Project Gutenberg eBook number, edition, source URL, location and “Public domain in the USA” notice in [`public/content/books.yaml`](public/content/books.yaml).
 
-Runtime game art and sound are local—there are no remote runtime asset requests. The bundle uses compatible CC0 sources, primarily Kenney and OpenGameArt contributors, with human-readable credits in [`ASSET_CREDITS.md`](ASSET_CREDITS.md) and hashes/transformations in [`public/game-assets/manifest.json`](public/game-assets/manifest.json). Atkinson Hyperlegible and Literata are self-hosted under the SIL Open Font License; their license files ship beside the fonts.
+The game loads art and sound locally. [Asset credits](ASSET_CREDITS.md) cover the original Lamplight artwork and the CC0 assets from Kenney and OpenGameArt contributors. Atkinson Hyperlegible and Literata are self-hosted under the SIL Open Font License. The license files ship beside the fonts.
 
-How to Play uses a committed OpenAI-generated `marin` recording, and each survivor's first-meeting greeting uses a committed per-character OpenAI voice, so those voices are consistent across browsers. The visible AI disclosure and model, voice, and text hash for every recording live with the local files in [`public/audio/voices/manifest.json`](public/audio/voices/manifest.json). Dynamic room, status, templated dialogue, and reading narration may still use browser speech synthesis because those combinations are generated at runtime. Essential information always remains available as visible text. The ship's ambient music pad is project-generated with the pinned ffmpeg (see [`scripts/generate-music.mjs`](scripts/generate-music.mjs)); its provenance is recorded in the game-assets manifest.
+Each of the 24 survivors has a distinct ElevenLabs voice. The same actor returns for every conversation with that character. Nell at the lighthouse is the voice from the ferry’s reading room. Use **Play radio call** to hear the opening transmission again in How to Play. George, the opening narrator, gives the briefing and reads the map. See the [cast and credits](ASSET_CREDITS.md#audio).
+
+The [reading cast](docs/READING_CAST.md) shares all 32 books. You’ll hear the same reader across a book’s scattered pages. Journals have individual performances, and when the narrator finds a line in Martha’s handwriting, you hear Martha. Vault combinations use individual digits so a leading zero survives. Walking distances use whole numbers.
+
+Use **Pause narration** and **Resume narration** to take a break in a long passage. Turn off automatic narration in Options to read at your own pace. You can still play a passage, clue or conversation on request. Every spoken line has visible text. The game serves [prerecorded ElevenLabs audio](public/audio/voices/manifest.json) on demand, with no speech service calls during play.
+
+The ship's ambient score comes from [`scripts/generate-music.mjs`](scripts/generate-music.mjs). The [game assets manifest](public/game-assets/manifest.json) records its provenance.

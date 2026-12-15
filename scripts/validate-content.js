@@ -14,7 +14,8 @@ const { parse: parseYaml } = require('yaml');
 const CONTENT_DIR = path.join(process.cwd(), 'public', 'content');
 const TEXTS_DIR = path.join(CONTENT_DIR, 'texts');
 const LEGACY_CONTENT_DIR = path.join(process.cwd(), 'content');
-const THEME_IDS = ['scriptorium', 'cathedral', 'university', 'gardens'];
+const VAULT_THEMES = ['scriptorium', 'cathedral', 'university', 'gardens', 'harbor', 'theatre', 'observatory', 'caravan'];
+const THEME_IDS = [...VAULT_THEMES, 'school', 'library', 'rec', 'depot'];
 const THEME_ID_SET = new Set(THEME_IDS);
 
 const errors = [];
@@ -75,6 +76,39 @@ function loadYaml(filename) {
 // Validators
 // ─────────────────────────────────────────────────────────────────────────────
 
+function validateSites() {
+  const file = 'sites.yaml';
+  const sites = loadYaml(file);
+  if (!sites) return;
+  for (const id of Object.keys(sites)) {
+    if (!THEME_ID_SET.has(id)) addError(file, 'Unknown site "' + id + '"');
+  }
+  for (const id of THEME_IDS) {
+    const site = sites[id];
+    if (!site || site.id !== id) {
+      addError(file, 'Missing or mismatched record for "' + id + '"');
+      continue;
+    }
+    for (const key of ['title', 'kicker', 'description', 'environment', 'hazard', 'objective']) {
+      if (!isNonEmptyString(site[key])) addError(file, id + ': Missing ' + key);
+    }
+    if (!Array.isArray(site.roomNames) || !site.roomNames.length || !site.roomNames.every(isNonEmptyString)) {
+      addError(file, id + ': Missing room names');
+      continue;
+    }
+    if (!VAULT_THEMES.includes(id)) {
+      if (site.vault !== undefined) addError(file, id + ': Unexpected vault');
+    } else if (!site.roomNames.includes(site.vault?.preferredZoneName)) {
+      addError(file, id + ': Vault must refer to a named room');
+    }
+    for (const [person, room] of Object.entries(site.workplaces ?? {})) {
+      if (!site.npcIds?.includes(person) || !site.roomNames.includes(room)) {
+        addError(file, id + ': Invalid workplace for ' + person);
+      }
+    }
+  }
+}
+
 function validateNPCs() {
   const data = loadYaml('npcs.yaml');
   if (!data) return;
@@ -118,8 +152,10 @@ function validateNPCs() {
 
     validateLines('npcs.yaml', `${prefix}.firstMeet`, npc.firstMeet);
     validateLines('npcs.yaml', `${prefix}.return`, npc.return);
-    validateLines('npcs.yaml', `${prefix}.returnWithClue`, npc.returnWithClue);
-    validateLines('npcs.yaml', `${prefix}.postVault`, npc.postVault);
+    if (Array.isArray(npc.themeIds) && npc.themeIds.some((id) => VAULT_THEMES.includes(id))) {
+      validateLines('npcs.yaml', `${prefix}.returnWithClue`, npc.returnWithClue);
+      validateLines('npcs.yaml', `${prefix}.postVault`, npc.postVault);
+    }
   });
 
   for (const [themeId, npcIds] of themePools) {
@@ -348,8 +384,9 @@ function validateDialogue() {
   if (!data.marthaHint) {
     addError('dialogue.yaml', 'Missing "marthaHint" section');
   } else {
-    if (!data.marthaHint.template) {
-      addError('dialogue.yaml', 'marthaHint: Missing required field "template"');
+    if (!isNonEmptyString(data.marthaHint.template) ||
+        !/^[^{}]*\S\s+\{rooms\}$/.test(data.marthaHint.template)) {
+      addError('dialogue.yaml', 'marthaHint.template must end with a single {rooms} after the spoken introduction');
     }
     if (!data.marthaHint.fallback) {
       addError('dialogue.yaml', 'marthaHint: Missing required field "fallback"');
@@ -473,8 +510,9 @@ function validateVaults() {
   });
 
   for (const [themeId, count] of vaultsByTheme) {
-    if (count !== 1) {
-      addError('vaults.yaml', `Theme "${themeId}" must have exactly 1 vault; found ${count}`);
+    const expected = VAULT_THEMES.includes(themeId) ? 1 : 0;
+    if (count !== expected) {
+      addError('vaults.yaml', `Theme "${themeId}" must have exactly ${expected} vault; found ${count}`);
     }
   }
 }
@@ -498,6 +536,16 @@ function validateGameloop() {
     }
 
     voiceLineIds.set(line.voiceLineId, location);
+  }
+
+  for (const speaker of ['narrator', 'readingRoom', 'alexandria']) {
+    if (!isNonEmptyString(data.prologue?.[speaker])) {
+      addError('gameloop.yaml', `prologue.${speaker}: Expected a non-empty string`);
+    }
+  }
+
+  if (!isNonEmptyString(data.archive?.emptyCuriosities)) {
+    addError('gameloop.yaml', 'archive.emptyCuriosities: Expected a non-empty string');
   }
 
   // Validate victory
@@ -537,6 +585,7 @@ function main() {
   }
 
   // Run all validators
+  validateSites();
   validateNPCs();
   validateJournals();
   validateBooks();

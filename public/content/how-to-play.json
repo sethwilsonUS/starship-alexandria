@@ -9,9 +9,9 @@
       "heading": "Your recovery loop",
       "kind": "ordered",
       "items": [
-        "Choose an expedition from the ship's archive.",
+        "Choose a destination at the transporter. Each site shows how many fragments you can bring back this trip. Use Page Up and Page Down to turn pages.",
         "Explore the destination, meet survivors, and recover book fragments.",
-        "Follow the local clue to the vault and inspect what it protects.",
+        "If the site has a vault, follow its clue and see what’s inside.",
         "Find the transporter pad to return your discoveries to the ship."
       ]
     },
@@ -20,6 +20,24 @@
       "heading": "Controls",
       "kind": "controls",
       "items": [
+        {
+          "keyGroups": [["L"]],
+          "keyGroupJoiner": "or",
+          "description": "Browse the archive aboard ship. Walk to the desk or the pad and press E to use it.",
+          "spoken": "Press L to browse the archive aboard ship. Walk to the desk or the pad and press E to use it."
+        },
+        {
+          "keyGroups": [["K"], ["F"]],
+          "keyGroupJoiner": "or",
+          "description": "Visit Kit Finch, the bookbinder, or Felix Moss, the archive keeper. You can also click either of them.",
+          "spoken": "Press K to visit Kit Finch, the bookbinder, or F to visit Felix Moss, the archive keeper. You can also click either of them."
+        },
+        {
+          "keyGroups": [["Click"]],
+          "keyGroupJoiner": "or",
+          "description": "Walk to a visible object or explored floor. Click the action prompt to interact.",
+          "spoken": "Click to walk to a visible object or explored floor. Click the action prompt to interact."
+        },
         {
           "keyGroups": [["Arrow keys"], ["W", "A", "S", "D"]],
           "keyGroupJoiner": "or",
@@ -82,7 +100,7 @@
       "kind": "prose",
       "paragraphs": [
         "A visible prompt tells you when something is close enough to interact with. Recovering an area map unlocks both the visual map and a textual description of known rooms, contents, directions, and distances.",
-        "Journals reveal each expedition's vault clue. You never need to memorize or type a code: after reading the clue, inspect the vault and the Archivist handles the mechanism."
+        "Journals tell you about the people who lived here. If you find a vault clue, read it and inspect the vault. The Archivist takes care of the code for you."
       ]
     },
     {

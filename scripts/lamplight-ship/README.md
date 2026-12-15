@@ -1,0 +1,101 @@
+# The Meridian · Library deck
+
+The reading room, domed galleries, clockwork wren, orbital panorama and bindings are original art for Starship Alexandria. © 2025–2026 Seth Wilson, under the [project MIT license](../../LICENSE). The coastlines and weather on Earth are fictional.
+
+[Deck runtime](../../src/game/lamplight/ship.ts) · [Sky and weather](ORBIT.md) · [Asset inventory](../../public/lamplight/ship/manifest.json) · [Production ledger](../../docs/RENDER_LEDGER.md)
+
+## A room that remembers
+
+The reading desk stays on the left, the current shelf in the centre and the transporter on the right. The worktables in front belong to the crew. Look for tea and reading glasses on the left, a needle and a spool on the right. The domes outside the glass are scenery.
+
+Click Kit Finch or Felix Moss, or walk up and press E. With game controls focused, K and F walk straight to Kit and Felix. Both actions also follow the Deck tab in keyboard order. Ask Kit about the flowers and about the little blue pane. On an empty ship, visit Felix three times to learn where the wren got its spring.
+
+| Fragments recovered | What changes |
+| ---: | --- |
+| 0 | An open reading room. The clockwork wren perches in the space between two observation windows. |
+| 7 | A restored manuscript appears under glass on the sill. |
+| 12 | Flowers, trailing vines and lamps fill the balcony. |
+| 21 | The first full shelf opens the gallery to port, on the left. |
+| 42 | The second shelf opens the gallery to starboard. Two high stacks of books rise on either side of a pierced brass dial. |
+| 84 | A vaulted bridge joins the two outer galleries. |
+| 105 | The fifth full shelf brings fan vaults, arched canopies and stained glass around the wren. |
+| 147 | The Dome of the Index rises beside the port gallery. |
+| 155 | The present collection is complete. The eighth shelf holds eight volumes. |
+
+One fragment fills one socket. Three rows of seven fill a bay. The latest occupied bay is shown on arrival. The selector can display any older bay without changing the building. Only the visible bindings need sprites. The shelf model also supports future books, lighting another gallery window at 168 fragments and every 42 thereafter, up to twenty lights.
+
+The orbital light advances every three fragments through sunrise, day, sunset and night. The current collection determines both the light and the architecture, with no new save fields. Boot requests one room and one matching sky. If older fragment IDs have retired, the launch gate waits for the corrected view. On the return trip we load only changed artwork during transport. A failed transfer leaves the previous complete pair in place, with its own description, and the new fragments still saved. Reopening the game requests the correct artwork. The Deck tab describes what is actually visible.
+
+## The moving parts
+
+- A brass wren turns on the pin at (720, 177). [Wren](wren.py) animates its individual parts in Blender. [The packer](wren.mjs) checks for clipped feathers and compares the last and first pose. It packs 96 unique poses at 20 fps. The wren wakes about seven seconds after boarding, then rests between turns.
+- [Gleam](gleam.py) borrows the exact deck camera, materials and furniture. The ordinary light sources are disabled so only the moving reflection from the port window contributes. [Reflections](reflections.mjs) feathers the edges, tests the extra closing frame, packs 24 samples of reflected light and adds two small plumes of steam above the cup. Only these small rectangles change.
+- [Orbital weather](ORBIT.md) shares the projection of the planet. Clouds, aurora and a passing telescope have different periods. Glass, railings and wings cover the sky as they would in a physical set. Phaser blends successive light samples on WebGL and Canvas.
+- The same ship clock controls the glints, dust and reflected light. Reduced motion holds a quiet composition and places a new binding immediately. With motion on, the existing short flight from the pad still plays. The continuous close-up of a book entering the shelf belongs to [the film](../lamplight-film/README.md).
+
+## Verify the game
+
+Run these commands from the repository root with the Node version in `.nvmrc`, dependencies from `npm ci` and Playwright Chromium installed.
+
+```sh
+node --experimental-strip-types scripts/lamplight-ship/verify.mjs
+npm test -- src/game/lamplight/__tests__ src/game/scenes/__tests__/BootScene.test.ts
+SHIP_PREVIEW=.asset-cache/meridian/views node scripts/lamplight-ship/playtest.mjs
+SHIP_CANVAS=1 node scripts/lamplight-ship/playtest.mjs
+npm run test:e2e -- e2e/deck.spec.ts e2e/deck-restoration.spec.ts
+```
+
+The verifier checks hashes, dimensions, preload names, windows, floor coverage, binding frames and shelf arithmetic through 1,000 fragments. Unit tests include a library of 10,000 fragments. The isolated Phaser playtest exercises all four rooms and times of day, advances the real update loop, freezes motion and changes shelves mid-flight. The browser journeys use real saves, keyboard and pointer input. They include retiring an ID, collecting fragment 42 and returning to a previously filled shelf.
+
+## Render and rebuild
+
+[Deck](deck.py) builds a physical set in Blender 5.3.0. All four rooms share the 1440 × 864 reference projection, extended to 2336 × 1312 to reveal the sides or ceiling as the desktop window changes. The cap on each axis limits the drawing buffer. The deck has a subfloor beneath the walking plane. Its lowest point at −0.275 m is intentional. Switch collection visibility in both the viewport and render panels to inspect the exterior galleries. The saved light pass has a render border around the floor.
+
+For a local composition study, set the plan to `hearth`, `garden`, `orrery` or `rose`. The optional blend file saves the first pass.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P scripts/lamplight-ship/deck.py -- \
+  --out "$PWD/.asset-cache/meridian/preview" --scale 50 --samples 8 --blend \
+  --plan garden --passes sunrise sunset
+```
+
+For a complete local rebuild run `sh scripts/lamplight-ship/build.sh`. It uses Blender, Python 3, a C++17 compiler and the project dependencies. On macOS the deck script can use Metal. Set `SHIP_CPU=1` for CPU comparisons. For an offline repack of existing masters, supply the render root and the directory containing the [orbital bake](ORBIT.md).
+
+```sh
+sh scripts/lamplight-ship/build.sh /path/to/Rooms /path/to/Weather
+```
+
+The render root holds one directory per plan plus `wren` and `gleam`. Keep the generated JSON and the PNGs beside each other. The first three plans render at 275% (6424 × 3608, up to 320 samples), the rose at 350% (8176 × 4592, up to 384). Each gets sunrise, day, sunset and night. The hearth also supplies five cropped passes, `full`, `wings`, `bridge`, `crown` and `case`.
+
+### Colab production
+
+These examples spend Colab units. Check the live balance, assignments and the approved budget first. Start with an unused output directory. The following Bash function batches jobs on one warm L4. It releases the session on exit. For a split run use separate session names and output folders. Keep all passes for the same plan together, or combine the per-pass entries in `meridian.json` after checking the plan, scale, settings, anchors and file hashes.
+
+```bash
+set -eu
+dir=scripts/lamplight-ship
+out="$PWD/.asset-cache/meridian/production"
+name=meridian
+colab-force usage
+colab-force session start --name "$name" --gpu L4
+trap 'colab-force session stop --name "$name"; colab-force usage' EXIT
+render_set() {
+  local script="$1" target="$2"
+  shift 2
+  colab-force blender-run "$dir/$script.py" --target colab --gpu L4 \
+    --session "$name" --out "$out/$target" --arg=--blend \
+    --wall-timeout 9000 --idle-timeout 3000 "$@"
+}
+render_set deck hearth --arg=--plan=hearth --arg=--scale=275 --arg=--samples=320
+for plan in garden orrery rose; do
+  scale=275
+  samples=320
+  if [ "$plan" = rose ]; then scale=350; samples=384; fi
+  render_set deck "$plan" --arg=--plan="$plan" --arg=--scale="$scale" --arg=--samples="$samples" \
+    --arg=--passes --arg=sunrise --arg=day --arg=sunset --arg=night
+done
+render_set gleam gleam --input "$dir/deck.py" --arg=--scale=250 --arg=--samples=192
+render_set wren wren
+```
+
+Run this block in its own Bash script so the exit trap fires immediately after the last job. Verify the CLI file manifest, the device name and the active GPU backend in each scene report. Inspect the saved blend files and both ends of each loop before packing. Run the weather recipe separately. [Folios](folios.mjs) checks the projected sockets, downsamples all passes with Lanczos and packs 21 spines. [Binding](binding.mjs) draws six covers paired to the spine colours. The nineteenth binding leaves room for Dickinson’s *Hope* between plum and brown books in the film. Only the packed textures and inventory belong in the game. CPU, GPU and encoder versions can change the final bytes.
