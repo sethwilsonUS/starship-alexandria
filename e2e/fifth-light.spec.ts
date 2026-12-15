@@ -124,9 +124,17 @@ for (const theme of ['observatory', 'theatre'] as const) {
       await page.keyboard.press('Enter');
       await expect(actor).toContainText('From Bea');
       await expect(supper).toHaveCount(0);
+      const litStage = actor.locator('img[src="/fifth/supper.webp"]');
+      await expect(litStage).toHaveCount(0);
       await page.keyboard.press('Enter');
       await expect(actor).toContainText('Bring two spoons');
       await expect(supper).toBeVisible();
+      // Both exposures cover the same area even while the second is loading.
+      const stage = actor.locator('img[src="/fifth/score.webp"]');
+      await expect(stage).toBeVisible();
+      await expect(litStage).toBeVisible();
+      await litStage.evaluate((image: HTMLImageElement) => image.decode());
+      expect(await litStage.boundingBox()).toEqual(await stage.boundingBox());
     }
   });
 }

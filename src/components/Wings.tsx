@@ -36,8 +36,13 @@ export default function Wings({ invited }: { invited: boolean }) {
 
   return (
     <figure className="opera-view">
-      <Image src={invited ? '/fifth/supper.webp' : '/fifth/score.webp'} alt=""
-        width={1440} height={540} unoptimized />
+      {/* Hold the unlit stage in place while the invitation image decodes. */}
+      <div className="opera-stage">
+        <Image src="/fifth/score.webp" alt="" width={1440} height={540} unoptimized />
+        {invited && (
+          <Image src="/fifth/supper.webp" alt="" width={1440} height={540} unoptimized />
+        )}
+      </div>
       <figcaption>{invited
         ? 'The stage is empty. A work light comes on over two spoons in the wings. A chair scrapes. One spoon touches china.'
         : 'A strip of velvet is missing from the curtain. The same embroidered hem runs along a sandbag. One thread leads to the score.'}</figcaption>
