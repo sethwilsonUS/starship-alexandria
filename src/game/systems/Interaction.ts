@@ -149,13 +149,10 @@ export class InteractionSystem {
   update(): void {
     if (!this.player) return;
 
-    // A vault remains in place through its reward animation. Don't clear and
-    // re-announce the same prompt just because a stationary player celebrated.
-    if (!this.isPlayerMoving && this.player.celebrating && this.currentInteractive?.type === 'vault') return;
     if (this.isPlayerMoving || this.player.celebrating) {
-      // Movement clears the prompt before the new tile is evaluated. A return
-      // to this tile is a fresh discovery cue, even after crossing empty floor.
-      if (this.isPlayerMoving) this.clearPromptAudio();
+      // Hide unavailable controls through the celebration. A vault stays in
+      // place, so its returning prompt needs the same fresh cue as a new tile.
+      if (this.isPlayerMoving || this.currentInteractive?.type === 'vault') this.clearPromptAudio();
       if (this.currentInteractive) {
         this.currentInteractive = null;
         EventBridge.emit('interaction-available', { type: '', label: undefined });

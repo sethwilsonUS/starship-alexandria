@@ -51,10 +51,20 @@ it('refreshes a safe after opening it in place and waits for dialogue to finish 
     expect(interaction.getLandmarks()[0].label).toBe('Tide chest');
     player.celebrating = true;
     interaction.update();
+    expect(available).toHaveBeenLastCalledWith({ type: '', label: undefined });
+    session.gamePhase = 'reading';
     player.celebrating = false;
     interaction.update();
-    expect(available).toHaveBeenCalledTimes(2);
+    expect(available).toHaveBeenCalledTimes(3);
     expect(speak).toHaveBeenCalledTimes(2);
+    session.gamePhase = 'exploring';
+    interaction.update();
+    interaction.update();
+    expect(available).toHaveBeenCalledTimes(4);
+    expect(speak).toHaveBeenCalledTimes(3);
+    expect(speak).toHaveBeenLastCalledWith('an open tide chest, North. E or Space to interact.', {
+      voiceLineId: ['nav.vault-open.tide-chest', 'nav.bearing.north', 'nav.interact'],
+    });
   } finally {
     cleanup();
     interaction.detach();
