@@ -2,6 +2,10 @@ import { EventBridge } from '../EventBridge';
 import { createChoir } from './choir';
 import { playBasin } from '../audio/fifth';
 import { createSchool } from './island';
+import { createChannel } from './channel';
+import { QuayTide } from './tide';
+import { createLapping } from '../audio/lapping';
+import { createOuterWater } from './outerWater';
 import type Phaser from 'phaser';
 import type { GeneratedExpedition, SemanticCell } from '@/game/expeditions/types';
 import archiveData from '../../../public/lamplight/ruins/frames.json';
@@ -764,6 +768,8 @@ export function createRuins(
   };
   const choir = createChoir(scene, expedition, ratio);
   const school = createSchool(scene, expedition, ratio);
+  const tide = theme === 'harbor' ? new QuayTide(expedition.seed) : undefined;
+  const channel = school && createChannel(scene, school.position.x, school.position.y, ratio);
   const art = buildScenery(expedition, Boolean(choir), Boolean(school));
   const paint = (stamps: Stamp[]) => {
     for (const { name, x, y, scale, alpha, solid } of stamps) {
@@ -816,6 +822,8 @@ export function createRuins(
   };
   const plan = planTraces(expedition, art, traces);
   paint(art.floors);
+  const lapping = tide && createLapping(scene);
+  const outer = tide && createOuterWater(scene, expedition, ratio);
   paint(plan.stains);
   paint(clearTraces(plan, art.inlay));
   const pools = plan.pools.map(({ x, y, scale, alpha }) =>
@@ -876,6 +884,12 @@ export function createRuins(
   return {
     update(time, reduced, counting) {
       weather.update(time, reduced);
+      if (tide) {
+        const hit = tide.advance(time);
+        channel?.update(tide, reduced, hit);
+        outer?.update(tide, reduced, hit);
+        if (hit) lapping?.hit(tide.strength, tide.pan);
+      }
       school?.update(time, reduced || Boolean(counting));
       if (choir?.update(time, reduced)) playBasin(scene);
       if (!boughs && pools.length === 0) return;
@@ -895,6 +909,9 @@ export function createRuins(
     destroy() {
       if (stage) EventBridge.off('supper', workLight);
       choir?.destroy();
+      lapping?.destroy();
+      outer?.destroy();
+      channel?.destroy();
       school?.destroy();
       releaseHorizon?.();
       weather.destroy();

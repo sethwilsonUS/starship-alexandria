@@ -34,6 +34,7 @@ export function createSchool(scene: Phaser.Scene, world: GeneratedExpedition, ra
   let previous = -1;
   let frame = -1;
   return {
+    position,
     update(time: number, still: boolean) {
       const delta = time - previous;
       previous = time;

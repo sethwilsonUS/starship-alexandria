@@ -11,6 +11,7 @@ const sources = {
   reader: 'scripts/fifth-reader/README.md',
   film: 'scripts/fifth-film/README.md',
   'harbour.webp': 'scripts/fifth-quay/inlet.py + scripts/fifth-quay/exposure.mjs',
+  'waterline.webp': 'scripts/fifth-quay/inlet.py + scripts/fifth-quay/waterline.mjs',
   'island.webp': 'scripts/fifth/school.mjs',
   'plate.webp': 'scripts/fifth/plate.mjs + NASA/GSFC/Arizona State University, LRO LOLA elevation',
   'transit.webp': 'scripts/fifth-film/transit.cpp + scripts/fifth/plate.mjs',

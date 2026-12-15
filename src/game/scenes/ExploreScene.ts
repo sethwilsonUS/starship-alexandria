@@ -112,7 +112,10 @@ export default class ExploreScene extends Scene {
       if (theme === 'theatre') {
         for (const key of ['score', 'supper']) picture('wings-' + key, '/fifth/' + key + '.webp');
       }
-      if (theme === 'harbor') picture(islandKey, harbourImage);
+      if (theme === 'harbor') {
+        picture(islandKey, harbourImage);
+        picture('quay-waterline', '/fifth/waterline.webp');
+      }
     } finally {
       this.load.maxRetries = retries;
     }
@@ -237,6 +240,8 @@ export default class ExploreScene extends Scene {
       camera.setBounds(0, -north, width, height + north + south);
     };
     const measure = () => {
+      // A queued observation can outlive the camera during a game remount.
+      if (!camera.scene) return;
       const view = canvas.getBoundingClientRect();
       const shell = world?.getBoundingClientRect() ?? view;
       if (this.expedition.themeId === 'harbor' && this.textures.exists(islandKey)) {
@@ -270,17 +275,22 @@ export default class ExploreScene extends Scene {
     };
     measure();
     camera.centerOn(this.player.container.x, this.player.container.y - camera.followOffset.y);
-    this.scale.on(Scale.Events.RESIZE, resize);
+    const scaleManager = this.scale;
+    scaleManager.on(Scale.Events.RESIZE, resize);
     const observer = new ResizeObserver(measure);
     for (const element of [canvas, world, hud, objective, controls]) {
       if (element) observer.observe(element);
     }
     this.events.on('postupdate', fit);
-    this.events.once('shutdown', () => {
+    const release = () => {
+      this.events.off('destroy', release);
+      this.events.off('shutdown', release);
       this.events.off('postupdate', fit);
-      this.scale.off(Scale.Events.RESIZE, resize);
+      scaleManager.off(Scale.Events.RESIZE, resize);
       observer.disconnect();
-    });
+    };
+    this.events.once('shutdown', release);
+    this.events.once('destroy', release);
   }
 
   private pointToWalk(pointer: Phaser.Input.Pointer) {

@@ -306,6 +306,14 @@
       "sha256": "87dac4cbd4e5c017e7f48631018ec015f2bbcdcaf3db656ae7bd4b46c8574c0e",
       "width": 600,
       "height": 225
+    },
+    {
+      "file": "waterline.webp",
+      "source": "scripts/fifth-quay/inlet.py + scripts/fifth-quay/waterline.mjs",
+      "bytes": 4268,
+      "sha256": "880712533fee69d3eac59f0fa042957ac72bb70b593af8e468b12b658eb93b34",
+      "width": 600,
+      "height": 100
     }
   ]
 }
