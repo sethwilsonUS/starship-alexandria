@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { GeneratedExpedition } from '../expeditions/types';
 import { center, STEP } from './scenery';
-import type { QuayTide } from './tide';
+import { wave, type QuayTide } from './tide';
 
 const SWELL = 'quay-swell';
 const FAR = 'quay-swell-distance';
@@ -43,30 +43,46 @@ function shade(field: ImageData, seconds: number) {
     const v = 2 * Math.PI * j / height;
     for (let i = 0; i < width; i++) {
       const u = 2 * Math.PI * i / width;
-      const swell = Math.sin(u + 4 * v - 1.48 * seconds);
-      const chop = Math.sin(3 * u - 9 * v + 2.38 * seconds + 0.7 * swell);
+      const swell = wave(u + 4 * v - 1.48 * seconds);
+      const chop = wave(3 * u - 9 * v + 2.38 * seconds + 0.7 * swell);
       const slope = 0.48 * swell + 0.32 * chop +
-        0.26 * Math.sin(5 * u + 17 * v - 3.19 * seconds + 0.93 * chop) +
-        0.19 * Math.sin(9 * u - 23 * v + 3.76 * seconds);
+        0.26 * wave(5 * u + 17 * v - 3.19 * seconds + 0.93 * chop) +
+        0.19 * wave(9 * u - 23 * v + 3.76 * seconds);
       const lit = slope > 0;
       data[p++] = lit ? 138 : 0;
       data[p++] = lit ? 218 : 12;
       data[p++] = lit ? 239 : 31;
-      data[p++] = lit ? 75 * slope ** 3 : -87 * slope;
+      data[p++] = lit ? 75 * slope * slope * slope : -87 * slope;
     }
   }
 }
 
+// On the software renderer, blend at painting resolution when the water
+// changes. This saves a second full-screen pass on every display frame.
+function canvasHorizon(plate: HTMLCanvasElement) {
+  const still = document.createElement('canvas');
+  still.width = plate.width;
+  still.height = plate.height;
+  still.getContext('2d', { willReadFrequently: true })!.drawImage(plate, 0, 0);
+  const ctx = plate.getContext('2d')!;
+  return (waves?: HTMLCanvasElement) => {
+    ctx.globalCompositeOperation = 'copy';
+    ctx.drawImage(still, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    if (waves) ctx.drawImage(waves, 0, 0, plate.width, plate.height);
+  };
+}
+
 // Place the swell over the distant blue water only. The composited horizon's
 // own alpha already excludes the footpaths, fog margins and nearby buildings.
-function distantMask(scene: Phaser.Scene) {
+function distantWater(scene: Phaser.Scene) {
   const key = 'lamplight-distance-quay-view';
   if (!scene.textures.exists(key)) return;
   const plate = scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
   const mask = document.createElement('canvas');
   mask.width = plate.width / 2;
   mask.height = plate.height / 2;
-  const ctx = mask.getContext('2d')!;
+  const ctx = mask.getContext('2d', { willReadFrequently: true })!;
   ctx.scale(0.5, 0.5);
   ctx.drawImage(plate, 0, 0);
   // The rooftops, belfry and broken cloister in the 1024 × 576 painting.
@@ -75,7 +91,7 @@ function distantMask(scene: Phaser.Scene) {
     [934, 24, 89, 110], [772, 125, 201, 141], [763, 258, 156, 71], [780, 312, 89, 119],
     [927, 314, 80, 134],
   ]) ctx.clearRect(x, y, w, h);
-  return mask;
+  return { mask, paint: 'gl' in scene.game.renderer ? undefined : canvasHorizon(plate) };
 }
 
 // The tide picks its next target at first contact. The far end of this
@@ -114,7 +130,7 @@ export function createOuterWater(scene: Phaser.Scene, world: GeneratedExpedition
   const foam = scene.add.graphics().setScale(ratio);
   const distant = scene.add.image(center(world.spawn.x) * ratio, center(world.spawn.y) * ratio, FAR)
     .setScale(4 * ratio).setDepth(4.11).setVisible(false);
-  let mask: HTMLCanvasElement | undefined;
+  let horizon: ReturnType<typeof distantWater>;
   let last = -1;
   return {
     update(tide: QuayTide, still: boolean, hit: boolean) {
@@ -129,25 +145,27 @@ export function createOuterWater(scene: Phaser.Scene, world: GeneratedExpedition
       const view = scene.cameras.main.worldView;
       const inView = !still && Math.abs(distant.x - view.centerX) < view.width / 2 + distant.displayWidth / 2 &&
         Math.abs(distant.y - view.centerY) < view.height / 2 + distant.displayHeight / 2;
-      distant.setVisible(inView);
-      if (still) return;
+      if (inView) horizon ??= distantWater(scene);
+      distant.setVisible(inView && !!horizon && !horizon.paint);
+      if (still) {
+        horizon?.paint?.();
+        return;
+      }
 
       shade(field, seconds);
       ctx.putImageData(field, 0, 0);
       tex.refresh();
-      if (inView) {
-        mask ??= distantMask(scene);
-        if (mask) {
-          const out = far.getContext();
-          out.clearRect(0, 0, far.width, far.height);
-          for (let j = 0; j < far.height; j += tex.height)
-            for (let i = 0; i < far.width; i += tex.width)
-              out.drawImage(tex.canvas, i, j);
-          out.globalCompositeOperation = 'destination-in';
-          out.drawImage(mask, 0, 0);
-          out.globalCompositeOperation = 'source-over';
-          far.refresh();
-        }
+      if (inView && horizon) {
+        const out = far.getContext();
+        out.clearRect(0, 0, far.width, far.height);
+        for (let j = 0; j < far.height; j += tex.height)
+          for (let i = 0; i < far.width; i += tex.width)
+            out.drawImage(tex.canvas, i, j);
+        out.globalCompositeOperation = 'destination-in';
+        out.drawImage(horizon.mask, 0, 0);
+        out.globalCompositeOperation = 'source-over';
+        if (horizon.paint) horizon.paint(far.canvas);
+        else far.refresh();
       }
 
       // A crest reaches the favoured side first, then curls around the edge.
@@ -163,16 +181,16 @@ export function createOuterWater(scene: Phaser.Scene, world: GeneratedExpedition
           const v = y + dx * j;
           const phase = u * 0.046 + v * 0.058;
           const curl = 0.5 + 0.5 * Math.sin(phase - seconds * 1.73);
-          const wave = width * (0.1 + 0.9 * curl);
+          const amplitude = width * (0.1 + 0.9 * curl);
           const reach = 4 + 4 * curl + (1 - width) * 4;
           if (prev) {
             const a = u + dx * reach, b = v + dy * reach;
             const c = u + dx * prev - dy * 10, d = v + dy * prev - dx * 10;
-            const foamLevel = wave * Math.max(0, 1 - retreat / 12);
+            const foamLevel = amplitude * Math.max(0, 1 - retreat / 12);
             foam.lineStyle(1 + curl + foamLevel * 3, 0x9cdedf, 0.05 + curl * 0.12 + foamLevel * 0.43);
             foam.lineBetween(c, d, a, b);
-            if (wave > 0.06) {
-              foam.lineStyle(1.6, 0x91dceb, wave * 0.32);
+            if (amplitude > 0.06) {
+              foam.lineStyle(1.6, 0x91dceb, amplitude * 0.32);
               foam.lineBetween(c + dx * retreat, d + dy * retreat, a + dx * retreat, b + dy * retreat);
             }
           }

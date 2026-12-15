@@ -1,13 +1,11 @@
 import type Phaser from 'phaser';
-import type { QuayTide } from './tide';
+import { wave, type QuayTide } from './tide';
 import { islandKey } from './island';
 
 // Two painting pixels per sample. Only the water below the far bank is dynamic.
 const W = 600, H = 100;
 const key = 'quay-channel';
 const TAU = 2 * Math.PI;
-const sin = Float32Array.from({length: 2048}, (_, i) => Math.sin(i * TAU / 2048));
-const wave = (phase: number) => sin[Math.floor(phase * (2048 / TAU)) & 2047];
 
 function crest(distance: number, radius: number) {
   const d = distance / radius;

@@ -1,5 +1,10 @@
 import { SeededRandom } from '../expeditions/rng';
 
+// The channel and outer water sample the same periodic curve per pixel.
+const TAU = 2 * Math.PI;
+const sin = Float32Array.from({ length: 2048 }, (_, i) => Math.sin(i * TAU / 2048));
+export const wave = (phase: number) => sin[Math.floor(phase * (2048 / TAU)) & 2047];
+
 /** Time the rise, contact and return wash from one clock. A hidden tab
  * shouldn't queue up a minute of impacts to play on the next frame. */
 export class QuayTide {
