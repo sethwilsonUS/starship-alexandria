@@ -10,6 +10,7 @@ import IslandSchool from './IslandSchool';
 import { npcPortrait } from '@/game/lamplight/cast';
 import '@/styles/conversation.css';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import type { DialogueLine } from '@/types/store';
 import { useGameStore } from '@/store/gameStore';
 import { EventBridge } from '@/game/EventBridge';
 import { speak, cancelSpeech } from '@/utils/speech';
@@ -90,12 +91,14 @@ export default function DialogueBox() {
   const typewriterRef = useRef<NodeJS.Timeout | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<'film' | 'stills' | 'plate' | null>(null);
+  const [examined, setExamined] = useState<DialogueLine | null>(null);
   const inspect = useRef<HTMLButtonElement>(null);
   const firstChoice = useRef<HTMLButtonElement>(null);
 
   const lines = currentDialogue ?? EMPTY;
   const currentLine = lines[lineIndex];
   const isOpen = lines.length > 0;
+  const returningToCase = currentLine === examined;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const survivor = currentLine?.survivor;
   const recording = !hasChoices && (survivor || !currentLine?.speaker) ? currentLine?.voiceLineId : undefined;
@@ -170,7 +173,7 @@ export default function DialogueBox() {
 
     const frame = requestAnimationFrame(() => {
       clearTypewriter();
-      if (reducedMotion || ending) {
+      if (reducedMotion || ending || returningToCase) {
         setDisplayedChars(fullText.length);
         setIsTyping(false);
         return;
@@ -194,7 +197,7 @@ export default function DialogueBox() {
       cancelAnimationFrame(frame);
       clearTypewriter();
     };
-  }, [isOpen, lineIndex, currentLine, fullText.length, clearTypewriter, reducedMotion, view, ending]);
+  }, [isOpen, lineIndex, currentLine, fullText.length, clearTypewriter, reducedMotion, view, ending, returningToCase]);
 
   // Skip to full text or advance
   const skipOrAdvance = useCallback(() => {
@@ -252,7 +255,7 @@ export default function DialogueBox() {
 
   // Recorded lines have their own player. Browser speech includes choice and continuation hints.
   useEffect(() => {
-    if (!isOpen || !currentLine || recording || view) return;
+    if (!isOpen || !currentLine || recording || view || returningToCase) return;
     let text = currentLine.speaker ? `${currentLine.speaker}: ${currentLine.text}` : currentLine.text;
 
     if (currentLine.choices && currentLine.choices.length > 0) {
@@ -270,7 +273,7 @@ export default function DialogueBox() {
     }
     speak(text);
     return () => cancelSpeech();
-  }, [isOpen, lineIndex, currentLine, lines.length, recording, view]);
+  }, [isOpen, lineIndex, currentLine, lines.length, recording, view, returningToCase]);
 
   useEffect(() => {
     if (!isOpen) cancelSpeech();
@@ -423,13 +426,21 @@ export default function DialogueBox() {
                 key={lineIndex}
                 text={currentLine.text}
                 voiceLineId={recording}
-                automatic={ttsEnabled}
+                automatic={ttsEnabled && !returningToCase}
               />
             )}
           </div>
         ) : null}
         {currentLine?.illustration === 'plate' && (
-          <button className={styles.trigger} ref={inspect} onClick={() => setView('plate')}>
+          <button className={styles.trigger} ref={inspect} onClick={() => {
+            // Examining the print also reveals the rest of this line. Returning
+            // leaves a pending reward in place without repeating the actor.
+            clearTypewriter();
+            setIsTyping(false);
+            setDisplayedChars(fullText.length);
+            setExamined(currentLine);
+            setView('plate');
+          }}>
             Look at the lunar print
           </button>
         )}

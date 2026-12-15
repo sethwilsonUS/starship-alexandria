@@ -353,11 +353,7 @@ export class JourneyScenery extends Scenery {
           }
         } else if (this.theme === 'theatre') {
           if (pair && y === spawn.y - 3 && (x === spawn.x - 5 || x === spawn.x + 3)) {
-            if (this.harbour) {
-            x += 2;
-            continue;
-          }
-          const west = x < spawn.x;
+            const west = x < spawn.x;
             this.place(this.walls, west ? 'organ' : 'boxSeat1', u + 40, v + 1, 0.96);
             this.fire(west ? u + 37 : u - 9, west ? v - 9 : v - 35, FOOTLIGHT, 148, 0.48);
             x++;

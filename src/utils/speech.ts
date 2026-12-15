@@ -55,9 +55,8 @@ export function setAudioUnlockedGlobal(unlocked: boolean): void {
  */
 export function unlockAudioSystem(): void {
   audioUnlocked = true;
-  if (audioContext?.state === 'suspended') {
-    void audioContext.resume();
-  }
+  const context = getAudioContext();
+  if (context?.state === 'suspended') void context.resume().catch(() => {});
 }
 
 export function setBrowserTtsFallbackEnabled(enabled: boolean): void {

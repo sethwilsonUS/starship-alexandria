@@ -21,7 +21,6 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
   useEffect(() => {
     const film = video.current;
     if (!film) return;
-    let alive = true;
     film.volume = settings.masterVolume;
     // WebKit may leave a default track disabled until we explicitly request it.
     // Keep captions at document type size even on a short or magnified screen.
@@ -34,22 +33,48 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
       track.mode = 'hidden';
       track.addEventListener('cuechange', read);
     }
-    const hide = () => { if (document.hidden) film.pause(); };
+    const hide = () => {
+      if (document.hidden) setPaused(true);
+    };
     document.addEventListener('visibilitychange', hide);
-    const watchdog = window.setTimeout(() => {
-      if (film.currentTime === 0 && !document.hidden) onClose();
-    }, 5000);
-    void film.play().catch(() => {
-      if (alive && !document.hidden) onClose();
-    });
+    hide();
     return () => {
-      alive = false;
-      clearTimeout(watchdog);
       track?.removeEventListener('cuechange', read);
       document.removeEventListener('visibilitychange', hide);
+    };
+  }, [still, settings.masterVolume]);
+
+  useEffect(() => {
+    const film = video.current;
+    if (!film || paused || document.hidden) return;
+    // Pause and visibility changes can cancel an outstanding play request.
+    // Only a real error or five seconds without progress ends the screening.
+    let active = true;
+    let progress = film.currentTime;
+    let watchdog: number;
+    const arm = () => {
+      clearTimeout(watchdog);
+      watchdog = window.setTimeout(() => {
+        if (active && !document.hidden) onClose();
+      }, 5000);
+    };
+    const advance = () => {
+      if (film.currentTime === progress) return;
+      progress = film.currentTime;
+      arm();
+    };
+    arm();
+    film.addEventListener('timeupdate', advance);
+    void film.play().catch((error: DOMException) => {
+      if (active && !document.hidden && error.name !== 'AbortError') onClose();
+    });
+    return () => {
+      active = false;
+      clearTimeout(watchdog);
+      film.removeEventListener('timeupdate', advance);
       film.pause();
     };
-  }, [still, settings.masterVolume, onClose]);
+  }, [still, paused, onClose]);
 
   return (
     <section aria-label="Red silk" className={styles.exhibit}>
@@ -64,7 +89,6 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
         <>
         <video className={styles.film} ref={video} playsInline muted={!sound}
           aria-label="Red silk, a fifteen-second film" onEnded={onClose}
-          onPlay={() => setPaused(false)} onPause={() => setPaused(true)}
           onError={(event) => { if (event.target === event.currentTarget) onClose(); }}>
           <source src="/fifth/film/red-silk.webm" type='video/webm; codecs="vp9, opus"' />
           <source src="/fifth/film/red-silk.mp4" type="video/mp4" onError={onClose} />
@@ -81,10 +105,9 @@ export default function RedSilk({ still, onClose }: { still: boolean; onClose: (
             <button onClick={() => setIndex((index + 1) % shots.length)}>Next still</button>
           </>
         ) : (
-          <button type="button" onClick={() => {
-            if (video.current?.paused) void video.current.play().catch(onClose);
-            else video.current?.pause();
-          }}>{paused ? 'Resume film' : 'Pause film'}</button>
+          <button type="button" onClick={() => setPaused(!paused)}>
+            {paused ? 'Resume film' : 'Pause film'}
+          </button>
         )}
       </div>
     </section>

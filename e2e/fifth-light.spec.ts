@@ -130,3 +130,25 @@ for (const theme of ['observatory', 'theatre'] as const) {
     }
   });
 }
+
+test('an explicit pause survives a stalled film load until the player resumes', async ({ page }) => {
+  await completeSave(page);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/red-silk\.(mp4|webm)$/, async route => {
+    await held;
+    await route.fulfill({ status: 200, body: 'unplayable' });
+  });
+  try {
+    await page.getByRole('button', { name: /Play Red silk/ }).click();
+    await page.getByRole('button', { name: 'Pause film' }).press('Enter');
+    const resume = page.getByRole('button', { name: 'Resume film' });
+    await expect(resume).toBeFocused();
+    await page.waitForTimeout(5300); // cross the stalled-playback deadline while paused
+    await expect(resume).toBeFocused();
+    await resume.press('Enter');
+    await expect(page.getByRole('button', { name: 'Open the first page' })).toBeFocused();
+  } finally {
+    release();
+  }
+});
