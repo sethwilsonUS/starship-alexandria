@@ -1,0 +1,715 @@
+{
+  "inferno-canto-1": {
+    "actor": "rowan",
+    "direction": "[uneasy]",
+    "pronunciations": [["Canto I)", "Canto One)"]]
+  },
+  "inferno-canto-3": {
+    "actor": "rowan",
+    "direction": "[grave]",
+    "pronunciations": [["Canto III)", "Canto Three)"]]
+  },
+  "inferno-francesca": {
+    "actor": "rowan",
+    "direction": "[wistful]",
+    "pronunciations": [["Caina", "Kai-ee-na"]]
+  },
+  "inferno-ulysses": { "actor": "rowan", "direction": "[persuasive]" },
+  "inferno-stars": {
+    "actor": "rowan",
+    "direction": "[quiet wonder]",
+    "endPause": false,
+    "pronunciations": [["rebehold", "re-behold"]]
+  },
+  "tempest-act-1": {
+    "actor": "george",
+    "direction": "[controlled urgency]",
+    "pronunciations": [
+      ["Act I, Scene 1", "Act One, Scene One"],
+      ["MASTER.", "Master:"],
+      ["BOATSWAIN.", "Boatswain:"],
+      ["Boatswain", "Bosun"],
+      ["boatswain", "bosun"],
+      ["ALONSO", "Alonso"],
+      ["SEBASTIAN", "Sebastian"],
+      ["ANTONIO", "Antonio"],
+      ["FERDINAND", "Ferdinand"],
+      ["GONZALO", "Gonzalo"],
+      ["Alonso.", "Alonso:"],
+      ["Antonio.", "Antonio:"],
+      ["Heigh,", "Hey,"]
+    ]
+  },
+  "tempest-sea-change": {
+    "actor": "george",
+    "direction": "[haunting]",
+    "pronunciations": [["ARIEL", "Ariel"], ["Ari.", "Ariel:"], ["them,--", "them — "]]
+  },
+  "tempest-noises": {
+    "actor": "george",
+    "direction": "[dreamily]",
+    "pronunciations": [["Cal.", "Caliban:"]]
+  },
+  "tempest-act-4": {
+    "actor": "george",
+    "direction": "[wistful]",
+    "pronunciations": [["Act IV, Scene 1", "Act Four, Scene One"], ["vex’d;", "vexed."]]
+  },
+  "tempest-bee": {
+    "actor": "george",
+    "direction": "[lightly]",
+    "pronunciations": [["ARIEL", "Ariel"]]
+  },
+  "canterbury-general-prologue": {
+    "actor": "martha",
+    "direction": "[brightly]",
+    "pronunciations": [
+      ["WHEN", "When"],
+      ["swoote", "swoot"],
+      ["Aprilis", "Apree-lis"],
+      ["y-run", "ee-run"],
+      ["Engleland", "Eng-el-land"],
+      ["croppes", "crops"],
+      ["seeke", "seek"],
+      ["fowles", "fowls"]
+    ]
+  },
+  "canterbury-knights-tale": {
+    "actor": "martha",
+    "direction": "[storytelling]",
+    "pronunciations": [
+      ["WHILOM", "Whilom"],
+      ["highte", "hight"],
+      ["y-cleped", "ee-clep-ed"],
+      ["regne", "reign"],
+      ["conquer’d", "conquered"],
+      ["Emily,", "Emily."]
+    ]
+  },
+  "canterbury-millers-tale": {
+    "actor": "martha",
+    "direction": "[dryly]",
+    "pronunciations": [
+      ["[…]", "…"],
+      ["erse", "arse"],
+      ["This Nicholas", "[deadpan] This Nicholas"]
+    ]
+  },
+  "canterbury-wife-of-bath": {
+    "actor": "martha",
+    "direction": "[wryly]",
+    "pronunciations": [
+      ["y-wedded", "ee-wedded"],
+      ["y-had", "ee-had"],
+      ["Christe", "Christ"],
+      ["Cane of Galilee", "Cana of Galilee"],
+      ["ones\nTo wedding", "once\nTo wedding"],
+      ["multiply;", "multiply."]
+    ]
+  },
+  "canterbury-chanticleer": {
+    "actor": "martha",
+    "direction": "[deadpan]",
+    "pronunciations": [
+      ["orgon", "organ"],
+      ["abbay", "abbey"],
+      ["fiftene", "fifteen"],
+      ["Sev’n", "Seven"],
+      ["flow’r", "flower"],
+      ["hennes", "hens"],
+      ["Embattell’d", "Embattled"],
+      ["stickes", "sticks"],
+      ["legges", "legs"],
+      ["nailes", "nails"]
+    ]
+  },
+  "faerie-queene-1-1": {
+    "actor": "bea",
+    "direction": "[storytelling]",
+    "pronunciations": [
+      ["Redcrosse", "Red Cross"],
+      ["Book I, Canto I", "Book One, Canto One"],
+      ["GENTLE", "gentle"],
+      ["Ycladd", "Ee-clad"],
+      ["mightie armes", "mighty arms"],
+      ["bloudy", "bloody"],
+      ["many'a", "many a"],
+      ["steede", "steed"],
+      ["foming bitt", "foaming bit"],
+      ["disdayning", "disdaining"],
+      ["seemd", "seemed"],
+      ["giusts", "jousts"],
+      ["armes till", "arms till"],
+      ["shielde", "shield"],
+      ["plaine,", "plain,"],
+      ["fielde;", "field;"],
+      ["faire did sitt", "fair did sit"],
+      ["encounters fitt", "encounters fit"]
+    ]
+  },
+  "faerie-queene-1-2": {
+    "actor": "bea",
+    "direction": "[darkly]",
+    "pronunciations": [
+      ["Book I, Canto II", "Book One, Canto Two"],
+      ["III\n", "Three.\n"],
+      ["II\n", "Two.\n"],
+      ["Spright", "sprite"],
+      ["maister", "master"],
+      ["bootelesse paines", "bootless pains"],
+      ["Proserpines", "Proserpine’s"],
+      ["searcht", "searched"],
+      ["Eftsoones", "Eftsoons"],
+      ["spred", "spread"],
+      ["subtile aire", "subtle air"],
+      ["Like a young Squire, in loves and lustybed", "Like a young squire, in loves, and lusty bed"],
+      ["Coverd", "Covered"],
+      ["bookes againe", "books again"],
+      ["tooke", "took"],
+      ["darknesse", "darkness"]
+    ]
+  },
+  "faerie-queene-lion": {
+    "actor": "bea",
+    "direction": "[tenderly]",
+    "pronunciations": [
+      ["Lyon", "lion"],
+      ["suddainly", "suddenly"],
+      ["salvage blood", "savage blood"],
+      ["royall", "royal"],
+      ["attonce devourd", "at once devoured"],
+      ["pray when as he drew more ny", "prey when as he drew more nigh"],
+      ["asswaged", "assuaged"],
+      ["amazd", "amazed"],
+      ["forse", "force"],
+      ["In stead", "Instead"],
+      ["kist", "kissed"],
+      ["lickt", "licked"],
+      ["lilly", "lily"],
+      ["tong,", "tongue,"],
+      ["maister", "master"],
+      ["yeelded", "yielded"],
+      ["hart", "heart"],
+      ["drizling", "drizzling"],
+      ["wearie", "weary"],
+      ["beautie", "beauty"]
+    ]
+  },
+  "faerie-queene-dragon": {
+    "actor": "bea",
+    "direction": "[awed]",
+    "pronunciations": [
+      ["wyde", "wide"],
+      ["Himselfe", "Himself"],
+      ["beare", "bear"],
+      ["sayles", "sails"],
+      ["stouping", "stooping"],
+      ["unweldie", "unwieldy"],
+      ["Snatcht", "Snatched"]
+    ]
+  },
+  "faerie-queene-1-12": {
+    "actor": "bea",
+    "direction": "[relieved]",
+    "pronunciations": [
+      ["Book I, Canto XII", "Book One, Canto Twelve"],
+      ["III\n", "Three.\n"],
+      ["II\n", "Two.\n"],
+      ["BEHOLD", "Behold"],
+      ["Vere the maine shete", "Veer the main sheet"],
+      ["journeyes", "journey’s"],
+      ["Scarsely", "Scarcely"],
+      ["firie-footed teeme", "fiery-footed team"],
+      ["reard", "reared"],
+      ["creast", "crest"],
+      ["lowd", "loud"],
+      ["Dragons fatall", "dragon’s fatal"],
+      ["tydings", "tidings"],
+      ["tryall", "trial"],
+      ["wyde", "wide"],
+      ["Proclaymed", "Proclaimed"],
+      ["forrayed", "forayed"],
+      ["wearie", "weary"],
+      ["beare", "bear"],
+      ["deeme", "deem"],
+      ["seene", "seen"],
+      ["hastie", "hasty"],
+      ["Ladie", "lady"]
+    ]
+  },
+  "dickinson-hope": {
+    "actor": "imani",
+    "endPause": false,
+    "direction": "[tenderly]",
+    "pronunciations": [["I 've", "I've"]]
+  },
+  "dickinson-robin": { "actor": "imani", "direction": "[earnest]" },
+  "dickinson-liberty": { "actor": "imani", "direction": "[delighted]" },
+  "dickinson-slant": {
+    "actor": "imani",
+    "direction": "[somber]",
+    "pronunciations": [["'T is", "’Tis"], ["'t is", "’tis"], [" --", " —"]]
+  },
+  "dickinson-chariot": {
+    "actor": "imani",
+    "direction": "[serenely]",
+    "pronunciations": [["'t is", "’tis"]]
+  },
+  "dickinson-nobody": {
+    "actor": "imani",
+    "direction": "[conspiratorial]",
+    "pronunciations": [["there 's", "there’s"], ["They 'd", "They’d"], [" --", " —"]]
+  },
+  "dickinson-wild-nights": {
+    "actor": "imani",
+    "direction": "[yearning]",
+    "pronunciations": [["To-night", "Tonight"], [" --", " —"]]
+  },
+  "dickinson-garden": {
+    "actor": "imani",
+    "direction": "[curious]",
+    "pronunciations": [[" --", " —"]]
+  },
+  "bible-genesis-1": {
+    "actor": "anselm",
+    "direction": "[reverent]",
+    "pronunciations": [
+      ["Genesis 1", "Genesis One"],
+      ["1:1 ", "One. "],
+      ["1:2 ", "Two. "],
+      ["1:3 ", "Three. "],
+      ["1:4 ", "Four. "],
+      ["1:5 ", "Five. "]
+    ]
+  },
+  "bible-job-38": { "actor": "anselm", "direction": "[searching]" },
+  "bible-psalm-23": {
+    "actor": "anselm",
+    "direction": "[reassuring]",
+    "pronunciations": [["Psalm 23", "Psalm Twenty-three"], ["LORD", "Lord"]]
+  },
+  "bible-psalm-107": {
+    "actor": "anselm",
+    "direction": "[solemn]",
+    "pronunciations": [["LORD", "Lord"], ["He maketh the storm", "[gently] He maketh the storm"]]
+  },
+  "bible-ecclesiastes-3": { "actor": "anselm", "direction": "[reflective]" },
+  "bible-1corinthians-13": {
+    "actor": "anselm",
+    "direction": "[earnest]",
+    "pronunciations": [["1 Corinthians 13", "First Corinthians Thirteen"]]
+  },
+  "bible-matthew-5": {
+    "actor": "anselm",
+    "direction": "[compassionate]",
+    "pronunciations": [["Matthew 5", "Matthew Five"], ["Blessed are", "Blessèd are"]]
+  },
+  "bible-revelation-21": {
+    "actor": "anselm",
+    "direction": "[awed]",
+    "pronunciations": [
+      ["Revelation 21", "Revelation Twenty-one"],
+      ["And God shall wipe", "[tenderly] And God shall wipe"]
+    ]
+  },
+  "paradise-lost-book-1": {
+    "actor": "rowan",
+    "direction": "[reverent]",
+    "pronunciations": [
+      ["Book I)", "Book One)"],
+      ["Sion hill", "Zion hill"],
+      ["mad’st", "madest"]
+    ]
+  },
+  "paradise-lost-evening": { "actor": "rowan", "direction": "[serene]" },
+  "paradise-lost-book-9": {
+    "actor": "rowan",
+    "direction": "[questioning]",
+    "pronunciations": [
+      ["Book IX)", "Book Nine)"],
+      ["she eat!", "she ate!"],
+      ["Earth felt the wound", "[grave] Earth felt the wound"],
+      ["ingorged", "engorged"]
+    ]
+  },
+  "paradise-lost-departure": {
+    "actor": "rowan",
+    "direction": "[wistful]",
+    "pronunciations": [["dropt", "dropped"]]
+  },
+  "frankenstein-ice": {
+    "actor": "george",
+    "direction": "[watchful]",
+    "pronunciations": [["July 31st", "July thirty-first"]]
+  },
+  "frankenstein-chapter-4": {
+    "actor": "george",
+    "direction": "[regretful]",
+    "pronunciations": [["Chapter IV)", "Chapter Four)"]]
+  },
+  "frankenstein-november": { "actor": "george", "direction": "[tense]" },
+  "frankenstein-creature": {
+    "actor": "george",
+    "direction": "[pleading]",
+    "pronunciations": [
+      ["Every where", "Everywhere"],
+      ["I was benevolent", "[softly] I was benevolent"]
+    ]
+  },
+  "vindication-independence": { "actor": "bea", "direction": "[resolute]" },
+  "vindication-gilt-cage": { "actor": "bea", "direction": "[pointedly]" },
+  "vindication-power": {
+    "actor": "bea",
+    "direction": "[persuasive]",
+    "pronunciations": [["This is the very point", "[firmly] This is the very point"]]
+  },
+  "vindication-national-education": {
+    "actor": "bea",
+    "direction": "[earnest]",
+    "pronunciations": [["Chapter XII)", "Chapter Twelve)"], ["etc.", "et cetera"]]
+  },
+  "douglass-sloop": { "actor": "tomas", "direction": "[reflective]" },
+  "douglass-bread-of-knowledge": {
+    "actor": "tomas",
+    "direction": "[reflective]",
+    "pronunciations": [
+      ["Chapter VII)", "Chapter Seven)"],
+      ["The plan which I adopted", "[warmly] The plan which I adopted"]
+    ]
+  },
+  "douglass-sails": {
+    "actor": "tomas",
+    "direction": "[somber]",
+    "pronunciations": [["“You are loosed", "[yearning] “You are loosed"]]
+  },
+  "douglass-liberator": { "actor": "tomas", "direction": "[hopeful]" },
+  "pride-prejudice-truth": { "actor": "martha", "direction": "[dryly]" },
+  "pride-prejudice-nerves": {
+    "actor": "martha",
+    "direction": "[wryly]",
+    "pronunciations": [["“You mistake me", "[deadpan] “You mistake me"]]
+  },
+  "pride-prejudice-accomplished": { "actor": "martha", "direction": "[amused]" },
+  "pride-prejudice-proposal": {
+    "actor": "martha",
+    "direction": "[earnest]",
+    "pronunciations": [["Elizabeth’s astonishment", "[dryly] Elizabeth’s astonishment"]]
+  },
+  "pride-prejudice-mirror": {
+    "actor": "martha",
+    "direction": "[chastened]",
+    "pronunciations": [["Till this moment,", "[quietly] Till this moment,"]]
+  },
+  "jane-eyre-walk": { "actor": "bea", "direction": "[reflective]" },
+  "jane-eyre-stillness": { "actor": "bea", "direction": "[insistent]" },
+  "jane-eyre-net": {
+    "actor": "bea",
+    "direction": "[tense]",
+    "pronunciations": [["“I am no bird", "[firmly] “I am no bird"]]
+  },
+  "jane-eyre-reader": { "actor": "bea", "direction": "[fondly]" },
+  "moby-dick-ishmael": { "actor": "theo", "direction": "[wryly]" },
+  "moby-dick-meditation": { "actor": "theo", "direction": "[conversational]" },
+  "moby-dick-whiteness": { "actor": "theo", "direction": "[uneasy]" },
+  "moby-dick-hands": {
+    "actor": "theo",
+    "direction": "[amused]",
+    "pronunciations": [["Squeeze! squeeze! squeeze!", "[delighted] Squeeze! squeeze! squeeze!"]]
+  },
+  "moby-dick-shroud": { "actor": "theo", "direction": "[somber]" },
+  "alice-rabbit": {
+    "actor": "bea",
+    "direction": "[storytelling]",
+    "pronunciations": [
+      ["but when the Rabbit actually", "[curious] but when the Rabbit actually"]
+    ]
+  },
+  "alice-identity": {
+    "actor": "bea",
+    "direction": "[puzzled]",
+    "pronunciations": [["to-day", "today"]]
+  },
+  "alice-cat": { "actor": "bea", "direction": "[matter-of-factly]" },
+  "alice-riddle": { "actor": "bea", "direction": "[playful]" },
+  "alice-cards": {
+    "actor": "bea",
+    "direction": "[defiant]",
+    "pronunciations": [["“Wake up, Alice", "[gently] “Wake up, Alice"]]
+  },
+  "treasure-island-inn": {
+    "actor": "george",
+    "direction": "[confiding]",
+    "pronunciations": [["17—", "seventeen…"]]
+  },
+  "treasure-island-map": {
+    "actor": "george",
+    "direction": "[intrigued]",
+    "pronunciations": [["--", " — "]]
+  },
+  "treasure-island-land": {
+    "actor": "george",
+    "direction": "[hushed]",
+    "pronunciations": [["--", " — "]]
+  },
+  "treasure-island-silver": { "actor": "george", "direction": "[uneasy]" },
+  "odyssey-muse": { "actor": "george", "direction": "[storytelling]" },
+  "odyssey-storm": {
+    "actor": "george",
+    "direction": "[wryly]",
+    "pronunciations": [["Phaeacians", "Fee-ay-shuns"]]
+  },
+  "odyssey-noman": {
+    "actor": "george",
+    "direction": "[conspiratorial]",
+    "pronunciations": [["Noman", "No Man"]]
+  },
+  "odyssey-sirens": {
+    "actor": "george",
+    "direction": "[yearning]",
+    "pronunciations": [["Achaean", "Uh-kee-an"]]
+  },
+  "odyssey-argos": {
+    "actor": "george",
+    "direction": "[wistful]",
+    "pronunciations": [
+      ["Eumaeus", "Yoo-mee-us"],
+      ["As he spoke he went", "[softly] As he spoke he went"]
+    ]
+  },
+  "time-machine-dimension": {
+    "actor": "rowan",
+    "direction": "[amused]",
+    "pronunciations": [["it. But some foolish people", "it.\n\nBut some foolish people"]]
+  },
+  "time-machine-arrival": { "actor": "rowan", "direction": "[uneasy]" },
+  "time-machine-flowers": {
+    "actor": "rowan",
+    "direction": "[fondly]",
+    "pronunciations": [["The Time Traveller paused", "[quietly] The Time Traveller paused"]]
+  },
+  "time-machine-eclipse": { "actor": "rowan", "direction": "[grave]" },
+  "midsummer-dew": {
+    "actor": "martha",
+    "direction": "[lightly]",
+    "pronunciations": [["FAIRY", "Fairy:"]]
+  },
+  "midsummer-thyme": {
+    "actor": "martha",
+    "direction": "[conspiratorial]",
+    "pronunciations": [["OBERON.", "Oberon:"], ["Lull’d", "Lulled"], ["enamell’d", "enamelled"]]
+  },
+  "midsummer-song": {
+    "actor": "martha",
+    "direction": "[enchanted]",
+    "pronunciations": [["TITANIA.", "Titania:"], ["enamour’d", "enamoured"], ["And thy fair", "And THY fair"]]
+  },
+  "midsummer-bottom": {
+    "actor": "martha",
+    "direction": "[bewildered]",
+    "pronunciations": [["BOTTOM.", "Bottom:"], ["[Waking.]", "Waking."], ["Stol’n", "Stolen"]]
+  },
+  "midsummer-puck": {
+    "actor": "martha",
+    "direction": "[teasing]",
+    "pronunciations": [
+      ["PUCK.", "Puck:"],
+      ["slumber’d", "slumbered"],
+      ["So, good night", "[warmly] So, good night"]
+    ]
+  },
+  "little-women-christmas": {
+    "actor": "imani",
+    "direction": "[warmly]",
+    "pronunciations": [["“We haven’t got Father", "[quietly] “We haven’t got Father"]]
+  },
+  "little-women-inkstand": { "actor": "imani", "direction": "[eager]" },
+  "little-women-hair": {
+    "actor": "imani",
+    "direction": "[tenderly]",
+    "pronunciations": [["“It doesn’t affect", "[briskly] “It doesn’t affect"]]
+  },
+  "little-women-writing": { "actor": "imani", "direction": "[amused]" },
+  "anne-avenue": {
+    "actor": "nell",
+    "direction": "[delighted]",
+    "pronunciations": [["--", " — "], ["You see, I’ve never", "[softly] You see, I’ve never"]]
+  },
+  "anne-october": {
+    "actor": "nell",
+    "direction": "[joyful]",
+    "pronunciations": [["--", " — "]]
+  },
+  "anne-kindred": { "actor": "nell", "direction": "[confiding]" },
+  "anne-tomorrow": { "actor": "nell", "direction": "[playful]" },
+  "anne-bend": { "actor": "nell", "direction": "[hopeful]" },
+  "gitanjali-adornments": { "actor": "noor", "direction": "[humbly]" },
+  "gitanjali-temple": {
+    "actor": "noor",
+    "direction": "[earnest]",
+    "pronunciations": [["Put of thy", "Put off thy"]]
+  },
+  "gitanjali-journey": { "actor": "noor", "direction": "[reflective]" },
+  "gitanjali-freedom": { "actor": "noor", "direction": "[hopeful]" },
+  "gitanjali-seashore": { "actor": "noor", "direction": "[tenderly]" },
+  "gitanjali-stream": { "actor": "noor", "direction": "[wistful]" },
+  "souls-question": {
+    "actor": "samir",
+    "direction": "[wryly]",
+    "pronunciations": [["To the real question", "[quietly] To the real question"]]
+  },
+  "souls-veil": {
+    "actor": "samir",
+    "direction": "[serious]",
+    "pronunciations": [["twoness", "two-ness"]]
+  },
+  "souls-company": {
+    "actor": "samir",
+    "direction": "[warmly]",
+    "pronunciations": [
+      ["Dumas", "Doo-mah"],
+      ["Is this the life you grudge", "[pointedly] Is this the life you grudge"]
+    ]
+  },
+  "souls-voices": { "actor": "samir", "direction": "[reverent]" },
+  "souls-hope": { "actor": "samir", "direction": "[reflective]" },
+  "wallpaper-house": { "actor": "noor", "direction": "[confiding]" },
+  "wallpaper-colour": { "actor": "noor", "direction": "[irritated]" },
+  "wallpaper-pattern": { "actor": "noor", "direction": "[hushed]" },
+  "wallpaper-door": {
+    "actor": "noor",
+    "direction": "[eerily calm]",
+    "pronunciations": [["Now why should", "[puzzled] Now why should"]]
+  },
+  "arabian-nights-carpet": {
+    "actor": "martha",
+    "direction": "[storytelling]",
+    "pronunciations": [["Houssain", "Hussein"]]
+  },
+  "arabian-nights-ivory": {
+    "actor": "martha",
+    "direction": "[intrigued]",
+    "pronunciations": [["Nouronnihar", "Noor-on-nee-har"]]
+  },
+  "arabian-nights-apple": {
+    "actor": "martha",
+    "direction": "[persuasive]",
+    "pronunciations": [["Samarcand", "Samarkand"]]
+  },
+  "arabian-nights-island": {
+    "actor": "martha",
+    "direction": "[conversational]",
+    "pronunciations": [["But while we were", "[tense] But while we were"]]
+  },
+  "arabian-nights-valley": {
+    "actor": "martha",
+    "direction": "[wryly]",
+    "pronunciations": [["roc brought", "rock brought"], ["roc,", "rock,"]]
+  },
+  "oz-cyclone": { "actor": "nell", "direction": "[gently]" },
+  "oz-yellow": { "actor": "nell", "direction": "[brightly]" },
+  "oz-brains": { "actor": "nell", "direction": "[curious]" },
+  "oz-home": { "actor": "nell", "direction": "[fondly]" },
+  "willows-spring": { "actor": "george", "direction": "[animated]" },
+  "willows-boats": {
+    "actor": "george",
+    "direction": "[dreamily]",
+    "pronunciations": [
+      ["messing——", "messing—"],
+      ["It was too late.", "[deadpan] It was too late."]
+    ]
+  },
+  "willows-toad": {
+    "actor": "george",
+    "direction": "[delighted]",
+    "pronunciations": [["to-day", "today"], ["to-morrow", "tomorrow"]]
+  },
+  "willows-home": { "actor": "george", "direction": "[wistful]" },
+  "willows-dawn": { "actor": "george", "direction": "[tenderly]" },
+  "meditations-teachers": { "actor": "anselm", "direction": "[grateful]" },
+  "meditations-time": { "actor": "anselm", "direction": "[firmly]" },
+  "meditations-retreat": { "actor": "anselm", "direction": "[calmly]" },
+  "meditations-morning": { "actor": "anselm", "direction": "[wryly]" },
+  "meditations-hive": { "actor": "anselm", "direction": "[thoughtful]" },
+  "holmes-irene": { "actor": "rowan", "direction": "[confiding]" },
+  "holmes-stairs": { "actor": "rowan", "direction": "[teasing]" },
+  "holmes-pipes": { "actor": "rowan", "direction": "[dryly]" },
+  "holmes-goose": {
+    "actor": "rowan",
+    "direction": "[intrigued]",
+    "pronunciations": [["£ 1000", "one thousand pounds"]]
+  },
+  "dorian-gray-artist": { "actor": "rowan", "direction": "[deadpan]" },
+  "dorian-gray-studio": { "actor": "rowan", "direction": "[languid]" },
+  "dorian-gray-wish": {
+    "actor": "rowan",
+    "direction": "[yearning]",
+    "pronunciations": [["June....", "June…"]]
+  },
+  "dorian-gray-mouth": { "actor": "rowan", "direction": "[uneasy]" },
+  "dorian-gray-rings": { "actor": "rowan", "direction": "[grave]" },
+  "secret-garden-key": {
+    "actor": "martha",
+    "direction": "[curious]",
+    "pronunciations": [["Perhaps it has been", "[whispers] Perhaps it has been"]]
+  },
+  "secret-garden-door": {
+    "actor": "martha",
+    "direction": "[hushed]",
+    "pronunciations": [["--", " — "]]
+  },
+  "secret-garden-earth": {
+    "actor": "martha",
+    "direction": "[tentative]",
+    "pronunciations": [
+      ["--", " — "],
+      ["\"You can have as much", "[gently] \"You can have as much"]
+    ]
+  },
+  "secret-garden-forever": {
+    "actor": "martha",
+    "direction": "[quiet wonder]",
+    "pronunciations": [["--", " — "]]
+  },
+  "rubaiyat-dawn": { "actor": "tomas", "direction": "[brightly]" },
+  "rubaiyat-bread": {
+    "actor": "tomas",
+    "direction": "[intimate]",
+    "pronunciations": [["--", " — "], ["enow", "eh-now"]]
+  },
+  "rubaiyat-potter": {
+    "actor": "tomas",
+    "direction": "[gently]",
+    "pronunciations": [["watch'd", "watched"], ["murmur'd--", "murmured — "]]
+  },
+  "rubaiyat-finger": { "actor": "tomas", "direction": "[solemn]" },
+  "rubaiyat-glass": {
+    "actor": "tomas",
+    "direction": "[wistful]",
+    "pronunciations": [["scatter'd", "scattered"], ["--", " — "]]
+  },
+  "tao-name": {
+    "actor": "noor",
+    "direction": "[reflective]",
+    "pronunciations": [["Tao", "Dow"], ["(", ""], [")", ""]]
+  },
+  "tao-water": {
+    "actor": "noor",
+    "direction": "[serene]",
+    "pronunciations": [["Tao", "Dow"], ["(", ""], [")", ""]]
+  },
+  "tao-wheel": {
+    "actor": "noor",
+    "direction": "[thoughtful]",
+    "pronunciations": [["(", ""], [")", ""]]
+  },
+  "tao-self": {
+    "actor": "noor",
+    "direction": "[measured]",
+    "pronunciations": [["(", ""], [")", ""]]
+  },
+  "tao-step": {
+    "actor": "noor",
+    "direction": "[encouraging]",
+    "pronunciations": [["thousand li", "thousand lee"], ["(", ""], [")", ""]]
+  }
+}

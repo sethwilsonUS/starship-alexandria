@@ -53,24 +53,6 @@ export default function HowToPlayContent({ titleId, titleLevel }: HowToPlayConte
           ) : null}
           {section.kind === 'controls' ? (
             <dl className="how-to-guide__controls">
-              <div>
-                <dt>
-                  <kbd>L</kbd>
-                </dt>
-                <dd>Browse the archive aboard ship. Walk to the desk or the pad and press E to use it.</dd>
-              </div>
-              <div>
-                <dt>
-                  <kbd>K</kbd> or <kbd>F</kbd>
-                </dt>
-                <dd>Visit Kit Finch, the bookbinder, or Felix Moss, the archive keeper. You can also click either of them.</dd>
-              </div>
-              <div>
-                <dt>
-                  <kbd>Click</kbd>
-                </dt>
-                <dd>Walk to a visible object or explored floor. Click the action prompt to interact.</dd>
-              </div>
               {section.items.map((item) => (
                 <div key={item.description}>
                   <dt>

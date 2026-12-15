@@ -170,7 +170,11 @@ export async function loadVoiceManifest(): Promise<VoiceManifest | null> {
   }
 
   voiceManifestPromise ??= fetchVoiceManifest();
-  return voiceManifestPromise;
+  const pending = voiceManifestPromise;
+  const manifest = await pending;
+  // Retry on the next request after a transient download failure.
+  if (!manifest && voiceManifestPromise === pending) voiceManifestPromise = null;
+  return manifest;
 }
 
 export function clearVoiceManifestCacheForTests(): void {

@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { assertFfmpegVersion, PINNED_FFMPEG_VERSION } from './asset-validation.mjs';
 import { model, sha256 } from './survivor-lines.mjs';
 
@@ -45,17 +45,27 @@ function meter(input, filters) {
 /** Work from the same high-resolution mix for both codecs. Keep the actor's
  * breaths, internal pauses and dynamics. Leave a little air at either end. */
 export function mixVoice(line, file, folder) {
-  const radio = line.lineId === 'prologue.transmission';
+  const [section] = line.lineId.split('.');
+  const radio = section === 'prologue';
+  const navigation = section === 'nav';
+  const story = section === 'story';
   const channels = radio ? '2' : '1';
   const goal = radio ? -17 : -18;
   const filters = [];
   if (!radio) {
-    const { log } = meter(file, ['silencedetect=n=-50dB:d=0.11']);
+    // A one-word direction can be shorter than the 400ms R128 window.
+    // Pad the analysis only, then measure the finished join separately.
+    const { log } = meter(file, navigation
+      ? ['silencedetect=n=-48dB:d=0.06', 'apad=pad_dur=0.4']
+      : ['silencedetect=n=-50dB:d=0.11']);
     const gaps = Array.from(log.matchAll(/silence_(?:start|end): ([\d.]+)/g), (m) => Number(m[1]));
-    const first = gaps[0] === 0 ? Math.max(0, gaps[1] - 0.085) : 0;
+    const first = gaps[0] === 0 ? Math.max(0, gaps[1] - (navigation ? 0.045 : 0.085)) : 0;
     const tail = gaps.at(-1);
     const seconds = duration(file);
-    const last = tail && seconds - tail < 0.08 ? Math.min(seconds, gaps.at(-2) + 0.155) : seconds;
+    const air = navigation ? 0.075 : 0.155;
+    const last = tail && seconds - tail < 0.08 ? Math.min(seconds, gaps.at(-2) + air) : seconds;
+    if (last - first < 0.14) throw new Error('Check short take: ' + file);
+    const fade = story || section === 'book' ? 0.042 : 0.016;
     // Give fast clues room to breathe without changing anyone's pitch.
     // Leave short utterances and all naturally slower deliveries alone.
     const wordCount = line.text.split(/\s+/).length;
@@ -65,8 +75,12 @@ export function mixVoice(line, file, folder) {
       'asetpts=N/SR/TB',
       'highpass=f=70',
       'afade=t=in:d=0.004',
-      'afade=t=out:st=' + Math.max(0, last - first - 0.016) + ':d=0.016',
+      'afade=t=out:st=' + Math.max(0, last - first - fade) + ':d=' + fade,
     );
+    // A little space for the listener before a control prompt or reader
+    // handoff. Directional phrases should instead run together promptly.
+    if (story || section === 'book') filters.push('apad=pad_dur=0.18');
+    if (navigation) filters.push('apad=whole_dur=0.5');
     if (line.lineId.startsWith('npc.captain.')) {
       // A narrower speaker with a little presence and two short, quiet
       // reflections off the deck glass. Leave the sibilants intelligible.
@@ -90,7 +104,7 @@ export function mixVoice(line, file, folder) {
       )
       .join(',');
   const formats = [];
-  const relative = 'audio/voices/' + (radio ? 'prologue' : 'npc') + '/' + line.lineId;
+  const relative = 'audio/voices/' + section + '/' + line.lineId;
   let durationMs;
   for (const format of ['mp3', 'ogg']) {
     const name = line.lineId + '.' + format;
@@ -138,7 +152,7 @@ export function mixVoice(line, file, folder) {
       provenance: {
         encoder: 'ffmpeg',
         encoderVersion: PINNED_FFMPEG_VERSION,
-        sourceFormat: radio ? 'wav' : 'mp3',
+        sourceFormat: extname(file).slice(1),
       },
     });
   }

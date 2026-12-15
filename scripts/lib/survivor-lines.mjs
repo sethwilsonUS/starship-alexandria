@@ -7,9 +7,10 @@ export const shortHash = (text) => sha256(text.trim()).slice(0, 16);
 const load = (file) => parse(readFileSync('public/content/' + file + '.yaml', 'utf8'));
 const cast = JSON.parse(readFileSync(new URL('./survivor-cast.json', import.meta.url)));
 const directions = JSON.parse(readFileSync(new URL('./survivor-directions.json', import.meta.url)));
-// Spoken spellings for Chris. Keep the printed names in the dialogue,
+// Spoken spellings for the cast. Keep the printed names in the dialogue,
 // captions, fallback text, and transcript hash.
 const pronunciations = {
+  'npc.lucien.first-meet.2': ['Bea', 'Bee'],
   'npc.felix.jane-eyre': ['Currer', 'Kerr-er'],
   'npc.felix.odyssey': ['Noman', 'No Man'],
   'npc.felix.souls': ['Du Bois', 'Doo Boys'],
@@ -67,7 +68,9 @@ export function survivorLines() {
     checkVoice(npc.id);
     for (const [key, slug] of Object.entries(stages)) {
       npc[key].forEach(({ speaker, text }, i) => {
-        if (!speaker || text.includes('{{')) return;
+        if (!speaker || text.includes('{{')) {
+          throw new Error('Add a recorded narration sequence for ' + npc.id + '.' + slug + '.' + i);
+        }
         add(npc.id, slug + '.' + i, text, npc.id === 'martha' && key === 'firstMeet' && i === 0);
       });
     }

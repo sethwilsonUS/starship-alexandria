@@ -27,9 +27,10 @@ export function yamlToJournal(yaml: JournalYaml): JournalEntryDef {
     id: yaml.id,
     title: yaml.title,
     themeIds: [...yaml.themeIds],
-    lines: yaml.lines.map((line) => ({
+    lines: yaml.lines.map((line, index) => ({
       speaker: line.speaker,
       text: line.text,
+      voiceLineId: `story.${yaml.id}.${index}`,
     })),
   };
 }

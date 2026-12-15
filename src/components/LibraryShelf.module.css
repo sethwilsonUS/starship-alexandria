@@ -604,7 +604,7 @@
 }
 .curiosities article,
 .noResults,
-.curiosities > p {
+.curiosities > div {
   padding: 1.3em;
   line-height: 1.55;
   background: #0b182c;
@@ -614,6 +614,12 @@
 .curiosities article:only-child {
   max-width: 36em;
   margin-inline: auto;
+}
+.curiosities button {
+  color: var(--ice);
+  border-color: #84a9bc;
+  margin-top: 0.85em;
+  text-align: left;
 }
 .curiosities h3 {
   color: var(--gold);

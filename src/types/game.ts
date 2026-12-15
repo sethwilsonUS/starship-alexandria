@@ -21,6 +21,8 @@ export interface Interactive {
   gridX: number;
   gridY: number;
   label?: string;
+  /** Pair the fragment ID with its title recording without parsing a printed label. */
+  bookId?: string;
   /** 'on' = stand on tile (books, journals, transporter); 'adjacent' = stand next to (NPCs) */
   interactionRange?: 'on' | 'adjacent';
 }

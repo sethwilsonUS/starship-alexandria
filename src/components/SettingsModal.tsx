@@ -62,7 +62,7 @@ export default function SettingsModal() {
                 />
                 <span>
                   <strong>Narration</strong>
-                  <small>Read aloud automatically. You can still play a character’s voice when this is off.</small>
+                  <small>Read aloud automatically. You can still play individual lines and readings when this is off.</small>
                 </span>
               </label>
               <label className="launch-toggle">

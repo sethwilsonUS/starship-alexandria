@@ -130,7 +130,7 @@ export type UtilityOverlay = 'how-to' | 'settings' | 'archive';
 
 /** Settings state (persisted) */
 export interface SettingsState {
-  /** Recorded narration and browser speech synthesis. */
+  /** Automatic playback of recorded narration. */
   narrationEnabled: boolean;
   sfxEnabled: boolean;
   ambienceEnabled: boolean;

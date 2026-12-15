@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAudioUnlockedGlobal, setTTSEnabledGlobal, speak } from '@/utils/speech';
-import { AnnouncementQueue, type AnnouncementScheduler, roomAnnouncement } from '../AnnouncementQueue';
+import { roomAnnouncement } from '@/game/audio/navigationNarration';
+import { AnnouncementQueue, type AnnouncementScheduler } from '../AnnouncementQueue';
 
 function makeScheduler(): {
   scheduler: AnnouncementScheduler;
@@ -140,14 +141,24 @@ describe('AnnouncementQueue', () => {
   });
 });
 
+vi.mock('@/utils/voiceManifest', () => ({
+  loadVoiceManifest: async () => ({ clips: [] }),
+  findVoiceClip: (_manifest: unknown, lineId: string) => ({ path: lineId }),
+}));
+
 describe('room narration', () => {
-  const synth = { speak: vi.fn(), cancel: vi.fn() };
+  const played: Clip[] = [];
+  class Clip extends EventTarget {
+    constructor(readonly src: string) { super(); }
+    async play() { played.push(this); }
+    pause = vi.fn();
+  }
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   beforeEach(() => {
-    vi.stubGlobal('window', { speechSynthesis: synth });
-    vi.stubGlobal('SpeechSynthesisUtterance', class {
-      constructor(public text: string) {}
-    });
+    played.length = 0;
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('Audio', Clip);
     setAudioUnlockedGlobal(true);
     setTTSEnabledGlobal(true);
   });
@@ -159,64 +170,69 @@ describe('room narration', () => {
     vi.clearAllMocks();
   });
 
-  it('keeps prompts waiting through the full name and contents, at any speaking rate', () => {
+  it('keeps prompts waiting through every recorded part of the room description', async () => {
     const { scheduler, runNext, pendingCount } = makeScheduler();
     const queue = new AnnouncementQueue(scheduler);
-    queue.announce(250, () => roomAnnouncement('The Long Gallery of the Athenaeum', {
-      books: 2, journals: 1, npcs: ['Martha'], maps: 1,
-    }));
+    const line = roomAnnouncement('the reading room', {
+      books: 2, journals: 1, npcs: ['Martha Penrose'], maps: 1,
+    });
+    queue.announce(250, () => line);
     expect(queue.pending).toBe(true);
     runNext();
-    expect(synth.speak).toHaveBeenCalledTimes(1);
-    const [line] = synth.speak.mock.calls[0];
-    expect(line.text).toBe('The Long Gallery of the Athenaeum. Contains 2 book fragments, 1 journal or clue, Martha, area map.');
     expect(pendingCount()).toBe(0);
     expect(queue.pending).toBe(true);
-    line.onstart();
-    expect(queue.pending).toBe(true);
-    line.onend();
+    await flush();
+    for (const [index, id] of line.voiceLineId.entries()) {
+      expect(queue.pending).toBe(true);
+      expect(played[index].src).toBe(id);
+      played[index].dispatchEvent(new Event('ended'));
+      await flush();
+    }
     expect(queue.pending).toBe(false);
   });
 
-  it('releases prompts when speech fails, is turned off or cannot start', () => {
+  it('releases prompts when speech fails, is turned off or cannot start', async () => {
     const { scheduler, runNext } = makeScheduler();
     const queue = new AnnouncementQueue(scheduler);
-    queue.announce(250, () => roomAnnouncement('The Nave'));
+    queue.announce(250, () => roomAnnouncement('the nave'));
     runNext();
-    const [line] = synth.speak.mock.calls[0];
-    expect(line.text).toBe('The Nave.');
-    line.onerror();
+    await flush();
+    played[0].dispatchEvent(new Event('error'));
     expect(queue.pending).toBe(false);
-    queue.announce(250, () => 'The Crypt.');
+    queue.announce(250, () => roomAnnouncement('the crypt'));
     runNext();
+    await flush();
     setTTSEnabledGlobal(false);
     expect(queue.pending).toBe(false);
-    queue.announce(250, () => 'The Hall.');
+    queue.announce(250, () => roomAnnouncement('the crossing'));
     runNext();
+    await flush();
     expect(queue.pending).toBe(false);
-    expect(synth.speak).toHaveBeenCalledTimes(2);
+    expect(played).toHaveLength(2);
   });
 
-  it('ignores stale room events and never cancels newer dialogue on shutdown', () => {
+  it('ignores stale room events and never cancels newer dialogue on shutdown', async () => {
     const { scheduler, runNext } = makeScheduler();
     const queue = new AnnouncementQueue(scheduler);
-    queue.announce(250, () => 'The Nave.');
+    queue.announce(250, () => roomAnnouncement('the nave'));
     runNext();
-    queue.announce(250, () => 'The Crypt.');
+    await flush();
+    queue.announce(250, () => roomAnnouncement('the crypt'));
     runNext();
-    synth.speak.mock.calls[0][0].onend();
+    await flush();
+    played[0].dispatchEvent(new Event('ended'));
     expect(queue.pending).toBe(true);
-    speak('Dialogue');
+    speak('Dialogue', { voiceLineId: 'npc.martha.first-meet.0' });
+    await flush();
     expect(queue.pending).toBe(false);
-    synth.cancel.mockClear();
     queue.destroy();
-    expect(synth.cancel).not.toHaveBeenCalled();
+    expect(played[2].pause).not.toHaveBeenCalled();
   });
 
-  it('skips stale entries when moving quickly and still allows a return visit', () => {
+  it('skips stale entries when moving quickly and still allows a return visit', async () => {
     const { scheduler, runNext } = makeStubbornScheduler();
     const queue = new AnnouncementQueue(scheduler);
-    const message = vi.fn(() => 'The Nave.');
+    const message = vi.fn(() => roomAnnouncement('the nave'));
     queue.announce(250, message);
     queue.cancel();
     queue.announce(250, message);
@@ -224,18 +240,19 @@ describe('room narration', () => {
     expect(message).not.toHaveBeenCalled();
     expect(queue.pending).toBe(true);
     runNext();
+    await flush();
     expect(message).toHaveBeenCalledOnce();
-    expect(synth.speak).toHaveBeenCalledOnce();
+    expect(played).toHaveLength(1);
   });
 
-  it('stops the current room on shutdown', () => {
+  it('stops the current room on shutdown', async () => {
     const { scheduler, runNext } = makeScheduler();
     const queue = new AnnouncementQueue(scheduler);
-    queue.announce(250, () => 'The Nave.');
+    queue.announce(250, () => roomAnnouncement('the nave'));
     runNext();
-    synth.cancel.mockClear();
+    await flush();
     queue.destroy();
-    expect(synth.cancel).toHaveBeenCalledOnce();
+    expect(played[0].pause).toHaveBeenCalledOnce();
     expect(queue.pending).toBe(false);
   });
 });

@@ -10,7 +10,7 @@ import {
   validateAudioFormatGroups,
 } from './lib/asset-validation.mjs';
 import { model as survivorModel, survivorLines } from './lib/survivor-lines.mjs';
-import { getHowToPlayVoiceLines } from './lib/how-to-play-voice-lines.mjs';
+import { narrationLines } from './lib/narration-lines.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -365,20 +365,14 @@ async function main() {
       }
     }
 
-    const howToPlayContent = JSON.parse(
-      await fs.readFile(path.join(PUBLIC_ROOT, 'content', 'how-to-play.json'), 'utf8')
-    );
-    const [expectedGuide] = getHowToPlayVoiceLines(howToPlayContent);
-    const guideClip = voiceManifest.clips.find((clip) => clip.lineId === expectedGuide.lineId);
-    if (!guideClip) {
-      fail(`Voice manifest is missing ${expectedGuide.lineId}`);
-    } else if (guideClip.textHash !== expectedGuide.textHash) {
-      fail(`${expectedGuide.lineId}: recorded narration is stale; regenerate it`);
-    }
-
-    const cast = new Map(survivorLines().map((line) => [line.lineId, line]));
+    // One closed catalogue, including every dynamic building block. A text,
+    // direction or actor change requires a matching reviewed recording.
+    const required = [...survivorLines(), ...narrationLines()];
+    const cast = new Map(required.map((line) => [line.lineId, line]));
+    if (cast.size !== required.length) fail('Duplicate recording in authored dialogue');
     for (const clip of voiceManifest.clips) {
-      if (!clip?.lineId || !/^(npc|prologue)\./.test(clip.lineId)) continue;
+      if (!clip?.lineId) continue;
+      if (!(clip.durationMs > 0)) fail(clip.lineId + ': missing measured duration');
       const expected = cast.get(clip.lineId);
       if (!expected) {
         fail('Unused voice clip: ' + clip.lineId);

@@ -8,14 +8,15 @@ import { getBookCatalogSync } from '@/data/books';
 import type { Book } from '@/types/books';
 import { remainingFragments } from '@/game/expeditions/recovery';
 import { useReducedMotion } from './useReducedMotion';
-import { speak, cancelSpeech, playUiCue } from '@/utils/speech';
+import { cancelSpeech, playUiCue } from '@/utils/speech';
+import LineNarration from './LineNarration';
 import { unlockInteractions } from '@/game/systems/Interaction';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { useModalFocus } from './useModalFocus';
 
 /**
  * Reading a found book fragment. WCAG contrast for text.
- * Close with Space/Enter. TTS reads the fragment aloud.
+ * Close with Space/Enter. The reader can pause and resume the recorded excerpt.
  */
 export default function BookDetail() {
   const currentBookFragment = useGameStore((s) => s.session.currentBookFragment);
@@ -26,6 +27,7 @@ export default function BookDetail() {
     s.session.isReadingBook && s.session.activeExpeditionId !== null && remainingFragments(s) === 0
   );
   const still = useReducedMotion();
+  const automatic = useGameStore((s) => s.settings.narrationEnabled);
   const [size, setSize] = useState(100);
   const isOpen = gamePhase === 'reading' && currentBookFragment !== null;
   const openedAtRef = useRef<number>(0);
@@ -49,19 +51,6 @@ export default function BookDetail() {
   useEffect(() => {
     if (!isOpen) return;
     openedAtRef.current = Date.now();
-  }, [isOpen]);
-
-  // TTS: speak fragment text when opened
-  useEffect(() => {
-    if (!isOpen || !currentBookFragment) return;
-    const intro = `Reading ${currentBookFragment.label}.`;
-    const setup = currentBookFragment.editorialContext;
-    speak([intro, setup, currentBookFragment.text].filter(Boolean).join(' '));
-    return () => cancelSpeech();
-  }, [isOpen, currentBookFragment]);
-
-  useEffect(() => {
-    if (!isOpen) cancelSpeech();
   }, [isOpen]);
 
   useEffect(() => {
@@ -116,6 +105,13 @@ export default function BookDetail() {
               ? 'Fragment ' + (position + 1) + ' of ' + book?.fragments.length
               : 'Recovered fragment'}
           </span>
+          <LineNarration
+            key={currentBookFragment.id}
+            text={currentBookFragment.text}
+            voiceLineId={'book.' + currentBookFragment.id}
+            automatic={automatic}
+            reading
+          />
           <div className={styles.sizing} role="group" aria-label="Reading text size">
             <button
               type="button"

@@ -13,7 +13,9 @@ import { EventBridge } from '../EventBridge';
 import { Player } from '../entities/Player';
 import { GridMovement, isPlayerMidStep } from '../systems/GridMovement';
 import { InteractionSystem } from '../systems/Interaction';
-import { AnnouncementQueue, createSceneAnnouncementScheduler, roomAnnouncement } from '../systems/AnnouncementQueue';
+import { AnnouncementQueue, createSceneAnnouncementScheduler } from '../systems/AnnouncementQueue';
+import { prompts as storyPrompts } from '@/content/storyScript.mjs';
+import { roomAnnouncement } from '@/game/audio/navigationNarration';
 import { FxController } from '../systems/FxController';
 import { FogRenderer } from '../systems/FogRenderer';
 import { summarizeRoomContent, type RoomContentSummary } from '../systems/PlacementSystem';
@@ -497,7 +499,7 @@ export default class ExploreScene extends Scene {
     const onDebugDespawnAllBooks = () => {
       this.bookContainers.forEach((container, id) => {
         container.destroy();
-        this.interactionSystem.unregister(id);
+        this.unregisterPickup(id);
       });
       this.bookContainers.clear();
       this.bookToRoomMap.clear();
@@ -547,6 +549,7 @@ export default class ExploreScene extends Scene {
           this.bookToRoomMap.set(entity.fragmentId, roomName);
           this.interactionSystem.register({
             id: entity.fragmentId,
+            bookId: content.book.id,
             type: 'book',
             gridX: entity.position.x,
             gridY: entity.position.y,
@@ -763,6 +766,19 @@ export default class ExploreScene extends Scene {
     }
   }
 
+  // An interrupted room introduction can replay on return. Announce only
+  // the items that are still on the floor, even after a quick pickup.
+  private unregisterPickup(id: string): void {
+    const target = this.interactionSystem.unregister(id);
+    if (!target) return;
+    const zone = this.zoneAt(target.gridX, target.gridY);
+    const summary = zone && this.roomContents.get(zone.id);
+    if (!summary) return;
+    if (target.type === 'book') summary.books--;
+    if (target.type === 'journal') summary.journals--;
+    if (target.type === 'map') summary.maps--;
+  }
+
   private removeConsumedInteractive(type: string, id?: string): void {
     if (!id) return;
     const containers =
@@ -777,7 +793,7 @@ export default class ExploreScene extends Scene {
     }
     this.interactiveContainers.delete(id);
     if (this.highlightedInteractiveId === id) this.highlightedInteractiveId = null;
-    this.interactionSystem.unregister(id);
+    this.unregisterPickup(id);
     useGameStore
       .getState()
       .actions.setMapLayoutData(
@@ -807,7 +823,12 @@ export default class ExploreScene extends Scene {
       this.announcementQueue.announce(isInitialSpawn ? 1200 : 250, () => {
         if (!this.canAnnounce()) return;
         this.announcedRooms.add(zone.id);
-        return roomAnnouncement(name, this.roomContents.get(zone.id));
+        const room = roomAnnouncement(name, this.roomContents.get(zone.id));
+        if (isInitialSpawn && !useGameStore.getState().hasSeenSurfaceHints) {
+          room.text += ' ' + storyPrompts['story.surface'];
+          room.voiceLineId.push('story.surface');
+        }
+        return room;
       });
     }
   }

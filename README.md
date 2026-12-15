@@ -34,7 +34,7 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
 - The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
-- Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
+- Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. Choose **Play archivist’s note** to hear him read what’s pencilled on the shelf. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
 - Spend five minutes aboard and Captain Venn may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
 - The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. The reading room grows a hanging garden, two towers of books and a rose window. A tiny clockwork wren stirs over the shelves. Watch for a telescope passing between the domes. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
@@ -110,8 +110,9 @@ Open [http://localhost:8080](http://localhost:8080).
 | `npm run test:e2e` | Run the Playwright browser suite |
 | `npm run test:e2e:update` | Intentionally refresh Playwright visual baselines |
 | `npm run generate:social-preview` | Rebuild the 1200×630 social card from the original concept art |
+| `npm run generate-voices` | Check the whole script for missing or changed recordings and estimate the input size locally |
 | `npm run generate-voices:npcs` | List stale survivor lines and estimate recording length without contacting ElevenLabs |
-| `npm run generate-voices:how-to-play` | Regenerate the committed How to Play narration with OpenAI TTS |
+| `npm run generate-voices:how-to-play` | Check the recorded ElevenLabs briefing against the guide |
 | `npm run smoke` | Run the representative browser smoke journey |
 | `npm run lint` | Check source files with ESLint |
 | `npm run typecheck` | Run strict TypeScript checks without emitting files |
@@ -185,8 +186,10 @@ The [MIT License](LICENSE) covers project code. Each bundled literary work has i
 
 The game loads art and sound locally. [Asset credits](ASSET_CREDITS.md) cover the original Lamplight artwork and the CC0 assets from Kenney and OpenGameArt contributors. Atkinson Hyperlegible and Literata are self-hosted under the SIL Open Font License. The license files ship beside the fonts.
 
-Each of the 16 survivors has a distinct ElevenLabs voice. The same actor performs the first meeting, repeat visits, directions, and conversations after you open the vault. Nell at the lighthouse is the voice from the ferry’s reading room. Use **Play radio call** to hear the opening transmission again in How to Play. The core guide retains its OpenAI `marin` recording. See the [cast and credits](ASSET_CREDITS.md#audio).
+Each of the 16 survivors has a distinct ElevenLabs voice. The same actor performs the first meeting, repeat visits, directions, and conversations after you open the vault. Nell at the lighthouse is the voice from the ferry’s reading room. Use **Play radio call** to hear the opening transmission again in How to Play. George, the opening narrator, gives the briefing and reads the map. See the [cast and credits](ASSET_CREDITS.md#audio).
 
-Turn off automatic narration in Options to read at your own pace. Each survivor still has a manual replay button. The game serves the [recordings](public/audio/voices/manifest.json) locally. Browser speech handles readings and other runtime text when enabled. Every spoken line has visible text.
+The [reading cast](docs/READING_CAST.md) shares all 32 books. You’ll hear the same reader across a book’s scattered pages. Journals have individual performances, and when the narrator finds a line in Martha’s handwriting, you hear Martha. Vault combinations use individual digits so a leading zero survives. Walking distances use whole numbers.
+
+Use **Pause narration** and **Resume narration** to take a break in a long passage. Turn off automatic narration in Options to read at your own pace. You can still play a passage, clue or conversation on request. Every spoken line has visible text. The game serves [prerecorded ElevenLabs audio](public/audio/voices/manifest.json) on demand, with no speech service calls during play.
 
 The ship's ambient score comes from [`scripts/generate-music.mjs`](scripts/generate-music.mjs). The [game assets manifest](public/game-assets/manifest.json) records its provenance.

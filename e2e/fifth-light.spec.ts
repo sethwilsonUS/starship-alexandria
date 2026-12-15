@@ -103,6 +103,8 @@ for (const theme of ['observatory', 'theatre'] as const) {
     await interact(page);
     await expect(supper).toHaveCount(0);
     if (theme === 'observatory') {
+      const narration = page.getByRole('button', { name: 'Stop narration' });
+      await expect(narration).toBeVisible();
       await page.setViewportSize({ width: 512, height: 384 });
       await print.focus();
       await page.keyboard.press('Enter');
@@ -116,6 +118,8 @@ for (const theme of ['observatory', 'theatre'] as const) {
       await expectAxeClean(page, 'Enlarged lunar print');
       await page.keyboard.press('Escape');
       await expect(print).toBeFocused();
+      await page.getByRole('button', { name: 'Play narration' }).press('Enter');
+      await expect(narration).toBeVisible();
     } else {
       await page.keyboard.press('Escape');
       await moveToEntity(page, 'npc', 'adjacent');

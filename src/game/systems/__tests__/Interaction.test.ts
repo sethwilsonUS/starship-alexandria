@@ -19,6 +19,8 @@ it('announces the pad again after crossing empty floor but stays quiet while sta
   const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
   const position = { x: 3, y: 5 };
   const player = { getGridPosition: () => position } as IControllablePlayer;
+  const stop = vi.fn();
+  vi.mocked(speak).mockReturnValueOnce(stop);
   let roomPending = true;
   const interaction = new InteractionSystem(() => roomPending);
   interaction.attach(scene, player);
@@ -34,6 +36,7 @@ it('announces the pad again after crossing empty floor but stays quiet while sta
     interaction.update();
     expect(speak).toHaveBeenCalledTimes(1);
 
+    expect(stop).not.toHaveBeenCalled();
     for (const x of [4, 3]) {
       EventBridge.emit('player-moving');
       position.x = x;
@@ -41,7 +44,10 @@ it('announces the pad again after crossing empty floor but stays quiet while sta
       interaction.update();
     }
     expect(speak).toHaveBeenCalledTimes(2);
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Transporter pad'));
+    expect(stop).toHaveBeenCalledOnce();
+    expect(speak).toHaveBeenLastCalledWith('Transporter pad. E or Space to beam up.', {
+      voiceLineId: ['nav.pad', 'nav.beam'],
+    });
   } finally {
     interaction.detach();
   }
@@ -57,7 +63,7 @@ it('defers only prompt speech in later rooms and announces just the current targ
   try {
     interaction.register({ id: 'pad', type: 'transporter', gridX: 3, gridY: 5 });
     interaction.register({ id: 'book', type: 'book', label: 'Book', gridX: 4, gridY: 5 });
-    interaction.register({ id: 'clue', type: 'journal', label: 'Clue', gridX: 5, gridY: 5 });
+    interaction.register({ id: 'clue-vault-scriptorium-555', type: 'journal', label: 'Catalog card', gridX: 5, gridY: 5 });
     interaction.update();
     expect(speak).toHaveBeenCalledTimes(1);
     roomPending = true;
@@ -73,10 +79,21 @@ it('defers only prompt speech in later rooms and announces just the current targ
     interaction.update();
     interaction.update();
     expect(speak).toHaveBeenCalledTimes(2);
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Clue'));
+    expect(speak).toHaveBeenLastCalledWith('Journal: Catalog card. E or Space to interact.', {
+      voiceLineId: ['nav.journal', 'nav.clue.catalog-card', 'nav.interact'],
+    });
   } finally {
     interaction.detach();
   }
+});
+
+it('reports a consumed item once so a revisited room can update its spoken count', () => {
+  const interaction = new InteractionSystem();
+  const page = { id: 'inferno-stars', type: 'book', gridX: 2, gridY: 8 } as const;
+  interaction.register(page);
+  expect(interaction.unregister(page.id)).toEqual(page);
+  expect(interaction.unregister(page.id)).toBeUndefined();
+  expect(interaction.getLandmarks()).toEqual([]);
 });
 
 it('accepts the next prompt immediately while suppressing duplicate pickups', () => {
