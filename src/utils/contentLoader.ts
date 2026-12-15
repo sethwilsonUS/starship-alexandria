@@ -5,7 +5,7 @@
 
 import { parse as parseYaml } from 'yaml';
 import { transporterLine } from '@/content/storyScript.mjs';
-import type { ContentThemeId, PublicDomainSource } from '@/types/content';
+import type { ContentThemeId, ProseLines, PublicDomainSource } from '@/types/content';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types for YAML content structures
@@ -41,6 +41,7 @@ export interface FragmentYaml {
   label: string;
   order: number;
   textFile: string;
+  proseLines?: ProseLines;
   sourceLocation: string;
   themeAffinities: ContentThemeId[];
   editorialContext?: string;
@@ -254,6 +255,7 @@ export interface FragmentWithText {
   text: string;
   sourceLocation: string;
   themeAffinities: ContentThemeId[];
+  proseLines?: ProseLines;
   editorialContext?: string;
 }
 
@@ -271,6 +273,7 @@ export async function getFragmentById(id: string): Promise<FragmentWithText | un
         text,
         sourceLocation: fragment.sourceLocation,
         themeAffinities: [...fragment.themeAffinities],
+        proseLines: fragment.proseLines,
         editorialContext: fragment.editorialContext,
       };
     }
@@ -312,6 +315,7 @@ export async function getAllFragments(): Promise<FragmentWithText[]> {
         text,
         sourceLocation: fragment.sourceLocation,
         themeAffinities: [...fragment.themeAffinities],
+        proseLines: fragment.proseLines,
         editorialContext: fragment.editorialContext,
       });
     }

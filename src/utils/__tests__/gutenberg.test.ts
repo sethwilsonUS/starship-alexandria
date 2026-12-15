@@ -1,5 +1,38 @@
 import { describe, it, expect } from 'vitest';
-import { stripGutenbergHeader, normalizeLineBreaks } from '../gutenberg';
+import { stripGutenbergHeader, normalizeLineBreaks, readingParagraphs } from '../gutenberg';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import type { BookYaml } from '../contentLoader';
+
+describe('reading excerpts', () => {
+  const { books } = parse(readFileSync('public/content/books.yaml', 'utf8')) as { books: BookYaml[] };
+  function read(id: string) {
+    const fragment = books.flatMap(book => book.fragments).find(f => f.id === id)!;
+    const text = readFileSync('public/content/texts/' + fragment.textFile, 'utf8');
+    return readingParagraphs({ text, proseLines: fragment.proseLines }).map(p => p.trimEnd());
+  }
+
+  it.each(['frankenstein-chapter-4', 'douglass-bread-of-knowledge'])(
+    'lets the browser wrap %s as one paragraph', (id) => {
+      const paragraphs = read(id);
+      expect(paragraphs).toHaveLength(1);
+      expect(paragraphs[0]).not.toContain('\n');
+    },
+  );
+  it('restores the paragraph after the removed footnote in National Education', () => {
+    expect(read('vindication-national-education')).toEqual([
+      expect.stringMatching(/^To render .*parents\.$/),
+      expect.stringMatching(/^Ushers would .*play hours\?$/),
+      expect.stringMatching(/^But nothing .*socratic form\.$/),
+    ]);
+  });
+  it('keeps Bottom’s cue on a line of its own before his prose speech', () => {
+    expect(read('midsummer-bottom')).toEqual([expect.stringMatching(/^BOTTOM\.\n\[Waking\.\] .*at her death\.$/)]);
+  });
+  it('keeps lines, indentation and stanza breaks when normalizing line endings', () => {
+    expect(readingParagraphs({ text: 'A\r\n    B\r\n\r\nC\rD' })).toEqual(['A\n    B', 'C\nD']);
+  });
+});
 
 describe('stripGutenbergHeader', () => {
   it('strips everything before *** START OF marker', () => {

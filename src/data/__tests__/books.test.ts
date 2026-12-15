@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { GET as bundledTexts } from '@/app/content/fragment-texts/route';
+import { readingParagraphs } from '@/utils/gutenberg';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   loadBookCatalog,
@@ -43,6 +44,7 @@ describe('fragmentWithTextToFragmentDef', () => {
       'text',
       'sourceLocation',
       'themeAffinities',
+      'proseLines',
       'editorialContext',
     ]);
   });
@@ -101,6 +103,15 @@ describe('loadBookCatalog', () => {
     const texts = await bundledTexts().json();
     for (const [name, text] of Object.entries(texts)) {
       expect(text).toBe(readFileSync('public/content/texts/' + name, 'utf8'));
+    }
+    for (const book of books) {
+      for (const fragment of book.fragments) {
+        const paragraphs = readingParagraphs(toBookFragment(fragment));
+        const printed = paragraphs.join('\n\n');
+        // No changes to wording, even in the paragraphs with printer's wraps.
+        expect(printed.split(/\s+/), fragment.id).toEqual(fragment.text.split(/\s+/));
+        if (!fragment.proseLines) expect(printed, fragment.id).toBe(fragment.text);
+      }
     }
   });
 

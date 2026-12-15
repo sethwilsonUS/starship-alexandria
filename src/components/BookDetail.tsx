@@ -5,6 +5,7 @@ import ReaderCover from './ReaderCover';
 import styles from './BookDetail.module.css';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
+import { readingParagraphs } from '@/utils/gutenberg';
 import type { Book } from '@/types/books';
 import { remainingFragments } from '@/game/expeditions/recovery';
 import { useReducedMotion } from './useReducedMotion';
@@ -185,7 +186,7 @@ export default function BookDetail() {
                 </aside>
               )}
               <div className={styles.text}>
-                {currentBookFragment.text.split('\n\n').map((para, i) => (
+                {readingParagraphs(currentBookFragment).map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
               </div>

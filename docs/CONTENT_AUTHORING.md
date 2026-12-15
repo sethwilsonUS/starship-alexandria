@@ -36,6 +36,10 @@ Each excerpt pairs a plain text file with a catalog entry.
 
 The production build bundles the listed text files into one static response at `/content/fragment-texts`. Keep editing the individual files. The loader can fetch any missing passage from its original URL.
 
+Use a blank line between paragraphs. For new prose, let the reader wrap each paragraph to fit the page. Keep the original line breaks in poetry, songs and speaker cues.
+
+If an existing recording uses a fixed-width transcription, mark its wrapped paragraphs with `proseLines` in the fragment entry. Each pair gives the first and last source lines of one paragraph, counted from 1, including both ends. For example, `proseLines: [[2, 15]]` leaves Bottom’s name on line 1 and wraps his speech as one paragraph. Ranges cannot overlap or contain blank lines. This affects display only. The narration script and its source text stay intact.
+
 ```yaml
 books:
   - id: paradise-lost

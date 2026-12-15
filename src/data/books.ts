@@ -25,6 +25,7 @@ export function fragmentWithTextToFragmentDef(f: FragmentWithText): FragmentDef 
     text: f.text,
     sourceLocation: f.sourceLocation,
     themeAffinities: [...f.themeAffinities],
+    proseLines: f.proseLines,
     editorialContext: f.editorialContext,
   };
 }
@@ -38,6 +39,7 @@ export function toBookFragment(f: FragmentDef): BookFragment {
     text: f.text,
     sourceLocation: f.sourceLocation,
     themeAffinities: [...f.themeAffinities],
+    proseLines: f.proseLines,
     editorialContext: f.editorialContext,
   };
 }
