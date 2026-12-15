@@ -117,6 +117,9 @@ export function createHavenRoute(world: GeneratedExpedition) {
   }
 
   return {
+    forgetStep() {
+      step = undefined;
+    },
     followStep(from: Point, to: Point) {
       step = playful && !still && distance(from, to) === 1 &&
         walls[from.y]?.[from.x] === TILE.EMPTY && walls[to.y]?.[to.x] === TILE.EMPTY

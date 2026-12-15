@@ -126,7 +126,7 @@ it('checks the new view before the next paint and leans inward when sharing a ti
   haven.destroy();
 });
 
-it('curves around the boot and reports the tap once even as narration starts', () => {
+it.each(['clear aisle', 'menu', 'pet'])('only tags on an uninterrupted trail (%s)', (scenario) => {
   const world = generateExpedition({ seed: 'zoomies-33', themeId: 'library', collectedFragmentIds: [] });
   const cat = sprite();
   const scene = {
@@ -136,11 +136,16 @@ it('curves around the boot and reports the tap once even as narration starts', (
   const haven = createHaven(scene, world, [])!;
   haven.setSight(new Set(world.cells.flatMap((row, y) => row.map((_, x) => coord({ x, y })))));
   for (let i = 0; i < 65; i++) haven.update(100, world.spawn, false, true, true);
+  if (scenario === 'pet') {
+    const cart = world.entities.find((e) => e.kind === 'prop' && e.propId === 'returnCart')!;
+    expect(haven.pet(cart.position)).toBe(true);
+  }
   const player = { ...world.spawn };
   for (let i = 0; i < 3; i++) {
     player.y++;
     haven.followStep({ ...player });
   }
+  if (scenario === 'menu') haven.update(100, player, false, false);
   let taps = 0;
   let curved = false;
   const center = (player.x + 0.5) * TILE_SIZE;
@@ -152,7 +157,7 @@ it('curves around the boot and reports the tap once even as narration starts', (
       curved = true;
     }
   }
-  expect(taps).toBe(1);
-  expect(curved).toBe(true);
+  expect(taps).toBe(scenario === 'clear aisle' ? 1 : 0);
+  expect(curved).toBe(scenario === 'clear aisle');
   haven.destroy();
 });

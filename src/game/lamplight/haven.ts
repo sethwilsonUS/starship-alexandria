@@ -72,6 +72,9 @@ export function createHaven(
       if (inReach(player)) waiting += tick;
       else waiting = 0;
       const stay = affection > 0 || (waiting > 0 && waiting < 8500);
+      // A pause or a cuddle ends the trail. His route clock stops for
+      // both, so it can't expire a footstep on its own while we wait.
+      if (stay || !active) route.forgetStep();
       const inTag = pose.tag !== undefined;
       pose = route.update(stay ? 0 : tick, player, reduced, canPlayTag && active && !stay);
       const { x, y, perch, support, elevation, jump } = pose;
