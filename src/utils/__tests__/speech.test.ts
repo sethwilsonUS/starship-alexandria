@@ -426,6 +426,31 @@ describe('speak', () => {
     }
   });
 
+  it('keeps the bookmark when pausing interrupts a buffering resume', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const onStart = vi.fn();
+    const onError = vi.fn();
+    speak('Hope', { voiceLineId: 'opening.welcome.01', onStart, onError });
+    await flushPromises();
+    const controls = onStart.mock.calls[0][0];
+    instances[0].currentTime = 14;
+    controls.pause();
+    let interrupt!: (reason: Error) => void;
+    play.mockImplementationOnce(() => new Promise<void>((_, reject) => { interrupt = reject; }));
+    controls.resume();
+    controls.pause();
+    controls.resume();
+    interrupt(new DOMException('Interrupted by pause', 'AbortError'));
+    await flushPromises();
+    expect(onError).not.toHaveBeenCalled();
+    expect(instances[0].pause).toHaveBeenCalledTimes(2);
+    expect(instances[0].currentTime).toBe(14);
+    controls.pause();
+    expect(instances[0].pause).toHaveBeenCalledTimes(3);
+  });
+
   it('cancels a spoken hint in the breath after a journal reading', async () => {
     installBrowserSpeech();
     const ids = ['story.diary', 'story.controls.close'];

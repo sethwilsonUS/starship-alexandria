@@ -225,18 +225,25 @@ async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Pr
     }
     if (index === 0) {
       setNarrationActive(true);
+      // Pausing can reject an outstanding play() even after a later resume.
+      // Only the latest attempt may change ducking or report a failure.
+      let attempt = 0;
       options.onStart?.({
         pause: () => {
           if (!current()) return;
+          attempt++;
           audio.pause();
           setNarrationActive(false);
         },
         resume: () => {
           if (!current()) return;
+          const token = ++attempt;
           speechPending = true;
           void audio.play().then(() => {
-            if (current() && !audio.paused) setNarrationActive(true);
-          }, failed);
+            if (token === attempt && current() && !audio.paused) setNarrationActive(true);
+          }, () => {
+            if (token === attempt) failed();
+          });
         },
       });
     }
