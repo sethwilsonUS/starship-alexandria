@@ -56,7 +56,7 @@ function render(id, svg, script) {
   const file = id + '.png';
   const image = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
   const { width, height, pixels } = image;
-  assert.deepEqual([width, height], painting ? [800, 350] : sheet ? [1024, 896] : [256, 256]);
+  assert.deepEqual([width, height], painting ? [800, 350] : sheet ? [1024, 1024] : [256, 256]);
   // At small scales, a clipped outer stroke or partially transparent backdrop is very visible.
   let opaque = 0;
   for (let y = 0; y < height; y++) {
@@ -77,8 +77,8 @@ function render(id, svg, script) {
     source: source(script),
     width,
     height,
-    frames: sheet ? 56 : 1,
-    transform: sheet ? '8 by 7 frames, 128px each' : painting
+    frames: sheet ? 64 : 1,
+    transform: sheet ? '8 by 8 frames, 128px each' : painting
       ? '800x350 full-bleed landscape'
       : '96-unit drawing padded to 256x256 RGBA, pivot at (128,128)',
     sha256: hash(png),

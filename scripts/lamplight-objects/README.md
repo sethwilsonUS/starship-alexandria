@@ -27,7 +27,7 @@ Call `preloadObjects(scene)` during Phaser preload. Use `objectKey(kind, themeId
 | Riverside Rec Center | — | — | Lane markers drifting under a broken roof |
 | Union Station | — | — | A headlamp in the rain |
 
-[Haven](haven.mjs) shares his face with the library painting. The library loads his 128-pixel frames only on arrival. The top row holds the seated poses and blink, followed by three rows of trotting and three of jumping. Each group faces right, toward the player and away. Mirror the right-facing poses to move left. The [route](../../src/game/lamplight/havenRoutes.ts) uses its own seed and reads the furnished floor plan. The [scene](../../src/game/lamplight/haven.ts) matches the height of the cart, chair or computer desk during a jump. Reduced motion settles him on a surface. He never blocks a player route or changes the fog of war.
+[Haven](haven.mjs) shares his face with the library painting. The library loads his 128-pixel frames only on arrival. The top row holds the seated poses and blink, followed by three rows of trotting and three of jumping. The last row shows Haven leaning into a hand. Each movement group faces right, toward the player and away. Mirror the right-facing poses to move left. The [route](../../src/game/lamplight/havenRoutes.ts) uses its own seed and reads the furnished floor plan. The [scene](../../src/game/lamplight/haven.ts) matches the height of the cart, chair or computer desk during a jump. Reduced motion settles him on a surface. He never blocks a player route or changes the fog of war.
 
 ## Verifying a checkout
 

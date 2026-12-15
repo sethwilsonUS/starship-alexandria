@@ -144,8 +144,12 @@ function straight(i, bob, away, lift) {
       : p('M-13 10Q-14 18-8 21L-9 18Q-6 22 0 23Q10 21 14 10Z', chin) + head);
 }
 
-function sit(i) {
+function sit(i, nuzzle = false) {
   const breath = Math.sin(i * Math.PI / 4);
+  const lean = nuzzle ? Math.sin(i * Math.PI / 7) : 0;
+  const heart = nuzzle && i > 0 && i < 7 ? transform(-46, -34 - 2 * i, lean,
+    cut('M0 11C-24-4-10-17 0-7C10-17 24-4 0 11Z', '#ef4b59', 3) +
+    l('M-8-3Q-8-7-5-6', snow, 2)) : '';
   return tail(-18, 34, 56, -29, 10 + 9 * breath) +
     cut('M-26 43C-41 36-31 18-25 13L-21-5H21L25 13C31 18 41 36 26 43Z', fur, 3.4) +
     mirror(p('M-32 23Q-26 18-19 24L-33 27L-32 31Q-22 24-20 34L-30 37L-24 41L-9 43L-20 12Z', coal)) +
@@ -154,7 +158,8 @@ function sit(i) {
       l('M8 51Q7 48 9 46M14 51Q13 48 15 46', '#777480', 1.6)) +
     l('M0 47Q2 40 0 34', coal, 2.2) +
     p('M-20 7Q-19 22-12 26L-12 22L0 34L8 25L8 28Q17 23 20 8Z', chin) +
-    transform(0, -9 + breath, .86, spin(breath * 4, 0, 0, face(i === 7)));
+    transform(11 * lean, -9 + breath + 4 * lean, .86,
+      spin(breath * 4 + lean * 17, 0, 0, face(nuzzle ? i > 0 && i < 7 : i === 7))) + heart;
 }
 
 // In flight, the cat reaches, gathers, and reaches again before landing.
@@ -163,7 +168,7 @@ const jump = [
 ];
 
 function pose(row, i) {
-  if (row === 0) return sit(i);
+  if (row === 0 || row === 7) return sit(i, row === 7);
   const leap = row >= 4;
   const lift = leap ? Math.sin(i * Math.PI / 7) : 0;
   const bob = leap ? 5 - lift * 8 : 2 * Math.cos(i * Math.PI / 2);
@@ -171,8 +176,8 @@ function pose(row, i) {
   return direction === 0 ? profile(i, bob, leap ? jump[i] : null) : straight(i, bob, direction === 2, leap ? lift : null);
 }
 
-// Seated (last cell blinks), then three directions each for trotting and jumping.
+// Seated (last cell blinks), then three directions each for trotting and jumping, then a nuzzle.
 export function havenSheet() {
-  return artboard(1024, 896, colors, rep(7, row => rep(8, i =>
+  return artboard(1024, 1024, colors, rep(8, row => rep(8, i =>
     at(64 + i * 128, 64 + row * 128, pose(row, i)))));
 }

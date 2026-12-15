@@ -17,7 +17,8 @@ function sprite() {
     setPosition() { return this; },
     setScale() { return this; },
     setAlpha() { return this; },
-    setFrame() { return this; },
+    frame: 0,
+    setFrame(frame: number) { this.frame = frame; return this; },
     setFlipX() { return this; },
     destroy() {},
   };
@@ -54,5 +55,47 @@ it('draws Haven above his own raised perch, below pickups elsewhere and only in 
   haven.update(0, world.spawn, false, true);
   expect([cat.visible, shadow.visible]).toEqual([true, true]);
   expect([cat.depth, shadow.depth]).toEqual([3.2, 3.1]);
+  haven.destroy();
+});
+
+it.each([false, true])('waits for petting, reacts once and purrs with reduced motion %s', (reduced) => {
+  const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
+  const cat = sprite();
+  const scene = {
+    textures: { exists: () => true },
+    add: { ellipse: sprite, sprite: () => cat },
+  } as unknown as Phaser.Scene;
+  const haven = createHaven(scene, world, [])!;
+  const player = { x: world.spawn.x + 2, y: world.spawn.y };
+  haven.update(0, player, reduced, true);
+  expect(haven.pet(player)).toBe(false);
+  haven.setSight(new Set([coord({ ...player, x: player.x + 1 })]));
+  for (let i = 0; i < 70; i++) haven.update(100, player, reduced, true);
+  expect(haven.pet(world.spawn)).toBe(false);
+  expect(haven.pet(player)).toBe(true);
+  expect(haven.pet(player)).toBe(false);
+  for (let i = 0; i < 15; i++) haven.update(100, player, reduced, true);
+  expect(cat.frame).toBe(60);
+  for (let i = 0; i < 15; i++) haven.update(100, player, reduced, true);
+  expect(haven.pet(player)).toBe(true);
+  haven.destroy();
+});
+
+it('refuses a pet during a dash or jump even at arm’s length', () => {
+  const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
+  const cat = sprite();
+  const scene = {
+    textures: { exists: () => true },
+    add: { ellipse: sprite, sprite: () => cat },
+  } as unknown as Phaser.Scene;
+  const haven = createHaven(scene, world, [])!;
+  haven.setSight(new Set(world.cells.flatMap((row, y) => row.map((_, x) => coord({ x, y })))));
+  const cart = world.entities.find((e) => e.kind === 'prop' && e.propId === 'returnCart')!;
+  for (let i = 0; i < 33; i++) haven.update(100, world.spawn, false, true);
+  expect(cat.frame).toBeGreaterThanOrEqual(8);
+  expect(haven.pet({ ...world.spawn, x: world.spawn.x + 3 })).toBe(false);
+  for (let i = 0; i < 45 && cat.frame < 32; i++) haven.update(100, world.spawn, false, true);
+  expect(cat.frame).toBeGreaterThanOrEqual(32);
+  expect(haven.pet(cart.position)).toBe(false);
   haven.destroy();
 });

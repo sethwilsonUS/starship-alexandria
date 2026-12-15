@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T21:26:00.447Z",
+  "generatedAt": "2026-12-15T21:44:31.551Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -21180,6 +21180,72 @@
           "path": "/audio/voices/nav/nav.person.zahra-haddad.ogg",
           "bytes": 13245,
           "sha256": "82d123fd2da4fe5186b6142207d1dfe5d79c7c70b5adeeeeffca831085f3612b",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.pet",
+      "textHash": "c9f8aef49fca4955",
+      "generationHash": "1c455aa11829660b",
+      "path": "/audio/voices/nav/nav.pet.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 3360,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.pet.mp3",
+          "bytes": 47953,
+          "sha256": "f0e077570d2ca7d131e32734141bcad6dfca0fee3ef56323a2722a8d8446772c",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.pet.ogg",
+          "bytes": 33442,
+          "sha256": "18f590fb185aae2be15eb1f49bb2f6de07a3578dd6c6f97bb034d9f4de5d597f",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.petted",
+      "textHash": "1184a0c98134d682",
+      "generationHash": "784bd57bf9b151f5",
+      "path": "/audio/voices/nav/nav.petted.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 2215,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.petted.mp3",
+          "bytes": 31861,
+          "sha256": "a3a66cdc440c765a29f8945367ccd4b72f9f5a2b24ee80347e3fb2acc4bea148",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.petted.ogg",
+          "bytes": 24221,
+          "sha256": "0ce0d810f2d10f5dc8e93fe34602d72d0f5634df1fba13b914e7d985d8dba613",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

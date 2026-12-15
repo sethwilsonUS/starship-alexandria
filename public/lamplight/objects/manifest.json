@@ -11,7 +11,7 @@
     },
     {
       "file": "scripts/lamplight-objects/haven.mjs",
-      "sha256": "424050e30539f2125d44b060054e32271aaafe1de34751b4aa1cfc64c4b01fd4"
+      "sha256": "d8b95ca6273f1830668d9f92a071eff536b64541df6c4fe4ff866f00ed9b369e"
     },
     {
       "file": "scripts/lamplight-objects/pickups.mjs",
@@ -39,7 +39,7 @@
     },
     {
       "file": "scripts/lamplight-objects/build.cjs",
-      "sha256": "0c869f92bdb9a5a55984bfefc0bba92076ab99d6a9945654de4d86651516eb8a"
+      "sha256": "91edda0ef1c6993adc00628337dc849f4c5daa05f6f1d0ecf24ed0c97c08bd63"
     }
   ],
   "assets": [
@@ -47,10 +47,10 @@
       "file": "haven.png",
       "source": "scripts/lamplight-objects/haven.mjs",
       "width": 1024,
-      "height": 896,
-      "frames": 56,
-      "transform": "8 by 7 frames, 128px each",
-      "sha256": "9e684a8b690555b676aec77c12a71b1d9091953fa80533907be97960bd2de0f5"
+      "height": 1024,
+      "frames": 64,
+      "transform": "8 by 8 frames, 128px each",
+      "sha256": "caf4670709be319bd4ee3fbe4c624c067e36b8ea65302635c6ebfaa2d23c6ab0"
     },
     {
       "file": "book.png",

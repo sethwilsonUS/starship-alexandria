@@ -89,6 +89,23 @@ for (const { site, seed, person, excerpt } of trips) {
       await close();
     }
 
+    if (site === 'library') {
+      // Haven is beside the journal. Crossing his tile on the way to Walter
+      // can play the invitation earlier, so require it again after reading.
+      await expectInteractionPrompt(page, /Pet Haven/);
+      await expect.poll(() => page.evaluate(() => {
+        const { played } = window as VoiceWindow;
+        return played.slice(played.lastIndexOf('story.journal-library-haven.0') + 1);
+      })).toContain('nav.pet');
+      await page.keyboard.press('e');
+      await expect(page.getByRole('log', { name: 'Game event log' }))
+        .toContainText('Haven leans into your hand and purrs.');
+      await expectPlayed('nav.petted');
+      await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(page.locator('#game-controls')).toBeFocused();
+      await expect(hud).toContainText(`${pages} left here`);
+    }
+
     await moveToEntity(page, 'fragment');
     if (lastPage) await expect(hud).toContainText('Booked Solid');
     const reader = await interact(page);
@@ -96,6 +113,19 @@ for (const { site, seed, person, excerpt } of trips) {
     if (lastPage) await expect(reader).toHaveAccessibleDescription(/All fragments recovered in this area/);
     await close();
     await expect(hud).toContainText(`${pages - 1} left here`);
+
+    if (site === 'library') {
+      // On the way back from the shelves, use the on-screen prompt at the
+      // same spot. Petting Haven must not consume him or reopen the journal.
+      const desk = world.entities.find((entry) => entry.id === 'journal-library-haven')!;
+      await moveToPoint(page, desk.position);
+      const prompt = await expectInteractionPrompt(page, /Pet Haven/);
+      await prompt.getByRole('button', { name: /Pet Haven/ }).click();
+      await expect.poll(() => page.evaluate(() =>
+        (window as VoiceWindow).played.filter((id) => id === 'nav.petted').length,
+      )).toBe(2);
+      await expect(page.locator('#game-controls')).toBeFocused();
+    }
 
     await moveToPoint(page, world.extraction);
     const pad = await interact(page);

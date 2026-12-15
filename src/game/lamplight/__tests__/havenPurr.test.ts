@@ -34,6 +34,8 @@ it('tracks Haven through the ambience bus, yields to fog and releases the loop o
   expect(side.connect).toHaveBeenCalledWith(input);
   expect(side.pan.setTargetAtTime.mock.lastCall![0]).toBeGreaterThan(0);
   const near = level.gain.setTargetAtTime.mock.lastCall![0];
+  purr.update(1, 0, true, 1);
+  expect(level.gain.setTargetAtTime.mock.lastCall![0]).toBeGreaterThan(near);
   purr.update(-1, 2, true);
   expect(side.pan.setTargetAtTime.mock.lastCall![0]).toBeLessThan(0);
   expect(level.gain.setTargetAtTime.mock.lastCall![0]).toBeLessThan(near);

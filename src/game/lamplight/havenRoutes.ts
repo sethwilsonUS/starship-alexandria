@@ -88,7 +88,11 @@ export function createHavenRoute(world: GeneratedExpedition) {
       const d = distance(p, near);
       return d >= 2 && d <= (visiting ? 4 : 8) && distance(p, here) >= 2;
     });
-    random.shuffle(choices).some(trot);
+    // Sometimes seek out a hand. If those tiles are occupied, settle
+    // farther away in the same aisle instead of displacing a landmark.
+    const cameOver = visiting && random.shuffle(neighbors(player))
+      .some((p) => aisles[p.y]?.[p.x] === TILE.EMPTY && distance(p, here) > 0 && trot(p));
+    if (!cameOver) random.shuffle(choices).some(trot);
     legs.push({ to: legs.at(-1)?.to ?? here, ms: random.int(1700, 4400) });
   }
 

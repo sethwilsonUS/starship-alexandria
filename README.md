@@ -63,7 +63,7 @@ The first eight sites each have a vault. At the school, public library, rec cent
 | The Aurora Observatory | Crews stocked a winter reading room before snow closed the mountain pass. | Night log and plate case |
 | The House of Caravans | Travelers could pay for a bed with a book. The inn built up a library in a dozen languages. | Weaver’s tally and merchant’s coffer |
 | Maple Street Middle School | A Friday book swap spilled out of room twelve and down the hall to the cafeteria. | A yearbook by the lockers and a treasure map in chalk |
-| East Branch Public Library | Readers returned the branch’s most popular books with notes tucked inside for the next reader. | Listen for Haven, the gray tabby, purring on the returns cart. Hear June and Walter explain his duties in the journal at the returns desk. |
+| East Branch Public Library | Readers returned the branch’s most popular books with notes tucked inside for the next reader. | Listen for Haven, the gray tabby. When he settles beside you or on the returns cart, press **E** to pet him. Hear June and Walter explain his duties in the journal at the returns desk. |
 | Riverside Rec Center | Parents swapped paperbacks on the bleachers during swim lessons. | A pot still on the wheel across the track from the games room |
 | Union Station | The conductor handed out paperbacks from Booked Solid on the last train. | A note under the cash tray in the nearly empty bookshop |
 

@@ -80,7 +80,7 @@ for (const { file, source, sha256, width, height } of manifest.assets) {
   assert(sourceNames.includes(source), file + ' has no source');
   assert.equal(sha(bytes), sha256, file + ' changed');
   assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file + ' is not a PNG');
-  const dimensions = file.startsWith('site-') ? [800, 350] : file === 'haven.png' ? [1024, 896] : [256, 256];
+  const dimensions = file.startsWith('site-') ? [800, 350] : file === 'haven.png' ? [1024, 1024] : [256, 256];
   assert.deepEqual([width, height], dimensions);
   assert.deepEqual(
     [bytes.readUInt32BE(16), bytes.readUInt32BE(20)],

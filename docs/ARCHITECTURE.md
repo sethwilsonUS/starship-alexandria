@@ -139,7 +139,7 @@ The mission picker groups registry entries into pages of six. Page changes move 
 
 The optional `workplaces` map assigns each survivor a preferred room. The generator leaves space to approach a vault when the keeper works in the same room.
 
-The first eight destinations each have a clue and vault. The school, library, rec center and station omit `vault` in the theme and generate `vault: null`. Every recoverable fragment there is a loose pickup. Booked Solid gets the first loose page at the station, even when the collection lacks just one fragment. Haven, the library cat, moves independently of the player’s routes and never blocks a tile.
+The first eight destinations each have a clue and vault. The school, library, rec center and station omit `vault` in the theme and generate `vault: null`. Every recoverable fragment there is a loose pickup. Booked Solid gets the first loose page at the station, even when the collection lacks just one fragment. Haven, the library cat, moves independently of the player’s routes and never blocks a tile. When he rests within reach, the interaction system offers **Pet Haven** after checking fixed landmarks. Each press checks his current pose and distance. He stays off the chart and out of save data.
 
 The semantic adapter in `semanticTilemap.ts` converts this output to the compatibility shape used by Phaser systems. Rendering code should consume `renderRole` and `surface`; it should not infer collision or audio behavior from a tile-frame number.
 

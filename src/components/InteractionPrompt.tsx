@@ -42,6 +42,7 @@ export default function InteractionPrompt() {
 
   const label = prompt.label ?? prompt.type;
   const displayText =
+    prompt.type === 'pet' ? '[E] Pet Haven' :
     prompt.type === 'npc'
       ? `[E] Talk to ${label}`
       : prompt.type === 'book'

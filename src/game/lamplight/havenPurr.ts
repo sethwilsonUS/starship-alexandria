@@ -90,7 +90,7 @@ export function createHavenPurr(scene: Phaser.Scene) {
   globalThis.window?.addEventListener('blur', stop);
 
   return {
-    update(dx: number, dy: number, visible: boolean) {
+    update(dx: number, dy: number, visible: boolean, affection = 0) {
       if (destroyed || (globalThis.document && (document.hidden || !document.hasFocus()))) return;
       const input = ambienceInput(scene);
       if (active && active.input !== input) stop();
@@ -103,7 +103,7 @@ export function createHavenPurr(scene: Phaser.Scene) {
           fillPurr(buffer.getChannelData(0));
         }
         active ??= play(input, buffer);
-        active.mix(proximity, Math.max(-0.65, Math.min(0.65, dx / 4)));
+        active.mix(proximity * (1 + 1.25 * affection), Math.max(-0.65, Math.min(0.65, dx / 4)));
       } catch {
         // A missing Web Audio feature must never interrupt exploration.
         destroy();

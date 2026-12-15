@@ -8,6 +8,8 @@ export const prompts = {
   map: 'Area map',
   pad: 'Transporter pad',
   talk: 'E or Space to talk.',
+  pet: 'Haven is within reach. Press E to pet him.',
+  petted: 'Haven leans into your hand and purrs.',
   interact: 'E or Space to interact.',
   beam: 'E or Space to beam up.',
   routes: 'Arrows preview routes. Enter walks there. Escape closes the map.',

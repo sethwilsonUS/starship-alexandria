@@ -33,7 +33,22 @@ export function createHaven(
   const cat = scene.add.sprite(0, 0, key).setDisplaySize(69, 69).setOrigin(0.5, 0.88).setDepth(3.2);
   let sight: ReadonlySet<string> = new Set();
   let pose = route.update(0, world.spawn);
+  let waiting = 0;
+  let affection = 0;
+  let leanLeft = false;
+  const inReach = (player: Point) => cat.visible && !pose.running &&
+    Math.max(Math.abs(pose.x - player.x), Math.abs(pose.y - player.y)) <= 1;
   return {
+    inReach,
+    contains(x: number, y: number) {
+      return cat.visible && cat.getBounds().contains(x, y);
+    },
+    pet(player: Point) {
+      if (!inReach(player) || affection > 0) return false;
+      leanLeft = player.x < pose.x;
+      affection = 2800;
+      return true;
+    },
     setSight(visible: ReadonlySet<string>) {
       sight = visible;
     },
@@ -41,10 +56,17 @@ export function createHaven(
       return cat.visible && !pose.running ? pose.perch : undefined;
     },
     update(delta: number, player: Point, reduced: boolean, active: boolean) {
-      pose = route.update(active ? Math.min(delta, 100) : 0, player, reduced);
+      const tick = active ? Math.min(delta, 100) : 0;
+      affection = Math.max(0, affection - tick);
+      // Allow time to hear the invitation. Never halt a running cat to
+      // create a prompt, even if he crosses the archivist's own tile.
+      if (inReach(player)) waiting += tick;
+      else waiting = 0;
+      const stay = affection > 0 || (waiting > 0 && waiting < 8500);
+      pose = route.update(stay ? 0 : tick, player, reduced);
       const { x, y, perch, support, elevation, jump } = pose;
       const visible = sight.has(Math.round(x) + ',' + Math.round(y));
-      purr.update(x - player.x, y - player.y, visible && active);
+      purr.update(x - player.x, y - player.y, visible && active, Math.min(1, affection / 650));
       shadow.setVisible(visible);
       cat.setVisible(visible);
       if (!visible) return;
@@ -63,7 +85,12 @@ export function createHaven(
       const t = jump === null ? 0 : Math.min(1, Math.max(0, (jump - 0.12) / 0.8));
       const air = 4 * t * (1 - t);
       shadow.setPosition(u, v).setScale(1 - 0.38 * air).setAlpha(0.52 - 0.3 * air);
-      cat.setPosition(u, v - 42 * air).setFrame(frame(pose)).setFlipX(pose.facing === 'left');
+      // Leave room at the archivist's feet when they share a tile.
+      const atFeet = x === player.x && y === player.y && !pose.running;
+      const nuzzle = reduced ? 4 : Math.floor((1 - affection / 2800) * 8);
+      cat.setPosition(atFeet ? u + 33 : u, v - 42 * air)
+        .setFrame(affection > 0 ? 56 + nuzzle : frame(pose))
+        .setFlipX(affection > 0 ? leanLeft : pose.facing === 'left');
     },
     destroy() {
       purr.destroy();

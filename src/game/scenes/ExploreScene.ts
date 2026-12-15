@@ -160,7 +160,7 @@ export default class ExploreScene extends Scene {
     });
 
     this.announcementQueue = new AnnouncementQueue(createSceneAnnouncementScheduler(this));
-    this.interactionSystem = new InteractionSystem(() => this.announcementQueue.pending);
+    this.interactionSystem = new InteractionSystem(() => this.announcementQueue.pending, this.haven);
     // Check the room before interaction prompts on the same player-moved event.
     this.bindRuntimeEvents();
     this.interactionSystem.attach(this, this.player);
@@ -301,6 +301,11 @@ export default class ExploreScene extends Scene {
       isPlayerMidStep()
     )
       return;
+    if (this.highlightedInteractiveId === 'haven' && this.haven?.contains(pointer.worldX, pointer.worldY)) {
+      document.getElementById('game-controls')?.focus({ preventScroll: true });
+      EventBridge.emit('input-action', { action: 'interact' });
+      return;
+    }
     // A pickup lifts clear of the hood once the archivist stands on its tile.
     // The visible object takes precedence over the floor underneath it.
     const selected = this.highlightedInteractiveId

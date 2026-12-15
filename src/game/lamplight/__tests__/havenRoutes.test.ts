@@ -85,6 +85,18 @@ describe('Haven in the library', () => {
     }
   });
 
+  it('occasionally approaches a waiting reader and sits within reach', () => {
+    const world = library('at your feet');
+    const player = world.zones.find((zone) => zone.kind === 'story')!.center;
+    const route = createHavenRoute(world);
+    for (let i = 0; i < 180; i++) {
+      const pose = route.update(500, player);
+      if (pose.running) continue;
+      if (Math.abs(pose.x - player.x) + Math.abs(pose.y - player.y) === 1) return;
+    }
+    throw new Error('Haven did not come over to the story corner');
+  });
+
   it('settles only on real surfaces when visiting the computer room', () => {
     const world = library('theme-library');
     const player = world.zones.find((zone) => zone.kind === 'computers')!.center;
