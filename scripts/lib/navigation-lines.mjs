@@ -40,6 +40,10 @@ const holdEnding = new Set([
   'nav.detail.unvisited', 'nav.npc.yuna', 'nav.fragment.anne-kindred', 'nav.fragment.rubaiyat-finger',
   'nav.book.dorian-gray', 'nav.book.inferno', 'nav.fragment.bible-revelation-21', 'nav.book.gitanjali',
   'nav.npc.rowan', 'nav.person.dr-rowan-reyes',
+  'nav.chart.depot', 'nav.room.the-waiting-room', 'nav.room.the-ticket-office',
+  'nav.room.the-computer-room', 'nav.npc.walter', 'nav.journal.journal-library-deliveries',
+  'nav.journal.journal-library-haven',
+  'nav.journal.journal-depot-specials', 'nav.room.booked-solid', 'nav.journal.journal-depot-cashbox',
 ]);
 
 export function navigationLines({ books, journals, npcs, sites }) {
@@ -68,8 +72,10 @@ export function navigationLines({ books, journals, npcs, sites }) {
   for (const site of Object.values(sites)) {
     add('nav.chart.' + site.id, mapIntro(site.title));
     for (const name of site.roomNames) label('room', name);
-    label('vault', site.vault.label);
-    label('clue', site.vault.clueLabel);
+    if (site.vault) {
+      label('vault', site.vault.label);
+      label('clue', site.vault.clueLabel);
+    }
   }
   for (const npc of npcs) {
     label('person', npc.name);

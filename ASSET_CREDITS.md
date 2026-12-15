@@ -16,10 +16,10 @@ illustrations and rendering code. The game uses the finished files in
 
 | Artwork | Source and reproduction | Runtime inventory |
 | --- | --- | --- |
-| Archivist, two crew members and sixteen survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
+| Archivist, two crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
 | Walkable library deck, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
-| Destination paintings, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
+| Destination paintings, Haven, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 | *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |
 
 The [production ledger](docs/RENDER_LEDGER.md) records the Cycles benchmark, GPU passes, discarded renders and compute use. The game downloads the opening only when requested. The [descriptive transcript](scripts/lamplight-film/Transcript.md) also covers the longer trailer.
@@ -90,12 +90,16 @@ Aboard ship, Chris returns from the radio exchange as Felix Moss, the archive ke
 | Last Opera House | Beatrice Okafor · Alice | Lucien Tran · Will |
 | Aurora Observatory | Dr. Yuna Park · Bella | Ivo Kovač · Callum |
 | House of Caravans | Zahra Haddad · River | Samir Darzi · Eric |
+| Maple Street Middle School | Dot Price · Tess | Luis Vega · Darian |
+| East Branch Public Library | June Kim · Maisie | Walter Hill · Wyatt |
+| Riverside Rec Center | Denise Brooks · Zoe | Ravi Shah · Dev |
+| Union Station | Pearl Harris · Sloane | Benji Cruz · Victor |
 
 Eleven readers perform the 155 excerpts. The [reading cast](docs/READING_CAST.md) lists their assignments and acting notes. The [story script](scripts/lib/story-lines.mjs) assigns the journals, including the entries in the damaged diary read by Sarah. The [navigation script](scripts/lib/navigation-lines.mjs) supplies the reusable names, directions and quantities. All performances use ElevenLabs v3.
 
 The [voice manifest](public/audio/voices/manifest.json) records the model, voice, text hash and file provenance. The [music generator](scripts/generate-music.mjs) creates the ship’s ambient score.
 
-The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes four original 24-second loops. Listen for a buoy bell, a resonating string in the orchestra pit, mountain wind and brass chimes in the guest hall. To rebuild the [OGG and MP3 pairs](public/lamplight/ambience/), run `python3 scripts/lamplight-ambience/bake.py` with NumPy and FFmpeg on the path. The reference build used NumPy 2.5.5 and FFmpeg 9.0.2 with `libvorbis` and `libmp3lame`.
+The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes eight original 24-second loops. Listen for a buoy bell, a resonating string in the orchestra pit, mountain wind and brass chimes in the guest hall. The school bell carries down the hall, pages turn at the branch, a basketball bounces in the gym and a train whistle sounds in the rain. [Haven’s purr](src/game/lamplight/havenPurr.ts) is synthesized separately. On Web Audio it pans across the library, fades with distance and ducks under speech. To rebuild the [OGG and MP3 pairs](public/lamplight/ambience/), run `python3 scripts/lamplight-ambience/bake.py` with NumPy and FFmpeg on the path. The reference build used NumPy 2.5.5 and FFmpeg 9.0.2 with `libvorbis` and `libmp3lame`.
 
 Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [Sci-fi Sounds](https://www.kenney.nl/assets/sci-fi-sounds), and

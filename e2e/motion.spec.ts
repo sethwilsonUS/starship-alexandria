@@ -78,7 +78,7 @@ test.describe('animated transitions @motion', () => {
 /** First step of the first non-empty BFS route to the vault or any other entity. */
 function firstRouteStep(snapshot: E2ESnapshot): PathStep {
   const candidates: Array<{ target: { x: number; y: number }; range: 'on' | 'adjacent' }> = [
-    { target: snapshot.vault.position, range: 'adjacent' },
+    { target: snapshot.vault!.position, range: 'adjacent' },
     ...snapshot.entities.map((entity) => ({
       target: entity.position,
       range: entity.blocksMovement ? ('adjacent' as const) : ('on' as const),

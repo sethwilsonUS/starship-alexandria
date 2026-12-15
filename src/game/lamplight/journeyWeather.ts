@@ -2,8 +2,9 @@ import type Phaser from 'phaser';
 import type { GeneratedExpedition } from '@/game/expeditions/types';
 import { SeededRandom } from '@/game/expeditions/rng';
 import { beaconSweep } from './fifthLight';
-import { center } from './scenery';
-import { BEACON_LIGHT, stageLeak } from './journeys';
+import { center, roofLeak } from './scenery';
+import { headlamp } from './neighborhoods';
+import { BEACON_LIGHT } from './journeys';
 
 /** Beams start at the beacon glass or proscenium lamps and pass behind
  * the bearer, below the fog. */
@@ -95,7 +96,6 @@ export function journeyWeather(
   world: GeneratedExpedition,
   theme: GeneratedExpedition['themeId'],
   ratio: number,
-  poolScale = 1,
   harbour = false,
 ) {
   const x = center(world.spawn.x) * ratio;
@@ -108,6 +108,25 @@ export function journeyWeather(
         .setDisplaySize(765 * ratio, 91 * ratio).setDepth(4.16);
     } else glass.setPosition(x, y - BEACON_LIGHT * ratio).setScale(ratio);
     shafts.push(glass);
+  } else if (theme === 'depot') {
+    shafts.push(
+      beam(scene)
+        .setPosition(x + headlamp.x * ratio, y + headlamp.y * ratio)
+        .setDisplaySize(451 * ratio, 118 * ratio)
+        .setRotation(0.84)
+        .setAlpha(0.42),
+    );
+  } else if (theme === 'library') {
+    // A fan of late sunlight through the radial panes behind the returns desk.
+    for (const angle of [1.18, 1.45, 1.71]) {
+      shafts.push(
+        beam(scene)
+          .setPosition(x, y - 310 * ratio)
+          .setDisplaySize(524 * ratio, 104 * ratio)
+          .setRotation(angle)
+          .setAlpha(0.26),
+      );
+    }
   } else if (theme === 'theatre') {
     for (const side of [-1, 1]) {
       shafts.push(
@@ -129,15 +148,19 @@ export function journeyWeather(
       veils.push({ image, x: px });
     }
   }
-  const particles = scene.add.graphics().setDepth(2.5);
-  const leak = stageLeak(world);
-  if (leak) particles.setPosition(leak.x * ratio, leak.y * ratio).setScale(ratio);
-  else particles.setScrollFactor(0);
+  const particles = scene.add.graphics().setDepth(2.5).setScrollFactor(0);
+  const leak = roofLeak(world);
+  // Drops follow a specific patch of floor. Leaves move across the viewport.
+  const runoff = leak
+    ? scene.add.graphics().setDepth(2.5).setPosition(leak.x * ratio, leak.y * ratio).setScale(ratio)
+    : null;
   const random = new SeededRandom(world.seed + '|' + theme + '|weather');
-  const rain = theme === 'harbor',
+  const rain = theme === 'harbor' || theme === 'depot',
     snow = theme === 'observatory',
     sand = theme === 'caravan';
-  const points = Array.from({ length: rain ? 148 : snow ? 113 : theme === 'theatre' ? 0 : 52 }, () => ({
+  const count = theme === 'school' ? 17 : theme === 'depot' ? 69
+    : rain ? 148 : snow ? 113 : theme === 'theatre' ? 0 : 52;
+  const points = Array.from({ length: count }, () => ({
     u: random.next(),
     v: random.next(),
     rate: 0.52 + random.next() * 0.65,
@@ -156,12 +179,22 @@ export function journeyWeather(
         shafts[0].setRotation(bearing).setAlpha(0.59 + 0.09 * Math.sin(angle));
       }
     }
+    if (theme === 'depot') {
+      shafts[0].setAlpha(reduced ? 0.42 : 0.42 + 0.06 * Math.sin(time * 0.002));
+    } else if (theme === 'library') {
+      for (let i = 0; i < shafts.length; i++) {
+        shafts[i].setAlpha(reduced ? 0.26 : 0.26 + 0.055 * Math.cos(time * 0.00086 + i));
+      }
+    }
     for (const veil of veils) {
       const phase = reduced ? 0 : Math.sin(time * 0.00062 + veil.x);
       veil.image.setX(veil.x + phase * 48 * ratio).setAlpha(0.54 + phase * 0.08);
     }
     if (reduced) {
-      if (lastFrame !== -1) particles.clear();
+      if (lastFrame !== -1) {
+        particles.clear();
+        runoff?.clear();
+      }
       lastFrame = -1;
       return;
     }
@@ -170,16 +203,26 @@ export function journeyWeather(
     if (frame === lastFrame) return;
     lastFrame = frame;
     particles.clear();
-    if (theme === 'theatre') {
-      if (leak) drawRunoff(particles, time, poolScale);
-      return;
-    }
+    if (leak && runoff) drawRunoff(runoff.clear(), time, leak.scale);
+    if (theme === 'theatre') return;
     const width = scene.cameras.main.width + 40,
       height = scene.cameras.main.height + 40;
     const seconds = time / 1000;
     for (const { u, v, rate, phase } of points) {
       const drift = seconds * rate;
       const wave = Math.sin(phase + drift * 1.3);
+      if (theme === 'school') {
+        // Dry leaves catch under the eaves, turn edge-on and drop again.
+        const x = wrap(width * u + 24 * drift + 35 * wave, width) - 20;
+        const y = wrap(height * v + 36 * drift + 8 * Math.sin(phase + drift * 2.3), height) - 20;
+        const span = 2.1 + 6 * Math.abs(Math.sin(phase + drift * 2.6));
+        particles.fillStyle(u < 0.45 ? 0xe98332 : 0xffce66, 0.64);
+        particles.fillEllipse(x, y, span * rate, 6 * rate, 8);
+        particles.fillEllipse(x, y - 2 * rate, span * 0.52 * rate, 8 * rate, 6);
+        particles.lineStyle(1.2, 0xa66729, 0.58);
+        particles.lineBetween(x, y, x + span * wave * 0.5, y + 5 * rate);
+        continue;
+      }
       const sx =
         wrap(width * u + drift * (rain ? -227 : sand ? 79 : 19) + (rain ? 0 : wave * 19), width) - 20;
       const sy = wrap(height * v + drift * (rain ? 547 : snow ? 47 : -15), height) - 20;
@@ -188,7 +231,7 @@ export function journeyWeather(
         particles.lineBetween(sx, sy, sx - 7 * rate, sy + 17 * rate);
       } else {
         particles.fillStyle(
-          snow ? 0xebffff : 0xffe9ad,
+          snow ? 0xebffff : theme === 'rec' ? 0x90fbff : 0xffe9ad,
           (snow ? 0.62 : 0.52) * rate * (0.77 + 0.23 * wave),
         );
         particles.fillCircle(sx, sy, (snow ? 2.7 : 1.7) * rate);
@@ -201,6 +244,7 @@ export function journeyWeather(
       for (const image of shafts) if (image.scene) image.destroy();
       for (const { image } of veils) if (image.scene) image.destroy();
       if (particles.scene) particles.destroy();
+      if (runoff?.scene) runoff.destroy();
     },
   };
 }

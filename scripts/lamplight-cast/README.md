@@ -1,6 +1,6 @@
 # Lamplight character art
 
-The Archivist, Kit Finch, Felix Moss and all sixteen survivors are original vector artwork for Starship Alexandria, © 2025–2026 Seth Wilson, released under the [project MIT license](../../LICENSE). The [survivor catalog](../../public/content/npcs.yaml) covers the eight sites on Earth. Kit and Felix work aboard the Alexandria and stay out of the expedition pool.
+The Archivist, Kit Finch, Felix Moss and all twenty-four survivors are original vector artwork for Starship Alexandria, © 2025–2026 Seth Wilson, released under the [project MIT license](../../LICENSE). The [survivor catalog](../../public/content/npcs.yaml) covers the twelve sites on Earth. Kit and Felix work aboard the Alexandria and stay out of the expedition pool.
 
 [Runtime files and SHA-256 inventory](../../public/lamplight/cast/manifest.json) · [Frame selectors](../../src/game/lamplight/cast.ts)
 
@@ -24,7 +24,7 @@ npm install --prefix "$tools_dir" --no-audit --no-fund @resvg/resvg-js@2.6.2
 NODE_PATH="$tools_dir/node_modules" node scripts/lamplight-cast/build.cjs --check
 ```
 
-After changing the source, omit `--check` to write the nineteen portraits, twenty sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
+After changing the source, omit `--check` to write the twenty-seven portraits, twenty-eight sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
 
 The render pass tests all 224 Earth poses against the painted lantern cores and compares the soles in each gesture to the resting pose. Each shipboard frame must have a transparent area where the handle was and match its Earth counterpart's footwork pixel for pixel. Every sheet is checked for duplicate frames, clear cell margins and grounded feet.
 
@@ -54,7 +54,7 @@ The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. Both d
 - Felix listens at the radio as the traveller materializes. He drops his hand, lets out a breath in frame 34 and draws his cards from his waistcoat. The earpiece stays over the same ear while he works.
 - The first homecoming of the session includes an empty-handed return. Later recoveries repeat the welcome. With motion reduced, frames 41 and 34 hold still and the Deck tab describes the gestures.
 
-The crew and the [survivors](survivors.mjs), including the [eight newer characters](travelers.mjs), share a set of [drawing helpers](brush.mjs). The first four rows of six columns hold 24-pose idle cycles that run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
+The crew and the [survivors](survivors.mjs), including the [travelers](travelers.mjs) and [neighbors](neighbors.mjs), share a set of [drawing helpers](brush.mjs). The first four rows of six columns hold 24-pose idle cycles that run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
 
 | Survivor | Distinguishing gesture |
 | --- | --- |
@@ -74,3 +74,11 @@ The crew and the [survivors](survivors.mjs), including the [eight newer characte
 | Ivo Kovač | Tests his spanner while holding a spare nut |
 | Zahra Haddad | Airs a freshly dyed indigo shawl with a swinging fringe |
 | Samir Darzi | Raises a quill and looks over his spectacles |
+| Dot Price | Tilts a dry mop in her gloved hand as the strands drag along the locker hall floor |
+| Luis Vega | Points out the landing with the eraser of his pencil on a folded treasure map |
+| June Kim | Gives the dragon puppet a voice by working its hinged jaw |
+| Walter Hill | Adjusts the shoulder strap of a bag laden with hardbacks |
+| Denise Brooks | Raises her stopwatch as a whistle swings on its lanyard |
+| Ravi Shah | Tilts a two-handled mug with stars in the glaze |
+| Pearl Harris | Works a ticket punch and holds up a strip of paper lace |
+| Benji Cruz | Offers a peanut as two more bounce in the bag |

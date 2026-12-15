@@ -64,8 +64,36 @@ const damage: Record<string, string> = {
   spices: 'kelim',
 };
 
+/** Floor space already spoken for, including the vault where present. */
+export function sceneryOccupants(world: GeneratedExpedition) {
+  return world.vault ? [...world.entities, world.vault] : world.entities;
+}
+
 export function center(index: number): number {
   return STEP * (index + 0.5);
+}
+
+/** Common origin for the stain, falling drops and ripples. At the theatre
+ * water falls through the torn east box. In Room Twelve it falls in the
+ * first available space between desks near the center of the room. */
+export function roofLeak(world: GeneratedExpedition) {
+  if (world.themeId !== 'theatre' && world.themeId !== 'school') return null;
+  const occupants = sceneryOccupants(world);
+  const classroom = world.zones.find((zone) => zone.kind === 'classroom');
+  if (world.themeId === 'school' && !classroom) return null;
+  const centerCol = classroom?.center.x ?? world.spawn.x + 4;
+  const centerRow = classroom?.center.y ?? world.spawn.y - 2;
+  const offsets = classroom ? [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] : [[0, 0]];
+  for (const [dx, dy] of offsets) {
+    const col = centerCol + dx;
+    const row = centerRow + dy;
+    if (!world.cells[row]?.[col]?.walkable) continue;
+    if (occupants.some(({ position }) => position.x === col && position.y === row)) continue;
+    const cramped = occupants.some(({ position }) => position.y === row && Math.abs(position.x - col) === 1);
+    const scale = cramped ? 0.3 : 0.76;
+    return { col, row, scale, x: center(col) - 10, y: center(row) - 3 };
+  }
+  return null;
 }
 
 /** Draw from the semantic map, never from collision tile numbers. This seeded
@@ -88,7 +116,7 @@ export abstract class Scenery {
     for (const z of world.zones) this.byId.set(z.id, z);
     for (const {
       position: { x, y },
-    } of [...world.entities, world.vault])
+    } of sceneryOccupants(world))
       this.occupied.add(x + ',' + y);
   }
 

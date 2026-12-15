@@ -2,7 +2,7 @@ import type { GeneratedExpedition, PlacedPropEntity, Point, ThemeId, Zone } from
 
 // Small piles, loose paper and low lights stay underfoot. Everything else
 // takes a tile at its base, regardless of the height of the painted sprite.
-const loose = new Set(['paper-debris', 'books0', 'books1', 'books2', 'petals', 'lamp']);
+const loose = new Set(['paper-debris', 'books0', 'books1', 'books2', 'petals', 'lamp', 'tickets']);
 const key = ({ x, y }: Point) => x + ',' + y;
 const neighbors = ({ x, y }: Point) => [
   { x, y: y - 1 },
@@ -43,6 +43,10 @@ const mementos: Record<ThemeId, [name: string, scale: number, side: number]> = {
   theatre: ['piano', 0.66, -1],
   observatory: ['chronometer', 0.7, -1],
   caravan: ['spices', 0.75, 1],
+  school: ['scienceFair', 0.9, 1],
+  library: ['returnCart', 0.9, -1],
+  rec: ['ballCart', 0.9, -1],
+  depot: ['baggageCart', 0.9, 1],
 };
 
 type Furnish = (x: number, y: number, propId: string, scale?: number, rug?: string) => void;
@@ -52,13 +56,17 @@ type Furnish = (x: number, y: number, propId: string, scale?: number, rug?: stri
 export function furnishExpedition(world: GeneratedExpedition): GeneratedExpedition {
   const { cells, zones, spawn, themeId } = world;
   const entities = world.entities.filter((entity) => entity.kind !== 'prop');
-  const occupied = new Set([key(spawn), key(world.extraction), key(world.vault.position)]);
-  const blocked = new Set([key(world.vault.position)]);
+  const occupied = new Set([key(spawn), key(world.extraction)]);
+  const blocked = new Set<string>();
   const keepClear = new Set(zones.map((z) => key(z.center)));
   const protect = (point: Point) => {
     for (const p of neighbors(point)) keepClear.add(key(p));
   };
-  protect(world.vault.position);
+  if (world.vault) {
+    occupied.add(key(world.vault.position));
+    blocked.add(key(world.vault.position));
+    protect(world.vault.position);
+  }
   for (const entity of entities) {
     occupied.add(key(entity.position));
     if (entity.blocksMovement) {
@@ -68,6 +76,12 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
   }
   const open = (p: Point) => cells[p.y]?.[p.x]?.walkable && !blocked.has(key(p));
   const props: PlacedPropEntity[] = [];
+  const shopId = zones.find((zone) => zone.kind === 'newsstand')?.id;
+  const classroomId = zones.find((zone) => zone.kind === 'classroom')?.id;
+  const studioId = zones.find((zone) => zone.kind === 'studio')?.id;
+  const deskPoses = ['crookedDesk', 'overturnedDesk', 'pupilDesk', 'crookedDesk', 'pupilDesk', 'overturnedDesk'];
+  let desks = 0;
+  let racks = 0;
   const place = (prop: PlacedPropEntity) => {
     const { position, propId } = prop;
     const tile = key(position);
@@ -79,6 +93,17 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
       blocked.add(tile);
     }
     occupied.add(tile);
+    // Apply the same dressing to scattered props and fitted rows. Keep
+    // every base intact, including the loose paper beside the empty racks.
+    if (prop.zoneId === shopId && propId === 'newsRack') {
+      prop = { ...prop, propId: 'strippedRack' + (racks++ % 2) };
+    } else if (prop.zoneId === shopId && propId.startsWith('books')) {
+      prop = { ...prop, propId: 'tickets', scale: 0.53 };
+    } else if (prop.zoneId === classroomId && propId === 'pupilDesk') {
+      prop = { ...prop, propId: deskPoses[desks++ % deskPoses.length], scale: 0.82 };
+    } else if (prop.zoneId === studioId && propId === 'towelRack') {
+      prop = { ...prop, propId: 'potteryWheel' };
+    }
     props.push({ ...prop, blocksMovement });
   };
   for (const entity of world.entities) {
@@ -135,7 +160,7 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
 
   for (const zone of zones) {
     const { x1, y1, x2, y2 } = zone.bounds;
-    if (['harbor', 'theatre', 'observatory', 'caravan'].includes(themeId)) {
+    if (['harbor', 'theatre', 'observatory', 'caravan', 'school', 'library', 'rec', 'depot'].includes(themeId)) {
       furnishWorkplace(world, zone, (x, y, ...rest) => {
         if (cells[y]?.[x]?.zoneId === zone.id) fit(x, y, ...rest);
       });
@@ -208,6 +233,96 @@ function furnishWorkplace(world: GeneratedExpedition, zone: Zone, furnish: Furni
     t = y1 + 1,
     b = y2 - 1;
   switch (world.themeId) {
+    case 'school':
+      if (zone.kind === 'hall') {
+        for (const side of [-1, 1]) {
+          for (let row = y1 + 2; row < y2; row += 6) {
+            furnish(x + 5 * side, row, side < 0 ? 'backpack' : 'pupilDesk', 0.86);
+            furnish(x + 4 * side, row + 1, 'books0');
+          }
+        }
+      } else if (zone.kind === 'stage' || zone.kind === 'band') {
+        furnish(l, t, 'piano', 0.65);
+        furnish(r, t, 'stand', 0.8);
+        for (let i = l; i <= r; i += 2) if (i !== x) furnish(i, b, 'seat', 0.72);
+      } else {
+        const lab = zone.kind === 'laboratory';
+        for (let row = t + 2; row <= b; row += 3) {
+          for (let col = l; col <= r; col += 3) furnish(col, row, 'pupilDesk', 0.82);
+        }
+        furnish(l, t, lab ? 'lab' : 'desk', 0.68);
+        furnish(r, t, zone.kind === 'refectory' ? 'backpack' : 'globe');
+        furnish(l + 1, t, 'books2');
+      }
+      break;
+    case 'library':
+      if (zone.kind === 'stacks') {
+        for (let row = y1; row <= y2; row += 3) {
+          furnish(x1, row, 'bookTruck');
+          furnish(x2, row + 1, 'books2');
+        }
+      } else if (zone.kind === 'computers') {
+        for (let row = t; row <= b; row += 3) {
+          furnish(l, row, 'terminal');
+          furnish(r, row, 'terminal');
+          furnish(r - 1, row, 'armchair');
+        }
+      } else {
+        for (const side of [-1, 1]) {
+          const arrival = zone.kind === 'circulation';
+          const col = x + side * (arrival ? 6 : 3);
+          furnish(col, y - 2, arrival ? 'terminal' : 'armchair', 0.85, 'rug0');
+          furnish(col, y + 2, arrival ? 'bookTruck' : 'armchair');
+          furnish(col - side, y + 2, 'books1');
+          furnish(col, y, 'lamp');
+        }
+      }
+      break;
+    case 'rec':
+      if (zone.kind === 'track') {
+        for (const row of [t, b]) {
+          furnish(l, row, 'towelRack');
+          furnish(r, row, 'books1');
+        }
+      } else if (zone.kind === 'gym') {
+        for (const side of [-1, 1]) {
+          furnish(x + 6 * side, t, 'towelRack');
+          furnish(x + 6 * side, b, 'stationBench', 0.78);
+          furnish(x + 5 * side, b, 'books2');
+        }
+      } else {
+        const prop = zone.kind === 'studio' ? 'potteryWheel' : zone.kind === 'games' ? 'pingPong' : 'towelRack';
+        for (const row of [t, b]) {
+          furnish(l, row, prop);
+          furnish(r, row, prop);
+        }
+        furnish(x1, y - 2, zone.kind === 'studio' ? 'urn' : 'books2');
+        furnish(x2, y + 2, 'books0');
+      }
+      break;
+    case 'depot':
+      if (zone.kind === 'platform') {
+        for (let row = t; row <= b; row += 5) {
+          furnish(l, row, 'stationBench');
+          furnish(l, row + 1, 'books1');
+          furnish(r, row + 1, 'suitcase');
+        }
+      } else if (zone.kind === 'concourse') {
+        for (let col = l; col <= r; col += 6) {
+          furnish(col, t, 'stationBench');
+          furnish(col + 2, b, 'suitcase');
+        }
+      } else {
+        const counter = zone.kind === 'tickets' ? 'desk' : zone.kind === 'newsstand' ? 'newsRack' : 'stationBench';
+        for (const col of [l, r]) {
+          furnish(col, t, counter, 0.72);
+          furnish(col, b, 'stationBench');
+          furnish(col, b - 1, 'suitcase');
+        }
+        furnish(l + 1, b, 'books2');
+        furnish(r - 1, t, 'newsRack');
+      }
+      break;
     case 'harbor':
       if (zone.kind === 'warehouse') {
         furnish(l, t, 'desk', 0.69, 'rug0');

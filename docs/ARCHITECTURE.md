@@ -11,7 +11,7 @@ flowchart LR
   B --> G["Pure expedition generator"]
   T["Expedition theme registry"] --> P["React mission picker"]
   T --> G
-  G --> S["Semantic cells, zones, entities, vault"]
+  G --> S["Semantic cells, zones, entities, optional vault"]
   S --> A["Tilemap adapter"]
   A --> PH["Phaser scenes and systems"]
   PH <--> E["Typed EventBridge"]
@@ -96,7 +96,7 @@ type GeneratedExpedition = {
   spawn: Point;
   extraction: Point;
   entities: PlacedEntity[];
-  vault: PlacedVault;
+  vault: PlacedVault | null;
   generation: {
     attempts: number;
     usedFallback: boolean;
@@ -108,7 +108,7 @@ Each semantic cell records terrain, walkability, opacity, footstep surface, rend
 
 The generator owns topology, zones, spawn/extraction, NPCs, fragments, journals, the map pickup, props, clue/vault pairing, and vault reward. It is synchronous and performs no I/O.
 
-Furniture is placed after the objectives. A solid prop occupies its base tile only if the surrounding routes stay connected. Loose paper, books and petals remain walkable. The renderer and movement system read the same prop entities. The navigation grid includes solid furniture for chart distances, mouse clicks and guided walks. Visibility and lantern light still use the wall grid.
+The generator reserves the school locker journal, the library returns note and the station cashbox and note before placing survivors. It adds ordinary furniture after the objectives. A solid prop occupies its base tile only if the surrounding routes stay connected. Loose paper, books and petals remain walkable. The renderer and movement system read the same prop entities. The navigation grid includes solid furniture for chart distances, mouse clicks and guided walks. Visibility and lantern light still use the wall grid.
 
 ### Determinism
 
@@ -130,10 +130,16 @@ Never use `Math.random()` or wall-clock time inside `src/game/expeditions/`. Cre
 | `theatre` | Horseshoe aisles around the stalls, with backstage passages and a prompter’s booth |
 | `observatory` | Domes linked by ridge paths and an ice bridge |
 | `caravan` | A tiled court, market stalls and offset lanes through the inn |
+| `school` | A long locker hall with two connected wings and a pair of doors into the auditorium |
+| `library` | Parallel stacks and cross aisles between the returns desk and a round story corner |
+| `rec` | A walking track around a shallow pool, with a pottery studio and games room on opposite sides |
+| `depot` | A waiting room flanked by the ticket office and bookshop, with a concourse connecting two platforms |
 
 The mission picker groups registry entries into pages of six. Page changes move focus to the first destination on the new page. Opening the picker reserves one expedition ID until departure or dismissal. The picker and `ExploreScene` both call [planExpedition](../src/game/expeditions/runtime.ts) with that ID and the saved shelf. The card counts include loose pages and any fragment reserved for a vault, even when the generator retries a layout.
 
-In the four later destinations, `workplaces` maps each survivor ID to a room name. The generator leaves space to approach a vault when the keeper works in the same room.
+The optional `workplaces` map assigns each survivor a preferred room. The generator leaves space to approach a vault when the keeper works in the same room.
+
+The first eight destinations each have a clue and vault. The school, library, rec center and station omit `vault` in the theme and generate `vault: null`. Every recoverable fragment there is a loose pickup. Booked Solid gets the first loose page at the station, even when the collection lacks just one fragment. Haven, the library cat, moves independently of the player’s routes and never blocks a tile.
 
 The semantic adapter in `semanticTilemap.ts` converts this output to the compatibility shape used by Phaser systems. Rendering code should consume `renderRole` and `surface`; it should not infer collision or audio behavior from a tile-frame number.
 
@@ -141,7 +147,7 @@ The semantic adapter in `semanticTilemap.ts` converts this output to the compati
 
 `public/content/` holds the narrative catalogs, dialogue data and literary excerpts. Typed adapters turn YAML and excerpt files fetched from stable `/content/...` URLs into game records. A root-level `content/` directory is forbidden because it would create a second, build-time-only truth.
 
-`scripts/validate-content.js` checks required fields, unique IDs, text paths, source metadata, allowed theme IDs, one vault and two NPCs per theme, and Project Gutenberg boilerplate. The production build runs content validation first.
+`scripts/validate-content.js` checks required fields, unique IDs, text paths, source metadata, allowed theme IDs, two NPCs per theme and Project Gutenberg boilerplate. It requires one vault per site in `VAULT_THEMES` and rejects vaults elsewhere. The production build runs content validation first.
 
 The [static text route](../src/app/content/fragment-texts/route.ts) reads each listed file at build time. On startup, `getAllFragments` fills its text cache from a single `/content/fragment-texts` response and requests any missing file separately. The game supplies this catalog to the generator. Callers without a catalog use `DEFAULT_FRAGMENT_CATALOG`.
 
@@ -220,7 +226,7 @@ Automated checks cannot judge whether the canvas/HTML handoff forms a coherent s
 1. Traverse the first-run How to Play guide without a pointer. Confirm its heading structure, reading order, loading status, non-dismissible Escape behavior, and disabled/enabled Begin state are announced sensibly. Play and stop its prerecorded narration. Verify the visible status changes and no browser speech voice replaces the committed clip.
 2. Begin, confirm focus moves to the game-controls region, open Options with both its HUD button and `O`, and turn narration off for one pass so VoiceOver and game narration do not talk over one another. Close Options after each route and confirm focus returns to its invoking button or the game-controls region.
 3. Walk to the reading desk and use `E`. Browse by title, filter the catalog, open a recovered fragment if available and check focus on return. Visit Curiosities, close the archive and reopen it with `L`. Close it and press `Enter` to choose a destination. Press `Page Down` to reach the second page and check focus on the Aurora Observatory. Listen for the fragment count. Use `Page Up` to return. Choose a destination and confirm the transition is announced once.
-4. On Earth, request the `I` status summary. Move, encounter a blocked tile, collect the area map, speak to a survivor, read a journal and excerpt, discover the expedition clue and open its vault. If the site has a keepsake left, check that its description is announced.
+4. On Earth, request the `I` status summary. Move, encounter a blocked tile, collect the area map, speak to a survivor and read a journal and excerpt. At a site with a vault, find the clue and open the vault. If it has a keepsake left, check that its description is announced. At a site without a vault, check that the final loose page completes the count shown at departure.
 5. Open the textual map with `M`. Use the arrows to check room names, bearings, step counts and known landmarks. Walk to the pad with `Enter`, stop partway using `Escape`, then reopen the map and finish the walk. Confirm that the return trip and shelf update are understandable without the canvas.
 6. Open How to Play with both its HUD button and `?`. Play and stop the same prerecorded guide narration. At each guide, dialogue, map, reader, mission picker, and Options view, verify focus enters the overlay, stays inside it, and returns to the invoking control/region after Close or `Escape`. Confirm closing the guide stops narration and neither utility shortcut stacks a dialog over another overlay.
 7. Reload into the Resume gate and repeat one full interaction with narration on. Confirm no audio begins before Resume.
@@ -237,7 +243,7 @@ npm run test:e2e
 
 ### Recovered chart and guided walking
 
-Picking up the area map unlocks the chart for that expedition. A breadth-first traversal from the current tile supplies the distances, route preview and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid furniture, characters and vaults are obstacles, including before discovery.
+Picking up the area map unlocks the chart for that expedition. A breadth-first traversal from the current tile supplies the distances, route preview and walk destinations. The chart knows room outlines. Landmark markers require a previously seen tile, except for the extraction pad. Solid furniture, survivors and vaults are obstacles, including before discovery.
 
 Arrow keys preview a destination. Enter starts a walk using the same movement controller, collision checks, field of view and footstep rules as manual movement. It never interacts automatically. Escape, a manual direction, loss of window focus or opening another overlay cancels the remaining steps. The current step finishes on its tile. Landmark and route data stay out of the save.
 

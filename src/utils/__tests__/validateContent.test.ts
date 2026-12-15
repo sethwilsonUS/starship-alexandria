@@ -12,6 +12,7 @@ import { spawnSync } from 'child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const furtherSites = ['harbor', 'theatre', 'observatory', 'caravan'];
+const additions = [...furtherSites, 'school', 'library', 'rec', 'depot'];
 const validatorPath = path.resolve(process.cwd(), 'scripts/validate-content.js');
 let tempDirs: string[] = [];
 
@@ -100,7 +101,7 @@ npcs:
     return: [{ text: "Welcome back." }]
     returnWithClue: [{ text: "That is the clue." }]
     postVault: [{ text: "The cache is open." }]
-${furtherSites.flatMap((id) => ['a','b'].map((suffix) => `  - id: npc-${id}-${suffix}
+${additions.flatMap((id) => ['a','b'].map((suffix) => `  - id: npc-${id}-${suffix}
     name: ${id} ${suffix}
     role: Keeper
     themeIds: [${id}]
@@ -132,7 +133,7 @@ journals:
     title: Fourth Note
     themeIds: [gardens]
     lines: [{ text: "Remember this." }]
-${furtherSites.map((id) => `  - id: journal-${id}
+${additions.map((id) => `  - id: journal-${id}
     title: Field note
     themeIds: [${id}]
     lines: [{ text: "Remember this." }]`).join('\n')}
@@ -326,7 +327,7 @@ victory:
   lines: [{ text: "You made it." }]
 `;
 
-  it('accepts a fully sourced catalog with two NPCs and one vault per theme', () => {
+  it('accepts a fully sourced catalog with two NPCs per theme and eight vaults', () => {
     const root = createValidContentTree(validGameloop);
     const result = runValidator(root);
 

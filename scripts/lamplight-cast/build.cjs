@@ -10,6 +10,7 @@ const resvgVersion = require('@resvg/resvg-js/package.json').version;
 assert.equal(resvgVersion, '2.6.2');
 const { portrait, sheet } = require('./archivist.mjs');
 const { travelers } = require('./travelers.mjs');
+const { neighbors } = require('./neighbors.mjs');
 const { bookbinder } = require('./bookbinder.mjs');
 const { keeper } = require('./keeper.mjs');
 const { survivor, survivorIds } = require('./survivors.mjs');
@@ -26,6 +27,7 @@ const sourceFiles = {
   archivist: 'scripts/lamplight-cast/archivist.mjs',
   survivors: 'scripts/lamplight-cast/survivors.mjs',
   travelers: 'scripts/lamplight-cast/travelers.mjs',
+  neighbors: 'scripts/lamplight-cast/neighbors.mjs',
   bookbinder: 'scripts/lamplight-cast/bookbinder.mjs',
   keeper: 'scripts/lamplight-cast/keeper.mjs',
   brush: 'scripts/lamplight-cast/brush.mjs',
@@ -197,7 +199,8 @@ async function paint(id) {
       assert(pixels[pos + 3] === 255 && pixels[pos] > 200, 'Missed lantern at ' + i);
     }
   }
-  const siteSource = Object.hasOwn(travelers, id) ? sourceFiles.travelers : sourceFiles.survivors;
+  const siteSource = Object.hasOwn(neighbors, id) ? sourceFiles.neighbors :
+    Object.hasOwn(travelers, id) ? sourceFiles.travelers : sourceFiles.survivors;
   const sourceFile = hero ? sourceFiles.archivist : crew.get(id)?.source ?? siteSource;
   await writeImage(id + '.png', raster(face, 480), 1, sourceFile);
   await writeImage(id + '-sheet.webp', img, (img.width * img.height) / 192 ** 2, sourceFile);

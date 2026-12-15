@@ -2,7 +2,7 @@
   "copyright": "Copyright (c) 2025-2026 Seth Wilson",
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
-  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.",
+  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath and neighborhoods at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.",
   "recipe": "Follow scripts/lamplight-ruins/README.md and NOCTURNE.md to render the base and Colab layers and pack the masters",
   "sources": [
     {
@@ -16,6 +16,14 @@
     {
       "file": "scripts/lamplight-ruins/aftermath.py",
       "sha256": "f255509ff953a1959c74ce2c09e8963e5ae5f3f5bb52ab9d7a2af9a4f550a04e"
+    },
+    {
+      "file": "scripts/lamplight-ruins/neighborhoods.py",
+      "sha256": "7cecc6733021783a93b422b9ba7c457812e70d0a6de0950026ea792422296440"
+    },
+    {
+      "file": "scripts/lamplight-ruins/neighborhoods.mjs",
+      "sha256": "9fda3a1d64b2167e72f2c097998851644cf63cf5521064ba4d03762d6705a530"
     },
     {
       "file": "scripts/lamplight-ruins/conservatory.py",
@@ -105,6 +113,23 @@
       "file": "public/lamplight/ruins/aftermath.json",
       "sha256": "0c5687a332d2a10ac8abeca2d22cad2a59e86be058b494cbfd2bcd3e35db26da",
       "frames": 53
+    },
+    {
+      "file": "public/lamplight/ruins/neighborhoods.png",
+      "sha256": "a5b99b08a8e304c9518ca6b4e3ab6f483b3f228bd2420f1b74044bf0f4680fa7",
+      "width": 2048,
+      "height": 1216
+    },
+    {
+      "file": "public/lamplight/ruins/neighborhoods-normal.png",
+      "sha256": "4d33a950389769505a3061615e4acc0dbda5b3afbb2458e97ed4b9a3ac8f9c56",
+      "width": 2048,
+      "height": 1216
+    },
+    {
+      "file": "public/lamplight/ruins/neighborhoods.json",
+      "sha256": "90e9aee74442eb050b1a4f7ffff31fccfa4db2fc80697de849c3ebb08bee8289",
+      "frames": 79
     },
     {
       "file": "public/lamplight/ruins/orangery.webp",

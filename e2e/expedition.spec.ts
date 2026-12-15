@@ -124,7 +124,7 @@ test('@cross-browser completes a keyboard-only expedition using independently co
   await clueDialogue.getByRole('button', { name: 'Close dialogue' }).click();
 
   const snapshot = await readSnapshot(page);
-  await moveToPoint(page, snapshot.vault.position, 'adjacent');
+  await moveToPoint(page, snapshot.vault!.position, 'adjacent');
   await expectInteractionPrompt(page, /Archive Safe/i);
   const vaultDialogue = await interact(page);
   await expect(vaultDialogue).toContainText(/archive|mechanism|dials/i);

@@ -50,6 +50,7 @@ import {
   fracture,
   snappedBeam,
 } from './landscape.mjs';
+import { neighborhoods } from './neighborhoods.mjs';
 import { harbor, theatre, summit, caravan } from './voyages.mjs';
 
 function scriptorium() {
@@ -311,6 +312,7 @@ export const vistas = {
   theatre,
   observatory: summit,
   caravan,
+  ...neighborhoods,
 };
 export function siteArt(id) {
   const [defs, art] = vistas[id]();

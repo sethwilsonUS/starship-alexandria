@@ -17,7 +17,7 @@ test('walk to the desk, browse the archive and walk to the transporter', async (
   await page.keyboard.press('e');
   const library = page.getByRole('dialog');
   await library.getByRole('tab', { name: /Curiosities/ }).click();
-  await expect(library.getByRole('tabpanel')).toContainText('Sites 1–4');
+  await expect(library.getByRole('tabpanel')).toContainText('the Scriptorium, Cathedral, Collegium and Athenaeum');
   await library.getByRole('tab', { name: /Library/ }).click();
   await expectAxeClean(page, 'library catalog');
   const filter = library.locator('input[type="search"]');

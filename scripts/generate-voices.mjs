@@ -64,9 +64,13 @@ if (args.includes('--record') && queue.length) {
       const detail = (await response.json().catch(() => ({}))).detail;
       // Only retry explicit refusals. A timeout after synthesis can still
       // mean a paid take was recorded, so leave ambiguous errors to review.
-      if (response.status === 429 && retries &&
-          ['rate_limited', 'too_many_concurrent_requests'].includes(detail?.status)) {
-        const delay = Number(response.headers.get('retry-after')) || 60;
+      // The first take for a Voice Library actor activates that voice. A
+      // simultaneous second take can be rejected until activation finishes.
+      const activating = response.status === 409 && detail?.status === 'already_running';
+      const throttled = response.status === 429 &&
+        ['rate_limited', 'too_many_concurrent_requests'].includes(detail?.status);
+      if (retries && (activating || throttled)) {
+        const delay = Number(response.headers.get('retry-after')) || (activating ? 5 : 60);
         console.log('ElevenLabs is busy. Retrying after', delay, 'seconds.');
         await new Promise((resolve) => setTimeout(resolve, delay * 1000));
         return request(endpoint, options, retries - 1);

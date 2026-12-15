@@ -447,8 +447,114 @@ function buildBazaar(theme: ExpeditionTheme, random: SeededRandom): LayoutCandid
   return land(l, { x: mid, y: court.bounds.y1 + 2 });
 }
 
+// Room order also indexes the spoken room names in sites.yaml. Keep three
+// solid rows above the landing for the arrival scenery and its cast shadow.
+function floorPlan(theme: ExpeditionTheme) {
+  const layout = createBaseLayout();
+  function room(kind: ZoneKind, x1: number, y1: number, x2: number, y2: number, style = STONE_FLOOR) {
+    return addRectZone(layout, theme.id, theme.roomNames[layout.zones.length], kind, { x1, y1, x2, y2 }, style);
+  }
+  function aisle(x1: number, y1: number, x2: number, y2: number, style = STONE_FLOOR) {
+    carveRect(layout, { x1, y1, x2, y2 }, style);
+  }
+  return { layout, room, aisle };
+}
+
+function buildSchool(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const { layout, room, aisle } = floorPlan(theme);
+  const mid = random.int(22, 27);
+  const split = random.int(18, 22);
+  room('hall', mid - 5, 6, mid + 5, 33);
+  room('classroom', 5, 7, mid - 8, split - 3, WOOD_FLOOR);
+  room('laboratory', mid + 8, 7, 44, split - 3);
+  room('refectory', 5, split + 2, mid - 8, 33);
+  room('band', mid + 8, split + 2, 44, 33, WOOD_FLOOR);
+  room('stage', mid - 10, 37, mid + 10, 44, WOOD_FLOOR);
+  // Both end doors open into the hall. A second set of doors connects the
+  // classrooms to the cafeteria and band room without retracing the hall.
+  for (const side of [-1, 1]) {
+    for (const y of [random.int(10, split - 5), random.int(split + 4, 30)]) {
+      aisle(mid + 6 * side, y - 1, mid + 7 * side, y + 1);
+    }
+    const x = mid + side * random.int(10, 14);
+    aisle(x - 1, split - 2, x + 1, split + 1);
+    aisle(mid + side * 3 - 1, 34, mid + side * 3 + 1, 36);
+  }
+  return land(layout, { x: mid, y: 8 });
+}
+
+function buildLibrary(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const { layout, room, aisle } = floorPlan(theme);
+  const mid = random.int(23, 26);
+  const end = random.int(28, 31);
+  room('circulation', mid - 8, 5, mid + 8, 11, WOOD_FLOOR);
+  room('stacks', mid - 7, 15, mid - 2, end, WOOD_FLOOR);
+  room('stacks', mid + 2, 15, mid + 7, end, WOOD_FLOOR);
+  room('computers', 3, 16, mid - 11, end - 1);
+  room('reading-room', mid + 11, 16, 46, end - 1, WOOD_FLOOR);
+  addEllipseZone(layout, theme.id, theme.roomNames[5], { x: mid, y: 39 }, 8, 6, WOOD_FLOOR, 'story');
+  for (const side of [-1, 1]) {
+    const x = mid + 4 * side;
+    aisle(x - 1, 12, x + 1, 14);
+    aisle(x - 1, end + 1, x + 1, 35, WOOD_FLOOR);
+  }
+  // Cross aisles connect all four bays. Keep their intervening shelves opaque.
+  for (const y of [random.int(17, 19), end - 3]) {
+    aisle(mid - 10, y, mid + 10, y + 1, WOOD_FLOOR);
+  }
+  return land(layout, { x: mid, y: 7 });
+}
+
+function buildRecCenter(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const { layout, room, aisle } = floorPlan(theme);
+  const mid = random.int(23, 26);
+  const top = random.int(15, 17);
+  room('gym', mid - 8, 5, mid + 8, 12, WOOD_FLOOR);
+  addRingZone(layout, theme.id, theme.roomNames[1], 'track',
+    { x1: mid - 10, y1: top, x2: mid + 10, y2: 36 }, 3, WOOD_FLOOR);
+  room('pool', mid - 5, top + 5, mid + 5, 31);
+  room('studio', 2, top + 1, mid - 13, 34);
+  room('games', mid + 13, top + 1, 47, 34, WOOD_FLOOR);
+  room('changing', mid - 7, 39, mid + 7, 45);
+  aisle(mid - 2, 13, mid + 2, top - 1);
+  aisle(mid - 1, 37, mid + 1, 38);
+  for (const side of [-1, 1]) {
+    const y = random.int(top + 7, 29);
+    aisle(mid + side * 12, y - 1, mid + side * 6, y + 1);
+  }
+  // An ankle-deep strip through the pool leaves dry borders for furniture.
+  aisle(mid - 3, top + 7, mid + 3, 29, SHALLOWS);
+  return land(layout, { x: mid, y: 7 });
+}
+
+function buildTerminal(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
+  const { layout, room, aisle } = floorPlan(theme);
+  const mid = random.int(23, 26);
+  const depth = random.int(19, 23);
+  room('waiting', mid - 7, 6, mid + 7, 14);
+  room('tickets', 4, 6, mid - 10, 14, WOOD_FLOOR);
+  room('newsstand', mid + 10, 6, 45, 14, WOOD_FLOOR);
+  room('concourse', 4, depth, 45, depth + 5);
+  for (const side of [-1, 1]) {
+    const x = mid + side * random.int(10, 14);
+    room('platform', x - 3, depth + 6, x + 3, random.int(41, 46));
+    aisle(mid + side * 8, 10, mid + side * 9, 12);
+    aisle(mid + side * 14 - 1, 15, mid + side * 14 + 1, depth - 1);
+  }
+  aisle(mid - 2, 15, mid + 2, depth - 1);
+  return land(layout, { x: mid, y: 8 });
+}
+
 export function buildLayout(theme: ExpeditionTheme, random: SeededRandom): LayoutCandidate {
   switch (theme.id) {
+    case 'school':
+      return buildSchool(theme, random);
+    case 'library':
+      return buildLibrary(theme, random);
+    case 'rec':
+      return buildRecCenter(theme, random);
+    case 'depot':
+      return buildTerminal(theme, random);
     case 'harbor':
       return buildPiers(theme, random);
     case 'theatre':

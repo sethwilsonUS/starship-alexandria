@@ -1,6 +1,6 @@
 import { SeededRandom } from '@/game/expeditions/rng';
 import type { GeneratedExpedition, SemanticCell, ThemeId, Zone } from '@/game/expeditions/types';
-import { BRASS, STEP, Scenery, center } from './scenery';
+import { BRASS, STEP, Scenery, center, roofLeak } from './scenery';
 
 // The lantern glass sits 116 source pixels above the beacon origin.
 // Share its position between the stationary fire and the rotating beam.
@@ -31,19 +31,6 @@ export function isJourney(theme: ThemeId): theme is Journey {
   return theme === 'harbor' || theme === 'theatre' || theme === 'observatory' || theme === 'caravan';
 }
 
-/** The torn right curtain drains through the broken rail of the east box.
- * Keep this patch of floor dry if a generated prop or a pickup needs it. */
-export function stageLeak(world: GeneratedExpedition) {
-  if (world.themeId !== 'theatre') return null;
-  const col = world.spawn.x + 4;
-  const row = world.spawn.y - 2;
-  const occupied = [...world.entities, world.vault].some(
-    ({ position }) => position.x === col && position.y === row,
-  );
-  if (occupied || !world.cells[row]?.[col]?.walkable) return null;
-  return { col, row, x: center(col) - 10, y: center(row) - 3 };
-}
-
 /**
  * Keep the landing skyline, side bays and scattered objects on separate
  * passes. No scenery requests or modifies collision tiles. The four landmarks
@@ -56,7 +43,7 @@ export class JourneyScenery extends Scenery {
     private readonly harbour = false,
   ) {
     super(world);
-    const leak = stageLeak(world);
+    const leak = roofLeak(world);
     if (leak) this.occupied.add(leak.col + ',' + leak.row);
     for (let y = 0; y < world.height; y++) {
       for (let x = 0; x < world.width; x++) {

@@ -1,4 +1,4 @@
-# The eight archives
+# The twelve archives
 
 All buildings, furniture, terrain, plants and materials are original procedural Blender models under the repository MIT license. Only baked 2D assets ship. The orthographic camera looks north from 60 degrees above the floor. One bay spans 80 logical pixels. Each frame has a deterministic seed and a projected anchor `ox, oy` relative to the upper left of its packed rectangle.
 
@@ -12,6 +12,30 @@ blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruin
 ```
 
 Each pair contains a material pass at 32 samples and an emission pass at eight samples encoding world normals with east, north and up in RGB. A level floor reads (128, 128, 255).
+
+## Around the neighborhood
+
+The last four destinations share [one set of miniatures](neighborhoods.py). A pirate map in chalk and a model solar system made of painted beads hang below the clock at Maple Street. The library has a sunburst window between two green lamps. At Riverside the home team is up by one. A locomotive stands at Union Station. Across the concourse, a neon sign still glows over the two remaining paperbacks at Booked Solid.
+
+The 79 pieces include a school locker with a half-open door, an upturned desk, a gym floor stencil, a wet strip of pool tile, clay tiles splashed with slip, platform rails and the shop counter with an open till. The mobile, shop sign and bulbs use the same camera as the furniture. The map generator reserves floor space beside the locker and till for readable notes. Tests check the ground under each facade and the tile under each solid object.
+
+From the repository root, run the following commands with Blender 5.3.0 and colab-force. The first command creates and releases one L4 assignment. The material pass uses 128 samples at 4,096 × 2,432. The 2,048 × 1,216 pass records raw world normals at eight samples. The editable Blender file and QA images stay in the ignored cache.
+
+```sh
+s=scripts/lamplight-ruins
+d=.asset-cache/miniatures
+colab-force blender-run "$s/neighborhoods.py" --input "$s/bake.py" --target colab --gpu L4 \
+  --out "$d/approved" --wall-timeout 1800 --idle-timeout 1200
+colab-force usage
+colab-force inspect "$d/approved/neighborhoods.blend" --out "$d/inspection" --max-tris 1500000
+node "$s/neighborhoods.mjs" "$d/approved"
+node "$s/manifest.mjs" --write
+node "$s/manifest.mjs"
+```
+
+To check framing locally, replace `--target colab --gpu L4` with `--target local --arg preview` and write to a different directory. Review both color and normals. The rows in the Blender master are separated along the camera ray to isolate shadows. Judge grounding at the projected origins in the game. Check the paper airplane and locker, the slant of the sun through the branch window, the column of light from the headlamp, the sign over the cashbox and the edge of the wet tiles with and without motion.
+
+In Room Twelve, the stain, wet worksheets and animated drips share an unoccupied spot near the center. The furniture generator chooses each desk pose once so the chart and movement agree about which tiles are blocked. In the shop, even the randomly placed racks have been stripped down to their price tags. The station clock belongs on the wall of the concourse, clear of the tracks.
 
 ## The keeper’s lantern
 

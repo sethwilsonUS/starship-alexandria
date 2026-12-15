@@ -14,7 +14,8 @@ const { parse: parseYaml } = require('yaml');
 const CONTENT_DIR = path.join(process.cwd(), 'public', 'content');
 const TEXTS_DIR = path.join(CONTENT_DIR, 'texts');
 const LEGACY_CONTENT_DIR = path.join(process.cwd(), 'content');
-const THEME_IDS = ['scriptorium', 'cathedral', 'university', 'gardens', 'harbor', 'theatre', 'observatory', 'caravan'];
+const VAULT_THEMES = ['scriptorium', 'cathedral', 'university', 'gardens', 'harbor', 'theatre', 'observatory', 'caravan'];
+const THEME_IDS = [...VAULT_THEMES, 'school', 'library', 'rec', 'depot'];
 const THEME_ID_SET = new Set(THEME_IDS);
 
 const errors = [];
@@ -95,7 +96,9 @@ function validateSites() {
       addError(file, id + ': Missing room names');
       continue;
     }
-    if (!site.roomNames.includes(site.vault?.preferredZoneName)) {
+    if (!VAULT_THEMES.includes(id)) {
+      if (site.vault !== undefined) addError(file, id + ': Unexpected vault');
+    } else if (!site.roomNames.includes(site.vault?.preferredZoneName)) {
       addError(file, id + ': Vault must refer to a named room');
     }
     for (const [person, room] of Object.entries(site.workplaces ?? {})) {
@@ -149,8 +152,10 @@ function validateNPCs() {
 
     validateLines('npcs.yaml', `${prefix}.firstMeet`, npc.firstMeet);
     validateLines('npcs.yaml', `${prefix}.return`, npc.return);
-    validateLines('npcs.yaml', `${prefix}.returnWithClue`, npc.returnWithClue);
-    validateLines('npcs.yaml', `${prefix}.postVault`, npc.postVault);
+    if (Array.isArray(npc.themeIds) && npc.themeIds.some((id) => VAULT_THEMES.includes(id))) {
+      validateLines('npcs.yaml', `${prefix}.returnWithClue`, npc.returnWithClue);
+      validateLines('npcs.yaml', `${prefix}.postVault`, npc.postVault);
+    }
   });
 
   for (const [themeId, npcIds] of themePools) {
@@ -505,8 +510,9 @@ function validateVaults() {
   });
 
   for (const [themeId, count] of vaultsByTheme) {
-    if (count !== 1) {
-      addError('vaults.yaml', `Theme "${themeId}" must have exactly 1 vault; found ${count}`);
+    const expected = VAULT_THEMES.includes(themeId) ? 1 : 0;
+    if (count !== expected) {
+      addError('vaults.yaml', `Theme "${themeId}" must have exactly ${expected} vault; found ${count}`);
     }
   }
 }

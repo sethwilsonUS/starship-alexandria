@@ -12,11 +12,15 @@ const light: Record<ThemeId, [color: string, strength: number, angle: number]> =
   theatre: ['#ffd19f', 0.23, -0.18],
   observatory: ['#97efff', 0.24, 0.3],
   caravan: ['#ffd682', 0.21, -0.42],
+  school: ['#ffc06b', 0.27, -0.5],
+  library: ['#ffe69c', 0.25, 0.36],
+  rec: ['#9af8ff', 0.27, -0.18],
+  depot: ['#9ca9ff', 0.23, 0.41],
 };
 
 function shadow(ctx: CanvasRenderingContext2D, rng: SeededRandom, theme: ThemeId) {
   ctx.fillStyle = '#03091e';
-  if (theme === 'gardens' || theme === 'university') {
+  if (theme === 'gardens' || theme === 'university' || theme === 'school') {
     ctx.globalAlpha = 0.55;
     for (let j = 0; j < 95; j++) {
       const x = rng.int(-250, 230);

@@ -1,7 +1,6 @@
 import { SeededRandom } from '@/game/expeditions/rng';
 import type { GeneratedExpedition, ThemeId } from '@/game/expeditions/types';
-import { stageLeak } from './journeys';
-import { center, STEP, type Scenery } from './scenery';
+import { center, STEP, roofLeak, sceneryOccupants, type Scenery } from './scenery';
 
 // Spilled low relief can be crossed. Tall objects are confined to existing
 // wall bays or the bases of solid furniture in the expedition model.
@@ -14,6 +13,10 @@ const remnants: Record<ThemeId, readonly string[]> = {
   theatre: ['spars0', 'tidemark1', 'salvage1', 'prisms0'],
   observatory: ['prisms1', 'fault2', 'satchel1', 'spars0'],
   caravan: ['satchel1', 'spars1', 'salvage0', 'fault4'],
+  school: ['mapleDrift', 'tidemark1', 'mapleDrift', 'salvage1'],
+  library: ['salvage0', 'fault2', 'satchel1', 'salvage1'],
+  rec: ['tidemark1', 'salvage0', 'tidemark3', 'potsherds'],
+  depot: ['satchel1', 'tidemark2', 'tickets', 'fault1'],
 };
 
 /** A break in a roof or a burst bank has a point of origin. Let damage fall
@@ -22,14 +25,14 @@ const remnants: Record<ThemeId, readonly string[]> = {
 export function scatterRemnants(world: GeneratedExpedition, art: Scenery): void {
   const { themeId, spawn, zones } = world;
   const rng = new SeededRandom(world.seed + '|' + themeId + '|after-rain');
-  const taken = new Set([...world.entities, world.vault].map(({ position: p }) => p.x + ',' + p.y));
+  const taken = new Set(sceneryOccupants(world).map(({ position: p }) => p.x + ',' + p.y));
   // A loose lamp need not block a footstep, but its base must not float
   // above a puddle either. Reserve the real locations of the painted lights.
   for (const { name, x, y } of art.details) {
     if (name === 'lamp' || name === 'candles0' || name.startsWith('flotsam'))
       taken.add(Math.floor(x / STEP) + ',' + Math.floor(y / STEP));
   }
-  const leak = stageLeak(world);
+  const leak = roofLeak(world);
   if (leak) {
     for (let col = leak.col - 1; col <= leak.col + 1; col++) taken.add(col + ',' + leak.row);
   }
@@ -37,6 +40,7 @@ export function scatterRemnants(world: GeneratedExpedition, art: Scenery): void 
     return (
       world.cells[y]?.[x]?.walkable &&
       !taken.has(x + ',' + y) &&
+      (themeId !== 'rec' || world.cells[y][x].surface !== 'water') &&
       Math.hypot(x - spawn.x, y - spawn.y) > 2.2
     );
   }
@@ -44,7 +48,7 @@ export function scatterRemnants(world: GeneratedExpedition, art: Scenery): void 
   // If the tiles alongside are occupied or drop away, shrink the spill.
   const floor: Scenery['inlay'] = [];
   const motifs = remnants[themeId];
-  const wet = themeId === 'harbor' || themeId === 'gardens' || themeId === 'theatre';
+  const wet = ['harbor', 'gardens', 'theatre', 'rec', 'school', 'depot'].includes(themeId);
   const fragments = rng.shuffle([...motifs]);
   let index = 0;
   for (const zone of zones) {
@@ -102,7 +106,7 @@ export function scatterRemnants(world: GeneratedExpedition, art: Scenery): void 
           b = v + dy * step;
         if (!clear(a, b)) break;
         const tail =
-          themeId === 'gardens' ? 'leaves' : themeId === 'theatre' ? 'petals' : wet ? 'spars' : 'shards';
+          themeId === 'gardens' || themeId === 'school' ? 'leaves' : themeId === 'theatre' ? 'petals' : wet ? 'spars' : 'shards';
         const detail = tail === 'petals' ? tail : tail + rng.int(0, tail === 'spars' ? 1 : 2);
         floor.push({
           name: detail,
