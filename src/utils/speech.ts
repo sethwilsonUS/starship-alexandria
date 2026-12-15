@@ -430,3 +430,11 @@ export function playUiCue(name: UiCueName, volume = 0.4): void {
     // UI cues are decoration; a blocked or missing clip stays silent.
   });
 }
+
+/** Short, incidental sounds yield to narration, including a pending voice download. */
+export function quietEffectsBus() {
+  if (speechPending || narrationActive) return;
+  const context = getAudioContext();
+  if (!context || context.state !== 'running') return;
+  return { context, masterVolume };
+}

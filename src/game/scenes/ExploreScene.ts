@@ -1,3 +1,5 @@
+import { preloadChoir } from '../lamplight/choir';
+import { islandImage, islandKey } from '../lamplight/island';
 import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
 import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scale, Scene } from 'phaser';
@@ -94,6 +96,17 @@ export default class ExploreScene extends Scene {
 
   constructor() {
     super({ key: 'ExploreScene' });
+  }
+
+  preload() {
+    const theme = useGameStore.getState().session.activeThemeId;
+    if (theme === 'cathedral') preloadChoir(this);
+    if (theme === 'theatre') {
+      for (const key of ['score', 'supper']) {
+        if (!this.textures.exists('wings-' + key)) this.load.image('wings-' + key, '/fifth/' + key + '.webp');
+      }
+    }
+    if (theme === 'harbor' && !this.textures.exists(islandKey)) this.load.image(islandKey, islandImage);
   }
 
   create(): void {

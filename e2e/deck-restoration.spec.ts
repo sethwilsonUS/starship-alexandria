@@ -13,6 +13,30 @@ import {
 
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
+test('the first empty-handed return gets a welcome and the crew shortcuts stay usable', async ({ page }) => {
+  await launchToShip(page, { seed: 'archive-17' });
+  const deck = page.getByRole('tab', { name: 'Deck' });
+  const leaveEmpty = async () => {
+    await chooseTheme(page, await openMissionPicker(page), 'scriptorium');
+    await page.waitForFunction(() => window.__STARSHIP_E2E__?.inputReady);
+    await page.locator('#game-controls').focus();
+    const transporter = await interact(page);
+    await transporter.getByRole('button', { name: /Yes|Leave anyway/ }).click();
+    await expect(page.getByRole('region', { name: 'Library Collection' }).getByRole('status')).toContainText('Transporter');
+  };
+  await expect(deck).toHaveAccessibleDescription(/cup waits.*radio earpiece/);
+  await leaveEmpty();
+  await expect(deck).toHaveAccessibleDescription(/marks her place.*chipped cup.*breathes out.*saucer/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.locator('#game-controls').focus();
+  await page.keyboard.press('f');
+  await expect(page.getByRole('dialog')).toContainText('Felix Moss');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await leaveEmpty();
+  await expect(deck).toHaveAccessibleDescription(/cup waits.*radio earpiece/);
+});
+
 async function startOnSecondShelf(page: Page, retired = false) {
   const { books } = YAML.parse(readFileSync('public/content/books.yaml', 'utf8')) as {
     books: { fragments: { id: string }[] }[];
@@ -107,7 +131,7 @@ test('filling the second shelf restores the clock gallery and keeps it when brow
   await expect(shelf.locator('option:checked')).toHaveText('Shelf 2 · 21/21');
   await shelf.selectOption('0');
   await expect(shelf).toHaveValue('0');
-  await expect(tab).toHaveAccessibleDescription(/brass dial/);
+  await expect(tab).toHaveAccessibleDescription(/brass dial.*marks her place/);
   const restored = ['deck-orrery-sunset.webp', 'orbit-sunset.webp'];
   expect(plates.splice(0).sort()).toEqual(restored);
 

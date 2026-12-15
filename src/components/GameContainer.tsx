@@ -160,7 +160,14 @@ export default function GameContainer() {
             lines = substituteDialogueTemplates(lines, session.npcRoomsOnMap);
             useGameStore.getState().actions.discoverNPC(id);
             const survivor = { id: npc.id, name: npc.name, role: npc.role };
-            useGameStore.getState().actions.openDialogue(lines.map((line) => ({ ...line, survivor })));
+            useGameStore.getState().actions.openDialogue(lines.map((line, index) => ({
+              ...line,
+              survivor,
+              illustration: id === 'nell'
+                ? !discovered && !session.vaultOpened && index < 3 ? 'count' : 'school'
+                : line.voiceLineId === 'npc.lucien.post-vault.1'
+                  ? 'invitation' : undefined,
+            })));
           } else {
             unlockInteractions();
           }
@@ -179,6 +186,7 @@ export default function GameContainer() {
             state.actions.discoverVaultClue(vaultInfo.clueId);
             state.actions.openDialogue(
               vault.clue.lines.map((line) => ({
+                illustration: vault.id === 'vault-theatre-prompt-box' ? 'score' : undefined,
                 text: line.text.replaceAll('{code}', vaultInfo.code.split('').join('-')),
                 voiceLineId: line.voiceLineId,
               })),
@@ -190,7 +198,9 @@ export default function GameContainer() {
             const journal = await getJournalById(id);
             if (journal) {
               useGameStore.getState().actions.readJournal(id);
-              useGameStore.getState().actions.openDialogue(journal.lines);
+              useGameStore.getState().actions.openDialogue(id === 'journal-harbor-lens'
+                ? journal.lines.map((line) => ({ ...line, illustration: 'school' }))
+                : journal.lines);
               setTimeout(() => {
                 EventBridge.emit('interactive-consumed', { type: 'journal', id });
               }, 100);
@@ -224,6 +234,12 @@ export default function GameContainer() {
           const hasReadHint = vaultInfo ? state.actions.hasDiscoveredVaultClue(vaultInfo.clueId) : false;
           const vaultOpened = state.session.vaultOpened;
 
+          const showCase = (lines: DialogueLine[]) => state.actions.openDialogue(
+            vault?.id === 'vault-observatory-plate-case'
+              ? lines.map((line) => ({ ...line, illustration: 'plate' }))
+              : lines,
+          );
+
           if (!vaultInfo || !vault || vaultInfo.vaultId !== id || vault.id !== vaultInfo.contentId) {
             unlockInteractions();
           } else if (vaultOpened) {
@@ -233,7 +249,7 @@ export default function GameContainer() {
               const pendingBook = pendingFragment
                 ? getBookCatalogSync().find((item) => item.id === pendingFragment.bookId)
                 : undefined;
-              state.actions.openDialogue([
+              showCase([
                 {
                   text: pendingBook
                     ? `Your excerpt from ${pendingBook.title} is still waiting inside.`
@@ -248,7 +264,7 @@ export default function GameContainer() {
                 },
               ]);
             } else {
-              state.actions.openDialogue(vault.dialogue.opened.map((line) => ({ text: line.text })));
+              showCase(vault.dialogue.opened.map((line) => ({ text: line.text })));
             }
           } else if (hasReadHint) {
             const formattedCode = vaultInfo.code.split('').join('-');
@@ -278,11 +294,11 @@ export default function GameContainer() {
             if (vaultInfo.reward.kind === 'fragment') {
               const fragment = await getFragmentById(vaultInfo.reward.fragmentId);
               if (!fragment) {
-                state.actions.openDialogue(opening);
+                showCase(opening);
                 return;
               }
               const book = getBookCatalogSync().find((item) => item.id === fragment.bookId);
-              state.actions.openDialogue([
+              showCase([
                 ...opening,
                 {
                   text: `Inside is ${book?.title ?? 'a recovered text'}: ${fragment.label}.`,
@@ -297,7 +313,7 @@ export default function GameContainer() {
               ]);
             } else {
               state.actions.readJournal(vaultInfo.reward.loreJournalId ?? `lore-${vaultInfo.contentId}`);
-              state.actions.openDialogue([...opening, { text: vault.exhaustedReward.journalText }]);
+              showCase([...opening, { text: vault.exhaustedReward.journalText }]);
             }
           } else {
             EventBridge.emit('vault-locked', { vaultId: vaultInfo.vaultId });

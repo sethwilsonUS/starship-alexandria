@@ -9,11 +9,14 @@ import { ASSET_KEYS } from '@/game/assets/assetManifest';
 import { resolveSavedFragments, type SavedThemeId } from '@/store/saveMigration';
 import type { Direction, Position } from '@/types/game';
 import { playCue, playFootstep, startAmbience, startMusic } from '@/game/audio/AudioDirector';
+import { playPorcelain } from '@/game/audio/fifth';
 import { shouldUseMotion } from '@/game/motionPolicy';
 import { Archivist, LitCharacter } from '../lamplight/bearer';
 import { bookbinderDialogue } from '../lamplight/bookbinder';
 import { keeperDialogue } from '../lamplight/keeper';
-import { BOOKBINDER_ID, DECK_ARCHIVIST_KEY, FELIX_ID, npcFrame, npcKey } from '../lamplight/cast';
+import {
+  BOOKBINDER_ID, DECK_ARCHIVIST_KEY, FELIX_ID, SAUCER_MS, npcFrame, npcKey, welcomeFrame,
+} from '../lamplight/cast';
 import {
   createShip,
   preloadRoom,
@@ -48,6 +51,9 @@ export default class ShipScene extends Scene {
   private conversations = { kit: 0, felix: 0 };
   private newlyReceived = 0;
   private returning = false;
+  // Phaser restarts this scene instance on each return. Nothing crosses a reload.
+  private welcomed = false;
+  private welcome: 'offering' | 'settled' | 'still' | null = null;
   private facing: Direction = 'down';
   private readonly keys = new MovementKeys();
   private stride = 0;
@@ -84,6 +90,10 @@ export default class ShipScene extends Scene {
     this.deck = createShip(this, { collected, total }, () => this.motion(), data.newlyReceived);
     this.conversations = { kit: 0, felix: 0 };
     this.newlyReceived = data.newlyReceived ?? 0;
+    this.welcome = this.returning && (!this.welcomed || this.newlyReceived > 0)
+      ? (this.motion() ? 'offering' : 'still')
+      : null;
+    this.welcomed ||= this.returning;
     this.crew = CREW.map(({ id, x, y }) =>
       new LitCharacter(this.add.container(x, y).setDepth(7), 0, 129, npcKey(id)),
     );
@@ -95,7 +105,10 @@ export default class ShipScene extends Scene {
     const start = data.returned ? SHIP_PAD : { x: 720, y: 631 };
     this.actor = this.add.container(start.x, start.y).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
-    EventBridge.emit('deck-view', { description: this.deck.description });
+    const crewView = this.welcome
+      ? 'Kit marks her place with a finger, looks up and lifts a chipped cup to you. Felix lets go of his radio earpiece and breathes out. Porcelain taps the saucer.'
+      : 'A chipped cup waits beside Kit’s book. Felix wears a radio earpiece.';
+    EventBridge.emit('deck-view', { description: this.deck.description + ' ' + crewView });
     const { left, top, width, height } = SHIP_ART;
     this.cameras.main.setBounds(left, top, width, height);
     this.frameDeck();
@@ -289,8 +302,19 @@ export default class ShipScene extends Scene {
       this.archivist.pose(this.facing, dt, moving ? this.stride : null, !this.motion());
     }
     this.frameDeck();
+    const reduced = !this.motion();
+    const elapsed = this.deck.elapsedMs;
+    // Never replay a delayed contact after motion is turned back on.
+    if (this.welcome && reduced) this.welcome = 'still';
+    if (this.welcome === 'offering' && elapsed >= SAUCER_MS) {
+      this.welcome = 'settled';
+      if (this.canWalk()) playPorcelain(this);
+    }
     this.crew.forEach((person, index) => {
-      person.sprite.setFrame(npcFrame(CREW[index].id, time, !this.motion()));
+      const id = CREW[index].id;
+      person.sprite.setFrame(this.welcome && (this.welcome !== 'still' || reduced)
+        ? welcomeFrame(id, elapsed, reduced)
+        : npcFrame(id, time, reduced));
       person.illuminate(this.deck.phase, 'wood', DECK_LIGHTS);
     });
     this.archivist.illuminate(this.deck.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);

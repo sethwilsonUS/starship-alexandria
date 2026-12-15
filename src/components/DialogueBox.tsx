@@ -1,6 +1,12 @@
 'use client';
 
 import Image from 'next/image';
+import RedSilk from './RedSilk';
+import PlateCase from './PlateCase';
+import styles from './Exhibit.module.css';
+import { quietRoom } from '@/game/audio/AudioDirector';
+import Wings from './Wings';
+import IslandSchool from './IslandSchool';
 import { npcPortrait } from '@/game/lamplight/cast';
 import '@/styles/conversation.css';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -12,6 +18,7 @@ import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { useModalFocus } from './useModalFocus';
 import { useReducedMotion } from './useReducedMotion';
 
+const EMPTY: never[] = [];
 const TYPEWRITER_SPEED = 30; // ms per character
 
 /** A line owns its playback. Advancing, dismissing or stopping cancels the entire cue. */
@@ -82,9 +89,11 @@ export default function DialogueBox() {
   const openedAtRef = useRef<number>(0);
   const typewriterRef = useRef<NodeJS.Timeout | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<'film' | 'stills' | 'plate' | null>(null);
+  const inspect = useRef<HTMLButtonElement>(null);
   const firstChoice = useRef<HTMLButtonElement>(null);
 
-  const lines = currentDialogue ?? [];
+  const lines = currentDialogue ?? EMPTY;
   const currentLine = lines[lineIndex];
   const isOpen = lines.length > 0;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
@@ -96,7 +105,22 @@ export default function DialogueBox() {
       : (currentLine?.text ?? '');
   const displayedText = fullText.slice(0, displayedChars);
   const isFullyRevealed = displayedChars >= fullText.length;
-  const showChoices = Boolean(hasChoices && (reducedMotion || isFullyRevealed));
+  const ending = currentLine?.choices?.some(choice => choice.action.startsWith('epilogue-reading:'));
+  const showChoices = Boolean(hasChoices && (ending || reducedMotion || isFullyRevealed));
+
+  const backToLine = useCallback(() => {
+    setView(null);
+    requestAnimationFrame(() => {
+      (firstChoice.current ?? inspect.current)?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!view) return;
+    cancelSpeech();
+    dialogRef.current?.querySelector('button')?.focus();
+    return quietRoom();
+  }, [view]);
 
   const close = useCallback(() => {
     cancelSpeech();
@@ -107,7 +131,7 @@ export default function DialogueBox() {
     if (hasChoices) EventBridge.emit('dialogue-choice', { action: 'cancel' });
   }, [closeDialogue, hasChoices]);
 
-  useModalFocus(isOpen, dialogRef, close);
+  useModalFocus(isOpen, dialogRef, view ? backToLine : close);
 
   // Revealing a choice line removes the focused skip button. Move to the first
   // choice only when focus was lost, preserving a deliberate focus on Close.
@@ -127,11 +151,11 @@ export default function DialogueBox() {
 
   // Start typewriter when line changes
   useEffect(() => {
-    if (!isOpen || !currentLine) return;
+    if (!isOpen || !currentLine || view) return;
 
     const frame = requestAnimationFrame(() => {
       clearTypewriter();
-      if (reducedMotion) {
+      if (reducedMotion || ending) {
         setDisplayedChars(fullText.length);
         setIsTyping(false);
         return;
@@ -155,7 +179,7 @@ export default function DialogueBox() {
       cancelAnimationFrame(frame);
       clearTypewriter();
     };
-  }, [isOpen, lineIndex, currentLine, fullText.length, clearTypewriter, reducedMotion]);
+  }, [isOpen, lineIndex, currentLine, fullText.length, clearTypewriter, reducedMotion, view, ending]);
 
   // Skip to full text or advance
   const skipOrAdvance = useCallback(() => {
@@ -170,6 +194,9 @@ export default function DialogueBox() {
     if (hasChoices) return;
     if (lineIndex < lines.length - 1) {
       setDisplayedChars(0);
+      if (!reducedMotion && lines[lineIndex + 1].choices?.some(c => c.action.startsWith('epilogue-reading:'))) {
+        setView('film');
+      }
       setLineIndex((i) => i + 1);
     } else {
       cancelSpeech();
@@ -178,7 +205,7 @@ export default function DialogueBox() {
       setDisplayedChars(0);
       setLineIndex(0);
     }
-  }, [isTyping, clearTypewriter, fullText.length, hasChoices, lineIndex, lines.length, closeDialogue]);
+  }, [isTyping, clearTypewriter, fullText.length, hasChoices, lineIndex, lines, closeDialogue, reducedMotion]);
 
   const advance = useCallback(() => {
     const timeSinceOpen = Date.now() - openedAtRef.current;
@@ -210,7 +237,7 @@ export default function DialogueBox() {
 
   // Recorded lines have their own player. Browser speech includes choice and continuation hints.
   useEffect(() => {
-    if (!isOpen || !currentLine || recording) return;
+    if (!isOpen || !currentLine || recording || view) return;
     let text = currentLine.speaker ? `${currentLine.speaker}: ${currentLine.text}` : currentLine.text;
 
     if (currentLine.choices && currentLine.choices.length > 0) {
@@ -228,14 +255,14 @@ export default function DialogueBox() {
     }
     speak(text);
     return () => cancelSpeech();
-  }, [isOpen, lineIndex, currentLine, lines.length, recording]);
+  }, [isOpen, lineIndex, currentLine, lines.length, recording, view]);
 
   useEffect(() => {
     if (!isOpen) cancelSpeech();
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || view) return;
     const consumeDialogKey = (event: KeyboardEvent) => {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -265,9 +292,18 @@ export default function DialogueBox() {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, advance, close, hasChoices, currentLine, handleChoice]);
+  }, [isOpen, advance, close, hasChoices, currentLine, handleChoice, view]);
 
   if (!isOpen) return null;
+
+  if (view) return (
+    <div className="dialogue-box" ref={dialogRef} role="dialog" aria-modal="true"
+      aria-label={view === 'plate' ? 'Lunar print' : 'Red silk'} tabIndex={-1}>
+      {view === 'plate'
+        ? <PlateCase onClose={backToLine} still={reducedMotion} />
+        : <RedSilk still={view === 'stills'} onClose={backToLine} />}
+    </div>
+  );
 
   // Determine hint text based on state
   const getHintText = () => {
@@ -289,6 +325,12 @@ export default function DialogueBox() {
       data-survivor={survivor?.id}
       tabIndex={-1}
     >
+      {(currentLine?.illustration === 'count' || currentLine?.illustration === 'school') && (
+        <IslandSchool counting={currentLine.illustration === 'count'} />
+      )}
+      {(currentLine?.illustration === 'score' || currentLine?.illustration === 'invitation') && (
+        <Wings invited={currentLine.illustration === 'invitation' && (isFullyRevealed || reducedMotion)} />
+      )}
       <div className="dialogue-box__inner">
         <button
           type="button"
@@ -344,6 +386,12 @@ export default function DialogueBox() {
             ))}
           </div>
         ) : null}
+        {ending && showChoices && (
+          <>
+            <button className={styles.trigger} onClick={() => setView('film')}>Play Red silk · 15 seconds</button>
+            <button className={styles.trigger} onClick={() => setView('stills')}>Described stills</button>
+          </>
+        )}
         {hintText ? (
           <p className="dialogue-box__hint" aria-hidden="true">
             {hintText}
@@ -364,6 +412,11 @@ export default function DialogueBox() {
             )}
           </div>
         ) : null}
+        {currentLine?.illustration === 'plate' && (
+          <button className={styles.trigger} ref={inspect} onClick={() => setView('plate')}>
+            Look at the lunar print
+          </button>
+        )}
       </div>
     </div>
   );

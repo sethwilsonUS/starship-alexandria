@@ -15,6 +15,7 @@ import {
   FELIX_ID,
   SURVIVORS,
   npcFrame,
+  welcomeFrame,
   npcPortrait,
   npcKey,
   preloadCast,
@@ -80,7 +81,7 @@ for (const id of characters) {
   assert(atlas, 'Missing ' + id);
   assert.equal(atlas.file, id + '-sheet.webp');
   assert.equal(atlas.width, id === 'archivist' ? 3072 : 1152);
-  assert.equal(atlas.height, id === 'archivist' ? 2688 : 768);
+  assert.equal(atlas.height, id === 'archivist' ? 2688 : crew.includes(id) ? 1344 : 768);
   assert.equal(atlas.frames, (atlas.width * atlas.height) / (192 * 192));
   const face = assets.get(npcPortrait(id));
   assert.equal(face.width, 480);
@@ -94,6 +95,15 @@ for (const id of characters) {
     active.add(frame);
   }
   assert.equal(active.size, 24);
+  if (crew.includes(id)) {
+    for (let ms = 0; ms < 7000; ms += 10) {
+      assert.equal(welcomeFrame(id, ms, true), id === BOOKBINDER_ID ? 41 : 34);
+      const frame = welcomeFrame(id, ms, false);
+      assert(Number.isInteger(frame) && frame >= 0 && frame < atlas.frames);
+      active.add(frame);
+    }
+    assert.equal(active.size, atlas.frames);
+  }
 }
 assert.deepEqual(sheet('lamplight').offsets, lanternOffsets);
 assert.equal(lanternOffsets.length, queued.get(ARCHIVIST_KEY).frames);

@@ -165,3 +165,31 @@
     padding: 0.65rem 0.8rem;
   }
 }
+
+.island-view {
+  margin: 0 auto 1rem;
+  max-width: min(100%, 66vh);
+}
+.island-view canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-size: cover;
+  border-radius: 0.5rem;
+}
+.island-view figcaption {
+  line-height: 1.45;
+  margin-top: 0.5rem;
+  color: #d0e3f6;
+}
+.opera-view {
+  max-width: min(100%, 80vh);
+  margin: 0 auto 1rem;
+  line-height: 1.4;
+  color: #d0e3f6;
+}
+.opera-view img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}

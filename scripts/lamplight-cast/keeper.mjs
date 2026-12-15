@@ -10,6 +10,7 @@ import {
   shape,
   spot,
   at,
+  arm,
   sparkle,
   cut,
   shoes,
@@ -79,9 +80,13 @@ function face(a) {
     spot(55.5, 42.2, 4.21, '#cf6452', 2.12) +
     [27, 30, 33, 52, 55, 58].map((x, i) => spot(x, 42 + (i % 3 === 1 ? 1 : -0.6), 0.68, shade)).join('') +
     stroke('M39 42L41 41L42 42', shade, 1.14) +
-    shape('M36 45Q43 46 50 43.5Q46 52 38 48Z', shade, '#54213b', 1.18) +
-    path('M37 45.5Q42 46.8 48 45Q42 49 37 45.5Z', rim) +
-    stroke('M49 43L51 43.5', '#54213b', 1.22);
+    (a.sigh
+      ? spot(44.5, 46.5, 2 + a.sigh, '#54213b', 1 + a.sigh) + stroke('M43 49.6L45 49.6', warm, 1)
+      : a.listening
+        ? stroke('M38 46Q44 45 48 46', '#54213b', 1.6)
+        : shape('M36 45Q43 46 50 43.5Q46 52 38 48Z', shade, '#54213b', 1.18) +
+          path('M37 45.5Q42 46.8 48 45Q42 49 37 45.5Z', rim) +
+          stroke('M49 43L51 43.5', '#54213b', 1.22));
   // The point disappears behind the ear. Both coloured ends sit on the
   // same diagonal so the pencil stays a single straight rod as Felix nods.
   const pencil =
@@ -94,17 +99,34 @@ function face(a) {
     stroke('M67 41Q71 38 70 41', warm, 1.4) +
     spot(66, 44.6, 1.88, brass, 1.93, ink, 1.1) +
     spot(65.7, 44, 0.8, rim);
-  return ears + haircut() + eyes + pencil;
+  const radio = a.deck
+    ? cut('M16 33Q16 24 24 20Q27 19 27 22Q21 26 21 33Z', brass, 1.5) +
+      cut('M21 43Q19 51 26 53L34 54L33 52Q20 51 24 42Z', jade, 1.2) +
+      cut('M14 31Q24 27 26 34L26 41Q24 48 15 44Q9 40 14 31Z', shadow) +
+      spot(19, 37.5, 5.8, brass, 6.6, ink, 1.1) +
+      spot(18.5, 37.5, 4.55, jade, 5, ink, 1.1) +
+      spot(18.5, 37.5, 2.4, mint, 3) +
+      spot(18, 37, 1, rim, 1.6)
+    : '';
+  return ears + haircut() + eyes + pencil + radio;
 }
 
-function waistcoat() {
+function waistcoat(arriving) {
   return (
     shoes(1.18) +
     cut('M32 62L29 77L44 79L48 69L52 79L67 77L62 61Z', shadow) +
     path('M33 67L42 70L39 77L31 75Z M52 67L63 65L65 75L60 76Z', indigo) +
     stroke('M32 75L42 77M54 77L64 75', brass, 1.44) +
-    cut('M35 44Q24 42 21 58L15 60L23 71L32 66L30 73L45 70L52 74L69 69L78 64Q80 49 59 43Z', cinnamon) +
-    path('M23 56Q25 45 34 46L30 53L28 51L27 57Z M60 48Q72 45 77 58L69 55L67 59Z', gold) +
+    cut(
+      arriving
+        ? 'M35 44Q24 42 25 58L32 66L30 73L45 70L52 74L69 69L78 64Q80 49 59 43Z'
+        : 'M35 44Q24 42 21 58L15 60L23 71L32 66L30 73L45 70L52 74L69 69L78 64Q80 49 59 43Z',
+      cinnamon
+    ) +
+    path(
+      (arriving ? '' : 'M23 56Q25 45 34 46L30 53L28 51L27 57Z ') + 'M60 48Q72 45 77 58L69 55L67 59Z',
+      gold
+    ) +
     cut('M32 46L39 47L45 59L56 46L63 48L63 59L69 71L49 76L45 71L29 74L32 64Z', shadow) +
     path('M34 48L42 58L43 69L32 72L35 61Z M59 50L47 60L48 69L51 73L63 70Z', indigo) +
     shape('M34 47L44 62L60 46Z', gold) +
@@ -113,9 +135,11 @@ function waistcoat() {
     path('M42 53L45 52L48 54L44 55Z', rose) +
     stroke('M32 71L43 68L44 63M47 64L50 72L64 68', gold, 1.3) +
     [62, 66].map((y) => spot(45, y, 1.12, brass, 1.12, ink, 0.7)).join('') +
-    cut('M23 57L30 65Q24 73 18 67L13 59Z', gold, 1.35) +
-    path('M16 60L21 56L28 65L23 67Z', bright) +
-    stroke('M19 60L24 66', cinnamon, 1.36)
+    (arriving
+      ? ''
+      : cut('M23 57L30 65Q24 73 18 67L13 59Z', gold, 1.35) +
+        path('M16 60L21 56L28 65L23 67Z', bright) +
+        stroke('M19 60L24 66', cinnamon, 1.36))
   );
 }
 
@@ -129,14 +153,16 @@ function slip(tint, glyph) {
   );
 }
 
-function index(a) {
+function index(a, open = 1) {
   return (
-    swing(22, 60, 5 + 5 * a.fan, at(22, 61, slip(rose, path('M-4-14H3V-12H-4Z', rose)))) +
-    swing(21, 61, -15 + 3 * a.fan, at(21, 62, slip(brass, path('M-4-14H3V-12H-4Z', cinnamon)))) +
-    swing(22, 61, -39 - 5 * a.fan, at(22, 62, slip(mint, sparkle(0, -13, 2.7, jade)))) +
-    mitten(21, 59, warm, skin, -1, 1) +
-    path('M17 57L19 56L20 57L19 59L17 59Z', indigo) +
-    spot(20.5, 59.5, 0.71, indigo)
+    swing(22, 60, (5 + 5 * a.fan) * open, at(22, 61, slip(rose, path('M-4-14H3V-12H-4Z', rose)))) +
+    swing(21, 61, (-15 + 3 * a.fan) * open, at(21, 62, slip(brass, path('M-4-14H3V-12H-4Z', cinnamon)))) +
+    swing(22, 61, (-39 - 5 * a.fan) * open, at(22, 62, slip(mint, sparkle(0, -13, 2.7, jade)))) +
+    (open < 0.1
+      ? ''
+      : mitten(21, 59, warm, skin, -1, 1) +
+        path('M17 57L19 56L20 57L19 59L17 59Z', indigo) +
+        spot(20.5, 59.5, 0.71, indigo))
   );
 }
 
@@ -170,9 +196,70 @@ function paint(a) {
   );
 }
 
-export function keeper(frame = 0) {
+// The hand leaves the receiver before the first breath. It lands at his
+// waistcoat pocket, then brings out the cards he fans on the quiet deck.
+function release(a) {
+  const { drop, draw, inhale } = a;
+  const pull = Math.min(1, 2 * draw);
+  const fan = Math.max(0, 2 * draw - 1);
+  const x = 13 + 21 * drop - 12 * fan - 9 * Math.sin(Math.PI * drop) - inhale;
+  const y = 42 + 20 * drop - 8 * pull + 7 * fan - 1.8 * inhale;
+  const elbow = [16 + 5 * drop, 55 + 10 * drop - 2 * draw - inhale];
+  const sleeve = arm([29, 54], elbow, [x, y], {
+    cloth: cinnamon,
+    highlight: gold,
+    cuff: bright,
+    skin: warm,
+    shade: skin,
+  });
+  const hand = at(
+    x,
+    y,
+    swing(
+      0,
+      0,
+      70 * drop - 16 * Math.sin(Math.PI * drop),
+      cut('M-4-1Q-5-5-2-6L2-8Q5-9 5-6L3-4Q5-2 2 0L5-2Q8-1 6 2L2 5Q-4 6-4-1Z', warm, 1.35) +
+        stroke('M-3 0L1-4M-2 3L3-1M1 4L4 2', skin, 1.2) +
+        stroke('M-2-4L2-7', '#ffad67', 1.2) +
+        spot(-1, -1, 0.9, indigo)
+    )
+  );
+  const cards = at(13 - 12 * fan, 12 - 15 * pull + 5 * fan, index(a, fan));
+  const pocket =
+    shape('M26 60L41 61L41 72L29 74Z', indigo, ink, 1.2) + stroke('M27 61L40 62M30 72L40 70', gold, 1.2);
+  return (
+    waistcoat(true) +
+    head(a, face(a), 1.5) +
+    (fan === 0 ? cards + pocket + sleeve + hand : pocket + sleeve + cards) +
+    at(0, a.breath * 0.75, ledger())
+  );
+}
+export function keeper(frame = 0, deck = false) {
+  if (frame >= 24) {
+    const step = frame - 24;
+    const ease = (start, span) =>
+      0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (step - start) / span)));
+    const inhale = ease(0, 4) - ease(4, 6);
+    const drop = ease(4, 6);
+    const draw = ease(11, 6);
+    return outlined(release, {
+      deck,
+      inhale,
+      drop,
+      draw,
+      breath: 0.5 - inhale * 2.3 + drop * 1.8 - draw * 2.3,
+      sway: -1.6 + inhale * 1.1 + drop * 3.8 - draw * 2.2,
+      look: -1.6 + drop * 2.6 - draw,
+      listening: step < 7,
+      sigh: step < 13 ? Math.sin(Math.PI * ease(6, 7)) : 0,
+      lid: step >= 7 && step <= 12 ? 0 : step === 6 || step === 13 ? 0.56 : 1,
+      fan: -0.23,
+    });
+  }
   const t = (frame * Math.PI) / 12;
   return outlined(paint, {
+    deck,
     breath: -1.08 * Math.sin(t),
     sway: Math.sin(t) * 0.78 + 0.35 * Math.sin(2 * t),
     look: (1 - Math.cos(t)) / 2,

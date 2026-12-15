@@ -1,3 +1,7 @@
+import { EventBridge } from '../EventBridge';
+import { createChoir } from './choir';
+import { playBasin } from '../audio/fifth';
+import { createSchool } from './island';
 import type Phaser from 'phaser';
 import type { GeneratedExpedition, SemanticCell } from '@/game/expeditions/types';
 import archiveData from '../../../public/lamplight/ruins/frames.json';
@@ -168,7 +172,7 @@ function canvasWash(scene: Phaser.Scene, name: string, tint: number): string {
 class SetDressing extends Scenery {
   private readonly steppingStones = new Set<number>();
 
-  constructor(world: GeneratedExpedition) {
+  constructor(world: GeneratedExpedition, private readonly useChoir = false) {
     super(world);
     for (let y = 0; y < world.height; y++) {
       for (let x = 0; x < world.width; x++) {
@@ -534,6 +538,7 @@ class SetDressing extends Scenery {
     const bottom = (y + 1) * STEP;
     const count = end - start + 1;
     const zone = this.byId.get(this.world.cells[y + 1][Math.floor((start + end) / 2)].zoneId ?? '');
+    if (this.useChoir && zone?.kind === 'choir' && y + 1 === zone.bounds.y1) return;
     const occupied = new Set<number>();
     const available = (x: number, n: number, depth: number) => {
       for (let i = x; i < x + n; i++) {
@@ -716,9 +721,9 @@ class SetDressing extends Scenery {
   }
 }
 
-export function buildScenery(world: GeneratedExpedition): Scenery {
+export function buildScenery(world: GeneratedExpedition, useChoir = false): Scenery {
   const theme = world.themeId;
-  const art = isJourney(theme) ? new JourneyScenery(world, theme) : new SetDressing(world);
+  const art = isJourney(theme) ? new JourneyScenery(world, theme) : new SetDressing(world, useChoir);
   scatterRemnants(world, art);
   return art;
 }
@@ -751,11 +756,25 @@ export function createRuins(
   const frames = registerFrames(scene, ATLAS, archiveData);
   const journeys = isJourney(theme) ? registerFrames(scene, JOURNEYS, journeyData) : undefined;
   createWashes(scene);
-  const art = buildScenery(expedition);
+  let stage: Phaser.GameObjects.Image | undefined;
+  const workLight = () => {
+    if (stage && scene.textures.exists('wings-supper')) {
+      stage.setTexture('wings-supper');
+    }
+  };
+  const choir = createChoir(scene, expedition, ratio);
+  const art = buildScenery(expedition, Boolean(choir));
   const paint = (stamps: Stamp[]) => {
     for (const { name, x, y, scale, alpha, solid } of stamps) {
       // The rotunda already contains emissive glass, local mist and glossy
       // water. Sample the complete radiance pass on both renderers.
+      if (name === 'stage' && scene.textures.exists('wings-score')) {
+        stage = scene.add.image(x * ratio, (y + 36) * ratio, 'wings-score')
+          .setOrigin(0.5, 1).setDisplaySize(376 * ratio, 141 * ratio);
+        images.push(stage);
+        EventBridge.on('supper', workLight);
+        continue;
+      }
       if (name === 'orangery') {
         images.push(
           scene.add
@@ -826,6 +845,7 @@ export function createRuins(
   washes(art.shadow, false);
   const sky = skylight(scene, expedition, ratio);
   images.push(...sky.images);
+  choir?.project();
   paint(clearTraces(plan, art.details));
   paint(art.walls);
   washes(art.glow, true);
@@ -835,6 +855,7 @@ export function createRuins(
     y: light.y * ratio,
     radius: light.radius * ratio,
   }));
+  const school = createSchool(scene, expedition, ratio);
   const releaseHorizon = addHorizon(scene, expedition, ratio);
   const opening = plan.marks[0];
   const sun = sunlight[theme];
@@ -855,6 +876,8 @@ export function createRuins(
   return {
     update(time, reduced) {
       weather.update(time, reduced);
+      school?.update(time, reduced);
+      if (choir?.update(time, reduced)) playBasin(scene);
       if (!boughs && pools.length === 0) return;
       const { water: next, sun: wind } = traceFrames(time, reduced);
       if (boughs && wind !== leafPhase) {
@@ -870,6 +893,9 @@ export function createRuins(
     furniture,
     lights,
     destroy() {
+      if (stage) EventBridge.off('supper', workLight);
+      choir?.destroy();
+      school?.destroy();
       releaseHorizon?.();
       weather.destroy();
       for (const image of images) if (image.scene) image.destroy();

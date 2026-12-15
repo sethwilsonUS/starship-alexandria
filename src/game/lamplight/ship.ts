@@ -286,6 +286,7 @@ function prepareHalo(scene: Scene, color: number): string {
 export interface ShipDeck {
   readonly room: Room;
   readonly phase: Phase;
+  readonly elapsedMs: number;
   readonly description: string;
   readonly pad: { x: number; y: number };
   setCharge: (amount: number) => void;
@@ -587,6 +588,9 @@ export function createShip(
   return {
     room,
     phase,
+    get elapsedMs() {
+      return elapsedMs;
+    },
     description: describeShip(collected, { room, phase }),
     pad: { ...SHIP_PAD },
     setBay(index) {
