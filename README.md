@@ -46,7 +46,9 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 
 ## Destinations
 
-At the transporter, press `Page Down` or choose **Sites 5–8** to reach the second page. Use `Page Up` to go back. Open **Field notes** on a card for the terrain, hazards and recovery objective.
+The transporter shows up to six sites per page. Each card tells you how many new fragments you can recover on this trip, including any unread vault excerpt. The count can change when you reopen the transporter.
+
+Use **Next** or **Previous** to turn the page, or press `Page Down` or `Page Up`. Arrow keys move between sites. Press `Enter` to beam down or open **Field notes** for the terrain, hazards and recovery objective.
 
 | Destination | Where the books came from | Vault thread |
 | --- | --- | --- |

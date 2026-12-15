@@ -123,7 +123,7 @@ export default class ShipScene extends Scene {
         this.endingPending = false;
       }),
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
-      EventBridge.subscribe('beam-down-requested', ({ themeId }) => this.beamDown(themeId)),
+      EventBridge.subscribe('beam-down-requested', ({ themeId, expeditionId }) => this.beamDown(themeId, expeditionId)),
       EventBridge.subscribe('launch-accepted', () => {
         this.game.resume();
         this.begin();
@@ -332,7 +332,7 @@ export default class ShipScene extends Scene {
     });
     this.archivist.illuminate(this.deck.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
   }
-  private beamDown(themeId: SavedThemeId) {
+  private beamDown(themeId: SavedThemeId, expeditionId: string) {
     if (this.departure || useGameStore.getState().session.gamePhase !== 'departing') return;
     const camera = this.cameras.main;
     // Tween a point on the deck. A scroll offset is tied to the window size
@@ -342,7 +342,7 @@ export default class ShipScene extends Scene {
     this.stop();
     EventBridge.emit('transport', { active: true });
     const finish = () => {
-      useGameStore.getState().actions.beamToSurface('earth-expedition-' + Date.now(), themeId);
+      useGameStore.getState().actions.beamToSurface(expeditionId, themeId);
       this.scene.start('ExploreScene');
     };
     if (!this.motion()) {

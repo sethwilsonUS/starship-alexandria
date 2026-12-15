@@ -2,7 +2,7 @@
 
 Start with the collection. Who brought books to this place, where did they keep them, and why did they leave them behind? Give the player evidence in the landscape, field notes and conversations. At the Aurora Observatory, crews stocked a reading room before the pass closed each winter. They left their books with the people tending the telescope.
 
-The transporter draws four destination cards per page in `EXPEDITION_THEME_IDS` order. Open **Sites 5–8** or press `Page Down` to see the observatory in play.
+The transporter draws up to six destination cards per page in `EXPEDITION_THEME_IDS` order. Choose **Next** or press `Page Down` to reach the Aurora Observatory.
 
 ## 1. Define the theme ID
 

@@ -1,3 +1,4 @@
+import { DEFAULT_FRAGMENT_CATALOG } from '../src/game/expeditions/contentIndex';
 import { expect, navigationTest as test } from './fixtures';
 import {
   chooseTheme,
@@ -167,7 +168,7 @@ test('@cross-browser @smoke reaches a themed surface without relying on the E2E 
   await launchToShip(page, { seed: 'remote-smoke' });
   const picker = await openMissionPicker(page);
   const cathedral = picker.getByRole('article').filter({ hasText: 'Cathedral of the Last Canticle' });
-  const depart = cathedral.getByRole('button', { name: /Lock coordinates/ });
+  const depart = cathedral.getByRole('button', { name: /Beam down$/ });
   await depart.focus();
   await page.keyboard.press('Enter');
   await expect(picker).toBeHidden();
@@ -180,19 +181,36 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
   await launchToShip(page, { seed: 'picker-focus' });
   const picker = await openMissionPicker(page);
 
-  await expect(picker.locator('article')).toHaveCount(4);
+  await expect(picker.locator('article')).toHaveCount(6);
   await expect(picker.getByRole('heading', { name: 'The Ruined Scriptorium' })).toBeVisible();
   await expect(picker.getByRole('heading', { name: 'Cathedral of the Last Canticle' })).toBeVisible();
   await expect(picker.getByRole('heading', { name: 'The Shattered Collegium' })).toBeVisible();
   await expect(picker.getByRole('heading', { name: 'The Overgrown Athenaeum' })).toBeVisible();
-  await expectAxeClean(page, 'mission picker');
-  await picker.getByRole('button', { name: 'Sites 5–8' }).click();
-  await expect(picker.getByRole('button', { name: /Lock coordinates for The Drowned/ })).toBeFocused();
+  await expect(picker.getByRole('status')).toHaveText('Page 1 of 2');
+  await expect(picker.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+  const first = picker.getByRole('button', { name: /^The Ruined Scriptorium, [3-5] fragments. Beam down$/ });
+  await expect(first).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(picker.getByRole('button', { name: /Lock coordinates for The Aurora/ })).toBeFocused();
+  await expect(picker.getByRole('button', { name: /^The Overgrown Athenaeum,/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(picker.getByRole('button', { name: /^The Drowned Quay,/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(picker.getByRole('button', { name: /^The Last Opera House,/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(picker.getByRole('button', { name: 'Hide notes for The Last Opera House' })).toBeInViewport();
+  const opera = picker.getByRole('article', { name: 'The Last Opera House' });
+  await expect(opera.getByText('Objective', { exact: true })).toBeInViewport();
+  await expectAxeClean(page, 'mission picker');
+  await picker.getByRole('button', { name: 'Next page' }).click();
+  await expect(picker.getByRole('status')).toHaveText('Page 2 of 2');
+  await expect(picker.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  await expect(picker.getByRole('button', { name: /^The Aurora Observatory,/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(picker.getByRole('button', { name: /^The House of Caravans,/ })).toBeFocused();
   await expectAxeClean(page, 'second destination page');
   await page.keyboard.press('PageUp');
-  await expect(picker.getByRole('button', { name: /Lock coordinates for The Ruined/ })).toBeFocused();
+  await expect(first).toBeFocused();
 
   for (let index = 0; index < 10; index += 1) {
     await page.keyboard.press(index % 2 === 0 ? 'Tab' : 'Shift+Tab');
@@ -204,7 +222,7 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
   }
 
   const repeatProtection = await picker.evaluate((dialog) => {
-    const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button, [href], input, summary'));
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button:enabled, [href], input, summary'));
     const first = controls[0];
     const last = controls.at(-1);
     if (!first || !last) throw new Error('Mission picker has no focusable controls');
@@ -246,6 +264,65 @@ test('mission picker traps focus, is data-driven, and restores focus on Escape',
   await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();
   await expect(page.locator('#game-controls')).toBeFocused();
+});
+
+test('the picker holds its fragment count through a page turn and an unseeded landing', async ({ page }) => {
+  await launchToShip(page, { seed: '' });
+  const picker = await openMissionPicker(page);
+  const first = picker.getByRole('article', { name: 'The Ruined Scriptorium' });
+  const count = first.getByText(/^\d+ fragments$/);
+  await expect(first.getByRole('button', { name: /Beam down$/ })).toBeFocused();
+  const preview = await count.innerText();
+  const opened = await page.evaluate(() => Date.now());
+  await page.keyboard.press('PageDown');
+  await picker.getByRole('button', { name: 'Previous page' }).click();
+  await expect(count).toHaveText(preview);
+
+  const world = await chooseTheme(page, picker, 'scriptorium');
+  expect(world.seed).toMatch(/^earth-expedition-\d+$/);
+  expect(Number(world.seed.slice('earth-expedition-'.length))).toBeLessThanOrEqual(opened);
+  const loose = world.entities.filter((entity) => entity.kind === 'fragment').length;
+  expect(preview).toBe((loose + 1) + ' fragments');
+});
+
+for (const remaining of [1, 0]) {
+  test(`the transporter reports ${remaining} remaining on a nearly complete shelf`, async ({ page }) => {
+    const ids = DEFAULT_FRAGMENT_CATALOG.map(({ id }) => id);
+    await page.addInitScript((collectedFragmentIds) => {
+      localStorage.setItem('starship-alexandria-save', JSON.stringify({
+        version: 7,
+        state: {
+          schemaVersion: 7, collectedFragmentIds, hasSeenHowToPlay: true, hasSeenSurfaceHints: true,
+        },
+      }));
+    }, ids.slice(0, ids.length - remaining));
+    await launchToShip(page, { returning: true });
+    const picker = await openMissionPicker(page);
+    const copy = remaining ? '1 fragment' : '0 fragments';
+    await expect(picker.getByText(copy, { exact: true })).toHaveCount(6);
+    await expect(picker.getByRole('button', { name: 'The Ruined Scriptorium, ' + copy + '. Beam down' })).toBeFocused();
+  });
+}
+
+test('narrow destination cards, notes and page controls stay within the viewport width', async ({ page }) => {
+  await launchToShip(page, { seed: 'picker-narrow' });
+  await page.setViewportSize({ width: 320, height: 480 });
+  const picker = await openMissionPicker(page);
+  await expect(picker.getByRole('button', { name: /^The Ruined Scriptorium,/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(picker.getByRole('button', { name: /^Cathedral of the Last Canticle,/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  const notes = picker.getByRole('button', { name: 'Field notes for Cathedral of the Last Canticle' });
+  await expect(notes).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(picker.getByText('A hymn held under fallen stone')).toBeVisible();
+  const toggle = picker.getByRole('button', { name: /^Hide notes for Cathedral/ });
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toBeInViewport();
+  expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press('PageDown');
+  await expect(picker.getByRole('button', { name: /^The Aurora Observatory,/ })).toBeFocused();
+  expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 test('content load failure presents a keyboard-operable retry and recovers', async ({ page, browserErrors }) => {

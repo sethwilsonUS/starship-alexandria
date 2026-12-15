@@ -1,5 +1,12 @@
 import type { BookFragment } from '@/types/books';
 import type { SessionVaultInfo } from '@/types/store';
+import type { GeneratedExpedition } from './types';
+
+/** Generation already excludes saved pages from both piles. */
+export function availableFragments({ entities, vault }: GeneratedExpedition) {
+  const loose = entities.filter((entity) => entity.kind === 'fragment').length;
+  return loose + (vault?.reward.kind === 'fragment' ? 1 : 0);
+}
 
 interface Recovery {
   session: {
