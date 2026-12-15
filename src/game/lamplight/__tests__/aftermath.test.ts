@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EXPEDITION_THEME_IDS, generateExpedition } from '../../expeditions';
 import { buildScenery } from '../ruins';
-import { STEP } from '../scenery';
+import { STEP, sceneryOccupants } from '../scenery';
 
 const frames = Object.assign(
   {},
-  ...['frames', 'journeys', 'aftermath'].map((name) =>
+  ...['frames', 'journeys', 'aftermath', 'neighborhoods'].map((name) =>
     JSON.parse(readFileSync('public/lamplight/ruins/' + name + '.json', 'utf8')),
   ),
 );
@@ -50,7 +50,7 @@ describe('damaged architecture', () => {
       const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
       const { details } = buildScenery(world);
       const taken = new Set(
-        [...world.entities, world.vault]
+        sceneryOccupants(world)
           .filter((p) => !('propId' in p) || p.propId !== 'lamp')
           .map(({ position }) => position.x + ',' + position.y),
       );

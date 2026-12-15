@@ -22,6 +22,16 @@ const journals = {
   'journal-observatory-repairs': [['ivo', 'hopeful'], ['ivo', 'deadpan']],
   'journal-caravan-recipe': [['kit', 'patiently'], ['kit', 'teasing']],
   'journal-caravan-ledger': [['zahra', 'dryly'], ['samir', 'puzzled']],
+  'journal-school-yearbook': [['dot', 'tenderly'], ['dot', 'amused']],
+  'journal-school-substitute': [['luis', 'helpfully'], ['luis', 'deadpan']],
+  'journal-library-holds': [['june', 'thoughtful'], ['june', 'surprised']],
+  'journal-library-deliveries': [['walter', 'patiently'], ['walter', 'wryly']],
+  'journal-library-haven': [['june', 'playfully'], ['walter', 'deadpan']],
+  'journal-rec-swim': [['denise', 'proudly'], ['denise', 'fondly']],
+  'journal-rec-clay': [['ravi', 'carefully'], ['ravi', 'dryly']],
+  'journal-depot-transfers': [['pearl', 'gently'], ['pearl', 'softly']],
+  'journal-depot-cashbox': [['benji', 'puzzled'], ['benji', 'fondly']],
+  'journal-depot-specials': [['benji', 'announcing'], ['benji', 'exasperated']],
 };
 
 // Late visits reveal the words people left behind after the books were gone.
@@ -69,7 +79,6 @@ const keepsakes = {
 const readings = {
   'archive.midsummer': [['Act II', 'Act Two']],
   'archive.souls': [['Du Bois', 'Doo Boys']],
-  'archive.empty': [['Sites 1–4', 'Sites one through four']],
   'journal-diary-1.0': [['March 14.', 'March fourteenth.'], ['I hope', '[softly] I hope']],
   'journal-diary-1.1': [['March 15.', 'March fifteenth.'], ['Donne', 'Dunn'], ['It feels', '[short pause] It feels']],
   'journal-memo.0': [['STAFF MEMO', 'Staff memo']],
@@ -96,6 +105,11 @@ const endPauses = new Set([
   'vault.scriptorium.locked.0', 'vault.harbor.opened.0', 'journal-garden-specimens.1',
   'journal-garden-log.0', 'transporter.complete', 'transporter.remaining.2', 'transporter.none',
   'victory.4', 'map.found',
+  'journal-depot-cashbox.0', 'journal-depot-cashbox.1',
+  'journal-school-substitute.1', 'journal-library-holds.0', 'journal-library-holds.1',
+  'journal-library-haven.0', 'journal-library-haven.1',
+  'journal-library-deliveries.0', 'journal-library-deliveries.1', 'journal-rec-clay.1',
+  'journal-depot-transfers.0', 'journal-depot-transfers.1', 'journal-depot-specials.0', 'journal-depot-specials.1',
 ]);
 
 export function storyLines(content) {
@@ -110,7 +124,7 @@ export function storyLines(content) {
       spoken = spoken.replaceAll(from, to);
     }
     const directed = tone ? '[' + tone + '] ' + spoken : spoken;
-    const input = id.startsWith('archive.') && id !== 'archive.empty' ? directed + ' [short pause]' : directed;
+    const input = id.startsWith('archive.') ? directed + ' [short pause]' : directed;
     lines.push({ lineId: 'story.' + id, text, input, actor });
     for (const choice of alternatives) {
       const lineId = choiceVoiceId(choice);

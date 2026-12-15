@@ -20,6 +20,10 @@ const skyLight: Record<Sky, [number, number]> = {
   theatre: [-0.16, 0xffbc88],
   observatory: [0.84, 0x6dfbd9],
   caravan: [-1, 0xffc675],
+  school: [-0.84, 0xffb55c],
+  library: [0.56, 0xffdb92],
+  rec: [-0.24, 0x73f3ff],
+  depot: [0.9, 0x92b6ff],
 };
 
 export type Ground = FootstepSurface | 'transporter';

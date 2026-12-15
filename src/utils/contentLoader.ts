@@ -25,8 +25,8 @@ export interface NPCYaml {
   firstMeet: DialogueLineYaml[];
   return: DialogueLineYaml[];
   /** Spoken while the vault clue is in hand and the vault is still sealed. */
-  returnWithClue: DialogueLineYaml[];
-  postVault: DialogueLineYaml[];
+  returnWithClue?: DialogueLineYaml[];
+  postVault?: DialogueLineYaml[];
 }
 
 export interface JournalYaml {

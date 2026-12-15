@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
+import { prompts } from '@/game/audio/navigationScript.mjs';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book, FragmentDef } from '@/types/books';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
@@ -25,6 +26,7 @@ export default function AccessibleLog() {
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const onPet = () => addEntry(prompts.petted);
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {
       addEntry(`Moved to position ${x}, ${y}`);
     };
@@ -47,7 +49,7 @@ export default function AccessibleLog() {
       if (id && id !== lastFacingId) {
         lastFacingId = id;
         addEntry(
-          label ? `${label} nearby. Press E to interact.` : `${type} nearby`
+          type === 'pet' ? prompts.pet : label ? `${label} nearby. Press E to interact.` : `${type} nearby`
         );
       } else if (!id) {
         lastFacingId = null;
@@ -98,6 +100,7 @@ export default function AccessibleLog() {
       });
     }
 
+    EventBridge.on('haven-petted', onPet);
     EventBridge.on('player-moved', onPlayerMoved);
     EventBridge.on('area-entered', onAreaEntered);
     EventBridge.on('area-discovered', onAreaDiscovered);
@@ -107,6 +110,7 @@ export default function AccessibleLog() {
     EventBridge.on('book-found', onBookFound);
 
     return () => {
+      EventBridge.off('haven-petted', onPet);
       EventBridge.off('player-moved', onPlayerMoved);
       EventBridge.off('area-entered', onAreaEntered);
       EventBridge.off('area-discovered', onAreaDiscovered);

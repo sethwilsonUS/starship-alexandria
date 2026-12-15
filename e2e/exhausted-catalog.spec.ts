@@ -158,7 +158,7 @@ test('an exhausted catalog still allows expeditions and grants the vault lore re
   await clue.getByRole('button', { name: 'Close dialogue' }).click();
 
   const snapshot = await readSnapshot(page);
-  await moveToPoint(page, snapshot.vault.position, 'adjacent');
+  await moveToPoint(page, snapshot.vault!.position, 'adjacent');
   await expectInteractionPrompt(page, /Archive Safe/i);
   const vault = await interact(page);
   await expect(vault).toContainText(/archive dials|misfiled card/i);

@@ -16,6 +16,20 @@
   "npc.bea.return-with-clue.1": "[concerned]",
   "npc.bea.return.0": "[wistful]",
   "npc.bea.return.1": "[fondly]",
+  "npc.benji.first-meet.0": "[cheerfully]",
+  "npc.benji.first-meet.1": [
+    "[conspiratorial]",
+    "[short pause]"
+  ],
+  "npc.benji.first-meet.2": [
+    "[sheepish]",
+    "[short pause]"
+  ],
+  "npc.benji.return.0": [
+    "[thoughtful]",
+    "[short pause]"
+  ],
+  "npc.benji.return.1": "[fondly]",
   "npc.captain.blanket": [
     "[serious]",
     "[dryly]",
@@ -87,6 +101,34 @@
   "npc.cora.return-with-clue.0": "[incredulous]",
   "npc.cora.return.0": "[teasing]",
   "npc.cora.return.2": "[wistful]",
+  "npc.denise.first-meet.0": [
+    "[firmly]",
+    "[surprised]",
+    "[apologetically]"
+  ],
+  "npc.denise.first-meet.1": "[amused]",
+  "npc.denise.first-meet.2": "[earnest]",
+  "npc.denise.return.0": "[proudly]",
+  "npc.denise.return.1": "[teasing]",
+  "npc.dot.first-meet.0": [
+    "[briskly]",
+    "",
+    "[warmly]"
+  ],
+  "npc.dot.first-meet.1": "[wryly]",
+  "npc.dot.first-meet.2": [
+    "[helpfully]",
+    "[deadpan]",
+    "[short pause]"
+  ],
+  "npc.dot.return.0": [
+    "[fondly]",
+    "[short pause]"
+  ],
+  "npc.dot.return.1": [
+    "[softly]",
+    "[short pause]"
+  ],
   "npc.eli.first-meet.0": "[curious]",
   "npc.eli.first-meet.1": "[earnest]",
   "npc.eli.post-vault.0": "[amused]",
@@ -299,6 +341,26 @@
   "npc.ivo.return-with-clue.0": "[amused]",
   "npc.ivo.return.0": "[frustrated]",
   "npc.ivo.return.1": "[teasing]",
+  "npc.june.first-meet.0": [
+    "[delighted]",
+    "",
+    "",
+    "[quietly]"
+  ],
+  "npc.june.first-meet.1": [
+    "[fondly]",
+    "[short pause]"
+  ],
+  "npc.june.first-meet.2": "[conspiratorial]",
+  "npc.june.return.0": [
+    "[excited]",
+    "[short pause]"
+  ],
+  "npc.june.return.1": [
+    "[thoughtful]",
+    "[mischievously]",
+    "[short pause]"
+  ],
   "npc.kit.april": [
     "[fondly]",
     "[amused]",
@@ -367,6 +429,24 @@
   "npc.lucien.return-with-clue.1": "[wryly]",
   "npc.lucien.return.0": "[wistful]",
   "npc.lucien.return.1": "[embarrassed]",
+  "npc.luis.first-meet.0": "[warmly]",
+  "npc.luis.first-meet.1": [
+    "[thoughtful]",
+    "[short pause]"
+  ],
+  "npc.luis.first-meet.2": [
+    "[amused]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.luis.return.0": [
+    "[proudly]",
+    "[short pause]"
+  ],
+  "npc.luis.return.1": [
+    "[teasing]",
+    "[short pause]"
+  ],
   "npc.martha.first-meet.1": "[wryly]",
   "npc.martha.first-meet.2": "[wistful]",
   "npc.martha.first-meet.3": "[gently]",
@@ -407,6 +487,39 @@
   "npc.noor.return-with-clue.1": "[wryly]",
   "npc.noor.return.0": "[concerned]",
   "npc.noor.return.2": "[gently]",
+  "npc.pearl.first-meet.0": [
+    "[formal]",
+    "[surprised]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.pearl.first-meet.1": [
+    "[reflective]",
+    "[short pause]"
+  ],
+  "npc.pearl.first-meet.2": [
+    "[fondly]",
+    "[short pause]"
+  ],
+  "npc.pearl.return.0": [
+    "[warmly]",
+    "[short pause]"
+  ],
+  "npc.pearl.return.1": "[tenderly]",
+  "npc.ravi.first-meet.0": [
+    "[curious]",
+    "[short pause]"
+  ],
+  "npc.ravi.first-meet.1": [
+    "[deadpan]",
+    "[short pause]"
+  ],
+  "npc.ravi.first-meet.2": [
+    "[sheepish]",
+    "[short pause]"
+  ],
+  "npc.ravi.return.0": "[thoughtful]",
+  "npc.ravi.return.1": "[mischievously]",
   "npc.rowan.first-meet.0": "[matter-of-fact]",
   "npc.rowan.first-meet.1": "[wryly]",
   "npc.rowan.first-meet.2": "[somber]",
@@ -455,6 +568,17 @@
     "[amused]"
   ],
   "npc.tomas.return.1": "[conspiratorial]",
+  "npc.walter.first-meet.0": [
+    "[surprised]",
+    "[short pause]"
+  ],
+  "npc.walter.first-meet.1": "[fondly]",
+  "npc.walter.first-meet.2": "[thoughtful]",
+  "npc.walter.return.0": "[hopeful]",
+  "npc.walter.return.1": [
+    "[gently]",
+    "[short pause]"
+  ],
   "npc.yuna.first-meet.0": "[sheepishly]",
   "npc.yuna.first-meet.1": [
     "[softly]",

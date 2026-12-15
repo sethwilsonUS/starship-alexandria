@@ -1,3 +1,4 @@
+import { createHaven, preloadHaven } from '../lamplight/haven';
 import { preloadChoir } from '../lamplight/choir';
 import { harbourImage, islandKey } from '../lamplight/island';
 import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
@@ -25,7 +26,8 @@ import { transport } from '../lamplight/transport';
 import { preloadRoom } from '../lamplight/ship';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
-import { playBumpSound, playRecoveryChime } from '@/utils/speech';
+import { prompts as navPrompts } from '@/game/audio/navigationScript.mjs';
+import { isNarrationBusy, playBumpSound, playRecoveryChime, speak } from '@/utils/speech';
 import { planExpedition } from '@/game/expeditions/runtime';
 import { transitionGuard } from '@/game/input/gameInput';
 import {
@@ -65,6 +67,8 @@ const STEP_DUST_COLORS: Record<FootstepSurface, number> = {
 export default class ExploreScene extends Scene {
   private survivors = new Map<string, LitCharacter>();
   private ruins!: RuinLayer;
+  private haven?: ReturnType<typeof createHaven>;
+  private stopTag?: () => void;
   private lamp?: Phaser.GameObjects.Light;
   private windows: Phaser.GameObjects.Light[] = [];
   private charge = 0;
@@ -109,6 +113,7 @@ export default class ExploreScene extends Scene {
     try {
       this.load.maxRetries = 0;
       if (theme === 'cathedral') preloadChoir(picture);
+      if (theme === 'library') preloadHaven(this);
       if (theme === 'theatre') {
         for (const key of ['score', 'supper']) picture('wings-' + key, '/fifth/' + key + '.webp');
       }
@@ -136,6 +141,7 @@ export default class ExploreScene extends Scene {
     // The ship pad stays home; surface soundscapes carry their own musicality.
     stopMusic(this);
     this.createTilemap();
+    if (themeId === 'library') this.haven = createHaven(this, this.expedition, this.ruins.furniture);
     this.fogRenderer = new FogRenderer(this, this.mapData.walls);
 
     const { x: spawnX, y: spawnY } = this.expedition.spawn;
@@ -156,7 +162,7 @@ export default class ExploreScene extends Scene {
     });
 
     this.announcementQueue = new AnnouncementQueue(createSceneAnnouncementScheduler(this));
-    this.interactionSystem = new InteractionSystem(() => this.announcementQueue.pending);
+    this.interactionSystem = new InteractionSystem(() => this.announcementQueue.pending, this.haven);
     // Check the room before interaction prompts on the same player-moved event.
     this.bindRuntimeEvents();
     this.interactionSystem.attach(this, this.player);
@@ -297,6 +303,11 @@ export default class ExploreScene extends Scene {
       isPlayerMidStep()
     )
       return;
+    if (this.highlightedInteractiveId === 'haven' && this.haven?.contains(pointer.worldX, pointer.worldY)) {
+      document.getElementById('game-controls')?.focus({ preventScroll: true });
+      EventBridge.emit('input-action', { action: 'interact' });
+      return;
+    }
     // A pickup lifts clear of the hood once the archivist stands on its tile.
     // The visible object takes precedence over the floor underneath it.
     const selected = this.highlightedInteractiveId
@@ -361,6 +372,14 @@ export default class ExploreScene extends Scene {
     const follow = reduced || closeUpMs !== null ? 1 : 0.15;
     this.camera.setLerp(follow, follow);
     const { x: col, y: row } = this.player.getGridPosition();
+    if (this.haven) {
+      const quiet = !this.highlightedInteractiveId && !this.gridMovement.guiding && !isPlayerMidStep()
+        && !this.player.celebrating && !this.announcementQueue.pending && !isNarrationBusy();
+      if (this.haven.update(delta, { x: col, y: row }, reduced, !document.hidden && this.canAnnounce(), quiet)) {
+        EventBridge.emit('haven-tag');
+        this.stopTag = speak(navPrompts.tag, { voiceLineId: 'nav.tag' });
+      }
+    }
     const pad = this.expedition.extraction;
     const ground = col === pad.x && row === pad.y ? 'transporter' : this.expedition.cells[row][col].surface;
     this.player.bearer.illuminate(this.theme.id, ground, this.ruins.lights);
@@ -399,6 +418,7 @@ export default class ExploreScene extends Scene {
     if (lit) {
       const ambient: Partial<Record<ExpeditionTheme['id'], number>> = {
         harbor: 0xa2c9e6, theatre: 0xeebab0, observatory: 0x9fcedf, caravan: 0xffe1b8,
+        school: 0xffd6a8, library: 0xc7dfc5, rec: 0xb6e1ed, depot: 0x90a9d6,
       };
       this.lights.enable().setAmbientColor(ambient[this.theme.id] ?? 0x91a5ce);
     }
@@ -430,6 +450,7 @@ export default class ExploreScene extends Scene {
     const onPlayerMoved = ({ x, y, surface }: { x: number; y: number; surface: FootstepSurface }) => {
       const actions = useGameStore.getState().actions;
       actions.movePlayer({ x, y });
+      this.haven?.followStep({ x, y });
       playFootstep(this, surface);
       if (this.shouldAnimate()) {
         this.fx.playStepDust(
@@ -474,12 +495,12 @@ export default class ExploreScene extends Scene {
     this.events.once(
       'shutdown',
       EventBridge.subscribe('vault-locked', ({ vaultId }) => {
-        if (vaultId === this.expedition.vault.id) playVaultLatch(this, 'locked');
+        if (vaultId === this.expedition.vault?.id) playVaultLatch(this, 'locked');
       }),
     );
 
     const onVaultOpened = ({ vaultId }: { vaultId: string }) => {
-      if (vaultId !== this.expedition.vault.id || !this.vaultContainer) return;
+      if (vaultId !== this.expedition.vault?.id || !this.vaultContainer) return;
       this.player.celebrate('vault', this.expedition.vault.position);
       playVaultLatch(this, 'open');
       const vault = this.vaultContainer.getByName('object') as Phaser.GameObjects.Sprite;
@@ -667,6 +688,7 @@ export default class ExploreScene extends Scene {
 
   private placeVault(): void {
     const vault = this.expedition.vault;
+    if (!vault) return;
     const roomName = this.zoneName(vault.zoneId);
     this.blockedTiles.add(pointKey(vault.position));
     this.vaultContainer = this.addGroundedSprite(
@@ -835,6 +857,7 @@ export default class ExploreScene extends Scene {
     const visible = computeVisibleTiles(originX, originY, {
       walls: this.mapData.walls,
     });
+    this.haven?.setSight(visible);
     const reachableVisible = [...visible].filter((coordinate) => this.mapData.reachableTiles.has(coordinate));
     useGameStore.getState().actions.addExploredTiles(reachableVisible);
     this.fogRenderer.render(visible, new Set(useGameStore.getState().session.exploredTiles), {
@@ -991,7 +1014,11 @@ export default class ExploreScene extends Scene {
     const movement = this.gridMovement;
     const player = this.player;
     const camera = this.camera;
+    const haven = this.haven;
     window.__STARSHIP_E2E__ = Object.freeze({
+      get havenPerch() {
+        return haven?.restingOn;
+      },
       get guiding() {
         return movement.guiding;
       },
@@ -1030,7 +1057,7 @@ export default class ExploreScene extends Scene {
         position: { ...entity.position },
         blocksMovement: entity.blocksMovement,
       })),
-      vault: {
+      vault: this.expedition.vault && {
         id: this.expedition.vault.id,
         position: { ...this.expedition.vault.position },
         clueId: this.expedition.vault.clueId,
@@ -1060,6 +1087,10 @@ export default class ExploreScene extends Scene {
     this.input.off('pointerdown', this.pointToWalk, this);
     this.lamp = undefined;
     this.windows = [];
+    this.stopTag?.();
+    this.stopTag = undefined;
+    this.haven?.destroy();
+    this.haven = undefined;
     this.ruins?.destroy();
     this.fx?.destroy();
     this.fogRenderer?.destroy();
@@ -1090,6 +1121,7 @@ declare global {
       readonly cameraZoom: number;
       readonly playerScreenY: number;
       readonly guiding: boolean;
+      readonly havenPerch?: string;
       readonly motionEnabled: boolean;
       readonly playerMidStep: boolean;
       readonly animatedStepsCompleted: number;
@@ -1104,7 +1136,7 @@ declare global {
         position: Point;
         blocksMovement: boolean;
       }>;
-      vault: { id: string; position: Point; clueId: string };
+      vault: { id: string; position: Point; clueId: string } | null;
     }>;
   }
 }

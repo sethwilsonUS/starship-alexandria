@@ -41,8 +41,8 @@ export function yamlToNPC(yaml: NPCYaml): NPC {
     themeIds: [...yaml.themeIds],
     firstMeet: lines('first-meet', yaml.firstMeet),
     return: lines('return', yaml.return),
-    returnWithClue: lines('return-with-clue', yaml.returnWithClue),
-    postVault: lines('post-vault', yaml.postVault),
+    returnWithClue: lines('return-with-clue', yaml.returnWithClue ?? []),
+    postVault: lines('post-vault', yaml.postVault ?? []),
   };
 }
 

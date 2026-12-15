@@ -6,6 +6,8 @@ const { createHash } = require('node:crypto');
 const { Resvg } = require('@resvg/resvg-js');
 const version = require('@resvg/resvg-js/package.json').version;
 const { objectArt } = require('./pickups.mjs');
+const { havenSheet } = require('./haven.mjs');
+const { neighborhoods } = require('./neighborhoods.mjs');
 const { siteArt, vistas } = require('./sites.mjs');
 
 assert.equal(version, '2.6.2');
@@ -15,10 +17,12 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const source = (file) => 'scripts/lamplight-objects/' + file;
 const sources = [
   'brush.mjs',
+  'haven.mjs',
   'pickups.mjs',
   'vaults.mjs',
   'sites.mjs',
   'landscape.mjs',
+  'neighborhoods.mjs',
   'voyages.mjs',
   'build.cjs',
 ];
@@ -48,17 +52,20 @@ function save(name, bytes) {
 
 function render(id, svg, script) {
   const painting = id.startsWith('site-');
+  const sheet = id === 'haven';
   const file = id + '.png';
   const image = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
   const { width, height, pixels } = image;
-  assert.deepEqual([width, height], painting ? [800, 350] : [256, 256]);
+  assert.deepEqual([width, height], painting ? [800, 350] : sheet ? [1024, 1024] : [256, 256]);
   // At small scales, a clipped outer stroke or partially transparent backdrop is very visible.
   let opaque = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const alpha = pixels[(y * width + x) * 4 + 3];
       if (alpha === 255) opaque++;
-      if (!painting && (x < 3 || y < 3 || x >= width - 3 || y >= height - 3))
+      if (sheet && (x % 128 === 0 || y % 128 === 0 || x % 128 === 127 || y % 128 === 127))
+        assert.equal(alpha, 0, file + ' has a clipped frame at ' + x + ',' + y);
+      if (!painting && !sheet && (x < 3 || y < 3 || x >= width - 3 || y >= height - 3))
         assert.equal(alpha, 0, file + ' has a clipped edge');
     }
   }
@@ -70,8 +77,8 @@ function render(id, svg, script) {
     source: source(script),
     width,
     height,
-    frames: 1,
-    transform: painting
+    frames: sheet ? 64 : 1,
+    transform: sheet ? '8 by 8 frames, 128px each' : painting
       ? '800x350 full-bleed landscape'
       : '96-unit drawing padded to 256x256 RGBA, pivot at (128,128)',
     sha256: hash(png),
@@ -79,8 +86,13 @@ function render(id, svg, script) {
   save(file, png);
 }
 
+render('haven', havenSheet(), 'haven.mjs');
 for (const id of ['book', 'journal', 'map', 'transporter']) render(id, objectArt(id), 'pickups.mjs');
 for (const theme of Object.keys(vistas)) {
+  if (Object.hasOwn(neighborhoods, theme)) {
+    render('site-' + theme, siteArt(theme), 'neighborhoods.mjs');
+    continue;
+  }
   const clue = 'clue-' + theme,
     vault = 'vault-' + theme;
   render(clue, objectArt(clue), 'pickups.mjs');

@@ -78,5 +78,37 @@
   "captain": {
     "name": "Janet",
     "voiceId": "z9fAnlkpzviPz146aGWa"
+  },
+  "dot": {
+    "name": "Tess",
+    "voiceId": "4BAlflaQyhIcCfHiEI7x"
+  },
+  "luis": {
+    "name": "Darian",
+    "voiceId": "gOupLcAkjEnguROwi4oS"
+  },
+  "june": {
+    "name": "Maisie",
+    "voiceId": "QtY3JBOUKEB5xzrRfOKc"
+  },
+  "walter": {
+    "name": "Wyatt",
+    "voiceId": "FrS6cKLB1wg4WYgPa9GW"
+  },
+  "denise": {
+    "name": "Zoe",
+    "voiceId": "M6ic45wruJGWAxLFEMNK"
+  },
+  "ravi": {
+    "name": "Dev",
+    "voiceId": "GgVe95NYpJD9JDAl1QHe"
+  },
+  "pearl": {
+    "name": "Sloane",
+    "voiceId": "m8AHWg36LJTQWKmfeGVv"
+  },
+  "benji": {
+    "name": "Victor",
+    "voiceId": "ArXfhUVzPRAarfbwzkDv"
   }
 }

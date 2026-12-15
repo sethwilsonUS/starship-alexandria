@@ -99,7 +99,7 @@ for (const theme of ['observatory', 'theatre'] as const) {
     await expect(print).toHaveCount(0);
     await expect(supper).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await moveToPoint(page, snapshot.vault.position, 'adjacent');
+    await moveToPoint(page, snapshot.vault!.position, 'adjacent');
     await interact(page);
     await expect(supper).toHaveCount(0);
     if (theme === 'observatory') {

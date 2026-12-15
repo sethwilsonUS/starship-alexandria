@@ -67,7 +67,7 @@ export function survivorLines() {
   for (const npc of load('npcs').npcs) {
     checkVoice(npc.id);
     for (const [key, slug] of Object.entries(stages)) {
-      npc[key].forEach(({ speaker, text }, i) => {
+      npc[key]?.forEach(({ speaker, text }, i) => {
         if (!speaker || text.includes('{{')) {
           throw new Error('Add a recorded narration sequence for ' + npc.id + '.' + slug + '.' + i);
         }

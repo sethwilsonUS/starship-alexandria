@@ -32,23 +32,31 @@ function atlas(name, metadata, expectedHeight) {
   return [...images, { ...hash(file), frames: Object.keys(frames).length }];
 }
 
-// The new atlas has no tileable floor crops. Its two-pixel gutters should be
+// The aftermath atlas has no tileable floor crops. Its two-pixel gutters should be
 // clear on every side. A missing rib or the tip of a broken spar is easy to
 // overlook in a 53-piece contact sheet.
 const aftermath = atlas('aftermath', 'aftermath', 960);
-const pieces = JSON.parse(read(directory + 'aftermath.json'));
-for (const { file } of aftermath.slice(0, 2)) {
-  const alpha = await sharp(read(file)).extractChannel('alpha').raw().toBuffer();
-  for (const [name, { left, top, w, h }] of Object.entries(pieces)) {
-    const clear = (x, y) =>
-      assert(alpha[(top + y) * 2048 + left + x] < 32, 'Clipped ' + name + ' in ' + file);
-    for (let x = 0; x < w; x++) {
-      clear(x, 0);
-      clear(x, h - 1);
-    }
-    for (let y = 1; y < h - 1; y++) {
-      clear(0, y);
-      clear(w - 1, y);
+const neighborhoods = atlas('neighborhoods', 'neighborhoods', 1216);
+for (const files of [aftermath, neighborhoods]) {
+  const pieces = JSON.parse(read(files[2].file));
+  for (const { file } of files.slice(0, 2)) {
+    const alpha = await sharp(read(file)).extractChannel('alpha').raw().toBuffer();
+    for (const [name, { left, top, w, h }] of Object.entries(pieces)) {
+      // A repeating tile deliberately fills the crop all the way out.
+      if (name.startsWith('tile')) {
+        assert.deepEqual([w, h], [80, 80], name);
+        continue;
+      }
+      const clear = (x, y) =>
+        assert(alpha[(top + y) * 2048 + left + x] < 32, 'Clipped ' + name + ' in ' + file);
+      for (let x = 0; x < w; x++) {
+        clear(x, 0);
+        clear(x, h - 1);
+      }
+      for (let y = 1; y < h - 1; y++) {
+        clear(0, y);
+        clear(w - 1, y);
+      }
     }
   }
 }
@@ -104,6 +112,8 @@ const sources = [
   'bake.py',
   'journeys.py',
   'aftermath.py',
+  'neighborhoods.py',
+  'neighborhoods.mjs',
   'conservatory.py',
   'orangery.py',
   'pack.mjs',
@@ -119,7 +129,7 @@ const record = {
   license: 'MIT (see LICENSE in the repository root)',
   origin: 'Original procedural models adapted from the Starship Alexandria Scriptorium bake-off',
   renderer:
-    'Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.',
+    'Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath and neighborhoods at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.',
   recipe:
     'Follow scripts/lamplight-ruins/README.md and NOCTURNE.md to render the base and Colab layers and pack the masters',
   sources: sources.map(hash),
@@ -127,6 +137,7 @@ const record = {
     ...atlas('archive', 'frames', 1600),
     ...atlas('journeys', 'journeys', 1408),
     ...aftermath,
+    ...neighborhoods,
     { ...hash(image), width, height },
     ...additions,
   ],

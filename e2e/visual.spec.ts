@@ -78,6 +78,11 @@ test('@visual launch, ship, and destination registry remain visually stable', as
   await page.keyboard.press('PageDown');
   await expect(picker.getByRole('button', { name: /^The Aurora Observatory,/ })).toBeFocused();
   await expect(picker.locator('.mission-picker__footer')).toBeInViewport({ ratio: 1 });
+  await expect(missionButtons).toHaveCount(6);
+  for (const button of await missionButtons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.click({ trial: true });
+  }
   await expect(page).toHaveScreenshot('mission-picker-second.png', { fullPage: true });
   await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();

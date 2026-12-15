@@ -16,6 +16,10 @@ export const SURVIVORS = [
   'bea', 'lucien',
   'yuna', 'ivo',
   'zahra', 'samir',
+  'dot', 'luis',
+  'june', 'walter',
+  'denise', 'ravi',
+  'pearl', 'benji',
 ] as const;
 const IDLE_MS = new Map<string, number>(SURVIVORS.map((id, i) => [id, 125 + ((i * 11) % 34)]));
 IDLE_MS.set(BOOKBINDER_ID, 145);

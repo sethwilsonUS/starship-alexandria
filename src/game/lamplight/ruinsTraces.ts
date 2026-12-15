@@ -1,7 +1,6 @@
 import type { GeneratedExpedition, ThemeId } from '@/game/expeditions/types';
 import { SeededRandom } from '@/game/expeditions/rng';
-import { stageLeak } from './journeys';
-import { STEP, center, type Stamp, type Scenery } from './scenery';
+import { STEP, center, roofLeak, sceneryOccupants, type Stamp, type Scenery } from './scenery';
 
 // The offsets select a side of the composition. The actual painted footprint
 // must clear every occupied tile, lamp, wall and the entire transporter.
@@ -14,6 +13,10 @@ const deposits: Record<ThemeId, [relief: string, x: number, y: number, keepsake:
   theatre: ['sunburst', 3.4, 1.1, 'violin'],
   observatory: ['iceDial', 3.7, 1.4, 'starChart'],
   caravan: ['inlay', -2.1, 2.2, 'slippers'],
+  school: ['mapleDrift', -2.8, 0.6, 'paperPlane'],
+  library: ['holdSlips', -3.1, -1, 'spectacles'],
+  rec: ['potsherds', 3.8, 1.7, 'paddles'],
+  depot: ['tickets', -3.6, -0.7, 'winterScarf'],
 };
 
 const wear: Record<ThemeId, [stamp: string, x: number, y: number, scale: number, alpha: number]> = {
@@ -25,6 +28,10 @@ const wear: Record<ThemeId, [stamp: string, x: number, y: number, scale: number,
   theatre: ['foils', 0, 3.2, 1.42, 0.55],
   observatory: ['driven', 2.4, -1.18, 1.37, 0.78],
   caravan: ['ochre', 4.3, 1.8, 1.34, 0.87],
+  school: ['roots', -3, 2.9, 1.04, 0.62],
+  library: ['grain', 4, -0.5, 1, 0.72],
+  rec: ['grain', -3.5, 2.4, 1, 0.64],
+  depot: ['crack', -1.5, 3.4, 1.5, 0.82],
 };
 
 type Frame = { w: number; h: number; ox: number; oy: number };
@@ -58,7 +65,7 @@ export function planTraces(
     stains: Stamp[] = [];
   const x0 = center(spawn.x),
     y0 = center(spawn.y);
-  const obstacles = [...world.entities, world.vault].map(({ position: p }) =>
+  const obstacles = sceneryOccupants(world).map(({ position: p }) =>
     rect(center(p.x), center(p.y), 38, 38),
   );
   if (themeId === 'observatory') {
@@ -73,12 +80,9 @@ export function planTraces(
   for (const { name, x, y, scale } of art.inlay) {
     if (name.startsWith('rug')) obstacles.push(rect(x, y, 94 * scale, 94 * scale));
   }
-  const leak = stageLeak(world);
+  const leak = roofLeak(world);
   if (leak) {
-    const neighbors = [...world.entities, world.vault].some(
-      ({ position: p }) => p.y === leak.row && Math.abs(p.x - leak.col) === 1,
-    );
-    const scale = neighbors ? 0.3 : 0.76;
+    const { scale } = leak;
     pools.push({ name: 'rain', x: leak.x, y: leak.y, scale, alpha: 0.69 });
     footprints.push(rect(leak.x, leak.y, 96 * scale, 48 * scale));
   }
@@ -144,7 +148,7 @@ export function planTraces(
   }
 
   place(relief, x0 + dx * STEP, y0 + dy * STEP, 1, 0.96);
-  const wet = themeId === 'harbor' || themeId === 'gardens';
+  const wet = ['harbor', 'gardens', 'school', 'depot'].includes(themeId);
   if (wet)
     place('rain', x0 + (dx < 0 ? 2.9 : -2.9) * STEP, y0 + (dy < 0 ? 2.7 : -0.3) * STEP, 1.44, 0.77);
   if (themeId === 'cathedral') place('rain', x0 - 4.8 * STEP, y0 + 1.3 * STEP, 1.31, 0.61);
@@ -186,7 +190,7 @@ export function clearTraces(plan: TracePlan, items: Stamp[]) {
     }
     if (
       !paper &&
-      !/^(vellum|books|shards|leaves|spars|petals|fault|prisms|joist|salvage|satchel|tidemark)/.test(name)
+      !/^(vellum|books|shards|leaves|spars|petals|fault|prisms|joist|salvage|satchel|tidemark|mapleDrift|tickets|potsherds)/.test(name)
     )
       return true;
     if (name === 'tidemark1' && plan.pools.some((p) => p.x === x && p.y === y)) return true;
@@ -194,9 +198,11 @@ export function clearTraces(plan: TracePlan, items: Stamp[]) {
   });
 }
 
+export const WATER_FRAMES = 96;
+
 export function traceFrames(time: number, reduced: boolean) {
   return {
-    water: reduced ? 0 : Math.floor(time * 0.012) % 96,
+    water: reduced ? 0 : Math.floor(time * 0.012) % WATER_FRAMES,
     sun: reduced ? 0 : Math.floor(time / 160) % 100,
   };
 }

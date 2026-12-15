@@ -35,7 +35,7 @@ type NPCContent = {
   npcs: Array<{
     id: string;
     themeIds: string[];
-    postVault: Array<{ text: string }>;
+    postVault?: Array<{ text: string }>;
   }>;
 };
 
@@ -114,7 +114,7 @@ describe('the shipped destination characters and vaults', () => {
     expect(EXPEDITION_THEMES, 'Run node scripts/refresh-game-index.mjs').toEqual(readYaml('sites.yaml'));
     for (const [id, site] of Object.entries(EXPEDITION_THEMES)) {
       expect(site.id).toBe(id);
-      expect(site.roomNames).toContain(site.vault.preferredZoneName);
+      if (site.vault) expect(site.roomNames).toContain(site.vault.preferredZoneName);
       for (const [npc, room] of Object.entries(site.workplaces ?? {})) {
         expect(site.npcIds).toContain(npc);
         expect(site.roomNames).toContain(room);
@@ -122,7 +122,7 @@ describe('the shipped destination characters and vaults', () => {
     }
   });
 
-  it('offers exactly two distinct NPCs with post-vault dialogue per destination', () => {
+  it('offers exactly two distinct NPCs with appropriate dialogue per destination', () => {
     const { npcs } = readYaml<NPCContent>('npcs.yaml');
 
     expect(npcs).toHaveLength(themeIds.length * 2);
@@ -130,7 +130,9 @@ describe('the shipped destination characters and vaults', () => {
       const pool = npcs.filter((npc) => npc.themeIds.includes(themeId));
       expect(pool.map((npc) => npc.id).sort()).toEqual([...EXPEDITION_THEMES[themeId].npcIds].sort());
       expect(new Set(pool.map((npc) => npc.id)).size).toBe(2);
-      expect(pool.every((npc) => npc.postVault.length > 0)).toBe(true);
+      for (const npc of pool) {
+        expect(Boolean(npc.postVault?.length)).toBe(Boolean(EXPEDITION_THEMES[themeId].vault));
+      }
     }
   });
 
@@ -148,19 +150,20 @@ describe('the shipped destination characters and vaults', () => {
     }
   });
 
-  it('defines one unique clue-bearing vault per destination', () => {
+  it('defines one unique clue-bearing vault for each site that has one', () => {
     const { vaults } = readYaml<VaultContent>('vaults.yaml');
 
-    expect(vaults).toHaveLength(themeIds.length);
-    for (const id of themeIds) {
+    const vaultSites = themeIds.filter((id) => EXPEDITION_THEMES[id].vault);
+    expect(vaults).toHaveLength(8);
+    for (const id of vaultSites) {
       const definition = EXPEDITION_THEMES[id].vault;
       const vault = vaults.find((v) => v.themeId === id);
-      expect(vault?.id).toEqual(definition.contentId);
-      expect(vault?.clue.id).toEqual(definition.clueContentId);
+      expect(vault?.id).toEqual(definition?.contentId);
+      expect(vault?.clue.id).toEqual(definition?.clueContentId);
     }
-    expect(vaults.map((vault) => vault.themeId).sort()).toEqual([...themeIds].sort());
-    expect(new Set(vaults.map((vault) => vault.id)).size).toBe(themeIds.length);
-    expect(new Set(vaults.map((vault) => vault.clue.id)).size).toBe(themeIds.length);
+    expect(vaults.map((vault) => vault.themeId).sort()).toEqual(vaultSites.sort());
+    expect(new Set(vaults.map((vault) => vault.id)).size).toBe(vaultSites.length);
+    expect(new Set(vaults.map((vault) => vault.clue.id)).size).toBe(vaultSites.length);
     expect(vaults.every((vault) => vault.clue.lines.some((line) => line.text.includes('{code}')))).toBe(true);
   });
 });

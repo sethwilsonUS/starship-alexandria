@@ -1,19 +1,22 @@
 import type Phaser from 'phaser';
 import landmarks from '../../../../public/lamplight/ruins/journeys.json';
-import frames from '../../../../public/lamplight/ruins/traces.json';
+import neighborhoods from '../../../../public/lamplight/ruins/neighborhoods.json';
+import traces from '../../../../public/lamplight/ruins/traces.json';
 import { describe, expect, it, vi } from 'vitest';
 import { EXPEDITION_THEME_IDS, generateExpedition } from '../../expeditions';
 import { buildScenery, preloadRuins } from '../ruins';
 import { horizonMask } from '../ruinsHorizon';
 import { planTraces, traceFrames } from '../ruinsTraces';
-import { center, STEP } from '../scenery';
+import { center, STEP, sceneryOccupants } from '../scenery';
+
+const frames = { ...traces, ...neighborhoods };
 
 describe('weathering and distant scenery', () => {
   it('preloads the atlases without depending on separate frame metadata responses', () => {
     const load = { image: vi.fn(), spritesheet: vi.fn(), json: vi.fn() };
     preloadRuins({ textures: { exists: () => false }, load } as unknown as Phaser.Scene);
     expect(load.image.mock.calls.map(([key]) => key)).toEqual(
-      expect.arrayContaining(['lamplight-ruins', 'lamplight-traces', 'lamplight-journeys', 'lamplight-aftermath']),
+      expect.arrayContaining(['lamplight-ruins', 'lamplight-traces', 'lamplight-journeys', 'lamplight-aftermath', 'lamplight-neighborhoods']),
     );
     expect(load.json).not.toHaveBeenCalled();
   });
@@ -64,7 +67,7 @@ describe('weathering and distant scenery', () => {
             expect(cell?.walkable && cell.surface !== 'water', seed).toBe(true);
           }
         }
-        const collisions = [...world.entities, world.vault].filter(
+        const collisions = sceneryOccupants(world).filter(
           ({ position: { x, y } }) =>
             center(x) + 38 > left &&
             center(x) - 38 < right &&

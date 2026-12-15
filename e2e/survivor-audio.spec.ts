@@ -77,7 +77,7 @@ test('the same survivor speaks through all four stages, with optional playback w
   await close();
   await moveToEntity(page, 'npc', 'adjacent');
   await listen('return-with-clue');
-  await moveToPoint(page, expedition.vault.position, 'adjacent');
+  await moveToPoint(page, expedition.vault!.position, 'adjacent');
   await interact(page);
   await close();
   await moveToEntity(page, 'npc', 'adjacent');

@@ -325,3 +325,115 @@ caravan:
     clueLabel: Weaver’s tally
     clueDescription: Four tags on an indigo thread give the combination for the merchant’s coffer.
     preferredZoneName: the counting house
+
+school:
+  id: school
+  title: Maple Street Middle School
+  kicker: The seventh grade book swap
+  description: Every Friday, room twelve put a milk crate outside the door. Leave a book, take a book.
+    By the last week of school there were crates all the way down to the cafeteria. In one locker, a tiny solar system hangs above a treasure map.
+  environment: A long locker hall with classrooms on both sides and a stage at the far end
+  hazard: Desks pushed aside to dodge roof leaks narrow the aisles
+  objective: Check the classrooms and follow the book swap down the hall.
+  topology: school-wings
+  atlasKey: tiles-school
+  ambienceKey: ambience-school
+  accentColor: "#ffc577"
+  ambientTint: "#fff0d7"
+  roomNames:
+    - the locker hall
+    - room twelve
+    - the science lab
+    - the cafeteria
+    - the band room
+    - the auditorium
+  npcIds: [dot, luis]
+  workplaces:
+    dot: the locker hall
+    luis: room twelve
+  journalIds: [journal-school-yearbook, journal-school-substitute]
+  propIds: [backpack, books1, pupilDesk]
+
+library:
+  id: library
+  title: East Branch Public Library
+  kicker: No card required
+  description: When the computers went down, the branch put its most requested books on a cart by the door.
+    People brought them back with notes tucked inside for the next reader. A gray tabby named Haven still patrols the aisles.
+  environment: Parallel aisles between the front desk and a round story corner
+  hazard: Carts left in the stacks break the long sightlines
+  objective: Search the stacks for the paperbacks that never made it back to the cart.
+  topology: open-stacks
+  atlasKey: tiles-library
+  ambienceKey: ambience-library
+  accentColor: "#a5edc5"
+  ambientTint: "#edfbe5"
+  roomNames:
+    - the returns desk
+    - the mystery shelves
+    - the paperback racks
+    - the computer room
+    - the reading lounge
+    - the story corner
+  npcIds: [june, walter]
+  workplaces:
+    june: the story corner
+    walter: the returns desk
+  journalIds: [journal-library-holds, journal-library-deliveries, journal-library-haven]
+  propIds: [bookTruck, books2, armchair]
+
+rec:
+  id: rec
+  title: Riverside Rec Center
+  kicker: Half an hour until pickup
+  description: Swim lessons ran just long enough for a chapter. Parents started a paperback exchange on the bleachers.
+    By winter the pottery class was making bookends for it.
+  environment: A hardwood gym, a shallow pool and an indoor walking track
+  hazard: Water from the pool has spread across the tiles
+  objective: Circle the track and check the studios for books left after class.
+  topology: track
+  atlasKey: tiles-rec
+  ambienceKey: ambience-rec
+  accentColor: "#77e7e5"
+  ambientTint: "#e3faff"
+  roomNames:
+    - the gym
+    - the walking track
+    - the swimming pool
+    - the pottery studio
+    - the games room
+    - the changing rooms
+  npcIds: [denise, ravi]
+  workplaces:
+    denise: the swimming pool
+    ravi: the pottery studio
+  journalIds: [journal-rec-swim, journal-rec-clay]
+  propIds: [towelRack, books0, books1]
+
+depot:
+  id: depot
+  title: Union Station
+  kicker: A book for the ride
+  description: Booked Solid, the station bookshop, bought back finished books for half the cover price. On the last night,
+    the conductor walked the length of the train handing them out for free.
+  environment: A high-ceilinged waiting room and a concourse leading to two long platforms
+  hazard: The tracks separate the platforms beyond the concourse
+  objective: Check the open cashbox at Booked Solid and the benches on both platforms.
+  topology: rail-terminal
+  atlasKey: tiles-depot
+  ambienceKey: ambience-depot
+  accentColor: "#ffd694"
+  ambientTint: "#dee9ff"
+  roomNames:
+    - the waiting room
+    - the ticket office
+    - Booked Solid
+    - the concourse
+    - the west platform
+    - the east platform
+  npcIds: [pearl, benji]
+  workplaces:
+    pearl: the west platform
+    benji: the waiting room
+  journalIds: [journal-depot-transfers, journal-depot-specials, journal-depot-cashbox]
+  propIds: [suitcase, books0, newsRack]

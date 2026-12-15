@@ -27,18 +27,18 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 
 ## What is in the game
 
-- Eight destinations with distinct layouts, architecture, soundscapes and vault stories. Look for loose proofs beside the press, a collapsed stage fan in the opera house and the drowned roofs beyond the quay. On a quiet stretch, watch the [rain and shadows](scripts/lamplight-ruins/NOCTURNE.md) move.
+- Twelve destinations with distinct layouts, architecture and soundscapes. Look for loose proofs beside the press, a collapsed stage fan in the opera house and a tiny solar system in a school locker. On a quiet stretch, watch the [rain and shadows](scripts/lamplight-ruins/NOCTURNE.md) move.
 - On Earth, the archivist holds a recovered page close, raises his lantern at a vault and lifts the last page of an expedition in salute. Each gesture plays through. The camera moves in briefly on the final salute. Reduced motion keeps the camera still and holds one drawing.
 - 155 excerpts from 32 works in the US public domain, including *The Canterbury Tales*, *Frankenstein*, *The Odyssey*, *Gitanjali*, *The Souls of Black Folk* and *The Wind in the Willows*. Each passage has an edition and a source link.
 - Each work has an illustrated bookplate. In the reader, use A− and A+ to set the text size from 100% to 200%. At high browser zoom the illustration moves above the text.
-- A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements, clue and reward. Check the seed in Options or on the area map.
+- A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements and any vault clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
 - The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
 - Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. Choose **Play archivist’s note** to hear him read what’s pencilled on the shelf. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
 - Spend five minutes aboard and Captain Venn may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
 - The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. The reading room grows a hanging garden, two towers of books and a rose window. A tiny clockwork wren stirs over the shelves. Watch for a telescope passing between the domes. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
-- Sixteen survivors remember your visits and respond to what you find. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
+- Twenty-four survivors remember your visits. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
 - A reusable How to Play guide with deterministic prerecorded narration, plus sound-effects, ambience, music, volume, and motion preferences available from both ship and surface. Audio never starts without the player's gesture.
 - Visible game-event announcements and a textual map equivalent for information that would otherwise exist only on the canvas.
@@ -46,11 +46,13 @@ Choose **Watch opening film** on the title screen to hear the call from Earth. T
 
 ## Destinations
 
-The transporter shows up to six sites per page. Each card tells you how many new fragments you can recover on this trip, including any unread vault excerpt. The count can change when you reopen the transporter.
+The transporter shows two pages of six sites. Each card tells you how many new fragments you can recover on this trip, including any unread vault excerpt. The count can change when you reopen the transporter.
 
 Use **Next** or **Previous** to turn the page, or press `Page Down` or `Page Up`. Arrow keys move between sites. Press `Enter` to beam down or open **Field notes** for the terrain, hazards and recovery objective.
 
-| Destination | Where the books came from | Vault thread |
+The first eight sites each have a vault. At the school, public library, rec center and station, all the pages are out in the open. The books a place once held turn up there more often. Look for *Treasure Island* at the school or a Sherlock Holmes mystery at the branch.
+
+| Destination | Where the books came from | What to look for |
 | --- | --- | --- |
 | The Ruined Scriptorium | Monastic scribes copied manuscripts beside the chained stacks. | Catalog card and archive safe |
 | Cathedral of the Last Canticle | The choir kept hymnals and memorial verses in the chapels. | Annotated hymnal and reliquary |
@@ -60,6 +62,10 @@ Use **Next** or **Previous** to turn the page, or press `Page Down` or `Page Up`
 | The Last Opera House | A touring company left its traveling library, scripts and libretti in the wings. | Marked score and prompt box |
 | The Aurora Observatory | Crews stocked a winter reading room before snow closed the mountain pass. | Night log and plate case |
 | The House of Caravans | Travelers could pay for a bed with a book. The inn built up a library in a dozen languages. | Weaver’s tally and merchant’s coffer |
+| Maple Street Middle School | A Friday book swap spilled out of room twelve and down the hall to the cafeteria. | A yearbook by the lockers and a treasure map in chalk |
+| East Branch Public Library | Readers returned the branch’s most popular books with notes tucked inside for the next reader. | Listen for Haven, the gray tabby. When he settles beside you or on the returns cart, press **E** to pet him. Hear June and Walter explain his duties in the journal at the returns desk. |
+| Riverside Rec Center | Parents swapped paperbacks on the bleachers during swim lessons. | A pot still on the wheel across the track from the games room |
+| Union Station | The conductor handed out paperbacks from Booked Solid on the last train. | A note under the cash tray in the nearly empty bookshop |
 
 “Surprise me” avoids sending you straight back to the last site.
 
@@ -188,7 +194,7 @@ The [MIT License](LICENSE) covers project code. Each bundled literary work has i
 
 The game loads art and sound locally. [Asset credits](ASSET_CREDITS.md) cover the original Lamplight artwork and the CC0 assets from Kenney and OpenGameArt contributors. Atkinson Hyperlegible and Literata are self-hosted under the SIL Open Font License. The license files ship beside the fonts.
 
-Each of the 16 survivors has a distinct ElevenLabs voice. The same actor performs the first meeting, repeat visits, directions, and conversations after you open the vault. Nell at the lighthouse is the voice from the ferry’s reading room. Use **Play radio call** to hear the opening transmission again in How to Play. George, the opening narrator, gives the briefing and reads the map. See the [cast and credits](ASSET_CREDITS.md#audio).
+Each of the 24 survivors has a distinct ElevenLabs voice. The same actor returns for every conversation with that character. Nell at the lighthouse is the voice from the ferry’s reading room. Use **Play radio call** to hear the opening transmission again in How to Play. George, the opening narrator, gives the briefing and reads the map. See the [cast and credits](ASSET_CREDITS.md#audio).
 
 The [reading cast](docs/READING_CAST.md) shares all 32 books. You’ll hear the same reader across a book’s scattered pages. Journals have individual performances, and when the narrator finds a line in Martha’s handwriting, you hear Martha. Vault combinations use individual digits so a leading zero survives. Walking distances use whole numbers.
 

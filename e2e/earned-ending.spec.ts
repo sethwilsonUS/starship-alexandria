@@ -49,7 +49,7 @@ async function recoverLastPage(page: Page) {
   await moveToEntity(page, 'clue');
   await interact(page);
   await page.keyboard.press('Escape');
-  await moveToPoint(page, world.vault.position, 'adjacent');
+  await moveToPoint(page, world.vault!.position, 'adjacent');
   await expectInteractionPrompt(page, /Archive Safe/i);
   const safe = await interact(page);
   await continueTo(page, safe.getByRole('button', { name: 'Read recovered excerpt' }));

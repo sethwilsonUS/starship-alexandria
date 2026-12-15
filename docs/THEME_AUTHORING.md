@@ -2,7 +2,7 @@
 
 Start with the collection. Who brought books to this place, where did they keep them, and why did they leave them behind? Give the player evidence in the landscape, field notes and conversations. At the Aurora Observatory, crews stocked a reading room before the pass closed each winter. They left their books with the people tending the telescope.
 
-The transporter draws up to six destination cards per page in `EXPEDITION_THEME_IDS` order. Choose **Next** or press `Page Down` to reach the Aurora Observatory.
+The transporter draws up to six destination cards per page in `EXPEDITION_THEME_IDS` order. Choose **Next** or press `Page Down` to reach the Aurora Observatory. Each card counts the fragments available on that trip. The picker and the landing share [the same expedition plan](../src/game/expeditions/runtime.ts).
 
 ## 1. Define the theme ID
 
@@ -16,7 +16,7 @@ The TypeScript unions and save guard derive from those lists. Keep published IDs
 
 ## 2. Register mission-facing data
 
-In [sites.yaml](../public/content/sites.yaml), add a record keyed by the site ID. Match its `id` to that key. Use the existing `observatory` record as a working example.
+In [sites.yaml](../public/content/sites.yaml), add a record keyed by the site ID. Match its `id` to that key. Use `rec` for an example with loose pages only. The first eight sites belong to `VAULT_THEMES` in the validator and also require a `vault` field, as shown below.
 
 | Field | Example from the Aurora Observatory |
 | --- | --- |
@@ -68,13 +68,13 @@ Runtime media is committed under `public/` and preloaded locally. The game must 
 
 ### Scenery and objects
 
-The Lamplight renderer uses paired color and normal atlases. Follow the [Blender recipe](../scripts/lamplight-ruins/README.md) and register scenery in [ruins.ts](../src/game/lamplight/ruins.ts). See [journeys.ts](../src/game/lamplight/journeys.ts) for placement by room and [journeyWeather.ts](../src/game/lamplight/journeyWeather.ts) for reduced-motion lighting and weather. Check that walls, pickups and the archivist remain distinct at 100% and 200% zoom.
+The Lamplight renderer uses paired color and normal atlases. Follow the [Blender recipe](../scripts/lamplight-ruins/README.md) and register scenery in [ruins.ts](../src/game/lamplight/ruins.ts). See [neighborhoods.ts](../src/game/lamplight/neighborhoods.ts) and [journeys.ts](../src/game/lamplight/journeys.ts) for placement by room and [journeyWeather.ts](../src/game/lamplight/journeyWeather.ts) for reduced-motion lighting and weather. Check that walls, pickups and the archivist remain distinct at 100% and 200% zoom.
 
-Draw one destination painting, a clue and both vault states using the [object recipe](../scripts/lamplight-objects/README.md). Check the preload list in [objects.ts](../src/game/lamplight/objects.ts). The [cast recipe](../scripts/lamplight-cast/README.md) covers portraits and idle poses.
+Draw one destination painting using the [object recipe](../scripts/lamplight-objects/README.md). Only sites with a vault need a clue and both vault states in the [preload list](../src/game/lamplight/objects.ts). The [cast recipe](../scripts/lamplight-cast/README.md) covers portraits and idle poses.
 
 ### Audio
 
-Register an OGG/MP3 pair in `AUDIO_ASSETS` and map its key in `ASSET_KEYS.audio.ambience.byTheme` in [assetManifest.ts](../src/game/assets/assetManifest.ts). The [ambience generator](../scripts/lamplight-ambience/bake.py) writes the loops for sites 5–8 to `public/lamplight/ambience/`. Footsteps use the cell’s semantic surface.
+Register an OGG/MP3 pair in `AUDIO_ASSETS` and map its key in `ASSET_KEYS.audio.ambience.byTheme` in [assetManifest.ts](../src/game/assets/assetManifest.ts). The [ambience generator](../scripts/lamplight-ambience/bake.py) writes the loops from the Drowned Quay through Union Station to `public/lamplight/ambience/`. Footsteps use the cell’s semantic surface.
 
 Check the loop boundary, audio settings, page visibility and scene cleanup. Keep every essential cue available without sound.
 
@@ -86,13 +86,13 @@ Document the sources and reproduction steps in [asset credits](../ASSET_CREDITS.
 
 Match the registry to the catalogs in `public/content/`.
 
-1. Add exactly two NPCs with the new `themeIds` value and complete `firstMeet`, `return`, `returnWithClue` and `postVault` dialogue.
-2. Add at least one themed journal. Two allow the generator to vary the entry between trips.
-3. Add exactly one vault with a unique clue ID, locked/opening/opened copy, `{code}` substitution, and exhausted-catalog reward.
+1. Add exactly two NPCs with the new ID in `themeIds`. Write `firstMeet` and `return` dialogue for both.
+2. Add at least one themed journal. Two allow the generator to vary the entry between trips. For a note tied to a landmark, reserve its tile before placing people, as the station does at Booked Solid.
+3. Only for sites in `VAULT_THEMES`, supply `returnWithClue` and `postVault` for both survivors. Match the site to one vault with a unique clue ID, locked/opening/opened copy, `{code}` substitution and a reward for a complete collection.
 4. Check excerpt affinities in `books.yaml`. These are preferences. A site can still hold a work outside its usual collection.
-5. Keep the registry's `npcIds`, `journalIds`, vault `contentId`, and `clueContentId` synchronized with YAML.
+5. Keep the registry’s `npcIds`, `journalIds` and any vault `contentId` and `clueContentId` synchronized with the catalogs.
 
-Either survivor may appear alone. Give each a way to guide the player toward the clue. Finding that clue should be enough to open the vault without typing a code, matching colors or recognizing sounds. Keepsakes are limited to the original four sites.
+Either survivor may appear alone. Give each a way to guide the player toward the books. At sites with vaults, point toward the clue. Finding it should be enough to open the vault without typing a code, matching colors or recognizing sounds. Keepsakes are limited to the original four sites.
 
 See [Content authoring](CONTENT_AUTHORING.md) for schemas.
 
@@ -113,19 +113,19 @@ Each ID in `EXPEDITION_THEME_IDS` runs through the 250-seed contract test. Add c
 
 Check the following behaviors.
 
-- same input produces a deeply equal expedition;
-- layout/placement are independent from cosmetic or catalog selection changes;
-- dimensions and every cell contract are valid;
-- spawn, extraction, clue, entities, vault, and each zone are reachable;
-- entities do not overlap and blocking entities have an accessible adjacent tile;
-- one or two nonduplicate NPCs come only from the theme pool;
-- fragment, journal, map, clue, and vault counts are in range;
-- an affiliated uncollected fragment is preferred for the vault;
-- exhausted catalogs yield their authored lore note;
-- attempts are bounded at 20 and the fallback is valid;
-- rot.js RNG seed/state are restored;
-- the visual browser snapshot is distinct at both supported showcase sizes;
-- the full expedition is completable with keyboard-only input.
+- The same input produces a deeply equal expedition.
+- Changes to decoration or excerpt selection preserve the layout and placements.
+- The map dimensions and every cell satisfy their contracts.
+- The player can reach every zone, entity and extraction point from spawn.
+- Entities do not overlap and each blocking entity has an accessible adjacent tile.
+- One or two distinct NPCs come from the theme pool.
+- The transporter count matches the loose pages plus any vault excerpt.
+- A site without a vault generates `vault: null`, no clue and no reserved reward.
+- A vault has a reachable clue, prefers an uncollected affiliated fragment and offers its lore note once the catalog is complete.
+- Attempts are bounded at 20 and the fallback is valid.
+- The generator restores the rot.js RNG seed and state.
+- The visual browser snapshot is distinct at both supported showcase sizes.
+- A player can complete the full expedition with the keyboard alone.
 
 Run both checks before submitting the destination.
 
@@ -141,6 +141,6 @@ npm run test:e2e
 - [ ] Primary and fallback layouts satisfy a unique topology contract.
 - [ ] Semantic surfaces drive collision, FOV, and footsteps correctly.
 - [ ] Local tiles, props, ambience, and provenance are registered.
-- [ ] Exactly two NPCs, at least one journal, and one clue/vault loop validate.
+- [ ] Two NPCs, at least one journal and any vault story validate.
 - [ ] Textual map and reduced-motion equivalents communicate every essential state.
 - [ ] Unit, 250-seed, accessibility, keyboard, and visual browser tests pass.

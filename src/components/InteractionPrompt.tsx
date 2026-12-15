@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { prompts } from '@/game/audio/navigationScript.mjs';
 import { EventBridge } from '@/game/EventBridge';
 
 /**
@@ -13,10 +14,21 @@ export default function InteractionPrompt() {
     () => EventBridge.subscribe('walk-status', (event) => setWalk(event.remaining ? event : null)),
     [],
   );
+  const [tagged, setTagged] = useState(false);
   const [prompt, setPrompt] = useState<{ type: string; label?: string } | null>(null);
 
   useEffect(() => {
+    let timeout: number | undefined;
+    const clearTag = () => {
+      window.clearTimeout(timeout);
+      setTagged(false);
+    };
+    const onTag = () => {
+      setTagged(true);
+      timeout = window.setTimeout(clearTag, 3600);
+    };
     const onInteractionAvailable = (payload?: { type?: string; label?: string }) => {
+      clearTag();
       const { type, label } = payload ?? {};
       if (type) {
         setPrompt({ type, label });
@@ -25,8 +37,11 @@ export default function InteractionPrompt() {
       }
     };
     EventBridge.on('interaction-available', onInteractionAvailable);
+    EventBridge.on('haven-tag', onTag);
     return () => {
       EventBridge.off('interaction-available', onInteractionAvailable);
+      EventBridge.off('haven-tag', onTag);
+      window.clearTimeout(timeout);
     };
   }, []);
 
@@ -38,10 +53,15 @@ export default function InteractionPrompt() {
         </button>
       </div>
     );
-  if (!prompt) return null;
+  if (!prompt) return tagged ? (
+    <div className="interaction-prompt" role="status">
+      <span className="haven-caption">{prompts.tag}</span>
+    </div>
+  ) : null;
 
   const label = prompt.label ?? prompt.type;
   const displayText =
+    prompt.type === 'pet' ? '[E] Pet Haven' :
     prompt.type === 'npc'
       ? `[E] Talk to ${label}`
       : prompt.type === 'book'

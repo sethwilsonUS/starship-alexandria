@@ -187,49 +187,49 @@ books:
         order: 1
         textFile: dickinson/hope.txt
         sourceLocation: Second Series, Part I, poem VI
-        themeAffinities: [gardens]
+        themeAffinities: [gardens, rec]
       - id: dickinson-robin
         label: "If I Can Stop One Heart from Breaking"
         order: 2
         textFile: dickinson/robin.txt
         sourceLocation: "First Series, Part I, poem VI"
-        themeAffinities: [gardens, cathedral]
+        themeAffinities: [gardens, cathedral, rec]
       - id: dickinson-liberty
         label: "A Book"
         order: 3
         textFile: dickinson/liberty.txt
         sourceLocation: "First Series, Part I, poem XXI"
-        themeAffinities: [scriptorium, university]
+        themeAffinities: [scriptorium, university, rec]
       - id: dickinson-slant
         label: "A Certain Slant of Light"
         order: 4
         textFile: dickinson/slant.txt
         sourceLocation: "First Series, Part III, poem XXXI"
-        themeAffinities: [cathedral, observatory]
+        themeAffinities: [cathedral, observatory, rec]
       - id: dickinson-chariot
         label: "The Chariot"
         order: 5
         textFile: dickinson/chariot.txt
         sourceLocation: "First Series, Part IV, poem XXVII"
-        themeAffinities: [cathedral, caravan]
+        themeAffinities: [cathedral, caravan, rec]
       - id: dickinson-nobody
         label: "I’m Nobody! Who Are You?"
         order: 6
         textFile: dickinson/nobody.txt
         sourceLocation: "Second Series, Part I, poem I"
-        themeAffinities: [theatre, scriptorium]
+        themeAffinities: [theatre, scriptorium, rec]
       - id: dickinson-wild-nights
         label: "Wild Nights"
         order: 7
         textFile: dickinson/wild-nights.txt
         sourceLocation: "Second Series, Part II, poem VII"
-        themeAffinities: [harbor, theatre]
+        themeAffinities: [harbor, theatre, rec]
       - id: dickinson-garden
         label: "In the Garden"
         order: 8
         textFile: dickinson/garden.txt
         sourceLocation: "Second Series, Part III, poem XXIII"
-        themeAffinities: [gardens, harbor]
+        themeAffinities: [gardens, harbor, rec]
 
   - id: bible-kjv
     title: The Holy Bible (King James Version)
@@ -343,25 +343,25 @@ books:
         order: 1
         textFile: frankenstein/ice.txt
         sourceLocation: "Letter IV, Walton to Margaret Saville"
-        themeAffinities: [observatory, harbor]
+        themeAffinities: [observatory, harbor, library]
       - id: frankenstein-chapter-4
         label: Dangerous Knowledge (Chapter IV)
         order: 4
         textFile: frankenstein/chapter-4-dangerous-knowledge.txt
         sourceLocation: Chapter IV, Victor’s warning to Walton
-        themeAffinities: [university]
+        themeAffinities: [university, library]
       - id: frankenstein-november
         label: "A Dreary Night of November"
         order: 5
         textFile: frankenstein/november.txt
         sourceLocation: "Chapter V, opening paragraph"
-        themeAffinities: [university, observatory]
+        themeAffinities: [university, observatory, library]
       - id: frankenstein-creature
         label: "The Creature Speaks"
         order: 10
         textFile: frankenstein/creature.txt
         sourceLocation: "Chapter X, Victor meets his creation on the glacier"
-        themeAffinities: [observatory, theatre]
+        themeAffinities: [observatory, theatre, library]
 
   - id: vindication
     title: A Vindication of the Rights of Woman
@@ -455,31 +455,31 @@ books:
         order: 1
         textFile: pride-prejudice/truth.txt
         sourceLocation: "Chapter I, opening"
-        themeAffinities: [scriptorium, theatre]
+        themeAffinities: [scriptorium, theatre, library, rec]
       - id: pride-prejudice-nerves
         label: "Old Friends"
         order: 2
         textFile: pride-prejudice/nerves.txt
         sourceLocation: "Chapter I, Mrs. Bennet’s nerves"
-        themeAffinities: [cathedral, theatre]
+        themeAffinities: [cathedral, theatre, library, rec]
       - id: pride-prejudice-accomplished
         label: "An Accomplished Woman"
         order: 3
         textFile: pride-prejudice/accomplished.txt
         sourceLocation: "Chapter VIII, the debate at Netherfield"
-        themeAffinities: [university, theatre]
+        themeAffinities: [university, theatre, library, rec]
       - id: pride-prejudice-proposal
         label: "In Vain Have I Struggled"
         order: 4
         textFile: pride-prejudice/proposal.txt
         sourceLocation: "Chapter XXXIV, Darcy’s proposal"
-        themeAffinities: [theatre, gardens]
+        themeAffinities: [theatre, gardens, library, rec]
       - id: pride-prejudice-mirror
         label: "Till This Moment"
         order: 5
         textFile: pride-prejudice/mirror.txt
         sourceLocation: "Chapter XXXVI, Elizabeth considers Darcy’s letter"
-        themeAffinities: [scriptorium, gardens]
+        themeAffinities: [scriptorium, gardens, library, rec]
 
   - id: jane-eyre
     title: "Jane Eyre"
@@ -497,25 +497,25 @@ books:
         order: 1
         textFile: jane-eyre/walk.txt
         sourceLocation: "Chapter I, Gateshead"
-        themeAffinities: [gardens, scriptorium]
+        themeAffinities: [gardens, scriptorium, library]
       - id: jane-eyre-stillness
         label: "Women Feel"
         order: 2
         textFile: jane-eyre/stillness.txt
         sourceLocation: "Chapter XII, on restlessness at Thornfield"
-        themeAffinities: [university, scriptorium]
+        themeAffinities: [university, scriptorium, library]
       - id: jane-eyre-net
         label: "No Bird"
         order: 3
         textFile: jane-eyre/net.txt
         sourceLocation: "Chapter XXIII, in the orchard"
-        themeAffinities: [gardens, theatre]
+        themeAffinities: [gardens, theatre, library]
       - id: jane-eyre-reader
         label: "Reader, I Married Him"
         order: 4
         textFile: jane-eyre/reader.txt
         sourceLocation: "Chapter XXXVIII, the wedding announced below stairs"
-        themeAffinities: [cathedral, theatre]
+        themeAffinities: [cathedral, theatre, library]
 
   - id: moby-dick
     title: "Moby-Dick"
@@ -576,31 +576,31 @@ books:
         order: 1
         textFile: alice/rabbit.txt
         sourceLocation: "Chapter I, Down the Rabbit-Hole"
-        themeAffinities: [gardens, scriptorium]
+        themeAffinities: [gardens, scriptorium, school]
       - id: alice-identity
         label: "Who in the World Am I?"
         order: 2
         textFile: alice/identity.txt
         sourceLocation: "Chapter II, The Pool of Tears"
-        themeAffinities: [university, harbor]
+        themeAffinities: [university, harbor, school]
       - id: alice-cat
         label: "Directions from a Cat"
         order: 3
         textFile: alice/cat.txt
         sourceLocation: "Chapter VI, Pig and Pepper"
-        themeAffinities: [gardens, caravan]
+        themeAffinities: [gardens, caravan, school]
       - id: alice-riddle
         label: "The Raven and the Writing-Desk"
         order: 4
         textFile: alice/riddle.txt
         sourceLocation: "Chapter VII, A Mad Tea-Party"
-        themeAffinities: [theatre, university]
+        themeAffinities: [theatre, university, school]
       - id: alice-cards
         label: "A Pack of Cards"
         order: 5
         textFile: alice/cards.txt
         sourceLocation: "Chapter XII, Alice’s Evidence"
-        themeAffinities: [theatre, gardens]
+        themeAffinities: [theatre, gardens, school]
 
   - id: treasure-island
     title: "Treasure Island"
@@ -618,25 +618,25 @@ books:
         order: 1
         textFile: treasure-island/inn.txt
         sourceLocation: "Chapter I, The Old Sea-dog at the Admiral Benbow"
-        themeAffinities: [caravan, harbor]
+        themeAffinities: [caravan, harbor, school, depot]
       - id: treasure-island-map
         label: "The Captain’s Map"
         order: 2
         textFile: treasure-island/map.txt
         sourceLocation: "Chapter VI, The Captain’s Papers"
-        themeAffinities: [scriptorium, caravan]
+        themeAffinities: [scriptorium, caravan, school, depot]
       - id: treasure-island-land
         label: "Land Ho!"
         order: 3
         textFile: treasure-island/land.txt
         sourceLocation: "Chapter XI, Jim hides in the apple barrel"
-        themeAffinities: [observatory, harbor]
+        themeAffinities: [observatory, harbor, school, depot]
       - id: treasure-island-silver
         label: "Pieces of Eight"
         order: 4
         textFile: treasure-island/silver.txt
         sourceLocation: "Chapter XXXIV, And Last"
-        themeAffinities: [harbor, caravan]
+        themeAffinities: [harbor, caravan, school, depot]
 
   - id: odyssey
     title: "The Odyssey"
@@ -654,31 +654,31 @@ books:
         order: 1
         textFile: odyssey/muse.txt
         sourceLocation: "Book I, invocation"
-        themeAffinities: [scriptorium, harbor]
+        themeAffinities: [scriptorium, harbor, depot]
       - id: odyssey-storm
         label: "Neptune Returns"
         order: 2
         textFile: odyssey/storm.txt
         sourceLocation: "Book V, the storm at sea"
-        themeAffinities: [observatory, harbor]
+        themeAffinities: [observatory, harbor, depot]
       - id: odyssey-noman
         label: "My Name Is Noman"
         order: 3
         textFile: odyssey/noman.txt
         sourceLocation: "Book IX, Ulysses and the Cyclops"
-        themeAffinities: [caravan, theatre]
+        themeAffinities: [caravan, theatre, depot]
       - id: odyssey-sirens
         label: "The Sirens"
         order: 4
         textFile: odyssey/sirens.txt
         sourceLocation: "Book XII, the song and the ropes"
-        themeAffinities: [theatre, harbor]
+        themeAffinities: [theatre, harbor, depot]
       - id: odyssey-argos
         label: "Argos"
         order: 5
         textFile: odyssey/argos.txt
         sourceLocation: "Book XVII, the return to Ithaca"
-        themeAffinities: [gardens, caravan]
+        themeAffinities: [gardens, caravan, depot]
 
   - id: time-machine
     title: "The Time Machine"
@@ -696,25 +696,25 @@ books:
         order: 1
         textFile: time-machine/dimension.txt
         sourceLocation: "I, Introduction"
-        themeAffinities: [university, observatory]
+        themeAffinities: [university, observatory, depot]
       - id: time-machine-arrival
         label: "After the Storm"
         order: 2
         textFile: time-machine/arrival.txt
         sourceLocation: "IV, Time Travelling"
-        themeAffinities: [observatory, caravan]
+        themeAffinities: [observatory, caravan, depot]
       - id: time-machine-flowers
         label: "Flowers in His Pockets"
         order: 3
         textFile: time-machine/flowers.txt
         sourceLocation: "X, When Night Came"
-        themeAffinities: [university, gardens]
+        themeAffinities: [university, gardens, depot]
       - id: time-machine-eclipse
         label: "The Darkening Sun"
         order: 4
         textFile: time-machine/eclipse.txt
         sourceLocation: "XIV, The Further Vision"
-        themeAffinities: [observatory, harbor]
+        themeAffinities: [observatory, harbor, depot]
 
   - id: midsummer
     title: "A Midsummer Night’s Dream"
@@ -732,31 +732,31 @@ books:
         order: 1
         textFile: midsummer/dew.txt
         sourceLocation: "Act II, Scene 1, the fairy meets Puck"
-        themeAffinities: [gardens, observatory]
+        themeAffinities: [gardens, observatory, school]
       - id: midsummer-thyme
         label: "I Know a Bank"
         order: 2
         textFile: midsummer/thyme.txt
         sourceLocation: "Act II, Scene 1, Oberon’s instructions"
-        themeAffinities: [gardens, theatre]
+        themeAffinities: [gardens, theatre, school]
       - id: midsummer-song
         label: "Sing Again"
         order: 3
         textFile: midsummer/song.txt
         sourceLocation: "Act III, Scene 1, Titania wakes"
-        themeAffinities: [gardens, theatre]
+        themeAffinities: [gardens, theatre, school]
       - id: midsummer-bottom
         label: "Bottom’s Dream"
         order: 4
         textFile: midsummer/bottom.txt
         sourceLocation: "Act IV, Scene 1, Bottom wakes"
-        themeAffinities: [theatre, university]
+        themeAffinities: [theatre, university, school]
       - id: midsummer-puck
         label: "If We Shadows Have Offended"
         order: 5
         textFile: midsummer/puck.txt
         sourceLocation: "Act V, Scene 1, Puck’s farewell"
-        themeAffinities: [theatre, observatory]
+        themeAffinities: [theatre, observatory, school]
 
   - id: little-women
     title: "Little Women"
@@ -774,25 +774,25 @@ books:
         order: 1
         textFile: little-women/christmas.txt
         sourceLocation: "Chapter 1, Playing Pilgrims"
-        themeAffinities: [cathedral, caravan]
+        themeAffinities: [cathedral, caravan, library, rec]
       - id: little-women-inkstand
         label: "A Magic Inkstand"
         order: 2
         textFile: little-women/inkstand.txt
         sourceLocation: "Chapter 13, Castles in the Air"
-        themeAffinities: [scriptorium, caravan]
+        themeAffinities: [scriptorium, caravan, library, rec]
       - id: little-women-hair
         label: "Jo’s One Beauty"
         order: 3
         textFile: little-women/hair.txt
         sourceLocation: "Chapter 15, A Telegram"
-        themeAffinities: [theatre, caravan]
+        themeAffinities: [theatre, caravan, library, rec]
       - id: little-women-writing
         label: "The Scribbling Suit"
         order: 4
         textFile: little-women/writing.txt
         sourceLocation: "Chapter 27, Literary Lessons"
-        themeAffinities: [scriptorium, university]
+        themeAffinities: [scriptorium, university, library, rec]
 
   - id: anne
     title: "Anne of Green Gables"
@@ -810,31 +810,31 @@ books:
         order: 1
         textFile: anne/avenue.txt
         sourceLocation: "Chapter II, on the drive to Green Gables"
-        themeAffinities: [caravan, gardens]
+        themeAffinities: [caravan, gardens, school, rec, library]
       - id: anne-october
         label: "A World Where There Are Octobers"
         order: 2
         textFile: anne/october.txt
         sourceLocation: "Chapter XVI, the maple boughs"
-        themeAffinities: [gardens, observatory]
+        themeAffinities: [gardens, observatory, school, rec, library]
       - id: anne-kindred
         label: "Kindred Spirits"
         order: 3
         textFile: anne/kindred.txt
         sourceLocation: "Chapter XIX, a discovery about Miss Barry"
-        themeAffinities: [caravan, theatre]
+        themeAffinities: [caravan, theatre, school, rec, library]
       - id: anne-tomorrow
         label: "No Mistakes in It Yet"
         order: 4
         textFile: anne/tomorrow.txt
         sourceLocation: "Chapter XXI, Anne and Marilla"
-        themeAffinities: [university, scriptorium]
+        themeAffinities: [university, scriptorium, school, rec, library]
       - id: anne-bend
         label: "The Bend in the Road"
         order: 5
         textFile: anne/bend.txt
         sourceLocation: "Chapter XXXVIII, closing reflections"
-        themeAffinities: [caravan, gardens]
+        themeAffinities: [caravan, gardens, school, rec, library]
 
   - id: gitanjali
     title: "Gitanjali"
@@ -978,31 +978,31 @@ books:
         order: 1
         textFile: arabian-nights/carpet.txt
         sourceLocation: "The Three Princes and the Princess Nouronnihar, Prince Houssain’s purchase"
-        themeAffinities: [caravan, harbor]
+        themeAffinities: [caravan, harbor, depot]
       - id: arabian-nights-ivory
         label: "A View Through Ivory"
         order: 2
         textFile: arabian-nights/ivory.txt
         sourceLocation: "The Three Princes and the Princess Nouronnihar, Prince Ali’s purchase"
-        themeAffinities: [caravan, observatory]
+        themeAffinities: [caravan, observatory, depot]
       - id: arabian-nights-apple
         label: "The Apple of Samarcand"
         order: 3
         textFile: arabian-nights/apple.txt
         sourceLocation: "The Three Princes and the Princess Nouronnihar, Prince Ahmed’s purchase"
-        themeAffinities: [caravan, gardens]
+        themeAffinities: [caravan, gardens, depot]
       - id: arabian-nights-island
         label: "The Island Trembles"
         order: 4
         textFile: arabian-nights/island.txt
         sourceLocation: "The First Voyage of Sinbad the Sailor"
-        themeAffinities: [harbor, caravan]
+        themeAffinities: [harbor, caravan, depot]
       - id: arabian-nights-valley
         label: "The Valley of Diamonds"
         order: 5
         textFile: arabian-nights/valley.txt
         sourceLocation: "The Second Voyage of Sinbad the Sailor"
-        themeAffinities: [caravan, observatory]
+        themeAffinities: [caravan, observatory, depot]
 
   - id: oz
     title: "The Wonderful Wizard of Oz"
@@ -1020,25 +1020,25 @@ books:
         order: 1
         textFile: oz/cyclone.txt
         sourceLocation: "Chapter I, The Cyclone"
-        themeAffinities: [caravan, observatory]
+        themeAffinities: [caravan, observatory, school]
       - id: oz-yellow
         label: "The Yellow Brick Road"
         order: 2
         textFile: oz/yellow.txt
         sourceLocation: "Chapter III, Dorothy sets out"
-        themeAffinities: [caravan, gardens]
+        themeAffinities: [caravan, gardens, school]
       - id: oz-brains
         label: "A Request for Brains"
         order: 3
         textFile: oz/brains.txt
         sourceLocation: "Chapter III, the Scarecrow’s wish"
-        themeAffinities: [university, caravan]
+        themeAffinities: [university, caravan, school]
       - id: oz-home
         label: "No Place Like Home"
         order: 4
         textFile: oz/home.txt
         sourceLocation: "Chapter IV, The Road Through the Forest"
-        themeAffinities: [cathedral, caravan]
+        themeAffinities: [cathedral, caravan, school]
 
   - id: willows
     title: "The Wind in the Willows"
@@ -1056,31 +1056,31 @@ books:
         order: 1
         textFile: willows/spring.txt
         sourceLocation: "I, The River Bank, opening"
-        themeAffinities: [gardens, scriptorium]
+        themeAffinities: [gardens, scriptorium, rec]
       - id: willows-boats
         label: "Messing About in Boats"
         order: 2
         textFile: willows/boats.txt
         sourceLocation: "I, The River Bank, Rat at the oars"
-        themeAffinities: [harbor, theatre]
+        themeAffinities: [harbor, theatre, rec]
       - id: willows-toad
         label: "Poop-Poop!"
         order: 3
         textFile: willows/toad.txt
         sourceLocation: "II, The Open Road, Toad discovers motorcars"
-        themeAffinities: [theatre, caravan]
+        themeAffinities: [theatre, caravan, rec]
       - id: willows-home
         label: "Mole Catches a Scent"
         order: 4
         textFile: willows/home.txt
         sourceLocation: "V, Dulce Domum, on the road home"
-        themeAffinities: [caravan, gardens]
+        themeAffinities: [caravan, gardens, rec]
       - id: willows-dawn
         label: "The Gift of Forgetfulness"
         order: 5
         textFile: willows/dawn.txt
         sourceLocation: "VII, The Piper at the Gates of Dawn"
-        themeAffinities: [cathedral, observatory]
+        themeAffinities: [cathedral, observatory, rec]
 
   - id: meditations
     title: "Meditations"
@@ -1140,25 +1140,25 @@ books:
         order: 1
         textFile: holmes/irene.txt
         sourceLocation: "A Scandal in Bohemia, opening"
-        themeAffinities: [theatre, scriptorium]
+        themeAffinities: [theatre, scriptorium, library, depot]
       - id: holmes-stairs
         label: "How Many Steps?"
         order: 2
         textFile: holmes/stairs.txt
         sourceLocation: "A Scandal in Bohemia, the stairs at Baker Street"
-        themeAffinities: [university, observatory]
+        themeAffinities: [university, observatory, library, depot]
       - id: holmes-pipes
         label: "A Three Pipe Problem"
         order: 3
         textFile: holmes/pipes.txt
         sourceLocation: "The Red-Headed League, after the visitor leaves"
-        themeAffinities: [university, caravan]
+        themeAffinities: [university, caravan, library, depot]
       - id: holmes-goose
         label: "The Goose"
         order: 4
         textFile: holmes/goose.txt
         sourceLocation: "The Adventure of the Blue Carbuncle, Peterson returns"
-        themeAffinities: [caravan, scriptorium]
+        themeAffinities: [caravan, scriptorium, library, depot]
 
   - id: secret-garden
     title: "The Secret Garden"
@@ -1176,25 +1176,25 @@ books:
         order: 1
         textFile: secret-garden/key.txt
         sourceLocation: "Chapter VII, The Key of the Garden"
-        themeAffinities: [gardens, scriptorium]
+        themeAffinities: [gardens, scriptorium, library, rec]
       - id: secret-garden-door
         label: "Under the Ivy"
         order: 2
         textFile: secret-garden/door.txt
         sourceLocation: "Chapter VIII, the hidden door"
-        themeAffinities: [gardens, cathedral]
+        themeAffinities: [gardens, cathedral, library, rec]
       - id: secret-garden-earth
         label: "A Bit of Earth"
         order: 3
         textFile: secret-garden/earth.txt
         sourceLocation: "Chapter XII, Mary asks her uncle"
-        themeAffinities: [gardens, caravan]
+        themeAffinities: [gardens, caravan, library, rec]
       - id: secret-garden-forever
         label: "Forever and Ever"
         order: 4
         textFile: secret-garden/forever.txt
         sourceLocation: "Chapter XX, Colin enters the garden"
-        themeAffinities: [gardens, observatory]
+        themeAffinities: [gardens, observatory, library, rec]
 
   - id: rubaiyat
     title: "Rubáiyát of Omar Khayyám"

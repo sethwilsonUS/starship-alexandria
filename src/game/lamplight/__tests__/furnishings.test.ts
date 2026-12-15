@@ -10,7 +10,7 @@ import { STEP, center } from '../scenery';
 
 const frames: Record<string, { w: number; h: number; ox: number; oy: number }> = Object.assign(
   {},
-  ...['frames', 'journeys', 'aftermath'].map((name) =>
+  ...['frames', 'journeys', 'aftermath', 'neighborhoods'].map((name) =>
     JSON.parse(readFileSync('public/lamplight/ruins/' + name + '.json', 'utf8')),
   ),
 );
@@ -20,22 +20,26 @@ const frames: Record<string, { w: number; h: number; ox: number; oy: number }> =
 const lowestLamp = Math.max(...lanternOffsets.map(([, y]) => y + 13.5));
 const clearance = STEP - (0.38 * STEP + (lowestLamp * 1.26 * STEP) / 96);
 
-const relics = [
-  'press',
-  'bell',
-  'planetarium',
-  'wheelbarrow',
-  'school',
-  'piano',
-  'chronometer',
-  'spices',
-];
+const relics = {
+  scriptorium: 'press',
+  cathedral: 'bell',
+  university: 'planetarium',
+  gardens: 'wheelbarrow',
+  harbor: 'school',
+  theatre: 'piano',
+  observatory: 'chronometer',
+  caravan: 'spices',
+  school: 'scienceFair',
+  library: 'returnCart',
+  rec: 'ballCart',
+  depot: 'baggageCart',
+};
 
 describe('surface furniture', () => {
   it.each(EXPEDITION_THEME_IDS)('keeps a single relic off the central aisles in %s', (themeId) => {
     for (const seed of ['theme-' + themeId, 'lamplight-823', 'winter']) {
       const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
-      const pieces = world.entities.filter((e) => e.kind === 'prop' && relics.includes(e.propId));
+      const pieces = world.entities.filter((e) => e.kind === 'prop' && e.propId === relics[themeId]);
       expect(pieces, seed).toHaveLength(1);
       const [{ position, blocksMovement }] = pieces;
       expect(blocksMovement).toBe(true);
@@ -76,7 +80,8 @@ describe('surface furniture', () => {
     // Look at actual stamps too, so a new desk painted outside the entity
     // pass cannot silently turn into a walkable part of the floor.
     const solidFrames = new Set([
-      ...relics,
+      ...Object.values(relics),
+      'cashbox',
       'desk',
       'cabinet',
       'lab',
@@ -94,6 +99,22 @@ describe('surface furniture', () => {
       'dyeVat',
       'waterJar',
       'stove',
+      'pupilDesk',
+      'overturnedDesk',
+      'crookedDesk',
+      'backpack',
+      'globe',
+      'bookTruck',
+      'armchair',
+      'terminal',
+      'pingPong',
+      'towelRack',
+      'potteryWheel',
+      'stationBench',
+      'suitcase',
+      'newsRack',
+      'strippedRack0',
+      'strippedRack1',
     ]);
     const drawn = new Set(
       art.details
@@ -111,9 +132,42 @@ describe('surface furniture', () => {
       expect(walls[position.y][position.x]).toBe(TILE.EMPTY);
       expect(routes.to(position)).toBeNull();
     }
-    const anchors = [world.vault, ...world.entities.filter((e) => e.kind === 'npc')];
+    const anchors = [world.vault, ...world.entities.filter((e) => e.kind === 'npc')].filter((e) => !!e);
     for (const anchor of anchors) {
       expect(neighbors(anchor.position).some((p) => bases.has(coord(p)))).toBe(false);
+    }
+  });
+
+  it('keeps Booked Solid stripped of stock, including the randomly placed racks', () => {
+    for (const seed of ['continuity-depot', 'winter', 'paperback-100', 'meridian', 'high tide']) {
+      const world = generateExpedition({ themeId: 'depot', seed, collectedFragmentIds: [] });
+      const shop = world.zones.find((z) => z.kind === 'newsstand')!;
+      const concourse = world.zones.find((z) => z.kind === 'concourse')!;
+      const fixtures = world.entities.flatMap((e) =>
+        e.kind === 'prop' && e.zoneId === shop.id ? [e.propId] : [],
+      );
+      expect(fixtures.some((name) => name.startsWith('strippedRack'))).toBe(true);
+      expect(fixtures.some((name) => name === 'newsRack' || name.startsWith('books'))).toBe(false);
+      const art = buildScenery(world);
+      expect(art.walls.some((piece) => piece.name.startsWith('shopBay'))).toBe(true);
+      expect(art.walls.some((piece) => piece.name.startsWith('stacks'))).toBe(false);
+      const clocks = art.walls.filter(({ name }) => name === 'stationClock');
+      expect(clocks).toHaveLength(1);
+      expect(Math.floor(clocks[0].y / STEP)).toBe(concourse.bounds.y1 - 1);
+    }
+  });
+
+  it('uses quarry tile and drying shelves in the pottery studio', () => {
+    for (const seed of ['continuity-rec', 'theme-rec', 'winter']) {
+      const world = generateExpedition({ themeId: 'rec', seed, collectedFragmentIds: [] });
+      const studio = world.zones.find((z) => z.kind === 'studio')!;
+      const art = buildScenery(world);
+      const floors = art.floors.filter(
+        ({ x, y }) => world.cells[Math.floor(y / STEP)]?.[Math.floor(x / STEP)]?.zoneId === studio.id,
+      );
+      expect(floors.length).toBeGreaterThan(0);
+      expect(floors.every((piece) => piece.name.startsWith('tileClay'))).toBe(true);
+      expect(art.walls.some(({ name }) => name === 'dryingShelf')).toBe(true);
     }
   });
 
@@ -131,7 +185,7 @@ describe('surface furniture', () => {
       const index = from.findIndex(
         (p) =>
           world.cells[p.y]?.[p.x]?.walkable &&
-          coord(world.vault.position) !== coord(p) &&
+          (!world.vault || coord(world.vault.position) !== coord(p)) &&
           !world.entities.some((e) => e.blocksMovement && coord(e.position) === coord(p)),
       );
       expect(index).toBeGreaterThanOrEqual(0);

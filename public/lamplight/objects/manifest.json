@@ -10,6 +10,10 @@
       "sha256": "cc75fb63106ba7b4ba3381cefee28c0a63d7a265be10a3bb67050f6320cdd165"
     },
     {
+      "file": "scripts/lamplight-objects/haven.mjs",
+      "sha256": "d8b95ca6273f1830668d9f92a071eff536b64541df6c4fe4ff866f00ed9b369e"
+    },
+    {
       "file": "scripts/lamplight-objects/pickups.mjs",
       "sha256": "84fa63972785480f77f886b6a2647c6faea003f111a4d252bf3e59483fa52377"
     },
@@ -19,11 +23,15 @@
     },
     {
       "file": "scripts/lamplight-objects/sites.mjs",
-      "sha256": "e1e75ee569bfa8d204c8bb8698c9c6ad0f1180cbde387acd100c8818fad02be6"
+      "sha256": "e1a80dc3985ef58c7a10781d9972e49e88512ed7b816e23d819a749f997398ae"
     },
     {
       "file": "scripts/lamplight-objects/landscape.mjs",
       "sha256": "457dc29e28e0b3dfecc56d9c330ea05842c5d3917637d4a5a63974facdd13f9c"
+    },
+    {
+      "file": "scripts/lamplight-objects/neighborhoods.mjs",
+      "sha256": "5114e150ea388ccafd6a43b88c4754fcbbff048d1a882fa5729ac3be71baa6cc"
     },
     {
       "file": "scripts/lamplight-objects/voyages.mjs",
@@ -31,10 +39,19 @@
     },
     {
       "file": "scripts/lamplight-objects/build.cjs",
-      "sha256": "e306324a6402d1eb5748cfd3a7593bf94d00e0b1636189cd862c9af1b58067d0"
+      "sha256": "91edda0ef1c6993adc00628337dc849f4c5daa05f6f1d0ecf24ed0c97c08bd63"
     }
   ],
   "assets": [
+    {
+      "file": "haven.png",
+      "source": "scripts/lamplight-objects/haven.mjs",
+      "width": 1024,
+      "height": 1024,
+      "frames": 64,
+      "transform": "8 by 8 frames, 128px each",
+      "sha256": "caf4670709be319bd4ee3fbe4c624c067e36b8ea65302635c6ebfaa2d23c6ab0"
+    },
     {
       "file": "book.png",
       "source": "scripts/lamplight-objects/pickups.mjs",
@@ -358,6 +375,42 @@
       "frames": 1,
       "transform": "800x350 full-bleed landscape",
       "sha256": "d83ac95275e93ef3140e2ad77c7af8ffb53fb28c145eeefc445f8ba22409f719"
+    },
+    {
+      "file": "site-school.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "99c93a0a38a8a82ce1783d886cdf8ef36dff68ca7e65f22968a934853900bd07"
+    },
+    {
+      "file": "site-library.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "168ec4fa3c7d47b5f3f2efb5250b9b39e25afd2fcc88412a4cac5d9846788eab"
+    },
+    {
+      "file": "site-rec.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "2dd608be64d7139dbd78552f5677aff44ea5a741c8a1978a68db83bc818b5eb3"
+    },
+    {
+      "file": "site-depot.png",
+      "source": "scripts/lamplight-objects/neighborhoods.mjs",
+      "width": 800,
+      "height": 350,
+      "frames": 1,
+      "transform": "800x350 full-bleed landscape",
+      "sha256": "9043200c476db94e25011608a2352e7b95b868d5858847d3ec1956d528f91aca"
     }
   ]
 }

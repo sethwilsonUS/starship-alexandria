@@ -8,9 +8,9 @@ Original artwork for Starship Alexandria, © 2025–2026 Seth Wilson, under the 
 
 Call `preloadObjects(scene)` during Phaser preload. Use `objectKey(kind, themeId, open)` for the world sprites. They share a centered origin and a 256-pixel square canvas. The 96-unit drawings have room around the contours for smooth downscaling.
 
-- [Pickups](pickups.mjs) include the manuscript, journal, map, transporter and clues. Both `book` and `fragment` select the illuminated manuscript. A shared brass key marks clues across all eight sites. Try 60–85 display pixels for a pickup. Set the transporter under the archivist’s feet at about 140 pixels wide.
+- [Pickups](pickups.mjs) include the manuscript, journal, map, transporter and clues. Both `book` and `fragment` select the illuminated manuscript. A shared brass key marks clues at the eight sites with vaults. Try 60–85 display pixels for a pickup. Set the transporter under the archivist’s feet at about 140 pixels wide.
 - [Vaults](vaults.mjs) keep the same footprint when opened. Moving doors and lids reveal an empty interior, so the state is visible independently of the shift from amber to blue light.
-- The [first four paintings](sites.mjs) and [sites 5–8](voyages.mjs) share [landscape drawing tools](landscape.mjs) and fill 800 × 350 pixels. Call `siteArt(themeId)` for a public URL. The title, description and keyboard controls stay in the interface. Each picture has a fixed seed for the foliage, stars and dust, independent of the playable map.
+- The [first four paintings](sites.mjs), [second set](voyages.mjs) and [neighborhood scenes](neighborhoods.mjs) share [landscape drawing tools](landscape.mjs) and fill 800 × 350 pixels. Call `siteArt(themeId)` for a public URL. The title, description and keyboard controls stay in the interface. Each picture has a fixed seed for the foliage, stars and dust, independent of the playable map.
 
 | Location | Clue | Vault | Landmark |
 | --- | --- | --- | --- |
@@ -22,10 +22,16 @@ Call `preloadObjects(scene)` during Phaser preload. Use `objectKey(kind, themeId
 | Last Opera House | Marked score | Prompt box | A ghost light on a stage strewn with pages |
 | Aurora Observatory | Night log | Plate case | A winter reading room beside a cracked telescope dome |
 | House of Caravans | Weaver’s tally | Merchant’s coffer | A book stall opposite hanging rugs at sunset |
+| Maple Street Middle School | — | — | A solar system and a treasure map inside a locker |
+| East Branch Public Library | — | — | Haven on the returns desk under the green lamp |
+| Riverside Rec Center | — | — | Lane markers drifting under a broken roof |
+| Union Station | — | — | A headlamp in the rain |
+
+[Haven](haven.mjs) shares his face with the library painting. The library loads his 128-pixel frames only on arrival. The top row holds the seated poses and blink, followed by three rows of trotting and three of jumping. The last row shows Haven leaning into a hand. Each movement group faces right, toward the player and away. Mirror the right-facing poses to move left. The [route](../../src/game/lamplight/havenRoutes.ts) uses its own seed and reads the furnished floor plan. The [scene](../../src/game/lamplight/haven.ts) matches the height of the cart, chair or computer desk during a jump. Reduced motion settles him on a surface. He never blocks a player route or changes the fog of war.
 
 ## Verifying a checkout
 
-Run the following command from the repository root with Node 22.13 or newer. It checks the SHA-256 inventory, PNG dimensions, unique files, runtime selectors, and every preload path against the eight expedition IDs. It requires only Node. Source hashes normalize CRLF to LF. PNG hashes cover exact bytes.
+Run the following command from the repository root with Node 22.13 or newer. It checks the SHA-256 inventory, PNG dimensions, unique files, runtime selectors, and every preload path against the twelve expedition IDs. It requires only Node. Source hashes normalize CRLF to LF. PNG hashes cover exact bytes.
 
 ```sh
 node --experimental-strip-types scripts/lamplight-objects/verify.mjs

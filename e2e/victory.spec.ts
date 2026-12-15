@@ -43,7 +43,7 @@ test('@motion a recovery finishes before the next step and only the last page mo
   const walkTo = async (target: 'clue' | 'vault') => {
     const snapshot = await readSnapshot(page);
     const path = target === 'vault'
-      ? planPath(snapshot, snapshot.vault.position, 'adjacent')
+      ? planPath(snapshot, snapshot.vault!.position, 'adjacent')
       : planPath(snapshot, snapshot.entities.find(e => e.kind === 'clue')!.position);
     await page.locator('#game-controls').focus();
     for (const step of path) await page.keyboard.press(step.key);

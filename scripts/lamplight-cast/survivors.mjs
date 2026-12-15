@@ -21,6 +21,7 @@ import {
   outlined,
 } from './brush.mjs';
 import { travelers } from './travelers.mjs';
+import { neighbors } from './neighbors.mjs';
 
 function martha(a) {
   const silver = '#4b2841',
@@ -880,7 +881,7 @@ function theo(a) {
 }
 
 // The clear margin follows the complete pose, including its prop and hair.
-const painters = { martha, eli, imani, anselm, cora, rowan, noor, theo, ...travelers };
+const painters = { martha, eli, imani, anselm, cora, rowan, noor, theo, ...travelers, ...neighbors };
 export const survivorIds = Object.keys(painters);
 export function survivor(id, frame = 0) {
   const t = (frame * Math.PI) / 12;

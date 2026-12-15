@@ -450,3 +450,139 @@ npcs:
         text: "I’ll enter the books in the ledger as a loan to the Alexandria. What shall we say, a hundred years?"
       - speaker: Samir
         text: "You can renew by post."
+
+  - id: dot
+    name: Dot Price
+    role: School custodian
+    themeIds: [school]
+    firstMeet:
+      - speaker: Dot
+        text: "Hang on. Lift your foot. Thanks. That bit of tape tells me where to put the book crates back after I mop."
+      - speaker: Dot
+        text: "I’m Dot. I started with one crate outside room twelve. By June I was borrowing them from every dairy in town."
+      - speaker: Dot
+        text: "Take any pages you find along the hall. Leave me the crates. I’ve got a reputation to mend."
+    return:
+      - speaker: Dot
+        text: "Got a letter from a girl who used to sit on the floor here and read through lunch."
+      - speaker: Dot
+        text: "She’s on the colony now. Wants to know if I still put the crates back in the same order."
+
+  - id: luis
+    name: Luis Vega
+    role: Language arts teacher
+    themeIds: [school]
+    firstMeet:
+      - speaker: Luis
+        text: "Come on in. Grab a desk if you can get it the right way up."
+      - speaker: Luis
+        text: "I taught Treasure Island in here. Every year, somebody would point out that a barrel big enough to hide a boy in could hold an awful lot of apples."
+      - speaker: Luis
+        text: "And off they’d go to the science lab to work out how many. Half my class set went with them."
+    return:
+      - speaker: Luis
+        text: "I finally found the last batch of book reports. You’ll be pleased to know they all passed."
+      - speaker: Luis
+        text: "I had to give one of them a little extra credit for taking the time to burn the edges."
+
+  - id: june
+    name: June Kim
+    role: Children’s librarian
+    themeIds: [library]
+    firstMeet:
+      - speaker: June
+        text: "Oh, good. Another pair of hands. Would you mind turning the pages? My dragon’s in a very delicate mood."
+      - speaker: June
+        text: "We used to finish story time with a book for the grownups. They’d sit on the little chairs and beg for one more chapter."
+      - speaker: June
+        text: "We kept their favorites on a cart. If you find any, you have my permission to skip straight to the good parts."
+    return:
+      - speaker: June
+        text: "I sewed his other eye back on! Go on, ask him for a recommendation."
+      - speaker: June
+        text: "He says he’s very fond of mysteries. Particularly the ones where somebody gets away with it."
+
+  - id: walter
+    name: Walter Hill
+    role: Volunteer book courier
+    themeIds: [library]
+    firstMeet:
+      - speaker: Walter
+        text: "Well, I’ll be. They sent somebody to take over my route."
+      - speaker: Walter
+        text: "I used to pedal all over town with this bag. If you couldn’t get to the branch, I’d bring you three books and take two back."
+      - speaker: Walter
+        text: "People liked to keep one on the go. Even that last morning, I had a whole stack of requests."
+    return:
+      - speaker: Walter
+        text: "Still got room in that ship of yours? I’ve got a standing order for anything with a dog on the cover."
+      - speaker: Walter
+        text: "I have to read the last page before I deliver those. She likes to know the dog’s all right."
+
+  - id: denise
+    name: Denise Brooks
+    role: Swim coach
+    themeIds: [rec]
+    firstMeet:
+      - speaker: Denise
+        text: "Walking feet, please! Oh, it’s you folks from the ship. Sorry. Habit."
+      - speaker: Denise
+        text: "The parents swapped paperbacks up in the bleachers. Some of those dads could finish a whole romance in two swim lessons."
+      - speaker: Denise
+        text: "When the pool ran over, we spread the wet pages around the building. See what you can save."
+    return:
+      - speaker: Denise
+        text: "Hey, you walked the whole way this time. Proud of you."
+      - speaker: Denise
+        text: "You got a pool on that ship? I’ve got a dozen kids up there who still owe me a lap."
+
+  - id: ravi
+    name: Ravi Shah
+    role: Pottery instructor
+    themeIds: [rec]
+    firstMeet:
+      - speaker: Ravi
+        text: "Do me a favor. Hold this up to your ear. Can you hear the ocean?"
+      - speaker: Ravi
+        text: "No? Good. It’s supposed to be a mug."
+      - speaker: Ravi
+        text: "We made bookends for the paperback exchange too. I brought a few books down here to test them, and then I got to reading."
+    return:
+      - speaker: Ravi
+        text: "I’m firing a set of mugs for the next ship out. Could you tell me which hand your captain writes with?"
+      - speaker: Ravi
+        text: "Well, I could put a handle on each side. We do that for beginners."
+
+  - id: pearl
+    name: Pearl Harris
+    role: Train conductor
+    themeIds: [depot]
+    firstMeet:
+      - speaker: Pearl
+        text: "Ticket, please. Oh, you came straight down. We don’t have a fare for that."
+      - speaker: Pearl
+        text: "Our last train sat here for six hours. I took a box of paperbacks down the aisle and let everybody pick one."
+      - speaker: Pearl
+        text: "By the time we got the signal, they’d read them and passed them out the windows to the people on the platform."
+    return:
+      - speaker: Pearl
+        text: "There’s a little boy on the colony with a ticket punched all the way around like lace."
+      - speaker: Pearl
+        text: "When I went to take it, he held on to my hand. So I stayed and punched holes till he fell asleep."
+
+  - id: benji
+    name: Benji Cruz
+    role: Snack counter clerk
+    themeIds: [depot]
+    firstMeet:
+      - speaker: Benji
+        text: "You hungry? I can do peanuts, salted peanuts, or salted peanuts with the salt rubbed off."
+      - speaker: Benji
+        text: "I used to trade the guy at Booked Solid a sandwich for a book. I’d read it on my break, then sell it back for half price."
+      - speaker: Benji
+        text: "Anything you find in here with a little mustard on it, that’s probably mine."
+    return:
+      - speaker: Benji
+        text: "Okay, I did the math. Guy at Booked Solid was getting a pretty good deal on those sandwiches."
+      - speaker: Benji
+        text: "He’s my dad. He’d have made me read the books anyway."

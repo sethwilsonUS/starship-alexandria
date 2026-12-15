@@ -116,3 +116,73 @@ journals:
     lines:
       - text: "The clerk speaks three languages and snores in a fourth."
       - text: "A careful translation runs beneath the original, with a question mark under “snores.”"
+
+  - id: journal-school-yearbook
+    title: Inside the back cover of a yearbook
+    themeIds: [school]
+    lines:
+      - text: "To Dot, who always knew when I needed to sit inside at lunch. Save me a spot by the radiator."
+      - text: "P.S. I grew two inches since the picture on page nine."
+
+  - id: journal-school-substitute
+    title: Notes for the substitute
+    themeIds: [school]
+    lines:
+      - text: "Give the class ten minutes to read. If anyone tells you we always do the pirate voices, that’s true."
+      - text: "If anyone tells you we always stand on the desks, that happened once."
+
+  - id: journal-library-holds
+    title: A request on the back of a receipt
+    themeIds: [library]
+    lines:
+      - text: "I’d like the one about the girl with red hair. I think it was green. I mean the book was green."
+      - text: "Actually, for a little while the hair was green too."
+
+  - id: journal-library-deliveries
+    title: Bicycle route, pencilled in the margin
+    themeIds: [library]
+    lines:
+      - text: "At the blue house, knock hard and wait. She needs a little time to get to the door."
+      - text: "Allow twenty minutes for tea. Take the biscuits out of your bag before you sit down."
+
+  - id: journal-library-haven
+    title: Haven, assistant branch manager
+    themeIds: [library]
+    lines:
+      - text: "Haven, our gray tabby, is in charge of returns. Slide your book under his chin and wait for the slow blink."
+      - text: "That’s your receipt. We used to print them, but he likes to sleep on the printer."
+
+  - id: journal-rec-swim
+    title: Adult beginners, last lesson
+    themeIds: [rec]
+    lines:
+      - text: "My dad let go of the side today. He floated all the way across on his back."
+      - text: "When I blew the whistle he pretended he couldn’t hear me. He wanted to go back the other way."
+
+  - id: journal-rec-clay
+    title: Glaze test on a scrap of cardboard
+    themeIds: [rec]
+    lines:
+      - text: "One coat gives a pale blue. Two coats give a deep blue with tiny white stars."
+      - text: "Three coats and your bookend is a permanent part of the kiln."
+
+  - id: journal-depot-transfers
+    title: A note folded around two tickets
+    themeIds: [depot]
+    lines:
+      - text: "Change trains at the river. Give the conductor the blue ticket and keep the yellow one for the boat."
+      - text: "I put your name in the collar of your coat. I put mine there too."
+
+  - id: journal-depot-specials
+    title: Today’s specials, written in chalk
+    themeIds: [depot]
+    lines:
+      - text: "Soup and a roll, two dollars. Soup and a roll and a mystery, three dollars."
+      - text: "For the last time, the mystery is a book. The soup is tomato."
+
+  - id: journal-depot-cashbox
+    title: Under the cash tray
+    themeIds: [depot]
+    lines:
+      - text: "Head office wants to know how a branch of Booked Solid can have a hundred feet of shelving and two books."
+      - text: "I ticked the box for record sales. There wasn’t a box for giving the rest away."

@@ -53,6 +53,10 @@ export const ASSET_KEYS = {
         theatre: 'ambience-theatre',
         observatory: 'ambience-observatory',
         caravan: 'ambience-caravan',
+        school: 'ambience-school',
+        library: 'ambience-library',
+        rec: 'ambience-rec',
+        depot: 'ambience-depot',
       },
     },
     music: {
@@ -128,7 +132,7 @@ export const AUDIO_ASSETS: AudioAsset[] = [
   pairedAudio(ASSET_KEYS.audio.music.ship, 'music', 'music-ship'),
   pairedAudio(ASSET_KEYS.audio.ambience.ruins, 'ambience', 'ambience-ruins'),
   pairedAudio(ASSET_KEYS.audio.ambience.gardens, 'ambience', 'ambience-gardens'),
-  ...(['harbor', 'theatre', 'observatory', 'caravan'] as const).map((id): AudioAsset => ({
+  ...(['harbor', 'theatre', 'observatory', 'caravan', 'school', 'library', 'rec', 'depot'] as const).map((id): AudioAsset => ({
     key: ASSET_KEYS.audio.ambience.byTheme[id],
     paths: [`/lamplight/ambience/${id}.ogg`, `/lamplight/ambience/${id}.mp3`],
   })),

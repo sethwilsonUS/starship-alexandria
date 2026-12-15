@@ -7,12 +7,17 @@ export const EXPEDITION_THEME_IDS = [
   'theatre',
   'observatory',
   'caravan',
+  'school',
+  'library',
+  'rec',
+  'depot',
 ] as const;
 
 export type ThemeId = (typeof EXPEDITION_THEME_IDS)[number];
 
 export type TopologyKind =
-  'digger' | 'cross-plan' | 'courtyard' | 'cellular' | 'piers' | 'horseshoe' | 'constellation' | 'souk';
+  'digger' | 'cross-plan' | 'courtyard' | 'cellular' | 'piers' | 'horseshoe' | 'constellation' | 'souk'
+  | 'school-wings' | 'open-stacks' | 'track' | 'rail-terminal';
 
 export type TerrainKind =
   'wall' | 'rubble' | 'stone-floor' | 'wood-floor' | 'path' | 'soil' | 'grass' | 'water';
@@ -56,7 +61,24 @@ export type ZoneKind =
   | 'lodge'
   | 'market'
   | 'fountain'
-  | 'caravanserai';
+  | 'caravanserai'
+  | 'hall'
+  | 'classroom'
+  | 'band'
+  | 'circulation'
+  | 'computers'
+  | 'story'
+  | 'gym'
+  | 'track'
+  | 'pool'
+  | 'studio'
+  | 'games'
+  | 'changing'
+  | 'waiting'
+  | 'tickets'
+  | 'newsstand'
+  | 'concourse'
+  | 'platform';
 
 export interface Point {
   x: number;
@@ -116,7 +138,7 @@ export interface ExpeditionTheme {
   workplaces?: Readonly<Record<string, string>>;
   journalIds: readonly string[];
   propIds: readonly string[];
-  vault: ThemeVaultDefinition;
+  vault?: ThemeVaultDefinition;
 }
 
 interface PlacedEntityBase {
@@ -219,7 +241,7 @@ export interface GeneratedExpedition {
   spawn: Point;
   extraction: Point;
   entities: PlacedEntity[];
-  vault: PlacedVault;
+  vault: PlacedVault | null;
   generation: {
     attempts: number;
     usedFallback: boolean;

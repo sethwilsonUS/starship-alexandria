@@ -59,6 +59,7 @@ describe('navigation recordings', () => {
     landmark({ type: 'map', id: 'area-map' });
     landmark({ type: 'transporter', id: 'transporter-7993', label: 'Transporter pad' });
     for (const { id, vault } of Object.values(EXPEDITION_THEMES)) {
+      if (!vault) continue;
       landmark({ type: 'vault', id: 'vault-' + id + '-7993', label: vault.label });
       landmark({ type: 'journal', id: 'clue-vault-' + id + '-7993', label: vault.clueLabel });
     }

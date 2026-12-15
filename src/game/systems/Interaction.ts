@@ -1,13 +1,22 @@
 import { Scene } from 'phaser';
 import { EventBridge } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
-import type { IControllablePlayer, Interactive } from '@/types/game';
+import type { IControllablePlayer, Interactive, Position } from '@/types/game';
 import { speak, playDiscoveryChime } from '@/utils/speech';
+import { prompts } from '@/game/audio/navigationScript.mjs';
 import { interactionAnnouncement } from '@/game/audio/navigationNarration';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { asPlayerInteractive, resolveInteractionTarget } from '@/game/player/playerContract';
 
 const INTERACTION_BLOCKED_PHASES: readonly string[] = ['dialogue', 'reading', 'viewing-map'];
+
+// A roaming cat is never a map destination. Offer him only when there is
+// no fixed interaction here and verify the live position again on input.
+const petHaven = { id: 'haven', label: 'Haven', type: 'pet' } as const;
+interface LibraryCat {
+  inReach(player: Position): boolean;
+  pet(player: Position): boolean;
+}
 
 const interactionUnlockListeners = new Set<() => void>();
 
@@ -25,7 +34,7 @@ export class InteractionSystem {
   private scene: Scene | null = null;
   private player: IControllablePlayer | null = null;
   private interactives: Interactive[] = [];
-  private currentInteractive: Interactive | null = null;
+  private currentInteractive: Interactive | typeof petHaven | null = null;
   private boundKeyHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
   private isPlayerMoving = false;
   private readonly pickupCooldowns = new WeakMap<Interactive, number>();
@@ -41,7 +50,10 @@ export class InteractionSystem {
     this.interactionInFlight = false;
   };
 
-  constructor(private readonly roomPending: () => boolean = () => false) {}
+  constructor(
+    private readonly roomPending: () => boolean = () => false,
+    private readonly haven?: LibraryCat,
+  ) {}
 
   /** Register an interactive object (called when entities spawn) */
   register(interactive: Interactive): void {
@@ -82,6 +94,16 @@ export class InteractionSystem {
 
       const target = this.currentInteractive;
       if (!target) return;
+      if (target.type === 'pet') {
+        if (!this.canPet()) return;
+        if (this.haven?.pet(player.getGridPosition())) {
+          this.stopPrompt?.();
+          this.lastAnnouncedId = target.id;
+          this.stopPrompt = speak(prompts.petted, { voiceLineId: 'nav.petted' });
+          EventBridge.emit('haven-petted');
+        }
+        return;
+      }
 
       // Pickups linger briefly while the scene removes them. Suppress only
       // that pickup, so a fresh prompt or a reopened vault works immediately.
@@ -144,7 +166,7 @@ export class InteractionSystem {
     );
     const found = targetResult.type === 'interaction.available'
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)
-      : undefined;
+      : this.haven?.inReach(pos) && this.canPet() ? petHaven : undefined;
 
     if (found && found.id !== this.currentInteractive?.id) {
       this.currentInteractive = found;
@@ -174,18 +196,25 @@ export class InteractionSystem {
     }
   }
 
+  private canPet() {
+    const { session } = useGameStore.getState();
+    return session.gamePhase === 'exploring' && !session.activeUtility && !this.interactionInFlight;
+  }
+
   private clearPromptAudio(): void {
     this.stopPrompt?.();
     this.stopPrompt = undefined;
     this.lastAnnouncedId = null;
   }
 
-  private announceInteractive(interactive: Interactive): void {
+  private announceInteractive(interactive: Interactive | typeof petHaven): void {
     const { session } = useGameStore.getState();
     if (session.gamePhase !== 'exploring' || session.activeUtility || this.interactionInFlight) return;
     
     this.lastAnnouncedId = interactive.id;
-    const line = interactionAnnouncement(interactive);
+    const line = interactive.type === 'pet'
+      ? { text: prompts.pet, voiceLineId: 'nav.pet' }
+      : interactionAnnouncement(interactive);
     this.stopPrompt = speak(line.text, { voiceLineId: line.voiceLineId });
   }
 }
