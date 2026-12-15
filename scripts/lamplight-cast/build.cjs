@@ -25,6 +25,7 @@ const source = (file) => fs.readFileSync(path.join(root, file), 'utf8').replaceA
 const encoding = { lossless: true, effort: 6, quality: 100 };
 const sourceFiles = {
   archivist: 'scripts/lamplight-cast/archivist.mjs',
+  petDrawing: 'src/game/lamplight/petDrawing.mjs',
   survivors: 'scripts/lamplight-cast/survivors.mjs',
   travelers: 'scripts/lamplight-cast/travelers.mjs',
   neighbors: 'scripts/lamplight-cast/neighbors.mjs',
@@ -106,7 +107,7 @@ function inspectFrames(id, image, earthPixels) {
         assert(strip.equals(earthPixels.subarray(row, row + n * 4)), 'Deck foot drift at frame ' + i);
       // Match the soles in each victory pose to the corresponding idle facing.
       // The hem can fall below the tops of the boots during the initial dip.
-      if (hero && i >= 128 && y >= 167) {
+      if (hero && i >= 128 && i < 224 && y >= 167) {
         const facing = Math.floor((i % 32) / 8);
         const rest = (facing * n + y) * image.width * 4;
         assert(strip.equals(pixels.subarray(rest, rest + n * 4)), 'Sole drift at frame ' + i);
@@ -191,7 +192,7 @@ async function paint(id) {
   inspectFrames(id, img);
   if (hero) {
     const pixels = img.pixels;
-    assert.equal(offsets.length, 224);
+    assert.equal(offsets.length, 288);
     for (const [i, [dx, dy]] of offsets.entries()) {
       const x = Math.round(((i % 16) * 96 + 48 + dx) * 2),
         y = Math.round((Math.floor(i / 16) * 96 + 86 + dy) * 2);

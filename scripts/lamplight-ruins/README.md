@@ -17,7 +17,11 @@ Each pair contains a material pass at 32 samples and an emission pass at eight s
 
 The last four destinations share [one set of miniatures](neighborhoods.py). A pirate map in chalk and a model solar system made of painted beads hang below the clock at Maple Street. The library has a sunburst window between two green lamps. At Riverside the home team is up by one. A locomotive stands at Union Station. Across the concourse, a neon sign still glows over the two remaining paperbacks at Booked Solid.
 
-The 79 pieces include a school locker with a half-open door, an upturned desk, a gym floor stencil, a wet strip of pool tile, clay tiles splashed with slip, platform rails and the shop counter with an open till. The mobile, shop sign and bulbs use the same camera as the furniture. The map generator reserves floor space beside the locker and till for readable notes. Tests check the ground under each facade and the tile under each solid object.
+The 80 pieces include a school locker with a half-open door, an upturned desk, a gym floor stencil, a wet strip of pool tile, clay tiles splashed with slip, platform rails and the shop counter with an open till. The mobile, shop sign and bulbs use the same camera as the furniture. The map generator reserves floor space beside the locker and till for readable notes. Tests check the ground under each facade and the tile under each solid object.
+
+At the circulation desk, the last receipt curls over the edge of the counter. Haven left a paw print on the printer lid in blue stamp ink. The `checkoutTerminal` frame keeps the printer out of the computer lab. It occupies spare space on the last row of the atlas so the older pieces keep their original coordinates and wood grain.
+
+The library’s parquet alternates the grain direction every three boards. Keep the wood tones close together so a sunbeam can cross the floor without the seams competing with books, paws or the edges of furniture. Check the aisle under the sunburst window and the darker paths between shelves at play size.
 
 From the repository root, run the following commands with Blender 5.3.0 and colab-force. The first command creates and releases one L4 assignment. The material pass uses 128 samples at 4,096 × 2,432. The 2,048 × 1,216 pass records raw world normals at eight samples. The editable Blender file and QA images stay in the ignored cache.
 

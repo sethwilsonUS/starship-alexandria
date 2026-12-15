@@ -1,4 +1,4 @@
-# The site order in the transporter follows EXPEDITION_THEME_IDS.
+# TRANSPORTER_ORDER in src/game/expeditions/themes.ts sets the order of the cards.
 scriptorium:
   id: scriptorium
   title: The Ruined Scriptorium
@@ -329,10 +329,10 @@ caravan:
 school:
   id: school
   title: Maple Street Middle School
-  kicker: The seventh grade book swap
-  description: Every Friday, room twelve put a milk crate outside the door. Leave a book, take a book.
+  kicker: Friday book swap
+  description: On Fridays, the kids in Room Twelve put a milk crate outside their door. Leave a book, take a book.
     By the last week of school there were crates all the way down to the cafeteria. In one locker, a tiny solar system hangs above a treasure map.
-  environment: A long locker hall with classrooms on both sides and a stage at the far end
+  environment: Lockers line the hallway from Room Twelve to the auditorium
   hazard: Desks pushed aside to dodge roof leaks narrow the aisles
   objective: Check the classrooms and follow the book swap down the hall.
   topology: school-wings
@@ -341,7 +341,7 @@ school:
   accentColor: "#ffc577"
   ambientTint: "#fff0d7"
   roomNames:
-    - the locker hall
+    - the seventh-grade wing
     - room twelve
     - the science lab
     - the cafeteria
@@ -349,7 +349,7 @@ school:
     - the auditorium
   npcIds: [dot, luis]
   workplaces:
-    dot: the locker hall
+    dot: the seventh-grade wing
     luis: room twelve
   journalIds: [journal-school-yearbook, journal-school-substitute]
   propIds: [backpack, books1, pupilDesk]
@@ -358,9 +358,9 @@ library:
   id: library
   title: East Branch Public Library
   kicker: No card required
-  description: When the computers went down, the branch put its most requested books on a cart by the door.
+  description: When the catalog went offline, the branch put its most requested books on a cart by the door.
     People brought them back with notes tucked inside for the next reader. A gray tabby named Haven still patrols the aisles.
-  environment: Parallel aisles between the front desk and a round story corner
+  environment: Two long rows of stacks lead from the circulation desk to the children’s room
   hazard: Carts left in the stacks break the long sightlines
   objective: Search the stacks for the paperbacks that never made it back to the cart.
   topology: open-stacks
@@ -369,16 +369,16 @@ library:
   accentColor: "#a5edc5"
   ambientTint: "#edfbe5"
   roomNames:
-    - the returns desk
-    - the mystery shelves
-    - the paperback racks
-    - the computer room
-    - the reading lounge
-    - the story corner
+    - the circulation desk
+    - the west stacks
+    - the east stacks
+    - the computer lab
+    - the reading room
+    - the children’s room
   npcIds: [june, walter]
   workplaces:
-    june: the story corner
-    walter: the returns desk
+    june: the children’s room
+    walter: the circulation desk
   journalIds: [journal-library-holds, journal-library-deliveries, journal-library-haven]
   propIds: [bookTruck, books2, armchair]
 
@@ -388,7 +388,7 @@ rec:
   kicker: Half an hour until pickup
   description: Swim lessons ran just long enough for a chapter. Parents started a paperback exchange on the bleachers.
     By winter the pottery class was making bookends for it.
-  environment: A hardwood gym, a shallow pool and an indoor walking track
+  environment: A hardwood gym and an indoor track that wraps around the pool
   hazard: Water from the pool has spread across the tiles
   objective: Circle the track and check the studios for books left after class.
   topology: track
@@ -398,14 +398,14 @@ rec:
   ambientTint: "#e3faff"
   roomNames:
     - the gym
-    - the walking track
-    - the swimming pool
+    - the indoor track
+    - the pool
     - the pottery studio
-    - the games room
-    - the changing rooms
+    - the game room
+    - the locker room
   npcIds: [denise, ravi]
   workplaces:
-    denise: the swimming pool
+    denise: the pool
     ravi: the pottery studio
   journalIds: [journal-rec-swim, journal-rec-clay]
   propIds: [towelRack, books0, books1]

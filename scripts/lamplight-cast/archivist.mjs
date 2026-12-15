@@ -1,3 +1,5 @@
+import { petDrawing } from '../../src/game/lamplight/petDrawing.mjs';
+
 function draw(treatment) {
   const deck = treatment === 'deck';
   const lit = treatment === 'lamplight' || deck;
@@ -496,8 +498,8 @@ function draw(treatment) {
     const far = stride(g, false, true);
     const near = stride(g, true, true);
     const feet =
-      boot(50 + 10.7 * far.advance, 85 - far.lift, 1, false, far.pitch) +
-      boot(46 + 10.7 * near.advance, 86 - near.lift, 1, false, near.pitch);
+      boot(50 + 10.7 * far.advance + (g.step ?? 0), 85 - far.lift, 1, false, far.pitch) +
+      boot(46 + 10.7 * near.advance - (g.step ?? 0), 86 - near.lift, 1, false, near.pitch);
     const tails = rotate(
       3.5 * wave(0.9) + 2.5 * rise(0.81),
       40,
@@ -547,9 +549,9 @@ function draw(treatment) {
     const saluting = g.kind && salute(g, true);
     return (
       feet +
-      (g.kind ? raisedLamp(g, true) : hand ? hand.arm(reach) : deckArm(g, true)) +
+      (g.pet ? g.pet.farSleeve : g.kind ? raisedLamp(g, true) : hand ? hand.arm(reach) : deckArm(g, true)) +
       base +
-      (g.kind ? '' : sleeve) +
+      (g.kind || g.pet ? '' : sleeve) +
       cowl +
       at(
         0,
@@ -560,9 +562,45 @@ function draw(treatment) {
           shape('M50 49L54 45L58 49L54 54Z', 'trim', '#6f352e', 0.9) +
           oval(54, 49, 2, 2, 'gem')
       ) +
-      (hand?.lamp ?? '') +
+      (g.pet ? g.pet.lamp + g.pet.stroke : (hand?.lamp ?? '')) +
       (saluting ? saluting.arm + saluting.grip : '')
     );
+  }
+
+  // Put the light safely on the far side of the satchel. The brass rim,
+  // thumb seam and three curled fingers stay legible in the close-up.
+  function offerHand(i, raised, mirrored, offsets) {
+    const { x, y, bend, brush, lift, lampX, lampY } = petDrawing(i, raised);
+    const bob = (raised ? -1.8 : 5.6) * bend - 0.58 * lift;
+    const g = {
+      ...gait(0),
+      bob,
+      step: (raised ? 4 : 9) * bend,
+      bagY: bob - 1.2 * bend,
+      wave: (lag = 0) => brush * 0.18 + bend * Math.sin(lag) * 0.7,
+      rise: () => -0.72 * bend + 0.2 * lift,
+      headY: bob + (raised ? -1 : 1.1) * bend,
+      headTurn: (raised ? -3 - 5 * bend : 2 + 13 * bend) + brush,
+      blink: i >= 10 && i <= 13 ? 1 : i === 9 || i === 14 ? 0.5 : 0,
+    };
+    offsets.push([(mirrored ? -1 : 1) * (lampX - 48), lampY - 86].map((v) => Number(v.toFixed(3))));
+    let art = '';
+    for (edge of [ink, rim, false]) {
+      g.pet = {
+        farSleeve: bentSleeve(47, 50 + bob, 35, 55 + bob, lampX + 3, lampY - 14, 'fold'),
+        lamp: lens(lampX, lampY) + at(lampX, lampY - 15,
+          cut('M-2-1Q0-5 4-3L7 0L6 4L1 3Q-3 3-2-1Z', 'glove') +
+          line('M0-1Q1-3 4-1 M2 0L4 1', '#ffbf7b', 1.15)),
+        stroke: bentSleeve(47, 52 + bob, 48 + 13 * bend, 70 + bob - (raised ? 16 : 3) * bend, x, y, 'cape') +
+          at(x, y, rotate(59 * (1 - bend) + 7 * brush, 0, 0,
+            cut('M-4-2Q-3-5 0-5Q6-5 7-1Q8 1 6 2L1 1L1 3Q-3 4-5 1Z', 'glove') +
+            wash('M-3-2Q0-6 6-2L6 0L3-1L0-1L-1 1Z', '#c46538') +
+            line('M0-3Q3-4 5-2', '#ffce84', 1.3) +
+            line('M1 1L3-1 M4 1L5 0', '#44202d', 0.9))),
+      };
+      art += side(g);
+    }
+    return mirrored ? group('translate(96 0) scale(-1 1)', art) : art;
   }
 
   function pose(row, col, offsets, kind) {
@@ -579,7 +617,7 @@ function draw(treatment) {
     for (edge of [ink, rim, false]) art += profile ? side(g) : front(g, row === 3);
     return mirrored ? group('translate(96 0) scale(-1 1)', art) : art;
   }
-  return { defs, pose, at };
+  return { defs, pose, at, offerHand };
 }
 
 const styles = { lamplight: draw('lamplight'), deck: draw('deck') };
@@ -605,7 +643,7 @@ export function portrait(key, frame) {
   return svg(defs, pose(frame >> 4, frame % 16), 96, 96, 7);
 }
 export function sheet(key) {
-  const { defs, pose, at } = styles[key];
+  const { defs, pose, at, offerHand } = styles[key];
   const offsets = [];
   let art = '';
   for (let row = 0; row < 8; row++)
@@ -621,6 +659,13 @@ export function sheet(key) {
             pose(dir, i, offsets, kind)
           );
       rows += 2;
+    }
+    for (const raised of [false, true]) {
+      for (const mirrored of [false, true]) {
+        for (let i = 0; i < 16; i++)
+          art += at(i * 96, rows * 96, offerHand(i, raised, mirrored, offsets));
+        rows++;
+      }
     }
   }
   return { svg: svg(defs, art, 1536, rows * 96, 2), offsets };

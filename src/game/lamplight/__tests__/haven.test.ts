@@ -72,7 +72,14 @@ it.each([false, true])('waits for petting, reacts once and purrs with reduced mo
   haven.update(0, player, reduced, true);
   expect(haven.pet(player)).toBe(false);
   haven.setSight(new Set([coord({ ...player, x: player.x + 1 })]));
-  for (let i = 0; i < 70; i++) haven.update(100, player, reduced, true);
+  const frames = [];
+  for (let i = 0; i < 70; i++) {
+    haven.update(100, player, reduced, true);
+    frames.push(cat.frame);
+  }
+  // Two slow blinks during the invitation. Never freeze with eyes shut.
+  expect(frames.filter((frame) => frame === 7)).toHaveLength(reduced ? 0 : 8);
+  expect(cat.frame).toBeLessThan(7);
   expect(haven.pet(world.spawn)).toBe(false);
   expect(haven.pet(player)).toBe(true);
   expect(haven.pet(player)).toBe(false);
@@ -102,24 +109,58 @@ it('refuses a pet during a dash or jump even at arm’s length', () => {
   haven.destroy();
 });
 
-it('allows a diagonal pet around one corner, but never through a wall and a book cart', () => {
+it('only allows a diagonal pet if the landing beside Haven is clear', () => {
   const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
   const feet = { x: world.spawn.x + 3, y: world.spawn.y };
   const player = { x: feet.x - 1, y: feet.y + 1 };
-  world.cells[feet.y][player.x].walkable = false;
   const cart = world.entities.find((e) => e.kind === 'prop' && e.propId === 'returnCart')!;
   const scene = {
     textures: { exists: () => true },
     add: { ellipse: sprite, sprite },
   } as unknown as Phaser.Scene;
-  for (const blocked of [false, true]) {
-    if (blocked) cart.position = { x: feet.x, y: player.y };
+  const parked = cart.position;
+  for (const [blocked, otherCorner] of [[false, false], [true, false], [false, true], [true, true]]) {
+    world.cells[feet.y][player.x].walkable = !blocked;
+    cart.position = otherCorner ? { x: feet.x, y: player.y } : parked;
     const haven = createHaven(scene, world, [])!;
     haven.setSight(new Set([coord(feet)]));
     expect(haven.inReach(player)).toBe(!blocked);
     expect(haven.pet(player)).toBe(!blocked);
     haven.destroy();
   }
+});
+
+it.each([-1, 1])('checks both rows when approaching the cart from y offset %d', (dy) => {
+  const world = generateExpedition({ seed: 'returns', themeId: 'library', collectedFragmentIds: [] });
+  const { position } = world.entities.find((e) => e.kind === 'prop' && e.propId === 'returnCart')!;
+  const { x, y } = position;
+  const player = { x, y: y + dy };
+  const scene = {
+    textures: { exists: () => true },
+    add: { ellipse: sprite, sprite },
+  } as unknown as Phaser.Scene;
+  const petHaven = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+  const haven = createHaven(scene, world, [], { petHaven, petPose: null })!;
+  haven.setSight(new Set([coord(position)]));
+  for (let i = 0; i < 90 && !haven.restingOn; i++) haven.update(100, world.spawn, false, true);
+  expect(haven.restingOn).toBe('returnCart');
+
+  // The shelf on our right makes us step left and reach right.
+  world.cells[player.y][x + 1].walkable = false;
+  // If the player is busy, don't announce a pet or consume the next attempt.
+  expect(haven.pet(player)).toBe(false);
+  expect(haven.pet(player)).toBe(true);
+  expect(petHaven).toHaveBeenLastCalledWith(position, 38, 1);
+  haven.update(0, player, false, true);
+
+  // If that would put our boots inside a shelf beside the cart, the
+  // landing takes priority over the approach.
+  world.cells[y][x - 1].walkable = false;
+  expect(haven.pet(player)).toBe(true);
+  expect(petHaven).toHaveBeenLastCalledWith(position, 38, -1);
+  world.cells[y][x + 1].walkable = false;
+  expect(haven.inReach(player)).toBe(false);
+  haven.destroy();
 });
 
 it('checks the new view before the next paint and leans inward when sharing a tile', () => {

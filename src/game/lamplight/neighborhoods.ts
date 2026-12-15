@@ -50,15 +50,22 @@ export class NeighborhoodScenery extends Scenery {
     }
     this.wallsAndWindows();
     this.arrival();
+    // The catalog computers share a model. Only the checkout desk has
+    // the printer where Walter says Haven takes his naps.
+    const checkout = world.entities.filter((item) => item.kind === 'prop' && item.propId === 'terminal'
+      && this.byId.get(item.zoneId)?.kind === 'circulation')
+      .sort((a, b) => b.position.x - a.position.x)[0];
     for (const entity of world.entities) {
       if (entity.kind !== 'prop') continue;
       const x = center(entity.position.x);
       const y = center(entity.position.y);
       const scale = entity.scale ?? 0.85;
       if (entity.rug) this.place(this.inlay, entity.rug, x, y, 0.67);
-      this.feature(entity.propId, x, y, scale, entity.blocksMovement);
+      this.feature(entity === checkout ? 'checkoutTerminal' : entity.propId, x, y, scale, entity.blocksMovement);
       if (entity.propId === 'cashbox') this.fire(x, y - 34, 0xffce7c, 161, 0.64);
-      if (entity.propId === 'terminal') this.fire(x, y - 22 * scale, 0x70ffc5, 119, 0.48);
+      if (entity.propId === 'terminal') {
+        this.fire(x + (entity === checkout ? 21 * scale : 0), y - 22 * scale, 0x70ffc5, 119, 0.48);
+      }
     }
     this.sortByDepth();
   }
@@ -108,7 +115,9 @@ export class NeighborhoodScenery extends Scenery {
         }
         break;
     }
-    this.place(this.floors, tile, u, v);
+    // Fractional close-ups can leave hairlines between adjacent floor
+    // images. Extend the parquet half a pixel past each edge.
+    this.place(this.floors, tile, u, v, tile.startsWith('tileParquet') ? (STEP + 1) / STEP : 1);
     if (edge) this.shade(u + side * 41, v + end * 40, side ? 66 : 164, end ? 75 : 141, 0.48);
     if (this.occupied.has(x + ',' + y) || cell.surface === 'water') return;
     if (edge && this.rng.chance(0.15)) {

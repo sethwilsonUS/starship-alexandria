@@ -50,22 +50,22 @@ The transporter shows two pages of six sites. Each card tells you how many new f
 
 Use **Next** or **Previous** to turn the page, or press `Page Down` or `Page Up`. Arrow keys move between sites. Press `Enter` to beam down or open **Field notes** for the terrain, hazards and recovery objective.
 
-The first eight sites each have a vault. At the school, public library, rec center and station, all the pages are out in the open. The books a place once held turn up there more often. Look for *Treasure Island* at the school or a Sherlock Holmes mystery at the branch.
+Both pages mix four sites with vaults and two with loose pages only. At the school, public library, rec center and station, all the pages are out in the open. The books a place once held turn up there more often. Look for *Treasure Island* at the school or a Sherlock Holmes mystery at the branch.
 
 | Destination | Where the books came from | What to look for |
 | --- | --- | --- |
+| East Branch Public Library | Readers returned the branch’s most popular books with notes tucked inside for the next reader. | Listen for Haven, the gray tabby. When he settles beside you or on the returns cart, press **E** to pet him. Hear June and Walter explain his duties in the journal at the circulation desk. |
 | The Ruined Scriptorium | Monastic scribes copied manuscripts beside the chained stacks. | Catalog card and archive safe |
 | Cathedral of the Last Canticle | The choir kept hymnals and memorial verses in the chapels. | Annotated hymnal and reliquary |
-| The Shattered Collegium | The university kept its rare books in special collections across the quadrangle. | Registrar memo and lockbox |
 | The Overgrown Athenaeum | Seed keepers tended an outdoor archive among the greenhouses and reading pavilions. | Greenhouse log and seed bank |
-| The Drowned Quay | The ferry crew carried the island school’s lending library up the lighthouse stairs as the water rose. | Tide table and tide chest |
+| Union Station | The conductor handed out paperbacks from Booked Solid on the last train. | A note under the cash tray in the nearly empty bookshop |
 | The Last Opera House | A touring company left its traveling library, scripts and libretti in the wings. | Marked score and prompt box |
 | The Aurora Observatory | Crews stocked a winter reading room before snow closed the mountain pass. | Night log and plate case |
+| Maple Street Middle School | A Friday book swap spilled out of Room Twelve and down the hall to the cafeteria. | A yearbook by the lockers and a treasure map in chalk |
 | The House of Caravans | Travelers could pay for a bed with a book. The inn built up a library in a dozen languages. | Weaver’s tally and merchant’s coffer |
-| Maple Street Middle School | A Friday book swap spilled out of room twelve and down the hall to the cafeteria. | A yearbook by the lockers and a treasure map in chalk |
-| East Branch Public Library | Readers returned the branch’s most popular books with notes tucked inside for the next reader. | Listen for Haven, the gray tabby. When he settles beside you or on the returns cart, press **E** to pet him. Hear June and Walter explain his duties in the journal at the returns desk. |
-| Riverside Rec Center | Parents swapped paperbacks on the bleachers during swim lessons. | A pot still on the wheel across the track from the games room |
-| Union Station | The conductor handed out paperbacks from Booked Solid on the last train. | A note under the cash tray in the nearly empty bookshop |
+| The Drowned Quay | The ferry crew carried the island school’s lending library up the lighthouse stairs as the water rose. | Tide table and tide chest |
+| Riverside Rec Center | Parents swapped paperbacks on the bleachers during swim lessons. | A pot still on the wheel across the track from the game room |
+| The Shattered Collegium | The university kept its rare books in special collections across the quadrangle. | Registrar memo and lockbox |
 
 “Surprise me” avoids sending you straight back to the last site.
 

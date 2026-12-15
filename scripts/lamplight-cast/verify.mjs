@@ -21,6 +21,8 @@ import {
   preloadCast,
   archivistFrame,
   victoryFrame,
+  petFrame,
+  PET_DURATION_MS,
   lanternOffsets,
 } from '../../src/game/lamplight/cast.ts';
 
@@ -81,7 +83,7 @@ for (const id of characters) {
   assert(atlas, 'Missing ' + id);
   assert.equal(atlas.file, id + '-sheet.webp');
   assert.equal(atlas.width, id === 'archivist' ? 3072 : 1152);
-  assert.equal(atlas.height, id === 'archivist' ? 2688 : crew.includes(id) ? 1344 : 768);
+  assert.equal(atlas.height, id === 'archivist' ? 3456 : crew.includes(id) ? 1344 : 768);
   assert.equal(atlas.frames, (atlas.width * atlas.height) / (192 * 192));
   const face = assets.get(npcPortrait(id));
   assert.equal(face.width, 480);
@@ -133,6 +135,16 @@ for (const [row, direction] of ['down', 'left', 'right', 'up'].entries()) {
     assert.equal(victoryFrame(name, direction, 2000, false), null);
   }
 }
+for (let row = 0; row < 4; row++) {
+  const side = row % 2 ? -1 : 1;
+  const start = 224 + row * 16;
+  const selected = new Set();
+  for (let ms = 0; ms < PET_DURATION_MS; ms += 10) {
+    selected.add(petFrame(side, row >= 2, ms, false).frame);
+    assert.equal(petFrame(side, row >= 2, ms, true).frame, start + 11);
+  }
+  assert.deepEqual([...selected], Array.from({ length: 16 }, (_, i) => start + i));
+}
 console.log(
-  `Lamplight • ${characters.length} portraits, ${characters.length + 1} sheets, ${lanternOffsets.length} Earth lamp offsets, 4 ship and Earth walk / idle cycles, 12 victory gestures, ${catalog.length} survivor loops and ${crew.length} crew loops verified.`
+  `Lamplight • ${characters.length} portraits, ${characters.length + 1} sheets, ${lanternOffsets.length} Earth lamp offsets, 4 ship and Earth walk / idle cycles, 12 victory gestures, 4 petting gestures, ${catalog.length} survivor loops and ${crew.length} crew loops verified.`
 );

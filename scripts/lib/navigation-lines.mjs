@@ -41,7 +41,7 @@ const holdEnding = new Set([
   'nav.book.dorian-gray', 'nav.book.inferno', 'nav.fragment.bible-revelation-21', 'nav.book.gitanjali',
   'nav.npc.rowan', 'nav.person.dr-rowan-reyes',
   'nav.chart.depot', 'nav.room.the-waiting-room', 'nav.room.the-ticket-office',
-  'nav.room.the-computer-room', 'nav.npc.walter', 'nav.journal.journal-library-deliveries',
+  'nav.room.the-computer-lab', 'nav.npc.walter', 'nav.journal.journal-library-deliveries',
   'nav.journal.journal-library-haven', 'nav.pet', 'nav.petted', 'nav.tag',
   'nav.journal.journal-depot-specials', 'nav.room.booked-solid', 'nav.journal.journal-depot-cashbox',
 ]);

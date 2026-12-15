@@ -2,7 +2,7 @@
 
 Start with the collection. Who brought books to this place, where did they keep them, and why did they leave them behind? Give the player evidence in the landscape, field notes and conversations. At the Aurora Observatory, crews stocked a reading room before the pass closed each winter. They left their books with the people tending the telescope.
 
-The transporter draws up to six destination cards per page in `EXPEDITION_THEME_IDS` order. Choose **Next** or press `Page Down` to reach the Aurora Observatory. Each card counts the fragments available on that trip. The picker and the landing share [the same expedition plan](../src/game/expeditions/runtime.ts).
+The transporter shows up to six cards per page. The library and Union Station share the first page with the Scriptorium. Choose **Next** or press `Page Down` to reach the observatory, middle school and rec center. Each card counts the fragments available on that trip. The picker and the landing share [the same expedition plan](../src/game/expeditions/runtime.ts).
 
 ## 1. Define the theme ID
 
@@ -14,9 +14,11 @@ Register the same stable ID in these lists.
 
 The TypeScript unions and save guard derive from those lists. Keep published IDs stable for returning players. Extend `TopologyKind` for a new layout or `ZoneKind` for a new kind of room in `src/game/expeditions/types.ts`.
 
+Place the new ID once in [`TRANSPORTER_ORDER`](../src/game/expeditions/themes.ts). Mix neighborhood stops with grander destinations on each page. Keep the existing order of `EXPEDITION_THEME_IDS` stable so seeded “Surprise me” choices survive changes to the display order.
+
 ## 2. Register mission-facing data
 
-In [sites.yaml](../public/content/sites.yaml), add a record keyed by the site ID. Match its `id` to that key. Use `rec` for an example with loose pages only. The first eight sites belong to `VAULT_THEMES` in the validator and also require a `vault` field, as shown below.
+In [sites.yaml](../public/content/sites.yaml), add a record keyed by the site ID. Match its `id` to that key. Use `rec` for an example with loose pages only. The eight sites in the validator’s `VAULT_THEMES` list also require a `vault` field, as shown below.
 
 | Field | Example from the Aurora Observatory |
 | --- | --- |

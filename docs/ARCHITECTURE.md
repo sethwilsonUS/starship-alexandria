@@ -130,18 +130,20 @@ Never use `Math.random()` or wall-clock time inside `src/game/expeditions/`. Cre
 | `theatre` | Horseshoe aisles around the stalls, with backstage passages and a prompter’s booth |
 | `observatory` | Domes linked by ridge paths and an ice bridge |
 | `caravan` | A tiled court, market stalls and offset lanes through the inn |
-| `school` | A long locker hall with two connected wings and a pair of doors into the auditorium |
-| `library` | Parallel stacks and cross aisles between the returns desk and a round story corner |
-| `rec` | A walking track around a shallow pool, with a pottery studio and games room on opposite sides |
+| `school` | Classrooms on both sides of the seventh-grade hallway and two doors into the auditorium |
+| `library` | Parallel stacks and cross aisles between the circulation desk and a round children’s room |
+| `rec` | A walking track around a shallow pool, with a pottery studio and game room on opposite sides |
 | `depot` | A waiting room flanked by the ticket office and bookshop, with a concourse connecting two platforms |
 
-The mission picker groups registry entries into pages of six. Page changes move focus to the first destination on the new page. Opening the picker reserves one expedition ID until departure or dismissal. The picker and `ExploreScene` both call [planExpedition](../src/game/expeditions/runtime.ts) with that ID and the saved shelf. The card counts include loose pages and any fragment reserved for a vault, even when the generator retries a layout.
+The mission picker groups [`TRANSPORTER_ORDER`](../src/game/expeditions/themes.ts) into pages of six. “Surprise me” uses the stable `EXPEDITION_THEME_IDS` order. Page changes move focus to the first destination on the new page. Opening the picker reserves one expedition ID until departure or dismissal. The picker and `ExploreScene` both call [planExpedition](../src/game/expeditions/runtime.ts) with that ID and the saved shelf. The card counts include loose pages and any fragment reserved for a vault, even when the generator retries a layout.
 
 The optional `workplaces` map assigns each survivor a preferred room. The generator leaves space to approach a vault when the keeper works in the same room.
 
-The first eight destinations each have a clue and vault. The school, library, rec center and station omit `vault` in the theme and generate `vault: null`. Every recoverable fragment there is a loose pickup. Booked Solid gets the first loose page at the station, even when the collection lacks just one fragment.
+Eight destinations each have a clue and vault. The school, library, rec center and station omit `vault` in the theme and generate `vault: null`. Every recoverable fragment there is a loose pickup. Booked Solid gets the first loose page at the station, even when the collection lacks just one fragment.
 
 Haven, the library cat, moves independently of the player’s routes and never blocks a tile. When he rests within reach, the interaction system offers **Pet Haven** after checking fixed landmarks. Each press checks his current pose, visibility and reach around furniture. He stays off the chart and out of save data.
+
+During a successful pet, the archivist kneels on the floor or reaches up to a perch. The camera uses the final fragment’s easing and magnification, holding through the second stroke. The actors keep their grid positions throughout. Walking interrupts the gesture, and reduced motion holds one drawing with the camera still.
 
 An independent random draw makes one library visit in twelve eligible for a game of tag. Haven needs a recent footstep, a clear approach from behind and a quiet moment. Starting the chase uses his one chance even if the player moves and he turns back. Waiting for pets or pausing clears the trail. Reduced motion keeps him settled and available for petting.
 

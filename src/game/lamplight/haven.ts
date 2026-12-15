@@ -1,7 +1,9 @@
 import type { Scene } from 'phaser';
 import { STEP_DELTAS } from '../player/playerContract';
 import { TILE_SIZE } from '@/config/gameConfig';
+import type { Player } from '../entities/Player';
 import type { GeneratedExpedition, Point } from '../expeditions';
+import { PET_DURATION_MS } from './cast';
 import { createHavenRoute, type HavenPose } from './havenRoutes';
 import { createHavenPurr } from './havenPurr';
 
@@ -27,6 +29,7 @@ export function createHaven(
   scene: Scene,
   world: GeneratedExpedition,
   furniture: readonly Pick<Phaser.GameObjects.Image, 'x' | 'y' | 'depth'>[],
+  archivist?: Pick<Player, 'petHaven' | 'petPose'>,
 ) {
   if (!scene.textures.exists(key)) return;
   const route = createHavenRoute(world);
@@ -41,14 +44,29 @@ export function createHaven(
   let leanLeft = false;
   // The grid's movement callback can update sight before Phaser paints.
   const seen = () => sight.has(Math.round(pose.x) + ',' + Math.round(pose.y));
-  const open = (x: number, y: number) => world.cells[y][x].walkable &&
+  const open = (x: number, y: number) => world.cells[y]?.[x]?.walkable &&
     !world.entities.some((item) => item.blocksMovement && item.position.x === x && item.position.y === y);
+  function approachSide(player: Point) {
+    if (player.x === pose.x && player.y !== pose.y) {
+      // The boots land beside Haven, so clear that row first. If both
+      // sides are alike, keep the approach clear of shelves too.
+      for (const y of [pose.y, player.y]) {
+        const left = open(pose.x - 1, y), right = open(pose.x + 1, y);
+        if (left && !right) return 1; // stand on the left, reach right
+        if (right && !left) return -1;
+      }
+    }
+    return -1;
+  }
   const inReach = (player: Point) => {
     if (pose.running || !seen()) return false;
     const dx = Math.abs(pose.x - player.x), dy = Math.abs(pose.y - player.y);
     if (dx > 1 || dy > 1) return false;
-    // A hand can reach around a corner, but not through two solid objects.
-    return !dx || !dy || open(player.x, pose.y) || open(pose.x, player.y);
+    // The glove reaches from the side. Leave space for the boots on
+    // Haven's row, even if the other half of a diagonal is walkable.
+    if (dx && dy) return open(player.x, pose.y);
+    if (dy && pose.perch) return open(pose.x - 1, pose.y) || open(pose.x + 1, pose.y);
+    return true;
   };
   return {
     inReach,
@@ -61,8 +79,10 @@ export function createHaven(
     },
     pet(player: Point) {
       if (!inReach(player) || affection > 0) return false;
-      leanLeft = player.x < pose.x || (player.x === pose.x && player.y === pose.y);
-      affection = 2800;
+      const { x, y, perch } = pose;
+      if (archivist && !archivist.petHaven({ x, y }, perch ? height[perch] : 0, approachSide(player))) return false;
+      leanLeft = player.x < x || (player.x === x && player.y === y);
+      affection = PET_DURATION_MS;
       return true;
     },
     setSight(visible: ReadonlySet<string>) {
@@ -73,7 +93,8 @@ export function createHaven(
     },
     update(delta: number, player: Point, reduced: boolean, active: boolean, canPlayTag = false) {
       const tick = active ? Math.min(delta, 100) : 0;
-      affection = Math.max(0, affection - tick);
+      const contact = archivist?.petPose;
+      affection = archivist ? (contact ? PET_DURATION_MS - contact.elapsed : 0) : Math.max(0, affection - tick);
       // Allow time to hear the invitation. Never halt a running cat to
       // create a prompt, even if he crosses the archivist's own tile.
       if (inReach(player)) waiting += tick;
@@ -109,15 +130,28 @@ export function createHaven(
       // Leave room at the archivist's feet when they share a tile.
       const atFeet = x === player.x && y === player.y && !pose.running;
       const lane = direction.y ? -(28 + (comingDown ? 76 * (1 - spring) : 0)) : direction.x * 49;
-      const u = (x + 0.5) * TILE_SIZE + lane * spring + (atFeet ? 33 : 0);
-      const v = (y + 0.5) * TILE_SIZE + 17 - (perch ? height[perch] * elevation : 0)
+      let u = (x + 0.5) * TILE_SIZE + lane * spring + (atFeet ? 33 : 0);
+      let v = (y + 0.5) * TILE_SIZE + 17 - (perch ? height[perch] * elevation : 0)
         + (direction.y * TILE_SIZE + 34) * spring;
+      if (contact) {
+        leanLeft = contact.side === 1;
+        // On the floor he leans into the hand. On furniture the
+        // archivist comes to him, so his paws never slide off a perch.
+        if (!perch) {
+          u += (contact.paws.x - u) * contact.reach;
+          v += (contact.paws.y - v) * contact.reach;
+        }
+      }
       const t = jump === null ? 0 : Math.min(1, Math.max(0, (jump - 0.12) / 0.8));
       const air = 4 * t * (1 - t);
       shadow.setPosition(u, v).setScale(1 - 0.38 * air).setAlpha(0.52 - 0.3 * air);
-      const nuzzle = reduced ? 4 : Math.floor((1 - affection / 2800) * 8);
+      const nuzzle = reduced ? 4 : Math.floor((1 - affection / PET_DURATION_MS) * 8);
+      // While waiting for a hand, the route clock is stopped. Let him
+      // breathe and give the reader the slow blink June promised.
+      const resting = waiting % 3800;
+      const idle = reduced ? 0 : resting >= 1920 && resting < 2320 ? 7 : Math.floor(resting * 7 / 3800);
       cat.setPosition(u, v - 42 * air)
-        .setFrame(affection > 0 ? 56 + nuzzle : frame(pose))
+        .setFrame(affection > 0 ? 56 + nuzzle : !pose.running && (reduced || stay) ? idle : frame(pose))
         .setFlipX(affection > 0 ? leanLeft : pose.facing === 'left');
       return !inTag && pose.tag !== undefined;
     },

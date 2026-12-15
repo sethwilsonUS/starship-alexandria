@@ -474,7 +474,7 @@ npcs:
     themeIds: [school]
     firstMeet:
       - speaker: Luis
-        text: "Come on in. Grab a desk if you can get it the right way up."
+        text: "All four legs of your chair on the floor, please. I used to say that fifty times a day."
       - speaker: Luis
         text: "I taught Treasure Island in here. Every year, somebody would point out that a barrel big enough to hide a boy in could hold an awful lot of apples."
       - speaker: Luis
@@ -515,7 +515,7 @@ npcs:
         text: "People liked to keep one on the go. Even that last morning, I had a whole stack of requests."
     return:
       - speaker: Walter
-        text: "Still got room in that ship of yours? I’ve got a standing order for anything with a dog on the cover."
+        text: "The lady in the blue house has a standing order. Anything with a dog on the cover."
       - speaker: Walter
         text: "I have to read the last page before I deliver those. She likes to know the dog’s all right."
 

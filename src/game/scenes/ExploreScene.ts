@@ -1,7 +1,7 @@
 import { createHaven, preloadHaven } from '../lamplight/haven';
 import { preloadChoir } from '../lamplight/choir';
 import { harbourImage, islandKey } from '../lamplight/island';
-import { finalPageZoom, npcFrame, npcKey } from '../lamplight/cast';
+import { closeUpZoom, npcFrame, npcKey } from '../lamplight/cast';
 import { falloffTexture, LitCharacter, softSpot } from '../lamplight/bearer';
 import { BlendModes, Scale, Scene } from 'phaser';
 import { TILE_SIZE } from '@/config/gameConfig';
@@ -79,7 +79,7 @@ export default class ExploreScene extends Scene {
   private fx!: FxController;
   private fogRenderer!: FogRenderer;
   private camera!: Phaser.Cameras.Scene2D.Camera;
-  private preVictoryZoom: number | null = null;
+  private preCloseUpZoom: number | null = null;
   private expedition!: GeneratedExpedition;
   private theme!: ExpeditionTheme;
   private mapData!: RenderedExpeditionMap;
@@ -141,11 +141,11 @@ export default class ExploreScene extends Scene {
     // The ship pad stays home; surface soundscapes carry their own musicality.
     stopMusic(this);
     this.createTilemap();
-    if (themeId === 'library') this.haven = createHaven(this, this.expedition, this.ruins.furniture);
     this.fogRenderer = new FogRenderer(this, this.mapData.walls);
 
     const { x: spawnX, y: spawnY } = this.expedition.spawn;
     this.player = new Player(this, spawnX, spawnY);
+    if (themeId === 'library') this.haven = createHaven(this, this.expedition, this.ruins.furniture, this.player);
     this.events.on('postupdate', this.animateCast, this);
     this.events.once('shutdown', () => {
       this.events.off('postupdate', this.animateCast, this);
@@ -229,10 +229,22 @@ export default class ExploreScene extends Scene {
     let bottom = 0;
     let zoom = 0;
     let offset = 0;
+    let framedReach: number | undefined;
     const fit = () => {
-      if (zoom === camera.zoom) return;
+      // A static pet pose in reduced motion must never change the follow target.
+      const pet = this.preCloseUpZoom === null ? null : this.player.petPose;
+      if (zoom === camera.zoom && framedReach === pet?.reach) return;
       zoom = camera.zoom;
-      camera.setFollowOffset(0, offset / zoom);
+      framedReach = pet?.reach;
+      if (pet) {
+        const { x, y } = this.player.container;
+        // Frame both faces while the cat leans in. The follow target
+        // itself stays on the tile, including when he is on a high desk.
+        camera.setFollowOffset(
+          (x - pet.paws.x + pet.side * 23) * pet.reach,
+          (y - pet.paws.y + 29) * pet.reach,
+        );
+      } else camera.setFollowOffset(0, offset / zoom);
       // A raised page reaches 17px above the north wall. At the south wall
       // the boots have 78px of clearance. These distances scale with the actor.
       const north = top / zoom + 24;
@@ -348,12 +360,16 @@ export default class ExploreScene extends Scene {
       session,
       document.hidden ? 0 : this.game.loop.rawDelta,
     );
-    if (closeUpMs !== null) {
-      this.preVictoryZoom ??= this.camera.zoom;
-      this.camera.setZoom(this.preVictoryZoom * finalPageZoom(closeUpMs));
-    } else if (this.preVictoryZoom !== null) {
-      this.camera.setZoom(this.preVictoryZoom);
-      this.preVictoryZoom = null;
+    const pet = reduced ? null : this.player.petPose;
+    const factor = closeUpMs !== null
+      ? closeUpZoom('complete', closeUpMs)
+      : pet ? closeUpZoom('pet', pet.elapsed) : null;
+    if (factor !== null) {
+      this.preCloseUpZoom ??= this.camera.zoom;
+      this.camera.setZoom(this.preCloseUpZoom * factor);
+    } else if (this.preCloseUpZoom !== null) {
+      this.camera.setZoom(this.preCloseUpZoom);
+      this.preCloseUpZoom = null;
     }
     this.ruins.update?.(time, reduced, session.currentDialogue?.[0]?.illustration === 'count');
     // A desk can cover the boots one row behind it. Only raise its painted
@@ -364,12 +380,13 @@ export default class ExploreScene extends Scene {
         actor.y < item.y &&
         Math.abs(actor.x - item.x) < TILE_SIZE &&
         actor.y + TILE_SIZE * 0.6 > item.y - item.displayOriginY * item.scaleY;
-      const depth = behind ? actor.depth + 0.25 : 0;
+      // Keep the desk above walking feet but below a perched cat and the outstretched glove.
+      const depth = behind ? 10.25 : 0;
       if (item.depth !== depth) item.setDepth(depth);
     }
     // Follow the actual actor at each magnification. Phaser clamps the view
     // to the map edges, where the archivist can start off-centre.
-    const follow = reduced || closeUpMs !== null ? 1 : 0.15;
+    const follow = reduced || factor !== null ? 1 : 0.15;
     this.camera.setLerp(follow, follow);
     const { x: col, y: row } = this.player.getGridPosition();
     if (this.haven) {
@@ -1066,7 +1083,7 @@ export default class ExploreScene extends Scene {
   }
 
   private resetSceneCollections(): void {
-    this.preVictoryZoom = null;
+    this.preCloseUpZoom = null;
     this.lastZoneId = null;
     this.revealedZoneIds.clear();
     this.bookContainers.clear();

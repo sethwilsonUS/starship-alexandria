@@ -107,6 +107,7 @@ describe('surface furniture', () => {
       'bookTruck',
       'armchair',
       'terminal',
+      'checkoutTerminal',
       'pingPong',
       'towelRack',
       'potteryWheel',
@@ -135,6 +136,20 @@ describe('surface furniture', () => {
     const anchors = [world.vault, ...world.entities.filter((e) => e.kind === 'npc')].filter((e) => !!e);
     for (const anchor of anchors) {
       expect(neighbors(anchor.position).some((p) => bases.has(coord(p)))).toBe(false);
+    }
+  });
+
+  it('keeps Haven’s receipt printer at the circulation desk and off the lab computers', () => {
+    for (const seed of ['theme-library', 'paperback-45', 'winter', 'high tide']) {
+      const world = generateExpedition({ themeId: 'library', seed, collectedFragmentIds: [] });
+      const desk = world.zones.find((z) => z.kind === 'circulation')!;
+      const terminals = world.entities.filter((e) => e.kind === 'prop' && e.propId === 'terminal');
+      const art = buildScenery(world);
+      const checkouts = art.details.filter(({ name }) => name === 'checkoutTerminal');
+      expect(checkouts).toHaveLength(1);
+      const { x, y } = checkouts[0];
+      expect(world.cells[Math.floor(y / STEP)][Math.floor(x / STEP)].zoneId).toBe(desk.id);
+      expect(art.details.filter(({ name }) => name === 'terminal')).toHaveLength(terminals.length - 1);
     }
   });
 

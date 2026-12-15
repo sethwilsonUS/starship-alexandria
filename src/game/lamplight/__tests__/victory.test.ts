@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Player } from '../../entities/Player';
-import { finalPageZoom, victoryFrame, type Victory } from '../cast';
+import { closeUpZoom, PET_DURATION_MS, victoryFrame, type Victory } from '../cast';
 
 vi.mock('../bearer', () => ({
   Bearer: class {
@@ -21,6 +21,15 @@ const reader = { ...world, gamePhase: 'reading' } as const;
 const dialogue = { ...world, gamePhase: 'dialogue' } as const;
 
 describe('the archivist’s victories', () => {
+  it('matches the final page camera move when petting Haven, with time for both strokes', () => {
+    for (const t of [0, 150, 420, 610, 665]) {
+      expect(closeUpZoom('pet', t)).toBe(closeUpZoom('complete', t));
+      expect(closeUpZoom('pet', PET_DURATION_MS - t)).toBe(closeUpZoom('complete', 1830 - t));
+    }
+    expect(closeUpZoom('pet', 2100)).toBeCloseTo(1.84);
+    expect(closeUpZoom('pet', PET_DURATION_MS)).toBe(1);
+  });
+
   it('anticipates, lifts once, holds and bows back to rest', () => {
     const poses: number[] = [];
     for (let ms = 0; ms < 1140; ms += 60) {
@@ -121,7 +130,7 @@ describe('the archivist’s victories', () => {
       for (let ms = 0; ms <= 2000; ms += 10) {
         const elapsed = player.update(10, reduced, world);
         expect(player.celebrating).toBe(victoryFrame(kind, 'down', ms, reduced) !== null);
-        zooms.push(elapsed === null ? 1 : finalPageZoom(elapsed));
+        zooms.push(elapsed === null ? 1 : closeUpZoom('complete', elapsed));
       }
       expect(zooms[0]).toBe(1);
       expect(zooms.at(-1)).toBe(1);

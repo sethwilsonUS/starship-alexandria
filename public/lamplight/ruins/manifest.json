@@ -7,7 +7,7 @@
   "sources": [
     {
       "file": "scripts/lamplight-ruins/bake.py",
-      "sha256": "41d576bbcaf28b2731ffc30460bee03c928e6b1fbcbcce7b6a197565a4b21290"
+      "sha256": "2aa418291a1e69f79e61414840ffe720530b3ae0042b64d800419bd8890107c2"
     },
     {
       "file": "scripts/lamplight-ruins/journeys.py",
@@ -19,11 +19,11 @@
     },
     {
       "file": "scripts/lamplight-ruins/neighborhoods.py",
-      "sha256": "7cecc6733021783a93b422b9ba7c457812e70d0a6de0950026ea792422296440"
+      "sha256": "4e04847fb732a7a8cb856158e18a93df71ed5eae9ce14625d71782c6c46cd9df"
     },
     {
       "file": "scripts/lamplight-ruins/neighborhoods.mjs",
-      "sha256": "9fda3a1d64b2167e72f2c097998851644cf63cf5521064ba4d03762d6705a530"
+      "sha256": "b6d94c5b80800a6c0f016a117d3d968b9d329276c48df7989bd988121b74b64d"
     },
     {
       "file": "scripts/lamplight-ruins/conservatory.py",
@@ -116,20 +116,20 @@
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.png",
-      "sha256": "a5b99b08a8e304c9518ca6b4e3ab6f483b3f228bd2420f1b74044bf0f4680fa7",
+      "sha256": "a946aada41ac80128f6cf4bd501ac49a3eb881ffd52c69a9228fda0011cc2059",
       "width": 2048,
       "height": 1216
     },
     {
       "file": "public/lamplight/ruins/neighborhoods-normal.png",
-      "sha256": "4d33a950389769505a3061615e4acc0dbda5b3afbb2458e97ed4b9a3ac8f9c56",
+      "sha256": "2342e2acc4973f1ca25521dc6c4c46b0655ce38527da26bd8a4e05b0d509321d",
       "width": 2048,
       "height": 1216
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.json",
-      "sha256": "90e9aee74442eb050b1a4f7ffff31fccfa4db2fc80697de849c3ebb08bee8289",
-      "frames": 79
+      "sha256": "d58a55adfc3a6d70118ceb9b969b7568b6a75738d478a6d5a3c873103e99fcaf",
+      "frames": 80
     },
     {
       "file": "public/lamplight/ruins/orangery.webp",

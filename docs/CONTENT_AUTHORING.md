@@ -13,7 +13,7 @@ No TypeScript change is required when editing an existing excerpt, NPC line, jou
 | `public/content/texts/<work-id>/*.txt` | Displayed public-domain excerpt bodies |
 | `public/content/npcs.yaml` | Destination NPC identity, first meeting, return visits and any vault dialogue |
 | `public/content/journals.yaml` | Themed environmental writing |
-| `public/content/vaults.yaml` | One clue and vault story for each of the first eight destinations |
+| `public/content/vaults.yaml` | One clue and vault story for each of the eight destinations with a vault |
 | `public/content/dialogue.yaml` | Transporter choices and dynamic hint templates |
 | `public/content/gameloop.yaml` | Opening transmission, empty Curiosities hint and collection-completion dialogue. The final line may carry `choices` (e.g. the `epilogue-reading:<fragment-id>` action opens a recovered excerpt) |
 | `public/content/how-to-play.json` | Shared visible guide copy and spoken control phrasing |
@@ -127,7 +127,7 @@ Three entries have fixed locations in [the generator](../src/game/expeditions/ge
 | Journal ID | Location |
 | --- | --- |
 | `journal-school-yearbook` | By the lockers |
-| `journal-library-haven` | At the returns desk |
+| `journal-library-haven` | At the circulation desk |
 | `journal-depot-cashbox` | Beside the open cashbox in Booked Solid |
 
 ```yaml

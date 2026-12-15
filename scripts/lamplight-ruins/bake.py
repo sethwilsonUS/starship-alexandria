@@ -1549,17 +1549,23 @@ stamp("cabinet", monastic_shelf)
 stamp("broken", aisle_pier)
 
 
-def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False):
+def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False, last_row=()):
     # Bin pack by descending height with generous gutters for accurate per-asset
     # bounce and extra space under tall arches for their shadow.
     global H
     rows = []
     records = {}
-    for key, (w, h, ox, oy, s, x, y, data, lum) in sorted(pieces.items(), key=lambda row: -row[1][1]):
-        row = next((row for row in rows if row["x"] + w + 16 <= W and row["h"] >= h), None)
+    # A late addition can grow the final row without moving the old sprites
+    # through their world-space woodgrain, plaster and stone materials.
+    order = sorted(pieces, key=lambda name: (name in last_row, -pieces[name][1]))
+    for key in order:
+        w, h, ox, oy, s, x, y, data, lum = pieces[key]
+        candidates = rows[-1:] if key in last_row else rows
+        row = next((r for r in candidates if r["x"] + w + 16 <= W), None)
         if not row:
             row = {"x": 24, "y": sum(r["h"] + 46 for r in rows) + 24, "h": h}
             rows.append(row)
+        row["h"] = max(row["h"], h)
         records[key] = dict(left=row["x"], top=row["y"], w=w, h=h, ox=ox, oy=oy)
         row["x"] += w + 40
     H = (sum(r["h"] + 46 for r in rows) + 63) // 64 * 64

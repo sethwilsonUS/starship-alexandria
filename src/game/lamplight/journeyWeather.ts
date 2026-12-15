@@ -117,7 +117,7 @@ export function journeyWeather(
         .setAlpha(0.42),
     );
   } else if (theme === 'library') {
-    // A fan of late sunlight through the radial panes behind the returns desk.
+    // A fan of late sunlight through the radial panes behind the circulation desk.
     for (const angle of [1.18, 1.45, 1.71]) {
       shafts.push(
         beam(scene)

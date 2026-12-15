@@ -429,7 +429,11 @@
   "npc.lucien.return-with-clue.1": "[wryly]",
   "npc.lucien.return.0": "[wistful]",
   "npc.lucien.return.1": "[embarrassed]",
-  "npc.luis.first-meet.0": "[warmly]",
+  "npc.luis.first-meet.0": [
+    "[calling across a classroom]",
+    "[chuckles]",
+    "[short pause]"
+  ],
   "npc.luis.first-meet.1": [
     "[thoughtful]",
     "[short pause]"
@@ -574,7 +578,11 @@
   ],
   "npc.walter.first-meet.1": "[fondly]",
   "npc.walter.first-meet.2": "[thoughtful]",
-  "npc.walter.return.0": "[hopeful]",
+  "npc.walter.return.0": [
+    "[fondly]",
+    "[amused]",
+    "[short pause]"
+  ],
   "npc.walter.return.1": [
     "[gently]",
     "[short pause]"

@@ -2,11 +2,17 @@ import type { IControllablePlayer, Position, Direction } from '@/types/game';
 import type { SessionState } from '@/types/store';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { Bearer } from '../lamplight/bearer';
-import { victoryFrame, victoryPeakMs, type Victory } from '../lamplight/cast';
+import { PET_DURATION_MS, victoryFrame, victoryPeakMs, type Victory } from '../lamplight/cast';
+import { petGesture } from '../lamplight/petting';
 
 export class Player implements IControllablePlayer {
   readonly container: Phaser.GameObjects.Container;
   readonly bearer: Bearer;
+  private readonly figure: Phaser.GameObjects.Container;
+  private readonly ring: Phaser.GameObjects.Ellipse;
+  private petting?: ReturnType<typeof petGesture>;
+  private petElapsed = 0;
+  private contact: ReturnType<ReturnType<typeof petGesture>> | null = null;
   private facing: Direction = 'down';
   private stepStart: Position | null = null;
   private steps = 0;
@@ -23,16 +29,19 @@ export class Player implements IControllablePlayer {
   ) {
     this.container = scene.add.container((gridX + 0.5) * TILE_SIZE, (gridY + 0.5) * TILE_SIZE).setDepth(10);
     const feet = 0.38 * TILE_SIZE;
-    const ring = scene.add
+    this.ring = scene.add
       .ellipse(0, feet, 0.94 * TILE_SIZE, 0.37 * TILE_SIZE, 0x061222, 0.55)
       .setStrokeStyle(Math.max(1.4, 0.022 * TILE_SIZE), 0x9ffff3, 0.88);
-    this.container.add(ring);
-    this.bearer = new Bearer(this.container, feet, TILE_SIZE * 1.26);
+    this.figure = scene.add.container(0, 0);
+    this.container.add(this.figure);
+    this.figure.add(this.ring);
+    this.bearer = new Bearer(this.figure, feet, TILE_SIZE * 1.26);
   }
   getGridPosition(): Position {
     return { x: this.gridX, y: this.gridY };
   }
   setGridPosition(x: number, y: number): void {
+    this.endPet();
     this.gridX = x;
     this.gridY = y;
   }
@@ -40,9 +49,32 @@ export class Player implements IControllablePlayer {
     return this.facing;
   }
   setDirection(dir: Direction): void {
+    this.endPet();
     this.facing = dir;
   }
+  get petPose() {
+    return this.contact;
+  }
+  petHaven(target: Position, height = 0, verticalSide: -1 | 1 = -1) {
+    if (this.stepStart || this.celebrating) return false;
+    this.petElapsed = 0;
+    this.petting = petGesture(
+      this.getPixelPosition(), this.getGridPosition(), target, height, verticalSide, this.bearer.feet, this.bearer.size,
+    );
+    // The glove crosses both ears, including when a desk has its face raised.
+    this.container.setDepth(10.75);
+    return true;
+  }
+  private endPet() {
+    if (!this.petting) return;
+    this.petting = undefined;
+    this.contact = null;
+    this.figure.setPosition(0, 0);
+    this.ring.setScale(1).setAlpha(1);
+    this.container.setDepth(10);
+  }
   celebrate(kind: Victory, target?: Position) {
+    this.endPet();
     // An adjacent vault can open to either side of the last step.
     if (target) {
       const dx = target.x - this.gridX;
@@ -58,6 +90,7 @@ export class Player implements IControllablePlayer {
     return { x: this.container.x, y: this.container.y };
   }
   beginStep() {
+    this.endPet();
     this.stepStart = this.getPixelPosition();
   }
   endStep() {
@@ -84,6 +117,21 @@ export class Player implements IControllablePlayer {
     const openingVault =
       pose?.kind === 'vault' && pose.elapsed <= victoryPeakMs('vault') && session.gamePhase === 'dialogue';
     const playing = !session.activeUtility && (session.gamePhase === 'exploring' || openingVault);
+    if (this.petting) {
+      this.petElapsed += Math.max(0, Math.min(delta, 100));
+      if (!playing || this.petElapsed >= PET_DURATION_MS) this.endPet();
+      else {
+        const pet = this.petting(this.petElapsed, reduced);
+        this.contact = pet;
+        this.facing = pet.side === 1 ? 'right' : 'left';
+        this.figure.setPosition(pet.x, pet.y);
+        // Keep a cyan locator around the boots without painting across
+        // Haven’s paws when the glove is in the foreground.
+        this.ring.setScale(1 - 0.45 * pet.reach, 1 - 0.3 * pet.reach).setAlpha(1 - 0.32 * pet.reach);
+        this.bearer.pose(this.facing, delta, null, reduced, pet.frame);
+        return null;
+      }
+    }
     let frame = null;
     let closeUpMs = null;
     if (pose && (playing || pose.elapsed > 0)) {

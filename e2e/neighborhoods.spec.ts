@@ -1,7 +1,7 @@
 import { DEFAULT_FRAGMENT_CATALOG, EXPEDITION_THEMES } from '../src/game/expeditions/contentIndex';
 import { expect, test } from './fixtures';
 import {
-  chooseTheme, expectInteractionPrompt, interact, launchToShip, moveToEntity, moveToPoint, openMissionPicker,
+  chooseTheme, expectInteractionPrompt, findDestinationCard, interact, launchToShip, moveToEntity, moveToPoint, openMissionPicker,
 } from './support/game';
 
 // Keep the keyboard circuits short on software CI. The visual suite covers WebGL.
@@ -56,8 +56,7 @@ for (const { site, seed, person, excerpt } of trips) {
     }
     await launchToShip(page, { seed, returning: lastPage });
     const picker = await openMissionPicker(page);
-    await picker.getByRole('button', { name: /Beam down$/ }).first().press('PageDown');
-    const card = picker.getByRole('article', { name: title });
+    const card = await findDestinationCard(picker, site);
     const count = await card.getByText(/^\d+ fragments?$/).innerText();
     await expect(card.getByRole('button', { name: `${title}, ${count}. Beam down` })).toBeVisible();
     const world = await chooseTheme(page, picker, site);
@@ -75,8 +74,8 @@ for (const { site, seed, person, excerpt } of trips) {
     await close();
 
     const entries = {
-      school: ['the locker hall', /yearbook/, 'journal-school-yearbook'],
-      library: ['the returns desk', /Haven, assistant branch manager/, 'journal-library-haven'],
+      school: ['the seventh-grade wing', /yearbook/, 'journal-school-yearbook'],
+      library: ['the circulation desk', /Haven, assistant branch manager/, 'journal-library-haven'],
       depot: ['Booked Solid', /Under the cash tray/, 'journal-depot-cashbox'],
     } as const;
     if (site !== 'rec') {
@@ -101,6 +100,7 @@ for (const { site, seed, person, excerpt } of trips) {
       await expect(page.getByRole('log', { name: 'Game event log' }))
         .toContainText('Haven leans into your hand and purrs.');
       await expectPlayed('nav.petted');
+      expect(await page.evaluate(() => window.__STARSHIP_E2E__?.cameraZoom)).toBe(1);
       await expect(page.getByRole('dialog')).toBeHidden();
       await expect(page.locator('#game-controls')).toBeFocused();
       await expect(hud).toContainText(`${pages} left here`);
@@ -136,13 +136,29 @@ for (const { site, seed, person, excerpt } of trips) {
       await launchToShip(page, { seed, returning: true });
       await expect(page.getByRole('button', { name: /Epilogue/ })).toBeVisible();
       const complete = await openMissionPicker(page);
-      await complete.getByRole('button', { name: /Beam down$/ }).first().press('PageDown');
-      await expect(complete.getByRole('button', { name: 'Union Station, 0 fragments, last visited. Beam down' })).toBeVisible();
+      const station = await findDestinationCard(complete, site);
+      await expect(station.getByRole('button', { name: 'Union Station, 0 fragments, last visited. Beam down' })).toBeVisible();
     } else {
       await expect(page.getByRole('tab', { name: /^Library 1\// })).toBeVisible();
     }
   });
 }
+
+test('petting Haven frames both faces and releases the camera without moving the player @motion', async ({ page }) => {
+  await launchToShip(page, { seed: 'theme-library' });
+  const arrival = await chooseTheme(page, await openMissionPicker(page), 'library');
+  // Wait beside the cart, his first stop even on a slow renderer.
+  const spot = { x: arrival.player.x - 2, y: arrival.player.y - 1 };
+  await moveToPoint(page, spot);
+  await page.waitForFunction(() => window.__STARSHIP_E2E__?.havenPerch === 'returnCart');
+  await expectInteractionPrompt(page, /Pet Haven/);
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => window.__STARSHIP_E2E__!.cameraZoom > 1.7);
+  expect(await page.evaluate(() => window.__STARSHIP_E2E__!.player)).toEqual(spot);
+  await page.waitForFunction(() => window.__STARSHIP_E2E__!.cameraZoom === 1);
+  await moveToPoint(page, arrival.extraction);
+  await expectInteractionPrompt(page, /transporter pad/i);
+});
 
 test('Haven settles on the returns cart and leaves navigation alone @motion', async ({ page }) => {
   await launchToShip(page, { seed: 'theme-library' });
