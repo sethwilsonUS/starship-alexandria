@@ -67,7 +67,9 @@ export function interactionAnnouncement(item: Interactive, approach?: Navigation
 }
 
 /** One request keeps the room name and all contents together as the player walks. */
-export function roomAnnouncement(name: string, contents?: RoomContentSummary, vaultOpened = false): NavigationLine {
+export function roomAnnouncement(
+  name: string, contents?: RoomContentSummary, vaultOpened = false,
+): NavigationLine & { inventory?: string } {
   const parts: string[] = [];
   const roomId = labelId('room', name);
   const clips: string[] = [];
@@ -96,8 +98,10 @@ export function roomAnnouncement(name: string, contents?: RoomContentSummary, va
     clips.push('nav.map');
   }
   if (!parts.length) return { text: name + '.', voiceLineId: [roomId] };
+  const inventory = prompts.contains + ' ' + parts.join(', ') + '.';
   return {
-    text: name + '. ' + prompts.contains + ' ' + parts.join(', ') + '.',
+    inventory,
+    text: name + '. ' + inventory,
     voiceLineId: [roomId, 'nav.contains', ...clips],
   };
 }

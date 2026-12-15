@@ -30,9 +30,10 @@ export default function AccessibleLog() {
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {
       addEntry(`Moved to position ${x}, ${y}`);
     };
-    const onAreaEntered = ({ areaName, description }: EventBridgeEvents['area-entered']) => {
-      addEntry(`You entered ${description ?? areaName}`);
+    const onAreaEntered = ({ areaName }: { areaName: string }) => {
+      addEntry(`You entered ${areaName}`);
     };
+    const onInventory = ({ text }: EventBridgeEvents['room-inventory']) => addEntry(text);
     const onAreaDiscovered = ({ areaName }: { areaName: string }) => {
       addEntry(`Discovered ${areaName}`);
     };
@@ -102,6 +103,7 @@ export default function AccessibleLog() {
     EventBridge.on('haven-petted', onPet);
     EventBridge.on('player-moved', onPlayerMoved);
     EventBridge.on('area-entered', onAreaEntered);
+    EventBridge.on('room-inventory', onInventory);
     EventBridge.on('area-discovered', onAreaDiscovered);
     EventBridge.on('location-card', onLocationCard);
     EventBridge.on('interaction-available', onInteractionAvailable);
@@ -112,6 +114,7 @@ export default function AccessibleLog() {
       EventBridge.off('haven-petted', onPet);
       EventBridge.off('player-moved', onPlayerMoved);
       EventBridge.off('area-entered', onAreaEntered);
+      EventBridge.off('room-inventory', onInventory);
       EventBridge.off('area-discovered', onAreaDiscovered);
       EventBridge.off('location-card', onLocationCard);
       EventBridge.off('interaction-available', onInteractionAvailable);

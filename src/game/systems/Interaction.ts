@@ -97,7 +97,7 @@ export class InteractionSystem {
       const target = this.currentInteractive;
       if (!target) return;
       if (target.type === 'pet') {
-        if (!this.canPet()) return;
+        if (!this.canPrompt()) return;
         if (this.haven?.pet(player.getGridPosition())) {
           this.stopPrompt?.();
           this.lastAnnouncedId = target.id;
@@ -149,6 +149,9 @@ export class InteractionSystem {
   update(): void {
     if (!this.player) return;
 
+    // A vault remains in place through its reward animation. Don't clear and
+    // re-announce the same prompt just because a stationary player celebrated.
+    if (!this.isPlayerMoving && this.player.celebrating && this.currentInteractive?.type === 'vault') return;
     if (this.isPlayerMoving || this.player.celebrating) {
       // Movement clears the prompt before the new tile is evaluated. A return
       // to this tile is a fresh discovery cue, even after crossing empty floor.
@@ -168,9 +171,11 @@ export class InteractionSystem {
     );
     const found = targetResult.type === 'interaction.available'
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)
-      : this.haven?.inReach(pos) && this.canPet() ? petHaven : undefined;
+      : this.haven?.inReach(pos) && this.canPrompt() ? petHaven : undefined;
 
     // Turning the lock changes the prompt even if the player hasn't moved.
+    // Publish the new label only when the player can act on it again.
+    if (found?.type === 'vault' && !this.canPrompt()) return;
     const opened = found?.type === 'vault' && useGameStore.getState().session.vaultOpened;
     if (found && (found.id !== this.currentInteractive?.id || opened !== this.currentVaultOpened)) {
       if (opened !== this.currentVaultOpened) this.clearPromptAudio();
@@ -203,7 +208,7 @@ export class InteractionSystem {
     }
   }
 
-  private canPet() {
+  private canPrompt() {
     const { session } = useGameStore.getState();
     return session.gamePhase === 'exploring' && !session.activeUtility && !this.interactionInFlight;
   }
@@ -215,8 +220,7 @@ export class InteractionSystem {
   }
 
   private announceInteractive(interactive: Interactive | typeof petHaven): void {
-    const { session } = useGameStore.getState();
-    if (session.gamePhase !== 'exploring' || session.activeUtility || this.interactionInFlight) return;
+    if (!this.canPrompt()) return;
     
     this.lastAnnouncedId = interactive.id;
     const line = interactive.type === 'pet'

@@ -19,11 +19,11 @@ beforeEach(() => {
 
 it('refreshes a safe after opening it in place and waits for dialogue to finish before speaking', () => {
   const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
-  const player = { getGridPosition: () => ({ x: 4, y: 5 }) } as IControllablePlayer;
+  const player = { getGridPosition: () => ({ x: 4, y: 5 }), celebrating: false };
   const interaction = new InteractionSystem();
   const available = vi.fn();
   const cleanup = EventBridge.subscribe('interaction-available', available);
-  interaction.attach(scene, player);
+  interaction.attach(scene, player as IControllablePlayer);
   try {
     interaction.register({ id: 'lock', type: 'vault', label: 'Tide chest', gridX: 4, gridY: 4, interactionRange: 'adjacent' });
     interaction.update();
@@ -36,7 +36,10 @@ it('refreshes a safe after opening it in place and waits for dialogue to finish 
     session.vaultOpened = true;
     interaction.update();
     expect(speak).toHaveBeenCalledTimes(1);
+    expect(available).toHaveBeenCalledTimes(1);
     session.gamePhase = 'exploring';
+    interaction.update();
+    expect(available).toHaveBeenCalledTimes(1);
     unlockInteractions();
     interaction.update();
     interaction.update();
@@ -46,6 +49,12 @@ it('refreshes a safe after opening it in place and waits for dialogue to finish 
       voiceLineId: ['nav.vault-open.tide-chest', 'nav.bearing.north', 'nav.interact'],
     });
     expect(interaction.getLandmarks()[0].label).toBe('Tide chest');
+    player.celebrating = true;
+    interaction.update();
+    player.celebrating = false;
+    interaction.update();
+    expect(available).toHaveBeenCalledTimes(2);
+    expect(speak).toHaveBeenCalledTimes(2);
   } finally {
     cleanup();
     interaction.detach();

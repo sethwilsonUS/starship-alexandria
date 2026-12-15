@@ -58,6 +58,7 @@ describe('navigation recordings', () => {
       const { label } = site.vault;
       for (const opened of [false, true]) {
         const room = roomAnnouncement(name, contents, opened);
+        expect(room.text).toBe(name + '. ' + room.inventory);
         expect(room.text).toBe(name + '. Contains ' + (opened ? 'an open ' : 'a locked ') + label.toLowerCase() + '.');
         check(room);
         const item = { type: 'vault', id: 'safe', label, gridX: 4, gridY: 5 } as const;

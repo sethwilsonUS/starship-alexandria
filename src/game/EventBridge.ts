@@ -30,7 +30,8 @@ export type EventBridgeEvents = {
   'interactive-consumed': { type: string; id?: string };
   'book-found': { fragmentId: string; bookId: string; areaComplete: boolean };
   'npc-dialogue': { npcId: string; lines: string[] };
-  'area-entered': { areaName: string; description?: string };
+  'area-entered': { areaName: string };
+  'room-inventory': { text: string };
   'area-discovered': { areaName: string };
   /** Accessible DOM counterpart for the destination title card rendered on canvas. */
   'location-card': { title: string; kicker: string };
