@@ -281,7 +281,7 @@ function Chart() {
               preview routes and walking distance.
             </p>
             {activeThemeId === 'harbor' && (
-              <p>Facing north from the landing, the ferry is tied up on the left. The lighthouse stands on the sea wall to the right. Its beam passes above five school windows across the water. The last light goes down the steps and back.</p>
+              <p>Facing north from the landing, the ferry is tied up on the left. Water laps against the hull and falls back from the stone sea wall under the lighthouse on the right. Its beam passes above five school windows across the water. The last light goes down the steps and back.</p>
             )}
             {activeThemeId === 'cathedral' && (
               <p>The runner ends at a wet stone sill. Beyond it, washing hangs in an attic above a drowned street. Rain strikes a copper basin in B-flat.</p>

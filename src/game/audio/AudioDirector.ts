@@ -118,10 +118,11 @@ interface LoopChannel {
   stop(scene: Phaser.Scene): void;
   syncPolicy(): void;
   handleVisibility(hidden: boolean): void;
+  input(scene: Phaser.Scene): GainNode | undefined;
 }
 
 function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnType<typeof currentPolicy>) => number): LoopChannel {
-  let current: VolumeSound | null = null;
+  let current: (VolumeSound & { muteNode?: GainNode }) | null = null;
   let currentKey: string | null = null;
   let requested: { scene: Phaser.Scene; key: string } | null = null;
   let pausedForVisibility = false;
@@ -304,12 +305,21 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
     pausedForVisibility = false;
   };
 
-  return { start, stop, syncPolicy, handleVisibility };
+  function input(scene: Phaser.Scene) {
+    if (requested?.scene !== scene || !current?.isPlaying || targetVolume() <= 0) return;
+    return current.muteNode;
+  }
+
+  return { start, stop, syncPolicy, handleVisibility, input };
 }
 
 const ambienceChannel = createLoopChannel(0.18, (policy) => policy.ambienceVolume);
 const musicChannel = createLoopChannel(0.14, (policy) => policy.musicVolume);
 const loopChannels = [ambienceChannel, musicChannel];
+
+/** Route a local accent through the playing bed's mute, volume and ducking
+ * nodes. HTML audio and silent backends simply keep the original loop. */
+export const ambienceInput = ambienceChannel.input;
 
 /** Give a short film or silent print the room without changing saved preferences. */
 export function quietRoom() {
