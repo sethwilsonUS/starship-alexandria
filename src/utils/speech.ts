@@ -95,10 +95,15 @@ function setNarrationActive(active: boolean): void {
   narrationListeners.forEach((listener) => listener(active));
 }
 
+/** Optional asides must yield to navigation, including a clip that is still loading. */
+export function isNarrationBusy(): boolean {
+  return speechPending || narrationActive || !!activeVoiceAudio;
+}
+
 /** A recorded ship sound on the shared voice channel. Return null to defer
  * while another voice has priority. A silent ship still gets the caption. */
 export function tryPlayIntercom(lineId: string, onStart: (durationMs: number) => void): (() => void) | null {
-  if (!audioUnlocked || speechPending || narrationActive || activeVoiceAudio) return null;
+  if (!audioUnlocked || isNarrationBusy()) return null;
   if (!sfxEnabled || masterVolume <= 0) return () => {};
 
   const id = ++speechRequestId;

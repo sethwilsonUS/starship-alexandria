@@ -137,3 +137,94 @@ describe('Haven in the library', () => {
     expect(reached).toBe(true);
   });
 });
+
+describe('a game of tag', () => {
+  const world = library('zoomies-33');
+  const heels = { x: world.spawn.x, y: world.spawn.y + 2 };
+  const player = { x: heels.x, y: heels.y + 1 };
+
+  function afterReturns() {
+    const route = createHavenRoute(world);
+    expect(route.update(6500, world.spawn).perch).toBe('returnCart');
+    route.followStep(heels, player);
+    return route;
+  }
+
+  it('offers the prank on roughly one visit in twelve even with an ideal opening', () => {
+    let count = 0;
+    for (let i = 0; i < 240; i++) {
+      // Hold the aisles and the player's path fixed while varying Haven's seed.
+      const route = createHavenRoute({ ...world, seed: 'tag-' + i });
+      for (let j = 0; j < 25; j++) {
+        const pose = route.update(400, world.spawn);
+        if (pose.perch && !pose.running) break;
+      }
+      route.followStep(heels, player);
+      if (route.update(6400, player, false, true).tag !== undefined) count++;
+    }
+    expect(count).toBeGreaterThan(11);
+    expect(count).toBeLessThan(31);
+  });
+
+  it('runs through clear tiles, taps only once from behind and bolts without offering a pet', () => {
+    const route = afterReturns();
+    const start = route.update(4600, player, false, true);
+    const occupied = new Set([coord(world.extraction), ...world.entities.map((e) => coord(e.position))]);
+    let previous = start;
+    let tapped = false;
+    for (let i = 0; i < 70; i++) {
+      // The spoken cue starts on the first tap frame.
+      const pose = route.update(25, player, false, !tapped);
+      expect(Math.abs(pose.x - previous.x) + Math.abs(pose.y - previous.y)).toBeLessThan(0.21);
+      previous = pose;
+      const x = Math.round(pose.x), y = Math.round(pose.y);
+      expect(world.cells[y][x].walkable && !occupied.has(coord({ x, y }))).toBe(true);
+      if (Math.max(Math.abs(pose.x - player.x), Math.abs(pose.y - player.y)) <= 1) {
+        expect(pose.running).toBe(true);
+      }
+      if (pose.tag !== undefined) {
+        expect(pose).toMatchObject({ ...heels, facing: 'down', running: true });
+        tapped = true;
+      }
+    }
+    expect(tapped).toBe(true);
+    expect(previous).toMatchObject({ x: start.x, y: start.y, running: false });
+    for (let i = 0; i < 100; i++) {
+      route.followStep(heels, player);
+      expect(route.update(500, player, false, true).tag).toBeUndefined();
+    }
+  });
+
+  it('turns back mid-stride if the reader moves or starts another interaction', () => {
+    for (const moved of [true, false]) {
+      const route = afterReturns();
+      const before = route.update(5050, player, false, true);
+      const next = moved ? { ...player, y: player.y + 1 } : player;
+      const turn = route.update(0, next, false, moved);
+      expect(turn.x).toBeCloseTo(before.x);
+      expect(turn.y).toBeCloseTo(before.y);
+      expect([before.facing, turn.facing]).toEqual(['right', 'left']);
+      const rest = route.update(750, next, false, true);
+      expect(rest.tag).toBeUndefined();
+      expect(rest.running).toBe(false);
+    }
+  });
+
+  it('skips invalid steps, blocked approaches, stale footsteps and reduced motion', () => {
+    for (const from of [world.spawn, player, { x: player.x + 1, y: heels.y }]) {
+      const route = afterReturns();
+      route.followStep(from, player);
+      expect(route.update(6400, player, false, true).tag).toBeUndefined();
+    }
+    const blocked = afterReturns();
+    // The second tile behind this reader is the transporter.
+    blocked.followStep({ ...heels, y: heels.y - 1 }, heels);
+    expect(blocked.update(6400, heels, false, true).tag).toBeUndefined();
+    const stale = createHavenRoute(world);
+    stale.followStep(heels, player);
+    stale.update(6600, player, false, true);
+    expect(stale.update(6400, player, false, true).tag).toBeUndefined();
+    expect(afterReturns().update(6400, player, true, true).tag).toBeUndefined();
+    expect(afterReturns().update(6400, player, false, false).tag).toBeUndefined();
+  });
+});

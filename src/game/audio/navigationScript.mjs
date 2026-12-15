@@ -10,6 +10,7 @@ export const prompts = {
   talk: 'E or Space to talk.',
   pet: 'Haven is within reach. Press E to pet him.',
   petted: 'Haven leans into your hand and purrs.',
+  tag: 'Haven nips your heel and bolts. You’re it.',
   interact: 'E or Space to interact.',
   beam: 'E or Space to beam up.',
   routes: 'Arrows preview routes. Enter walks there. Escape closes the map.',

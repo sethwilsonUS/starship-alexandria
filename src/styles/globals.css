@@ -824,6 +824,10 @@ kbd {
   border: 1px solid #ffe4a2;
   box-shadow: 0 9px 28px #01050ea3;
 }
+.haven-caption {
+  display: block;
+  padding: 0.55em 1em;
+}
 .interaction-prompt button {
   width: 100%;
   font-weight: inherit;

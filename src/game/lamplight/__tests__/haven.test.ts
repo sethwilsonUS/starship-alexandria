@@ -14,12 +14,14 @@ function sprite() {
     setVisible(visible: boolean) { this.visible = visible; return this; },
     setDisplaySize() { return this; },
     setOrigin() { return this; },
-    setPosition() { return this; },
+    x: 0,
+    setPosition(x: number) { this.x = x; return this; },
     setScale() { return this; },
     setAlpha() { return this; },
     frame: 0,
     setFrame(frame: number) { this.frame = frame; return this; },
-    setFlipX() { return this; },
+    flipped: false,
+    setFlipX(flipped: boolean) { this.flipped = flipped; return this; },
     destroy() {},
   };
 }
@@ -97,5 +99,60 @@ it('refuses a pet during a dash or jump even at arm’s length', () => {
   for (let i = 0; i < 45 && cat.frame < 32; i++) haven.update(100, world.spawn, false, true);
   expect(cat.frame).toBeGreaterThanOrEqual(32);
   expect(haven.pet(cart.position)).toBe(false);
+  haven.destroy();
+});
+
+it('checks the new view before the next paint and leans inward when sharing a tile', () => {
+  const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
+  const cat = sprite(), shadow = sprite();
+  const scene = {
+    textures: { exists: () => true },
+    add: { ellipse: () => shadow, sprite: () => cat },
+  } as unknown as Phaser.Scene;
+  const haven = createHaven(scene, world, [])!;
+  const feet = { x: world.spawn.x + 3, y: world.spawn.y };
+  const sight = new Set([coord(feet)]);
+  expect(haven.inReach(feet)).toBe(false);
+  haven.setSight(sight);
+  expect(haven.inReach(feet)).toBe(true);
+  haven.update(30, feet, false, true);
+  haven.setSight(new Set());
+  expect(haven.pet(feet)).toBe(false);
+  haven.setSight(sight);
+  expect(haven.pet(feet)).toBe(true);
+  haven.update(50, feet, false, true);
+  expect(shadow.x).toBe(cat.x);
+  expect(cat.flipped).toBe(true);
+  haven.destroy();
+});
+
+it('curves around the boot and reports the tap once even as narration starts', () => {
+  const world = generateExpedition({ seed: 'zoomies-33', themeId: 'library', collectedFragmentIds: [] });
+  const cat = sprite();
+  const scene = {
+    textures: { exists: () => true },
+    add: { ellipse: sprite, sprite: () => cat },
+  } as unknown as Phaser.Scene;
+  const haven = createHaven(scene, world, [])!;
+  haven.setSight(new Set(world.cells.flatMap((row, y) => row.map((_, x) => coord({ x, y })))));
+  for (let i = 0; i < 65; i++) haven.update(100, world.spawn, false, true, true);
+  const player = { ...world.spawn };
+  for (let i = 0; i < 3; i++) {
+    player.y++;
+    haven.followStep({ ...player });
+  }
+  let taps = 0;
+  let curved = false;
+  const center = (player.x + 0.5) * TILE_SIZE;
+  for (let i = 0; i < 200; i++) {
+    if (haven.update(50, player, false, true, taps === 0)) taps++;
+    if (cat.depth > 10) {
+      expect(haven.inReach(player)).toBe(false);
+      expect(cat.x).toBeLessThan(center - 24);
+      curved = true;
+    }
+  }
+  expect(taps).toBe(1);
+  expect(curved).toBe(true);
   haven.destroy();
 });

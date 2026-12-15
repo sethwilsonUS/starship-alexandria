@@ -5,6 +5,7 @@ import { SeededRandom } from '../expeditions/rng';
 import { neighbors, routesFrom } from '../player/routes';
 
 type Spot = Point & { perch?: 'returnCart' | 'armchair' | 'terminal' };
+type Leg = { to: Spot; ms: number; chasing?: Point; tag?: Point };
 
 export interface HavenPose extends Spot {
   facing: Direction;
@@ -17,6 +18,8 @@ export interface HavenPose extends Spot {
   /** Fraction of the furniture height, plus progress through either hop. */
   elevation: number;
   jump: number | null;
+  /** Brief tap from the tile behind the archivist, facing their heels. */
+  tag?: number;
 }
 
 const distance = (a: Point, b: Point) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -40,12 +43,14 @@ export function createHavenRoute(world: GeneratedExpedition) {
   const floor = walls.flatMap((row, y) => row.flatMap((tile, x) => tile === TILE.EMPTY ? [{ x, y }] : []));
   const desk = { x: world.spawn.x + 3, y: world.spawn.y };
   let here: Spot = floor.reduce((best, p) => distance(p, desk) < distance(best, desk) ? p : best);
-  const legs: { to: Spot; ms: number }[] = [{ to: here, ms: 3300 }];
+  const legs: Leg[] = [{ to: here, ms: 3300 }];
+  let playful = new SeededRandom(world.seed + '|haven:tag').chance(1 / 12);
+  let step: { from: Point; to: Point; age: number } | undefined;
   let firstTrip = true;
   let still = false;
   let elapsed = 0;
 
-  function wander(player: Point) {
+  function wander(player: Point, canPlayTag: boolean) {
     // Choose a landing at takeoff. The archivist might now be standing
     // where Haven left the floor. Wait if every safe landing is occupied.
     if (here.perch) {
@@ -61,6 +66,21 @@ export function createHavenRoute(world: GeneratedExpedition) {
     aisles[player.y] = walls[player.y].slice();
     aisles[player.y][player.x] = TILE.WALL;
     const routes = routesFrom(here, aisles, []);
+    // Once at most, approach the last two tiles in the reader's direction
+    // of travel. Retrace the same clear aisle at a sprint after the tap.
+    if (!firstTrip && step && canPlayTag && distance(step.to, player) === 0) {
+      const { from, to } = step;
+      const path = routes.to({ x: 2 * from.x - to.x, y: 2 * from.y - to.y });
+      if (path && path.length >= 2 && path.length <= 6 && path.every((p) => distance(p, from) > 0)) {
+        playful = false;
+        step = undefined;
+        for (const p of [...path, from]) legs.push({ to: p, ms: 125, chasing: to });
+        legs.push({ to: from, ms: 280, tag: to });
+        for (const p of [...path.reverse(), here]) legs.push({ to: p, ms: 125 });
+        legs.push({ to: here, ms: 1700 });
+        return;
+      }
+    }
     const trot = (to: Point) => {
       const path = routes.to(to);
       if (!path) return false;
@@ -97,8 +117,15 @@ export function createHavenRoute(world: GeneratedExpedition) {
   }
 
   return {
-    update(deltaMs: number, player: Point, reduced = false): HavenPose {
+    followStep(from: Point, to: Point) {
+      step = playful && !still && distance(from, to) === 1 &&
+        walls[from.y]?.[from.x] === TILE.EMPTY && walls[to.y]?.[to.x] === TILE.EMPTY
+        ? { from: { ...from }, to: { ...to }, age: 0 }
+        : undefined;
+    },
+    update(deltaMs: number, player: Point, reduced = false, canPlayTag = false): HavenPose {
       if (reduced && !still) {
+        step = undefined;
         // Ground a partial stride or hop at its nearest free end. Retire the
         // old path so the next outing starts from this exact resting place.
         const { to, ms } = legs[0];
@@ -111,22 +138,35 @@ export function createHavenRoute(world: GeneratedExpedition) {
         elapsed = 0;
       }
       still = reduced;
-      if (!still && Number.isFinite(deltaMs) && deltaMs > 0) elapsed += deltaMs;
+      const chase = legs[0];
+      if (chase.chasing && (!canPlayTag || distance(chase.chasing, player) > 0)) {
+        // They moved. Reverse this stride at the same position and use the
+        // matching return leg, skipping the tap and the rest of the chase.
+        legs.splice(0, legs.findIndex((leg) => leg.to === here));
+        here = chase.to;
+        elapsed = chase.ms - elapsed;
+      }
+      const tick = !still && Number.isFinite(deltaMs) && deltaMs > 0 ? deltaMs : 0;
+      elapsed += tick;
+      if (step && (step.age += tick) > 6500) step = undefined;
       while (elapsed >= legs[0].ms) {
         const leg = legs.shift()!;
         elapsed -= leg.ms;
         here = leg.to;
-        if (!legs.length) wander(player);
+        if (!legs.length) wander(player, canPlayTag);
+        // Even a late frame gets a visible tap before the getaway.
+        if (legs[0].tag) elapsed = Math.min(elapsed, legs[0].ms / 2);
       }
-      const { to, ms } = legs[0];
+      const { to, ms, tag } = legs[0];
       const phase = elapsed / ms;
-      const dx = to.x - here.x;
-      const dy = to.y - here.y;
+      const dx = (tag ?? to).x - here.x;
+      const dy = (tag ?? to).y - here.y;
       const running = dx !== 0 || dy !== 0;
       const support = here.perch ? here : to.perch ? to : undefined;
       return {
-        x: here.x + dx * phase,
-        y: here.y + dy * phase,
+        x: here.x + (to.x - here.x) * phase,
+        y: here.y + (to.y - here.y) * phase,
+        tag: tag ? phase : undefined,
         facing: dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down',
         running,
         phase,

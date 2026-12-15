@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T21:44:31.551Z",
+  "generatedAt": "2026-12-15T21:50:31.937Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -24150,6 +24150,39 @@
           "path": "/audio/voices/nav/nav.steps.ogg",
           "bytes": 12191,
           "sha256": "fca784297d51db7717ef791a635b9e266bdd347c3e84ecb322678ed86b530e6a",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.tag",
+      "textHash": "227e874c7fa61573",
+      "generationHash": "fee22db1edce3101",
+      "path": "/audio/voices/nav/nav.tag.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 3336,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.tag.mp3",
+          "bytes": 47587,
+          "sha256": "00689fbac4188f24585ebc89a0a521e933eae5bcffb0b632583aa534adb75218",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.tag.ogg",
+          "bytes": 32890,
+          "sha256": "22141d0a31b7e5e8807fcd007779332e9ee7083689d253656aa336ac3478bc2c",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

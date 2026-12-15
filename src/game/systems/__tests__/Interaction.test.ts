@@ -129,3 +129,46 @@ it('accepts the next prompt immediately while suppressing duplicate pickups', ()
     interaction.detach();
   }
 });
+
+it('offers a pet only after a journal closes and rechecks Haven on the actual press', () => {
+  const scene = { events: { once: vi.fn() } } as unknown as Phaser.Scene;
+  const player = { getGridPosition: () => ({ x: 3, y: 2 }) } as IControllablePlayer;
+  const cat = { inReach: vi.fn(() => true), pet: vi.fn(() => false) };
+  const interaction = new InteractionSystem(() => false, cat);
+  const available = vi.fn(), reacted = vi.fn();
+  const press = () => EventBridge.emit('input-action', { action: 'interact' });
+  const clear = EventBridge.subscribe('interaction-available', available);
+  const cleanup = EventBridge.subscribe('haven-petted', reacted);
+  interaction.attach(scene, player);
+  try {
+    interaction.register({ id: 'returns', type: 'journal', gridX: 3, gridY: 2 });
+    interaction.update();
+    press();
+    expect(cat.pet).not.toHaveBeenCalled();
+    interaction.unregister('returns');
+    available.mockClear();
+    interaction.update();
+    session.gamePhase = 'dialogue';
+    unlockInteractions();
+    interaction.update();
+    session.gamePhase = 'exploring';
+    session.activeUtility = 'options';
+    interaction.update();
+    expect(available).not.toHaveBeenCalled();
+    session.activeUtility = null;
+    interaction.update();
+    expect(available).toHaveBeenCalledWith({ type: 'pet', id: 'haven', label: 'Haven' });
+    expect(interaction.getLandmarks()).toEqual([]);
+    press();
+    expect(reacted).not.toHaveBeenCalled();
+    cat.pet.mockReturnValue(true);
+    press();
+    expect(reacted).toHaveBeenCalledOnce();
+  } finally {
+    session.gamePhase = 'exploring';
+    session.activeUtility = null;
+    clear();
+    cleanup();
+    interaction.detach();
+  }
+});

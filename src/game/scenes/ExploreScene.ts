@@ -26,7 +26,8 @@ import { transport } from '../lamplight/transport';
 import { preloadRoom } from '../lamplight/ship';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
-import { playBumpSound, playRecoveryChime } from '@/utils/speech';
+import { prompts as navPrompts } from '@/game/audio/navigationScript.mjs';
+import { isNarrationBusy, playBumpSound, playRecoveryChime, speak } from '@/utils/speech';
 import { planExpedition } from '@/game/expeditions/runtime';
 import { transitionGuard } from '@/game/input/gameInput';
 import {
@@ -67,6 +68,7 @@ export default class ExploreScene extends Scene {
   private survivors = new Map<string, LitCharacter>();
   private ruins!: RuinLayer;
   private haven?: ReturnType<typeof createHaven>;
+  private stopTag?: () => void;
   private lamp?: Phaser.GameObjects.Light;
   private windows: Phaser.GameObjects.Light[] = [];
   private charge = 0;
@@ -370,7 +372,14 @@ export default class ExploreScene extends Scene {
     const follow = reduced || closeUpMs !== null ? 1 : 0.15;
     this.camera.setLerp(follow, follow);
     const { x: col, y: row } = this.player.getGridPosition();
-    this.haven?.update(delta, { x: col, y: row }, reduced, !document.hidden && this.canAnnounce());
+    if (this.haven) {
+      const quiet = !this.highlightedInteractiveId && !this.gridMovement.guiding && !isPlayerMidStep()
+        && !this.player.celebrating && !this.announcementQueue.pending && !isNarrationBusy();
+      if (this.haven.update(delta, { x: col, y: row }, reduced, !document.hidden && this.canAnnounce(), quiet)) {
+        EventBridge.emit('haven-tag');
+        this.stopTag = speak(navPrompts.tag, { voiceLineId: 'nav.tag' });
+      }
+    }
     const pad = this.expedition.extraction;
     const ground = col === pad.x && row === pad.y ? 'transporter' : this.expedition.cells[row][col].surface;
     this.player.bearer.illuminate(this.theme.id, ground, this.ruins.lights);
@@ -441,6 +450,7 @@ export default class ExploreScene extends Scene {
     const onPlayerMoved = ({ x, y, surface }: { x: number; y: number; surface: FootstepSurface }) => {
       const actions = useGameStore.getState().actions;
       actions.movePlayer({ x, y });
+      this.haven?.followStep({ x, y });
       playFootstep(this, surface);
       if (this.shouldAnimate()) {
         this.fx.playStepDust(
@@ -1077,6 +1087,8 @@ export default class ExploreScene extends Scene {
     this.input.off('pointerdown', this.pointToWalk, this);
     this.lamp = undefined;
     this.windows = [];
+    this.stopTag?.();
+    this.stopTag = undefined;
     this.haven?.destroy();
     this.haven = undefined;
     this.ruins?.destroy();

@@ -42,7 +42,7 @@ const holdEnding = new Set([
   'nav.npc.rowan', 'nav.person.dr-rowan-reyes',
   'nav.chart.depot', 'nav.room.the-waiting-room', 'nav.room.the-ticket-office',
   'nav.room.the-computer-room', 'nav.npc.walter', 'nav.journal.journal-library-deliveries',
-  'nav.journal.journal-library-haven', 'nav.pet', 'nav.petted',
+  'nav.journal.journal-library-haven', 'nav.pet', 'nav.petted', 'nav.tag',
   'nav.journal.journal-depot-specials', 'nav.room.booked-solid', 'nav.journal.journal-depot-cashbox',
 ]);
 
@@ -50,7 +50,8 @@ export function navigationLines({ books, journals, npcs, sites }) {
   const lines = new Map();
   const add = (lineId, text) => {
     if (lines.has(lineId) && lines.get(lineId).text !== text) throw new Error('Ambiguous voice label ' + lineId);
-    const input = spoken(text) + (holdEnding.has(lineId) ? ' [short pause]' : '');
+    const direction = lineId === 'nav.tag' ? '[playfully] ' : '';
+    const input = direction + spoken(text) + (holdEnding.has(lineId) ? ' [short pause]' : '');
     lines.set(lineId, { lineId, text, input });
   };
   const label = (kind, text) => add(labelId(kind, text), text);

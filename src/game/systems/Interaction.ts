@@ -95,7 +95,7 @@ export class InteractionSystem {
       const target = this.currentInteractive;
       if (!target) return;
       if (target.type === 'pet') {
-        if (gamePhase !== 'exploring' || useGameStore.getState().session.activeUtility) return;
+        if (!this.canPet()) return;
         if (this.haven?.pet(player.getGridPosition())) {
           this.stopPrompt?.();
           this.lastAnnouncedId = target.id;
@@ -166,7 +166,7 @@ export class InteractionSystem {
     );
     const found = targetResult.type === 'interaction.available'
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)
-      : this.haven?.inReach(pos) ? petHaven : undefined;
+      : this.haven?.inReach(pos) && this.canPet() ? petHaven : undefined;
 
     if (found && found.id !== this.currentInteractive?.id) {
       this.currentInteractive = found;
@@ -194,6 +194,11 @@ export class InteractionSystem {
     if (found && found.id !== this.lastAnnouncedId && !this.roomPending()) {
       this.announceInteractive(found);
     }
+  }
+
+  private canPet() {
+    const { session } = useGameStore.getState();
+    return session.gamePhase === 'exploring' && !session.activeUtility && !this.interactionInFlight;
   }
 
   private clearPromptAudio(): void {
