@@ -23,6 +23,13 @@ test('@cross-browser optional replay is captioned, still in reduced motion and k
   const still = await video.screenshot();
   await film.getByRole('button', { name: 'Pause film' }).press('Space');
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  const resumeFilm = film.getByRole('button', { name: 'Resume film' });
+  await expect(resumeFilm).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => !el.paused)).toBe(true);
+  await expect(film.getByRole('button', { name: 'Pause film' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(resumeFilm).toBeFocused();
   await video.evaluate((el: HTMLVideoElement) => {
     el.currentTime = 9.2;
   });

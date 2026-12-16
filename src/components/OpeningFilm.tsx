@@ -18,7 +18,9 @@ type OpeningProps = {
 export default function OpeningFilm({ still, source, volume = 1, onClose }: OpeningProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const closed = useRef(false);
+  const failed = useRef(false);
   const timed = source === 'begin';
+  const returnLabel = source === 'phone' ? 'Return to preview' : 'Return to title';
   const video = useRef<HTMLVideoElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<'loading' | 'playing' | 'paused' | 'error'>('loading');
@@ -38,11 +40,18 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
   }, [onClose, timed]);
 
   const fail = useCallback((blocked = false) => {
+    if (closed.current || failed.current) return;
+    failed.current = true;
     if (timed) finish('failed', blocked);
-    else setPhase('error');
+    else {
+      video.current?.pause();
+      setPhase('error');
+    }
   }, [finish, timed]);
 
-  const dismiss = useCallback(() => finish(phase === 'error' ? 'failed' : 'skipped'), [finish, phase]);
+  // Keep the Escape handler stable. Reopening the focus trap on Pause
+  // would return focus to Skip just as the player tries to resume.
+  const dismiss = useCallback(() => finish(failed.current ? 'failed' : 'skipped'), [finish]);
   useModalFocus(true, dialog, dismiss);
 
   const play = useCallback((film: HTMLVideoElement) => {
@@ -124,7 +133,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
   }, [play, fail]);
 
   function presented() {
-    if (closed.current) return;
+    if (closed.current || failed.current) return;
     if (timed) visit.presented();
     if (source === 'phone') visit.previewPlaying();
   }
@@ -160,6 +169,10 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
             if (!e.currentTarget.paused) setPhase((current) => (current === 'paused' ? 'playing' : current));
           }}
           onPlaying={(event) => {
+            if (closed.current || failed.current) {
+              event.currentTarget.pause();
+              return;
+            }
             setPhase('playing');
             const film = event.currentTarget;
             if (!showMotion || !film.requestVideoFrameCallback) presented();
@@ -197,7 +210,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
         </video>
       </div>
       {phase === 'error' ? (
-        <p role="alert">The film could not play. Return to the title to continue.</p>
+        <p role="alert">The film could not play. {returnLabel} to continue.</p>
       ) : noCaptions ? (
         <p role="status">Timed captions are unavailable. The radio call is below the controls.</p>
       ) : (
@@ -205,7 +218,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
       )}
       <div className={styles.filmControls}>
         <button type="button" ref={back} onClick={dismiss}>
-          {phase === 'error' ? 'Return to title' : 'Skip film'} <kbd>Esc</kbd>
+          {phase === 'error' ? returnLabel : 'Skip film'} <kbd>Esc</kbd>
         </button>
         {phase !== 'error' && (
           <>

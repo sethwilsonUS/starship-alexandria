@@ -81,7 +81,9 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
   const depart = (themeId: ThemeId) => {
     if (attempt.current !== null || useGameStore.getState().session.gamePhase !== 'mission-select') return;
     playUiCue('confirm');
-    // Avoid announcing a loading screen for a cached or very fast trip.
+    // On Retry, remove the old alert right away so a second fast failure
+    // gets its own announcement. Keep fast first departures quiet.
+    if (trip?.failed) setTrip({ theme: themeId, failed: false });
     const timer = window.setTimeout(() => setTrip({ theme: themeId, failed: false }), 150);
     attempt.current = timer;
     const complete = (ready: boolean) => {
