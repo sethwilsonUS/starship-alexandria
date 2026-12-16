@@ -378,13 +378,15 @@ export default class ExploreScene extends Scene {
   private animateCast(time: number, delta: number) {
     const { settings, session } = useGameStore.getState();
     const reduced = !shouldUseMotion(settings.motionPreference);
-    // Phaser can replace slow frames with an earlier, faster delta. Use the
-    // actual interval for the gesture that gates input, keeping idle motion smooth.
+    // Phaser can replace every slow frame with a much faster historical
+    // interval. Keep idle motion smooth, but advance Haven and each gesture
+    // by the visible time between frames, capped at the point of use.
+    const elapsed = document.hidden ? 0 : this.game.loop.rawDelta;
     const closeUpMs = this.player.update(
       document.hidden ? 0 : delta,
       reduced,
       session,
-      document.hidden ? 0 : this.game.loop.rawDelta,
+      elapsed,
     );
     const pet = reduced ? null : this.player.petPose;
     let factor = closeUpMs !== null
@@ -394,7 +396,7 @@ export default class ExploreScene extends Scene {
     // axes and the zoom over the next step, without delaying movement.
     const back = this.petReturn;
     if (back && !pet) {
-      back.elapsed += Math.min(delta, 100);
+      back.elapsed += Math.min(elapsed, 100);
       if (reduced || !this.canAnnounce() || factor !== null || back.factor < 1.002 || back.elapsed >= 240) {
         this.petReturn = undefined;
       } else {
@@ -426,7 +428,7 @@ export default class ExploreScene extends Scene {
     if (this.haven) {
       const quiet = !this.highlightedInteractiveId && !this.gridMovement.guiding && !isPlayerMidStep()
         && !this.player.celebrating && !this.announcementQueue.pending && !isNarrationBusy();
-      if (this.haven.update(delta, { x: col, y: row }, reduced, !document.hidden && this.canAnnounce(), quiet)) {
+      if (this.haven.update(elapsed, { x: col, y: row }, reduced, !document.hidden && this.canAnnounce(), quiet)) {
         EventBridge.emit('haven-tag');
         this.stopTag = speak(navPrompts.tag, { voiceLineId: 'nav.tag' });
       }

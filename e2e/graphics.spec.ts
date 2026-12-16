@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { chooseTheme, expectInteractionPrompt, launchToShip, moveToPoint, openMissionPicker } from './support/game';
+import { chooseTheme, expectInteractionPrompt, launchToShip, moveToPoint, openMissionPicker, reportAdapter } from './support/game';
 
 // CI needs WebGL for these journeys even when only a software GPU is available.
 if (process.env.CI) test.setTimeout(240_000);
@@ -22,20 +22,6 @@ async function expectBuffer(page: Page, width: number, height: number) {
   await expect(canvas).toHaveAttribute('width', String(width));
   await expect(canvas).toHaveAttribute('height', String(height));
   await expect(canvas).toBeInViewport({ ratio: 1 });
-}
-
-// CI runs on a software adapter. Override only the advertised capabilities
-// for journeys that exercise opt-in modes. Phaser still draws the real frames.
-async function reportAdapter(page: Page, name: string) {
-  await page.addInitScript((adapter) => {
-    Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
-    const proto = WebGLRenderingContext.prototype;
-    const query = proto.getParameter;
-    proto.getParameter = function (key: number) {
-      if (key === 0x9246 || key === this.RENDERER) return adapter;
-      return query.call(this, key);
-    };
-  }, name);
 }
 
 test('software WebGL stays on Standard even when large textures are supported', async ({ page }) => {
@@ -102,12 +88,16 @@ test('@motion Enhanced tolerates a damaged optional deck and restores its zoom a
   await launchToShip(page, { seed: 'theme-library', graphics: 'enhanced' });
   await expectBuffer(page, 1920, 1080);
   await expect.poll(() => requests).toBe(1);
-  const { player, motionEnabled } = await chooseTheme(page, await openMissionPicker(page), 'library');
-  expect(motionEnabled).toBe(true);
+  // Leave Haven at the desk while walking to the cart. On a software GPU,
+  // the three keyboard steps can take longer than his whole first visit.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { player } = await chooseTheme(page, await openMissionPicker(page), 'library');
   await page.waitForFunction(() => window.__STARSHIP_E2E__?.inputReady);
   expect(await page.evaluate(() => window.__STARSHIP_E2E__!.cameraZoom)).toBe(1.25);
   const spot = { x: player.x - 2, y: player.y - 1 };
   await moveToPoint(page, spot);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction(() => window.__STARSHIP_E2E__?.motionEnabled);
   await page.waitForFunction(() => window.__STARSHIP_E2E__?.havenPerch === 'returnCart');
   await expectInteractionPrompt(page, /Pet Haven/);
   await page.keyboard.press('e');

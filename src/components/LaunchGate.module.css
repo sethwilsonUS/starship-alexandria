@@ -642,6 +642,9 @@
 /* Keep both launch actions above the focused guide heading when zoom
    collapses the two columns, including at 512 × 384 CSS pixels. */
 @media (max-width: 52rem), (max-height: 36rem) {
+  /* In the stacked layout the progress meter and focused guide heading
+     share one viewport. Show the selector once the meter leaves. */
+  .loading ~ .graphics { display: none; }
   .panel[data-graphics] .poster { padding-bottom: 0.75rem; }
   .panel[data-graphics] .guide { padding-top: 0.8rem; }
   .panel[data-graphics] .watch { margin-top: 0.7rem; }

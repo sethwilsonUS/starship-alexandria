@@ -65,6 +65,18 @@ function archivist() {
 }
 
 describe('the archivist offers a hand', () => {
+  it('keeps the gesture on Haven’s capped clock when Phaser smooths slow frames', () => {
+    const player = archivist();
+    expect(player.petHaven({ x: 4, y: 3 }, 38)).toBe(true);
+    player.update(16, false, exploring, 0);
+    expect(player.petPose?.elapsed).toBe(0);
+    player.update(16, false, exploring, 750);
+    expect(player.petPose?.elapsed).toBe(100);
+    for (let t = 100; t < PET_DURATION_MS; t += 100) player.update(16, false, exploring, 750);
+    expect(player.petPose).toBeNull();
+    expect(player.getGridPosition()).toEqual({ x: 4, y: 4 });
+  });
+
   it('places the rim light and lamp in world space at rest, midstep and in a salute', () => {
     const player = archivist();
     const illuminate = vi.spyOn(lights, 'characterLight');

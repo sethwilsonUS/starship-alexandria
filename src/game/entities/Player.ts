@@ -126,7 +126,7 @@ export class Player implements IControllablePlayer {
       pose?.kind === 'vault' && pose.elapsed <= victoryPeakMs('vault') && session.gamePhase === 'dialogue';
     const playing = !session.activeUtility && (session.gamePhase === 'exploring' || openingVault);
     if (this.petting) {
-      this.petElapsed += Math.max(0, Math.min(delta, 100));
+      this.petElapsed += Math.max(0, Math.min(elapsedMs, 100));
       if (!playing || this.petElapsed >= PET_DURATION_MS) this.endPet();
       else {
         const pet = this.petting(this.petElapsed, reduced);

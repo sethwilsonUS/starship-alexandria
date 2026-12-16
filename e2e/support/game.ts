@@ -59,6 +59,20 @@ export async function expectAxeClean(page: Page, surface: string): Promise<void>
   expect(result.violations, `${surface} accessibility violations:\n${details.join('\n')}`).toEqual([]);
 }
 
+// CI runs on a software adapter. Override only the advertised capabilities
+// for journeys that exercise opt-in modes. Phaser still draws the real frames.
+export async function reportAdapter(page: Page, name: string) {
+  await page.addInitScript((adapter) => {
+    Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
+    const proto = WebGLRenderingContext.prototype;
+    const query = proto.getParameter;
+    proto.getParameter = function (key: number) {
+      if (key === 0x9246 || key === this.RENDERER) return adapter;
+      return query.call(this, key);
+    };
+  }, name);
+}
+
 export async function launchToShip(
   page: Page,
   options: { seed?: string; returning?: boolean; graphics?: GraphicsMode } = {},
