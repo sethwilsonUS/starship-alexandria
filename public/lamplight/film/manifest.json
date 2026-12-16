@@ -7,7 +7,7 @@
   "sources": [
     {
       "file": "scripts/lamplight-film/reel.py",
-      "sha256": "1c0c7f6324939f8d4f3e54ed46d27620f19c9975236db12a6b6aa964c58e8946"
+      "sha256": "1d465f1146644a8386954d15a416707b1a652ff010950a5c08dca00b489063c2"
     },
     {
       "file": "scripts/lamplight-film/nocturne.py",
@@ -62,13 +62,13 @@
     },
     {
       "file": "opening.mp4",
-      "bytes": 8383172,
-      "sha256": "e83363430a387756dc7c5c9c2db45d22b64635be640c37d8a3a70404e210d885"
+      "bytes": 8278007,
+      "sha256": "12e58fccdac19ea71b20acf16e5394330a22860c74eb6f81daf84daf05cdaeec"
     },
     {
       "file": "opening.webm",
-      "bytes": 8153653,
-      "sha256": "a4492437f7de0395ae442a8198c63d8076d3590b2efe861be4434db0e1835209"
+      "bytes": 8030402,
+      "sha256": "9df21bfc842b21c98a8fccd9c0f6bfd12d958a16cd0f1da04f8a5a08ca1b8abf"
     }
   ]
 }
