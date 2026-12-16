@@ -13,7 +13,9 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 
 [Play the live demo](https://starship-alexandria.vercel.app)
 
-Choose **Watch opening film** on the title screen to hear the call from Earth. The 22-second opening has captions and a still-image option, which is the default with reduced motion. Press `Esc` to return to the title screen. You can also start playing without watching the film. [Read the scene descriptions and dialogue](scripts/lamplight-film/Transcript.md).
+The first time you choose **Begin recovery mission**, a 24-second film introduces the call from Earth. It has audio description, captions and a still image option that follows reduced motion. Choose **Skip film** or press `Esc` to go straight to the deck. **Resume** takes you directly aboard. You can replay the film from the title screen. [Read the scene descriptions and dialogue](scripts/lamplight-film/Transcript.md).
+
+On a phone, watch the opening or copy the game link for later. Playing requires a keyboard or mouse. Your collection stays in the browser where you play. The live game uses Vercel Web Analytics to count anonymous milestones such as first recoveries. The game sends no save contents, player IDs or accessibility preferences.
 
 ![Sunrise touches the hull of Alexandria above a blue Earth. Light spills from the library ship’s twin domes.](public/lamplight/dawn.webp)
 

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { DEFAULT_FRAGMENT_CATALOG, EXPEDITION_THEMES } from '../src/game/expeditions/contentIndex';
 import { expect, test } from './fixtures';
 import {
@@ -7,6 +8,9 @@ import {
 // Keep the keyboard circuits short on software CI. The visual suite covers WebGL.
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 type VoiceWindow = typeof window & { played: string[] };
+
+const petEvents = (page: Page) =>
+  page.evaluate(() => window.__launchEvents!.filter(({ name }) => name === 'haven_petted'));
 
 const trips = [
   { site: 'school', seed: 'paperback-76', person: 'dot', excerpt: 'treasure-island-inn' },
@@ -96,10 +100,12 @@ for (const { site, seed, person, excerpt } of trips) {
         const { played } = window as VoiceWindow;
         return played.slice(played.lastIndexOf('story.journal-library-haven.0') + 1);
       })).toContain('nav.pet');
+      expect(await petEvents(page)).toEqual([]);
       await page.keyboard.press('e');
       await expect(page.getByRole('log', { name: 'Game event log' }))
         .toContainText('Haven leans into your hand and purrs.');
       await expectPlayed('nav.petted');
+      expect(await petEvents(page)).toEqual([{ name: 'haven_petted' }]);
       expect(await page.evaluate(() => window.__STARSHIP_E2E__?.cameraZoom)).toBe(1);
       await expect(page.getByRole('dialog')).toBeHidden();
       await expect(page.locator('#game-controls')).toBeFocused();
@@ -124,6 +130,7 @@ for (const { site, seed, person, excerpt } of trips) {
       await expect.poll(() => page.evaluate(() =>
         (window as VoiceWindow).played.filter((id) => id === 'nav.petted').length,
       )).toBe(2);
+      expect(await petEvents(page)).toEqual([{ name: 'haven_petted' }]);
       await expect(page.locator('#game-controls')).toBeFocused();
     }
 
@@ -156,6 +163,7 @@ test('petting Haven frames both faces and releases the camera without moving the
   await page.waitForFunction(() => window.__STARSHIP_E2E__!.cameraZoom > 1.7);
   expect(await page.evaluate(() => window.__STARSHIP_E2E__!.player)).toEqual(spot);
   await page.waitForFunction(() => window.__STARSHIP_E2E__!.cameraZoom === 1);
+  expect(await petEvents(page)).toEqual([{ name: 'haven_petted' }]);
   await moveToPoint(page, arrival.extraction);
   await expectInteractionPrompt(page, /transporter pad/i);
 });

@@ -43,8 +43,54 @@ const DEFAULT_SETTINGS: SavedSettingsV7 = {
   motionPreference: 'system',
 };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function record(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  return isRecord(value) ? value : {};
+}
+
+function isId(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isIdList(value: unknown): boolean {
+  return Array.isArray(value) && value.every(isId);
+}
+
+/** Verify the envelope and progression before the forgiving normalizer can drop data. */
+export function isSupportedSave(value: unknown): value is { version: number; state: Record<string, unknown> } {
+  if (!isRecord(value)) return false;
+  const { version, state } = value;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 0 || version > 7) return false;
+  if (!isRecord(state)) return false;
+  if (state.schemaVersion !== undefined && state.schemaVersion !== version) return false;
+  if (version >= 5) {
+    if (state.schemaVersion !== version || !isIdList(state.collectedFragmentIds) || 'library' in state) return false;
+  } else if (!Array.isArray(state.library)
+    || !state.library.every((entry) => isRecord(entry) && isId(entry.id))
+    || 'collectedFragmentIds' in state) return false;
+
+  const { player, exploration, settings } = state;
+  if (player !== undefined && (!isRecord(player) || !isId(player.id) || !isId(player.name))) return false;
+  if (exploration !== undefined) {
+    if (!isRecord(exploration)) return false;
+    for (const key of ['visitedMaps', 'discoveredNPCs', 'readJournals', 'collectedArtifacts']) {
+      if (key in exploration && !isIdList(exploration[key])) return false;
+    }
+  }
+  if (settings !== undefined) {
+    if (!isRecord(settings)) return false;
+    for (const key of ['ttsEnabled', 'narrationEnabled', 'sfxEnabled', 'ambienceEnabled', 'musicEnabled', 'intercomEnabled']) {
+      if (key in settings && typeof settings[key] !== 'boolean') return false;
+    }
+    if ('masterVolume' in settings && !Number.isFinite(settings.masterVolume)) return false;
+    if ('motionPreference' in settings && !isMotionPreference(settings.motionPreference)) return false;
+  }
+  return ['hasSeenWelcome', 'hasSeenHowToPlay', 'hasSeenSurfaceHints'].every(
+    (key) => !(key in state) || typeof state[key] === 'boolean',
+  );
 }
 
 function strings(value: unknown): string[] {
@@ -67,6 +113,34 @@ function isMotionPreference(value: unknown): value is MotionPreference {
   return value === 'system' || value === 'reduce' || value === 'full';
 }
 
+export function readSavedSettings(value: unknown): SavedSettingsV7 {
+  const oldSettings = record(value);
+  const legacyTts = typeof oldSettings.ttsEnabled === 'boolean' ? oldSettings.ttsEnabled : true;
+  const narrationEnabled = typeof oldSettings.narrationEnabled === 'boolean'
+    ? oldSettings.narrationEnabled
+    : legacyTts;
+
+  return {
+    narrationEnabled,
+    sfxEnabled: typeof oldSettings.sfxEnabled === 'boolean'
+      ? oldSettings.sfxEnabled
+      : DEFAULT_SETTINGS.sfxEnabled,
+    ambienceEnabled: typeof oldSettings.ambienceEnabled === 'boolean'
+      ? oldSettings.ambienceEnabled
+      : DEFAULT_SETTINGS.ambienceEnabled,
+    musicEnabled: typeof oldSettings.musicEnabled === 'boolean'
+      ? oldSettings.musicEnabled
+      : DEFAULT_SETTINGS.musicEnabled,
+    intercomEnabled: typeof oldSettings.intercomEnabled === 'boolean'
+      ? oldSettings.intercomEnabled
+      : DEFAULT_SETTINGS.intercomEnabled,
+    masterVolume: finiteNumber(oldSettings.masterVolume, DEFAULT_SETTINGS.masterVolume, 0, 1),
+    motionPreference: isMotionPreference(oldSettings.motionPreference)
+      ? oldSettings.motionPreference
+      : DEFAULT_SETTINGS.motionPreference,
+  };
+}
+
 /**
  * Converts every historical persisted shape into the deliberately small v7 save.
  * Active expedition state is intentionally discarded: loading always starts aboard ship.
@@ -75,7 +149,6 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
   const source = record(persisted);
   const player = record(source.player);
   const exploration = record(source.exploration);
-  const oldSettings = record(source.settings);
 
   const idsFromCurrentSave = strings(source.collectedFragmentIds);
   const idsFromLegacyLibrary = Array.isArray(source.library)
@@ -84,11 +157,6 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
         .filter((id): id is string => typeof id === 'string' && id.length > 0)
     : [];
   const collectedFragmentIds = [...new Set(idsFromCurrentSave.length > 0 ? idsFromCurrentSave : idsFromLegacyLibrary)];
-
-  const legacyTts = typeof oldSettings.ttsEnabled === 'boolean' ? oldSettings.ttsEnabled : true;
-  const narrationEnabled = typeof oldSettings.narrationEnabled === 'boolean'
-    ? oldSettings.narrationEnabled
-    : legacyTts;
 
   const readJournals = strings(exploration.readJournals).filter(
     (id) => !id.startsWith('journal-vault') && !id.startsWith('vault-clue'),
@@ -116,25 +184,7 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
     hasSeenSurfaceHints: typeof source.hasSeenSurfaceHints === 'boolean'
       ? source.hasSeenSurfaceHints
       : strings(exploration.visitedMaps).length > 0,
-    settings: {
-      narrationEnabled,
-      sfxEnabled: typeof oldSettings.sfxEnabled === 'boolean'
-        ? oldSettings.sfxEnabled
-        : DEFAULT_SETTINGS.sfxEnabled,
-      ambienceEnabled: typeof oldSettings.ambienceEnabled === 'boolean'
-        ? oldSettings.ambienceEnabled
-        : DEFAULT_SETTINGS.ambienceEnabled,
-      musicEnabled: typeof oldSettings.musicEnabled === 'boolean'
-        ? oldSettings.musicEnabled
-        : DEFAULT_SETTINGS.musicEnabled,
-      intercomEnabled: typeof oldSettings.intercomEnabled === 'boolean'
-        ? oldSettings.intercomEnabled
-        : DEFAULT_SETTINGS.intercomEnabled,
-      masterVolume: finiteNumber(oldSettings.masterVolume, DEFAULT_SETTINGS.masterVolume, 0, 1),
-      motionPreference: isMotionPreference(oldSettings.motionPreference)
-        ? oldSettings.motionPreference
-        : DEFAULT_SETTINGS.motionPreference,
-    },
+    settings: readSavedSettings(source.settings),
     previousThemeId: isThemeId(source.previousThemeId) ? source.previousThemeId : null,
   };
 }

@@ -1,8 +1,31 @@
 # Keep That Light On · The late watch
 
-The 22-second game opening and the original 82-second trailer share the call from Earth, the ship’s reply, the dive through the clouds and the landing. That trailer follows the Archivist through the eight original recovery sites. The later East Branch trailer uses the same revised lighthouse as the game. Watch the wren from “Hope” reappear on the volume that takes its place in the gallery.
+The game opens with 24.2 seconds from the December 15, 2026 accessible East Branch trailer. The ship answers a call from a flooded city. Daniel describes the beam cutting through the clouds and the Archivist appearing in the ruined library. The [descriptive transcript](Transcript.md) includes the dialogue, action and sounds.
 
-The game loads one 720p file on request. A separate caption band remains readable against the changing light. The still version keeps the audio and WebVTT captions while showing a single illustration. Escape or Skip returns focus to the launch panel. Standalone MP4s have the radio lines burned in. Each download has matching WebVTT and SRT captions for the dialogue and sound effects. The trailer, share copy and both excerpts have selectable English captions. The [descriptive transcript](Transcript.md) includes visual action too.
+The first mission, replay and phone preview use the same 720p cut. Each playback requests one video and a separate English WebVTT track. Reduced motion keeps the soundtrack and captions over a still illustration. Skip or Escape takes the player to the deck on their first mission. During a replay or preview, it returns them to the screen where they started.
+
+## Rebuild the game opening
+
+Use Python 3.11 or later with NumPy, FFmpeg and FFprobe. Set `movie` to the approved 2:04 **Starship-Alexandria-Accessible.mp4** and `captions` to its **Accessible-trailer.srt**. Keep both originals outside the site. The editor checks their SHA-256 digests before encoding.
+
+```sh
+python3 scripts/lamplight-film/edit.py --accessible-trailer "$movie" "$captions" --work .asset-cache/opening
+```
+
+Review both encodes in `.asset-cache/opening/release`. The top 1920 × 1080 pixels preserve the picture and exclude the 200-pixel caption strip. Check the lighthouse at 0:06 and the close landing from frame 595 (0:19.833). The picture holds on frame 666 before fading to black. The first ten timed cues include the two descriptions. Listen for the last word, “library,” through 0:23.840. The audio fade runs from 0:23.860 to 0:24.200, before Martha speaks at 0:24.367.
+
+The editor verifies both exports at 726 frames, 30 fps and 48 kHz stereo. To install the reviewed files and check the fallback transcript, caption timing and source hashes, run these commands from the checkout root. The browser test uses a running test server.
+
+```sh
+cp .asset-cache/opening/release/opening.{mp4,webm,vtt} public/lamplight/film/
+node scripts/lamplight-film/verify.mjs --write
+node scripts/lamplight-film/verify.mjs
+PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test e2e/opening.spec.ts
+```
+
+## Original standalone films
+
+The following production notes cover the original 82-second trailer and its 22-second standalone opening. The trailer follows the Archivist through the eight original recovery sites. Watch the wren from “Hope” reappear on the volume that takes its place in the gallery. Standalone MP4s have the radio lines burned in. Each download has matching WebVTT and SRT captions for dialogue and sound effects. The trailer, share copy and both excerpts have selectable English captions.
 
 ## The late watch
 
@@ -33,7 +56,7 @@ python3 scripts/lamplight-film/edit.py --project project --work work
 python3 scripts/lamplight-film/review.py --work work
 ```
 
-The 14-second flight excerpt starts on the poem. The 34-second ending starts at the vault. Both excerpts use the 48 kHz master in `work/release/soundtrack.wav`. Open `work/release` for the standalone 1080p opening and trailer, 720p share copy, app movies and captions. Each `work/<shot>` also contains an editable Blender scene and per-frame GPU timings. The project folder contains the original mix, isolated effects, synthesized instruments and title artwork. The gameplay takes, movement logs and both recovery chimes are in `work/rushes`. Rebuilding from those files requires no account, voice synthesis, GPU session or running game. The frame numbers in `edit.py` are zero-based. The original Blender scenes start at 1. The matching book passes use the frame offset above.
+The 14-second flight excerpt starts on the poem. The 34-second ending starts at the vault. Both excerpts use the 48 kHz master in `work/release/soundtrack.wav`. Open `work/release` for the standalone 1080p opening and trailer, 720p share copy and captions. Each `work/<shot>` also contains an editable Blender scene and per-frame GPU timings. The project folder contains the original mix, isolated effects, synthesized instruments and title artwork. The gameplay takes, movement logs and both recovery chimes are in `work/rushes`. Rebuilding from those files requires no account, voice synthesis, GPU session or running game. The frame numbers in `edit.py` are zero-based. The original Blender scenes start at 1. The matching book passes use the frame offset above.
 
 To change the balance of the original voice performances, work in a copy of the archive. Edit `project/pages/dialogue_mix.py` and run it with Python. It rebuilds the 54-second base mix from the original recordings, effects and score. Run the editor again to add the new interlude, Dr. Park, radio treatment, footsteps and interactions. To recompose the underlying music or effects, run the following in the archive first.
 
@@ -156,16 +179,7 @@ python3 scripts/lamplight-film/review.py --work "$f"
 python3 scripts/lamplight-film/archive.py --work "$f" --project "$base/project"
 ```
 
-Use `--opening-only` to finish the 660-frame opening independently or `--trailer-only` to leave the app files untouched. The full trailer runs 2,460 frames. The editor checks duration, frame rate, captions, decoded audio and headroom. To refresh the app after review, copy the two 720p encodes and update their checksums.
-
-```sh
-cp "$f/release/opening.mp4" "$f/release/opening.webm" public/lamplight/film/
-node scripts/lamplight-film/verify.mjs --write
-node scripts/lamplight-film/verify.mjs
-PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test e2e/opening.spec.ts
-```
-
-Check the 720p player with motion enabled and reduced. The offline verifier compares the captions with the call in `public/content/gameloop.yaml` and checks source and media hashes.
+Use `--opening-only` to finish the original 660-frame standalone opening independently or `--trailer-only` for the 2,460-frame trailer. Both read `original.vtt` for the call and landing. The editor checks duration, frame rate, captions, decoded audio and headroom. Only `--accessible-trailer` accepts `--install` for the game.
 
 ## Picture
 

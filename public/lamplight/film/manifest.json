@@ -1,10 +1,18 @@
 {
   "title": "Keep That Light On",
   "recipe": "scripts/lamplight-film/README.md",
-  "voices": "ElevenLabs synthetic voices · George, Laura and Chris",
-  "durationSeconds": 22,
-  "frames": 660,
+  "voices": "ElevenLabs synthetic voices · George, Laura, Chris and Daniel",
+  "durationSeconds": 24.2,
+  "frames": 726,
   "sources": [
+    {
+      "file": "src/content/openingTranscript.json",
+      "sha256": "6c5cb3ca647ea24c8e53bc6790b64dbd64ca7bc4913dac19bb3aaca7fc9b84e7"
+    },
+    {
+      "file": "scripts/lamplight-film/Transcript.md",
+      "sha256": "ff82c5a9f41dd9308ae1df9f884c64d8040725e442763f6e2541581da3cd26f5"
+    },
     {
       "file": "scripts/lamplight-film/reel.py",
       "sha256": "1d465f1146644a8386954d15a416707b1a652ff010950a5c08dca00b489063c2"
@@ -23,7 +31,7 @@
     },
     {
       "file": "scripts/lamplight-film/capture.mjs",
-      "sha256": "8aa78fb073e7a26cb5148e7ebd67b9c143c4e11cba6656fd09db032aaab6b2f7"
+      "sha256": "07392dda21b0dd1bce396de487643168f296247364a03689ca863266a5585369"
     },
     {
       "file": "scripts/lamplight-film/hope.mjs",
@@ -31,7 +39,7 @@
     },
     {
       "file": "scripts/lamplight-film/edit.py",
-      "sha256": "4fd3c1718921149cffc4582912ee61687d52d864a847a1c4f9465fc142767dcb"
+      "sha256": "93fad5fbe1d51c72cd561573c8b13d60247b49242f1bf3fab384cdf3667c1676"
     },
     {
       "file": "scripts/lamplight-film/interlude.py",
@@ -57,18 +65,18 @@
   "assets": [
     {
       "file": "opening.vtt",
-      "bytes": 773,
-      "sha256": "e963842d5866edb0907417f00c032bf562723d4185aefe270846da1cccca3fc3"
+      "bytes": 734,
+      "sha256": "e901d35ebf40dd1d5431bef413e46635c35f1f1f57b05621b24a485ee1921df8"
     },
     {
       "file": "opening.mp4",
-      "bytes": 8278007,
-      "sha256": "12e58fccdac19ea71b20acf16e5394330a22860c74eb6f81daf84daf05cdaeec"
+      "bytes": 5298952,
+      "sha256": "dc84ea57ad43b517cd7d84c6193cce2f8c5e613e03ff2ee0b9182a503a8b4201"
     },
     {
       "file": "opening.webm",
-      "bytes": 8030402,
-      "sha256": "9df21bfc842b21c98a8fccd9c0f6bfd12d958a16cd0f1da04f8a5a08ca1b8abf"
+      "bytes": 4958397,
+      "sha256": "ae1a9c7a04d4da482f15e02e863773a95ad7bf44afc53fb132b38c92dd03b7a4"
     }
   ]
 }

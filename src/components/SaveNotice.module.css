@@ -1,0 +1,40 @@
+.local,
+.warning[data-place='launch'] {
+  width: fit-content;
+  border-radius: 0.25rem;
+  background: #061225eb;
+  box-shadow: 0 0 0 0.25rem #061225eb;
+}
+
+.local {
+  margin: -0.4rem auto 1rem;
+  color: #d2e4ef;
+}
+
+p.warning {
+  margin: 0;
+  color: #ffdf99;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.warning[data-place='launch'] {
+  max-width: 45ch;
+  margin: 0 auto 1rem;
+}
+
+.warning[data-place='reader'] {
+  flex-basis: 100%;
+}
+
+.warning[data-place='game'] {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: min(20vh, 7rem);
+  padding: 0.65rem 1rem;
+  max-width: min(47ch, calc(100% - 4rem));
+  background: #101c2e;
+  border: 1px solid #d6b968;
+  border-radius: 0.5rem;
+}

@@ -9,12 +9,11 @@ const HEIGHT = 1152;
 const GRID = 8;
 const PREFIX = 'lamplight-distance-';
 
-export function preloadHorizons(scene: Phaser.Scene) {
-  for (const name of ['quay', 'summit']) {
-    if (!scene.textures.exists(PREFIX + name))
-      scene.load.image(PREFIX + name, '/lamplight/ruins/' + name + '.webp');
-  }
+export function horizonFor(theme: GeneratedExpedition['themeId']) {
+  const name = theme === 'harbor' ? 'quay' : theme === 'observatory' ? 'summit' : null;
+  return name ? { name, key: PREFIX + name } : null;
 }
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 function ease(x: number) {
   const t = clamp(x);
@@ -65,14 +64,8 @@ export function horizonMask(world: GeneratedExpedition) {
 }
 
 export function addHorizon(scene: Phaser.Scene, world: GeneratedExpedition, ratio: number) {
-  const name =
-    world.themeId === 'harbor'
-      ? 'quay'
-      : world.themeId === 'observatory'
-        ? 'summit'
-        : world.themeId === 'caravan'
-          ? 'market'
-          : null;
+  const horizon = horizonFor(world.themeId);
+  const name = world.themeId === 'caravan' ? 'market' : horizon?.name;
   if (!name) return;
   const key = PREFIX + name + '-view';
   const denominator = name === 'market' ? 4 : 2;
@@ -82,9 +75,9 @@ export function addHorizon(scene: Phaser.Scene, world: GeneratedExpedition, rati
   const ctx = tex.getContext();
   ctx.fillStyle = '#060d1b';
   ctx.fillRect(0, 0, width, height);
-  if (name !== 'market') {
+  if (horizon) {
     ctx.globalAlpha = name === 'quay' ? 0.75 : 0.58;
-    ctx.drawImage(scene.textures.get(PREFIX + name).getSourceImage() as HTMLImageElement, 0, 0);
+    ctx.drawImage(scene.textures.get(horizon.key).getSourceImage() as HTMLImageElement, 0, 0);
     ctx.globalAlpha = 1;
   }
   const { values, w, h } = horizonMask(world);

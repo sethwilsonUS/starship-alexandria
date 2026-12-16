@@ -8,6 +8,7 @@ import type { Book, FragmentDef } from '@/types/books';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
 
 const DEBUG_VISIBLE =
+  process.env.NODE_ENV === 'development' &&
   typeof window !== 'undefined' &&
   (window.location.search.includes('debug-log') || window.location.search.includes('debug'));
 

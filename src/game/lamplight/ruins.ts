@@ -18,7 +18,8 @@ import { BRASS, STEP, Scenery, center, type RuinLight, type Stamp, type Wash } f
 import { isJourney, JourneyScenery } from './journeys';
 import { skylight } from './skylight';
 import { scatterRemnants } from './afterRain';
-import { addHorizon, preloadHorizons } from './ruinsHorizon';
+import { addHorizon } from './ruinsHorizon';
+import { JOURNEYS, ORANGERY, usesJourneyAtlas } from './destinationArt';
 import { clearTraces, planTraces, poolReflections, traceFrames, WATER_FRAMES } from './ruinsTraces';
 import { journeyWeather } from './journeyWeather';
 
@@ -35,7 +36,6 @@ export interface RuinLayer {
 const ATLAS = 'lamplight-ruins';
 const AFTERMATH = 'lamplight-aftermath';
 const NEIGHBORHOODS = 'lamplight-neighborhoods';
-const JOURNEYS = 'lamplight-journeys';
 const sunlight: Partial<
   Record<GeneratedExpedition['themeId'], [alpha: number, angle: number, width: number]>
 > = {
@@ -51,10 +51,8 @@ const sunlight: Partial<
 const TRACES = 'lamplight-traces';
 const DAPPLE = 'lamplight-dapple';
 const POOL = 'lamplight-rainpool';
-const ORANGERY = 'lamplight-orangery';
 
 export function preloadRuins(scene: Phaser.Scene): void {
-  preloadHorizons(scene);
   if (!scene.textures.exists(TRACES))
     scene.load.image(TRACES, ['/lamplight/ruins/traces.webp', '/lamplight/ruins/traces-normal.png']);
   if (!scene.textures.exists(DAPPLE))
@@ -69,10 +67,8 @@ export function preloadRuins(scene: Phaser.Scene): void {
       frameHeight: 80,
       endFrame: 95,
     });
-  if (!scene.textures.exists(ORANGERY)) scene.load.image(ORANGERY, '/lamplight/ruins/orangery.webp');
   for (const [key, texture] of [
     [ATLAS, 'archive'],
-    [JOURNEYS, 'journeys'],
     [AFTERMATH, 'aftermath'],
     [NEIGHBORHOODS, 'neighborhoods'],
   ]) {
@@ -756,8 +752,7 @@ function registerFrames(scene: Phaser.Scene, theme: GeneratedExpedition['themeId
   register(TRACES, traceData);
   register(AFTERMATH, aftermathData);
   register(ATLAS, archiveData);
-  // The school auditorium shares its folding seats with the theatre.
-  if (isJourney(theme) || theme === 'school') register(JOURNEYS, journeyData);
+  if (usesJourneyAtlas(theme)) register(JOURNEYS, journeyData);
   if (isNeighborhood(theme)) register(NEIGHBORHOODS, neighborhoodData);
   return lookup;
 }

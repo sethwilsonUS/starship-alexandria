@@ -1,6 +1,6 @@
 # Keep That Light On
 
-A descriptive transcript for *Starship Alexandria*. The opening runs for 22 seconds. The trailer continues to 1 minute 22 seconds.
+A descriptive transcript for *Starship Alexandria*. The game opening runs for 24.2 seconds. The audio descriptions below are spoken in the game. The original 82-second trailer shares the radio call and follows a different path from the landing onward.
 
 ## 0:00 · A library in orbit
 
@@ -24,9 +24,17 @@ A column of light surrounds the Archivist. A blue-white beam shoots from the shi
 
 ## 0:17 · Descent
 
-High notes spiral down as we follow the beam through banks of cloud. A low thump gives way to chimes and piano. Sparks on a circular platform in the Ruined Scriptorium take the shape of the Archivist, now carrying a lantern.
+A rush of air. High notes spiral down as we follow the beam.
 
-*The opening fades here. The trailer continues.*
+**Audio description** “Light cuts through clouds.”
+
+A low thump gives way to chimes and piano. Sparks gather over a circular platform in the Ruined Scriptorium. A lantern glows in the Archivist’s hand.
+
+**Audio description** “A hooded archivist appears in a ruined library.”
+
+The picture holds on the Archivist. The music and picture fade.
+
+*The game opening ends here. The following times refer to the original trailer.*
 
 ## 0:22 · A visitor
 
@@ -78,4 +86,4 @@ An open book and a star appear above the gold title. On the last chime, the star
 
 ## Credits
 
-The films combine desktop gameplay and Blender Cycles animation. Alexandria’s hull and the sky around it come from the game’s Metal orbital renderer. The music pairs *The Call* and *A Second Page* with a new exploration interlude, *Six Stops*. The original ElevenLabs synthetic voice performances feature George as narrator, Laura in the reading room, Chris aboard Alexandria, Lily as Martha and Bella as Dr. Park.
+The films combine desktop gameplay and Blender Cycles animation. Alexandria’s hull and the sky around it come from the game’s Metal orbital renderer. The music pairs *The Call* and *A Second Page* with a new exploration interlude, *Six Stops*. The ElevenLabs synthetic voices in the game opening are George as narrator, Laura in the reading room, Chris aboard Alexandria and Daniel describing the descent and landing. The original trailer also features Lily as Martha and Bella as Dr. Park.

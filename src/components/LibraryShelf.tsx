@@ -54,9 +54,11 @@ function Icon({ name }: { name: keyof typeof paths }) {
 }
 
 function resetGame() {
-  if (window.confirm('Start a new game? This will erase all progress.')) {
-    useGameStore.getState().actions.resetGame();
+  if (!window.confirm('Start a new game? This will erase your current progress and replace any existing save in this browser. Your options will be kept.')) return;
+  if (useGameStore.getState().actions.resetGame()) {
     window.location.reload();
+  } else {
+    window.alert('New Game failed. Your current game is still open and no save was erased.');
   }
 }
 
@@ -138,6 +140,9 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
   const actions = useGameStore((s) => s.actions);
   const [{ station, deferHint }, setStation] = useState<EventBridgeEvents['deck-station']>({ station: null });
   const [description, setDescription] = useState<string>();
+  const [dismissed, setDismissed] = useState(false);
+  const firstTrip = useGameStore((s) => !s.previousThemeId && s.exploration.visitedMaps.length === 0);
+  const suggest = firstTrip && !dismissed && !count && !station && !transporting;
   useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
   useEffect(() => EventBridge.subscribe('deck-station', setStation), []);
   // A picker or reader can cover the ship without changing the displayed shelf.
@@ -222,6 +227,7 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
         <button
           type="button"
           className={styles.depart}
+          aria-describedby={suggest ? 'first-trip-tip' : undefined}
           onClick={actions.openMissionPicker}
           aria-label={complete ? 'New expedition. Enter to revisit Earth.' : 'New expedition. Enter to choose a site on Earth.'}
         >
@@ -237,6 +243,17 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
           <Icon name="reset" />
         </button>
       </div>
+      {suggest && (
+        <div className={styles.tip}>
+          <span id="first-trip-tip">
+            Choose <strong>New expedition</strong> and try East Branch Public Library. The pages are out in the open.
+          </span>
+          <button type="button" aria-label="Dismiss tip" onClick={() => {
+            setDismissed(true);
+            document.getElementById('game-controls')?.focus({ preventScroll: true });
+          }}>Dismiss</button>
+        </div>
+      )}
     </section>
   );
 }

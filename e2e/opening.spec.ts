@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { expectAxeClean, launchToShip } from './support/game';
 
-test('@cross-browser opening is opt-in, captioned, still in reduced motion and keyboard skippable', async ({
+test('@cross-browser optional replay is captioned, still in reduced motion and keyboard skippable', async ({
   page,
 }) => {
   const requests: string[] = [];

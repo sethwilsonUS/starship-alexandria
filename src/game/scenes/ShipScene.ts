@@ -2,6 +2,8 @@ import { Scene, Math as PMath } from 'phaser';
 import { EventBridge, type EventBridgeEvents } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
+import { getNPCsForThemeSync } from '@/data/npcs';
+import { DestinationArt } from '../lamplight/destinationArt';
 import { transitionGuard } from '@/game/input/gameInput';
 import { MovementKeys } from '../input/MovementKeys';
 import { STEP_DELTAS } from '../player/playerContract';
@@ -51,6 +53,7 @@ export default class ShipScene extends Scene {
   private conversations = { kit: 0, felix: 0 };
   private newlyReceived = 0;
   private returning = false;
+  private restoredCount = 0;
   // Phaser restarts this scene instance on each return. Nothing crosses a reload.
   private welcomed = false;
   private welcome: 'offering' | 'settled' | 'still' | null = null;
@@ -78,16 +81,14 @@ export default class ShipScene extends Scene {
     const { savedFragmentIds } = useGameStore.getState();
     const fragments = getBookCatalogSync().flatMap((book) => book.fragments);
     this.load.maxRetries = 1;
-    preloadRoom(this, resolveSavedFragments(savedFragmentIds, fragments).length, 5500);
+    this.restoredCount = resolveSavedFragments(savedFragmentIds, fragments).length;
+    preloadRoom(this, this.restoredCount, 5500);
   }
 
   create(data: { returned?: boolean; newlyReceived?: number } = {}) {
-    // Keep Resume disabled through preload. Otherwise a player can choose a
-    // destination while the scene still has no beam-down listener.
-    if (!this.returning) useGameStore.getState().actions.setContentReady();
     const state = useGameStore.getState();
     const total = getBookCatalogSync().reduce((n, b) => n + b.fragments.length, 0);
-    const collected = state.library.length;
+    const collected = this.returning ? state.library.length : this.restoredCount;
     this.deck = createShip(this, { collected, total }, () => this.motion(), data.newlyReceived);
     this.conversations = { kit: 0, felix: 0 };
     this.newlyReceived = data.newlyReceived ?? 0;
@@ -117,12 +118,17 @@ export default class ShipScene extends Scene {
     // An immediate manual replay fulfils this arrival's invitation too.
     let opened = false;
     this.endingPending = false;
+    const artwork = new DestinationArt(this.textures);
     const listen = [
       EventBridge.subscribe('show-victory', () => {
         opened = true;
         this.endingPending = false;
       }),
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
+      EventBridge.subscribe('prepare-destination', ({ themeId, complete }) => {
+        const survivors = getNPCsForThemeSync(themeId).map(({ id }) => id);
+        artwork.prepare(themeId, survivors).then(() => complete(true), () => complete(false));
+      }),
       EventBridge.subscribe('beam-down-requested', ({ themeId, expeditionId }) => this.beamDown(themeId, expeditionId)),
       EventBridge.subscribe('launch-accepted', () => {
         this.game.resume();
@@ -147,6 +153,7 @@ export default class ShipScene extends Scene {
     window.addEventListener('keyup', this.keys.release);
     window.addEventListener('blur', this.stop);
     this.events.once('shutdown', () => {
+      artwork.destroy();
       listen.forEach((off) => off());
       this.input.off('pointerdown', this.click, this);
       window.removeEventListener('keyup', this.keys.release);
@@ -160,6 +167,10 @@ export default class ShipScene extends Scene {
     else this.begin();
     const ready = () => {
       transitionGuard.release();
+      // Publish the resolved shelf and enable Begin/Resume only after the
+      // deck, keyboard and transporter are all ready to accept input.
+      if (!this.returning) state.actions.setContentReady();
+      if (data.returned && (data.newlyReceived ?? 0) > 0) EventBridge.emit('productive-return');
       EventBridge.emit('transport', { active: false });
       if (total > 0 && collected >= total && (data.newlyReceived ?? 0) > 0) {
         this.time.delayedCall(this.motion() ? 1580 : 50, () => {

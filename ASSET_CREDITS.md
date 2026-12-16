@@ -22,7 +22,7 @@ illustrations and rendering code. The game uses the finished files in
 | Destination paintings, Haven, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 | *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |
 
-The [production ledger](docs/RENDER_LEDGER.md) records the Cycles benchmark, GPU passes, discarded renders and compute use. The game downloads the opening only when requested. The [descriptive transcript](scripts/lamplight-film/Transcript.md) also covers the longer trailer.
+The [production ledger](docs/RENDER_LEDGER.md) records the Cycles benchmark, GPU passes, discarded renders and render timings. The game loads one 720p file when a player begins for the first time or chooses to watch the opening. The [descriptive transcript](scripts/lamplight-film/Transcript.md) covers the game opening and the original trailer.
 
 Oxford’s Radcliffe Camera inspired the ribbed dome of the Overgrown Athenaeum.
 Each of the 32 [bookplates](public/lamplight/plates/) is an original SVG keyed by the work ID in [books.yaml](public/content/books.yaml). Run `node scripts/lamplight-books/bookplates.mjs` from the repository root to regenerate the 22 additional illustrations. The ten earlier drawings remain in place. The reading view keeps the passage, editorial notes and edition links in HTML.
@@ -76,7 +76,7 @@ disclosure.
 
 ## Audio
 
-The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. The opening also features the original score *The Call*. George also performs the How to Play briefing, navigation and epilogue.
+The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. Daniel describes the descent and landing. The opening also features the original score *The Call*. George also performs the How to Play briefing, navigation and epilogue.
 
 Aboard ship, Chris returns from the radio exchange as Felix Moss, the archive keeper (37 conversation lines and 32 shelf notes). Evelyn plays Kit Finch, the bookbinder. Janet plays Captain Venn over the intercom (13 lines). See the [literary sources for Felix’s dialogue](docs/ARCHIVE_NOTES.md) and the [local recordings](public/audio/voices/manifest.json).
 

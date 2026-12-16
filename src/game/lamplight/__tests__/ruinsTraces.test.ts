@@ -12,12 +12,13 @@ import { center, STEP, sceneryOccupants } from '../scenery';
 const frames = { ...traces, ...neighborhoods };
 
 describe('weathering and distant scenery', () => {
-  it('preloads the atlases without depending on separate frame metadata responses', () => {
+  it('preloads shared atlases without depending on separate frame metadata responses', () => {
     const load = { image: vi.fn(), spritesheet: vi.fn(), json: vi.fn() };
     preloadRuins({ textures: { exists: () => false }, load } as unknown as Phaser.Scene);
     expect(load.image.mock.calls.map(([key]) => key)).toEqual(
-      expect.arrayContaining(['lamplight-ruins', 'lamplight-traces', 'lamplight-journeys', 'lamplight-aftermath', 'lamplight-neighborhoods']),
+      expect.arrayContaining(['lamplight-ruins', 'lamplight-traces', 'lamplight-aftermath', 'lamplight-neighborhoods']),
     );
+    expect(load.image.mock.calls.map(([key]) => key)).not.toContain('lamplight-journeys');
     expect(load.json).not.toHaveBeenCalled();
   });
 

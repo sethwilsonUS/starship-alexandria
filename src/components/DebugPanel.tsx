@@ -9,13 +9,11 @@ import type { Book } from '@/types/books';
 /**
  * Debug panel for development/testing.
  * Add ?debug to the URL to show the panel.
- * Provides buttons for resetting game state, clearing localStorage, etc.
  */
 export default function DebugPanel() {
   const [isVisible] = useState(() =>
-    typeof window !== 'undefined' && window.location.search.includes('debug')
+    process.env.NODE_ENV === 'development' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug')
   );
-  const resetGame = useGameStore((s) => s.actions.resetGame);
   const collectMap = useGameStore((s) => s.actions.collectMap);
   const collectFragment = useGameStore((s) => s.actions.collectFragment);
   const setTTSEnabled = useGameStore((s) => s.actions.setTTSEnabled);
@@ -26,20 +24,6 @@ export default function DebugPanel() {
   const ttsEnabled = useGameStore((s) => s.settings.narrationEnabled);
 
   if (!isVisible) return null;
-
-  const handleReset = () => {
-    if (window.confirm('Reset all game progress? This will clear your library and start fresh.')) {
-      resetGame();
-      window.location.reload();
-    }
-  };
-
-  const handleClearStorage = () => {
-    if (window.confirm('Clear ALL localStorage for this site? This is a hard reset.')) {
-      localStorage.clear();
-      window.location.reload();
-    }
-  };
 
   const handleGetMap = () => {
     if (hasAreaMap) return;
@@ -113,33 +97,6 @@ export default function DebugPanel() {
           }}
         >
           {ttsEnabled ? '🔊 TTS On' : '🔇 TTS Off'}
-        </button>
-        <button
-          onClick={handleReset}
-          style={{
-            background: '#ff6b6b',
-            color: '#000',
-            border: 'none',
-            borderRadius: '4px',
-            padding: '0.5rem',
-            cursor: 'pointer',
-            fontWeight: 'bold',
-          }}
-        >
-          Reset Game Progress
-        </button>
-        <button
-          onClick={handleClearStorage}
-          style={{
-            background: '#666',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '4px',
-            padding: '0.5rem',
-            cursor: 'pointer',
-          }}
-        >
-          Clear All localStorage
         </button>
         {gamePhase === 'exploring' && (
           <>
