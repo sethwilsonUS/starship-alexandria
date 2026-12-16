@@ -186,3 +186,11 @@ The final 151.84 seconds of assigned time added 0.0844 CU, bringing the colab-fo
 The [opening](../scripts/lamplight-film/README.md#the-late-watch) and both East Branch trailers share a new lighthouse sweep. Colab job `d44e3410ca` rendered 126 frames at 1920 × 1080, 30 fps and 64 samples on an NVIDIA L4 with Blender 5.3.0 and Cycles OptiX. The lamp stays inside the steel cage. The light catches the edge of the railing as it turns. The packed scene, frame timings and take matched all three hashes in the receipt. The take’s SHA-256 is `e1f2badff8430c5a2f114b2dcfde4b929c108fcf3466eae41f778f4a08c34fbc`.
 
 Colab Force estimated 1.4042 CU for 2,527.56 seconds of assigned time, including 2,417.58 seconds in Blender. The earlier printer insert for the trailer used 1,165.13 seconds on an L4 under job `fbd2a75a13`. The final balance check showed 2,751.82 CU and zero active assignments. Both 720p game encodes kept all 660 frames, the original audio streams and all eleven caption cues.
+
+## Haven’s things · 16 December 2026 UTC
+
+The food and water, litter tray, mouse and yarn occupy four spare rectangles at the end of the [neighborhood atlas](../scripts/lamplight-ruins/README.md#around-the-neighborhood). Blender 5.3.0 job `d9832da8b9` used the local M2 Max with Cycles Metal. The 128-sample color and eight-sample normal passes took 50.198 seconds together. Both sets of 80 earlier frames retain their exact coordinates and pixel values. The two PNG files grew by 47,854 bytes in total.
+
+The packed rows sit at different heights to isolate their shadows. At their individual origins the four models passed the local four-angle inspection at 22,368 triangles together. The lowest point was the tip of the felt mouse’s tail, 0.0021 m below the plane, less than one projected pixel.
+
+Colab declined the L4 request `0508da0a98` with HTTP 503. The CLI estimated 0.1070 CU for the failed request’s elapsed time. The account showed 2,751.59 CU before and after, with no active assignments or sessions. All rendering and inspection completed locally.

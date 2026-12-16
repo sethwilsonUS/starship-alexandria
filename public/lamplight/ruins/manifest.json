@@ -19,11 +19,11 @@
     },
     {
       "file": "scripts/lamplight-ruins/neighborhoods.py",
-      "sha256": "4e04847fb732a7a8cb856158e18a93df71ed5eae9ce14625d71782c6c46cd9df"
+      "sha256": "be47036f1c247110033d31bbb1269764d072c291dade7dc1fab1147aa9157543"
     },
     {
       "file": "scripts/lamplight-ruins/neighborhoods.mjs",
-      "sha256": "b6d94c5b80800a6c0f016a117d3d968b9d329276c48df7989bd988121b74b64d"
+      "sha256": "298939a3d08802424d63a410cd4ed238daec7adc817e58cbdadd72856db67447"
     },
     {
       "file": "scripts/lamplight-ruins/conservatory.py",
@@ -116,20 +116,20 @@
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.png",
-      "sha256": "a946aada41ac80128f6cf4bd501ac49a3eb881ffd52c69a9228fda0011cc2059",
+      "sha256": "77e270f4880f1acee8b162e161d485859c0de4fdd210a60dceaa78b07a39e0a6",
       "width": 2048,
       "height": 1216
     },
     {
       "file": "public/lamplight/ruins/neighborhoods-normal.png",
-      "sha256": "2342e2acc4973f1ca25521dc6c4c46b0655ce38527da26bd8a4e05b0d509321d",
+      "sha256": "905d245df7e301c75f087231cbe41f2611efd9316103bc4cfe15439f45e174d7",
       "width": 2048,
       "height": 1216
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.json",
-      "sha256": "d58a55adfc3a6d70118ceb9b969b7568b6a75738d478a6d5a3c873103e99fcaf",
-      "frames": 80
+      "sha256": "1dfae71d754e48aa610c14edf4a0cf5d1fa7a7bf87853a8262b15e9b7925734f",
+      "frames": 84
     },
     {
       "file": "public/lamplight/ruins/orangery.webp",

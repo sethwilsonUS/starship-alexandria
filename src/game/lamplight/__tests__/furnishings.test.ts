@@ -105,6 +105,8 @@ describe('surface furniture', () => {
       'backpack',
       'globe',
       'bookTruck',
+      'havenTray',
+      'havenBowls',
       'armchair',
       'terminal',
       'checkoutTerminal',
@@ -150,6 +152,40 @@ describe('surface furniture', () => {
       const { x, y } = checkouts[0];
       expect(world.cells[Math.floor(y / STEP)][Math.floor(x / STEP)].zoneId).toBe(desk.id);
       expect(art.details.filter(({ name }) => name === 'terminal')).toHaveLength(terminals.length - 1);
+    }
+  });
+
+  it('keeps Haven’s dishes and tray apart and leaves the toys underfoot by the chairs', () => {
+    const fittings = [
+      ['havenBowls', 'circulation', true],
+      ['havenTray', 'computers', true],
+      ['havenBall', 'reading-room', false],
+      ['havenMouse', 'story', false],
+    ] as const;
+    // Crowded corners must not hide a fitting or force a different layout.
+    for (const seed of ['theme-library', 'east-branch-3531', 'east-branch-498', 'east-branch-4913']) {
+      const world = generateExpedition({ themeId: 'library', seed, collectedFragmentIds: [] });
+      expect(world.generation.attempts, seed).toBe(1);
+      const art = buildScenery(world);
+      const { navigation } = expeditionToTilemap(world);
+      const props = world.entities.filter((e) => e.kind === 'prop');
+      for (const [name, kind, solid] of fittings) {
+        const matches = props.filter((p) => p.propId === name);
+        expect(matches, seed).toHaveLength(1);
+        const [{ position: { x, y }, zoneId, blocksMovement }] = matches;
+        expect(world.zones.find((z) => z.id === zoneId)?.kind).toBe(kind);
+        expect(world.cells[y][x].zoneId).toBe(zoneId);
+        expect(blocksMovement).toBe(solid);
+        expect(navigation[y][x]).toBe(solid ? TILE.WALL : TILE.EMPTY);
+        const sprites = art.details.filter((item) => item.name === name);
+        expect(sprites).toHaveLength(1);
+        expect(sprites[0]).toMatchObject({ x: center(x), y: center(y) });
+        if (!solid) {
+          const byChair = props.some(({ propId, position }) => propId === 'armchair' &&
+            Math.abs(x - position.x) <= 1 && Math.abs(y - position.y) <= 1);
+          expect(byChair).toBe(true);
+        }
+      }
     }
   });
 

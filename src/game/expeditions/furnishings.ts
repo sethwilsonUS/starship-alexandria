@@ -2,7 +2,9 @@ import type { GeneratedExpedition, PlacedPropEntity, Point, ThemeId, Zone } from
 
 // Small piles, loose paper and low lights stay underfoot. Everything else
 // takes a tile at its base, regardless of the height of the painted sprite.
-const loose = new Set(['paper-debris', 'books0', 'books1', 'books2', 'petals', 'lamp', 'tickets']);
+const loose = new Set([
+  'paper-debris', 'books0', 'books1', 'books2', 'petals', 'lamp', 'tickets', 'havenMouse', 'havenBall',
+]);
 const key = ({ x, y }: Point) => x + ',' + y;
 const neighbors = ({ x, y }: Point) => [
   { x, y: y - 1 },
@@ -222,6 +224,48 @@ export function furnishExpedition(world: GeneratedExpedition): GeneratedExpediti
     fit(x, y, name, scale);
     if (props.length !== count) break;
   }
+  if (themeId === 'library') {
+    // Preserve the last approach to an existing chair or desk. Losing it
+    // would force the generator to reroll the whole library for a cat dish.
+    for (const prop of props) {
+      if (!prop.blocksMovement) continue;
+      const approaches = neighbors(prop.position).filter(open);
+      if (approaches.length === 1) keepClear.add(key(approaches[0]));
+    }
+
+    for (const zone of zones) {
+      const { x1, x2, y1, y2 } = zone.bounds;
+      const trySpot = (x: number, y: number, propId: string, size: number) => {
+        const cell = cells[y]?.[x];
+        if (cell?.zoneId !== zone.id || cell.surface === 'water') return false;
+        const before = props.length;
+        fit(x, y, propId, size);
+        return props.length > before;
+      };
+      if (zone.kind === 'circulation') {
+        // Keep the towel just off the checkout rug. If Walter or a cart
+        // needs that spot, try the wall beside the desk first.
+        if (trySpot(x2 - 1, y1 + 2, 'havenBowls', 0.77)) continue;
+        for (let y = y1 + 1; y <= y2; y++) {
+          if (trySpot(x2, y, 'havenBowls', 0.77) || trySpot(x2 - 1, y, 'havenBowls', 0.77)) break;
+        }
+      } else if (zone.kind === 'computers') {
+        // Start in the far tiled corner. Step in a row if a desk blocks the wall.
+        for (let x = x1; x <= x2; x++) {
+          if (trySpot(x, y2, 'havenTray', 0.82) || trySpot(x, y2 - 1, 'havenTray', 0.82)) break;
+        }
+      } else if (zone.kind === 'reading-room' || zone.kind === 'story') {
+        const toy = zone.kind === 'story' ? 'havenMouse' : 'havenBall';
+        const chairs = props.filter((p) => p.zoneId === zone.id && p.propId === 'armchair');
+        chairs.some(({ position: { x, y } }) =>
+          [[1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]].some(([dx, dy]) =>
+            trySpot(x + dx, y + dy, toy, 0.8),
+          ),
+        );
+      }
+    }
+  }
+
   return { ...world, entities: [...entities, ...props] };
 }
 
