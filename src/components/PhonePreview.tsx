@@ -54,7 +54,7 @@ export default function PhonePreview({ onContinue }: { onContinue: () => void })
         <h1><span className={gate.shipClass}>Starship</span>{' '}<span className={gate.shipName}>Alexandria</span></h1>
         <p>Explore Earth by lantern light. Bring lost pages home to a library in orbit.</p>
         <button type="button" className={gate.watch} ref={opener} onClick={() => setWatching(true)}
-          aria-describedby="film-details">Play opening film · 24 s</button>
+          aria-describedby="film-details">Play trailer · 2:04</button>
         <p id="film-details" className={styles.note}>With audio description, AI voices and captions.</p>
       </div>
       <div className={styles.link}>

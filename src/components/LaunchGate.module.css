@@ -328,6 +328,22 @@
   display: block;
   margin: 1.2rem auto 0;
 }
+.films {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.7rem;
+}
+.films .watch {
+  margin-inline: 0;
+}
+.stillHint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .watch:hover,
 .filmControls button:hover {
   color: white;
@@ -372,6 +388,45 @@
   color: #fff4d7;
   font: 700 clamp(1.15rem, 2.3vw, 2rem)/1.3 var(--font-ui);
   white-space: pre-line;
+}
+.trailerCaptions {
+  text-wrap: balance;
+  white-space: normal;
+}
+.timeline {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  width: min(100%, 30rem);
+  color: #d0e6f5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.timeline input {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+  margin: 0;
+  accent-color: #94efde;
+  cursor: pointer;
+}
+.film[data-trailer] .frame {
+  width: min(100%, 90rem, max(16rem, (100svh - 21rem) * 16 / 9));
+}
+@media (max-width: 32rem) and (orientation: portrait) {
+  .film[data-trailer] {
+    padding: 0.5rem;
+    gap: 0.55rem;
+  }
+  .film[data-trailer] h1 {
+    font-size: clamp(1.15rem, 6vw, 1.5rem);
+  }
+  .film[data-trailer] .frame {
+    width: calc(100% + 1rem);
+  }
+  .trailerCaptions {
+    min-height: 5.2em;
+  }
 }
 .transcript {
   max-width: 65ch;
@@ -494,14 +549,57 @@
   .meter span { background: Highlight; forced-color-adjust: none; }
 }
 @media (max-width: 52rem), (max-height: 36rem) {
-  .panel:has(.loading) .poster { padding-bottom: 0.75rem; }
-  .panel:has(.loading) .guide { padding-top: 0.8rem; }
+  .poster { padding-bottom: 0.75rem; }
+  .guide { padding-top: 0.8rem; }
   .panel:has(.loading) .guide :global(.how-to-guide__eyebrow) { margin-bottom: 0.3rem; }
   .panel:has(.loading) .guide h1 { scroll-margin-block-start: min(21rem, 75svh); }
-  .panel:has(.loading) .watch { margin-top: 0.65rem; }
-  .panel:has(.loading) .audio { margin-top: 0.35rem; line-height: 1.3; }
+  .films .watch { margin-top: 0.65rem; }
+  .audio { margin-top: 0.35rem; line-height: 1.3; }
 }
 @media (max-height: 28rem) {
   /* Make room for the focused heading and the whole meter at 200% zoom. */
-  .panel:has(.loading) .guide :global(.how-to-guide__eyebrow) { display: none; }
+  .guide :global(.how-to-guide__eyebrow) { display: none; }
+  .audio { line-height: 1.2; }
+  .poster { padding-bottom: 0.35rem; }
+  .guide { padding-top: 0.35rem; }
+}
+@media (max-height: 31rem) and (orientation: landscape) {
+  /* Put controls beside the picture. Keep the inherited minimum height
+     so a fallback transcript grows downward, with Skip still reachable. */
+  .film[data-trailer]:has(.timeline) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    align-content: center;
+  }
+  .film[data-trailer]:has(.timeline) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .film[data-trailer]:has(.timeline) .frame {
+    grid-area: 1 / 1 / 3 / 2;
+    width: min(100%, max(12rem, (100svh - 6rem) * 16 / 9));
+  }
+  .film[data-trailer] .filmControls {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .film[data-trailer] .timeline {
+    grid-area: 2 / 2;
+    flex-direction: column;
+    gap: 0;
+  }
+  .timeline input { flex: none; width: 100%; }
+  .trailerCaptions,
+  .film[data-trailer] [role='status'] {
+    grid-area: 3 / 1 / 4 / -1;
+    min-height: 3.9em;
+    font-size: 1.05rem;
+  }
+  .film[data-trailer] .transcript { grid-column: 1 / -1; }
 }

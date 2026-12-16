@@ -10,32 +10,41 @@ const read = (path) => readFileSync(new URL(path, root));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const film = 'public/lamplight/film/';
 const manifest = new URL(film + 'manifest.json', root);
-const captions = read(film + 'opening.vtt')
-  .toString()
-  .replaceAll('\r\n', '\n');
-const [header, ...cues] = captions.trim().split('\n\n');
-assert.equal(header, 'WEBVTT');
-let end = 0;
 const frames = 726;
-const descriptions = [];
 function millis(stamp) {
-  assert.match(stamp, /^00:00:\d\d\.\d\d\d$/);
-  return Math.round(Number(stamp.slice(6)) * 1000);
+  assert.match(stamp, /^00:[0-5]\d:[0-5]\d\.\d\d\d$/);
+  return Number(stamp.slice(3, 5)) * 60_000 + Math.round(Number(stamp.slice(6)) * 1000);
 }
-const lines = cues.map((cue) => {
-  const [timing, ...text] = cue.split('\n');
-  const [start, stop] = timing.split(' --> ').map(millis);
-  assert(start >= end && stop > start && text.length > 0, 'Invalid caption at ' + timing);
-  end = stop;
-  const words = text.join(' ').replace(/\[[^\]]*\]/g, '').trim();
-  if (cue.includes('[AD]')) {
+function captions(name, count, duration) {
+  const [header, ...blocks] = read(film + name).toString().trim().replaceAll('\r\n', '\n').split('\n\n');
+  assert.equal(header, 'WEBVTT');
+  assert.equal(blocks.length, count);
+  let end = 0;
+  const cues = blocks.map((block) => {
+    const [timing, ...lines] = block.split('\n');
+    const [start, stop] = timing.split(' --> ').map(millis);
+    const text = lines.join(' ').trim();
+    assert(start >= end && stop > start && text, 'Invalid caption at ' + timing);
+    end = stop;
+    return { start, stop, text };
+  });
+  assert.equal(end, duration);
+  return cues;
+}
+const cues = captions('opening.vtt', 10, 23840);
+const full = captions('trailer.vtt', 50, 124000);
+assert.deepEqual(full.slice(0, cues.length), cues, 'The two cuts must open with the same call');
+const trailerText = JSON.parse(read('src/content/trailerTranscript.json'));
+assert.equal(trailerText.join(' '), full.map(cue => cue.text).join(' ').replaceAll('[AD]', '[Audio description]'));
+const descriptions = [];
+const lines = cues.map(({ start, stop, text }) => {
+  const words = text.replace(/\[[^\]]*\]/g, '').trim();
+  if (text.includes('[AD]')) {
     descriptions.push({ start, stop, words });
     return '';
   }
   return words;
 });
-assert.equal(cues.length, 10);
-assert.equal(end, 23840);
 const { prologue } = parse(read('public/content/gameloop.yaml').toString());
 // The launch bundle must retain the entire spoken opening even when the
 // catalog and timed captions are both unavailable.
@@ -53,8 +62,9 @@ for (const { words } of descriptions) {
 const call = [prologue.narrator, prologue.readingRoom, prologue.alexandria].join(' ');
 assert.equal(lines.filter(Boolean).join(' '), call.replace(/[“”]/g, ''), 'Opening call and captions differ');
 
-const assets = ['opening.vtt', 'opening.mp4', 'opening.webm'].map((file) => {
-  const bytes = file.endsWith('.vtt') ? Buffer.from(captions) : read(film + file);
+function asset(file) {
+  const raw = read(film + file);
+  const bytes = file.endsWith('.vtt') ? Buffer.from(raw.toString().replaceAll('\r\n', '\n')) : raw;
   if (file.endsWith('.mp4')) {
     assert.equal(bytes.toString('ascii', 4, 8), 'ftyp');
     assert(
@@ -67,7 +77,7 @@ const assets = ['opening.vtt', 'opening.mp4', 'opening.webm'].map((file) => {
     assert(bytes.includes('V_VP9') && bytes.includes('A_OPUS'), 'Missing VP9 or Opus');
   }
   return { file, bytes: bytes.length, sha256: digest(bytes) };
-});
+}
 const sources = [
   'src/content/openingTranscript.json',
   'scripts/lamplight-film/Transcript.md',
@@ -91,8 +101,13 @@ const record = {
   durationSeconds: frames / 30,
   frames,
   sources,
-  assets,
+  assets: ['opening.vtt', 'opening.mp4', 'opening.webm'].map(asset),
+  trailer: {
+    durationSeconds: 124,
+    frames: 3720,
+    assets: ['trailer.vtt', 'trailer.mp4', 'trailer.webm', 'trailer-1080.webm'].map(asset),
+  },
 };
 if (process.argv.includes('--write')) writeFileSync(manifest, JSON.stringify(record, null, 2) + '\n');
 else assert.deepEqual(record, JSON.parse(readFileSync(manifest)));
-console.log('Opening film verified in H.264 and VP9 with', cues.length, 'English caption cues.');
+console.log('Opening and full trailer verified in H.264 and VP9 with', cues.length, 'and', full.length, 'English caption cues.');

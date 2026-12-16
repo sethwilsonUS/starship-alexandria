@@ -11,7 +11,7 @@ test('@cross-browser optional replay is captioned, still in reduced motion and k
   await page.goto('/?seed=first-light');
   await expect(page.getByRole('dialog').getByRole('status')).toContainText('Archive synchronized');
   expect(requests).toEqual([]);
-  const watch = page.getByRole('button', { name: /Play opening with still image/ });
+  const watch = page.getByRole('button', { name: /Play opening · 24 s with still image/ });
   await watch.focus();
   await page.keyboard.press('Enter');
   const film = page.getByRole('dialog', { name: 'Keep That Light On' });
@@ -56,6 +56,54 @@ test('@cross-browser optional replay is captioned, still in reduced motion and k
   await expect(page.locator('#game-controls')).toBeFocused();
 });
 
+test('@cross-browser the optional desktop trailer leaves the short first opening intact', async ({ page }) => {
+  await page.goto('/');
+  const begin = page.getByRole('button', { name: 'Begin recovery mission' });
+  const watch = page.getByRole('button', { name: 'Watch trailer · 2:04' });
+  await expect(begin).toBeEnabled();
+  await watch.press('Enter');
+  const trailer = page.getByRole('dialog', { name: 'Starship Alexandria trailer' });
+  await expect(trailer.getByRole('button', { name: /Skip film/ })).toBeFocused();
+  const video = trailer.locator('video');
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeCloseTo(124, 1);
+  await page.keyboard.press('Escape');
+  await expect(watch).toBeFocused();
+  await expect(page.locator('video')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('starship-alexandria-opening'))).toBeNull();
+  expect(await page.evaluate(() => window.__launchEvents?.map((event) => event.name)))
+    .toEqual(['game_load_started', 'game_ready']);
+
+  await begin.press('Enter');
+  const opening = page.getByRole('dialog', { name: 'Keep That Light On' });
+  await expect(opening.getByRole('button', { name: /Skip film/ })).toBeFocused();
+  await expect.poll(() => opening.locator('video').evaluate((el: HTMLVideoElement) => el.duration))
+    .toBeCloseTo(24.2, 1);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#game-controls')).toBeFocused();
+});
+
+test('a large desktop requests one 1080p trailer and keeps it through resize', async ({ page }) => {
+  const streams = new Set<string>();
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/lamplight\/film\/.*\.(webm|mp4)$/.test(path)) streams.add(path);
+  });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/');
+  const watch = page.getByRole('button', { name: 'Watch trailer · 2:04' });
+  await expect(watch).toBeVisible();
+  expect(streams.size).toBe(0);
+  await watch.click();
+  const video = page.locator('video');
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.videoHeight)).toBe(1080);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await video.evaluate((el: HTMLVideoElement) => { el.currentTime = el.duration - 0.5; });
+  await expect(watch).toBeFocused();
+  expect([...streams]).toEqual(['/lamplight/film/trailer-1080.webm']);
+  expect(await page.evaluate(() => localStorage.getItem('starship-alexandria-opening'))).toBeNull();
+});
+
 test('@motion the film plays once and returns focus without launching a mission', async ({ page }) => {
   await page.goto('/?seed=second-light');
   const watch = page.getByRole('button', { name: /Watch opening film/ });
@@ -91,14 +139,15 @@ test('@cross-browser a film delivery error leaves both the transcript and missio
     await route.fulfill({ status: 200, body: 'invalid video', contentType: 'video/mp4' });
   });
   try {
-    // The first focus on the guide heading must leave both choices in view
+    // The first focus on the guide heading must leave the launch choices in view
     // when the title and the instructions stack at 200% browser zoom.
     await page.setViewportSize({ width: 512, height: 384 });
     await page.goto('/?seed=third-light');
     await expect(page.getByRole('heading', { name: 'How to Play', level: 1 })).toBeFocused();
-    const watch = page.getByRole('button', { name: /Play opening with still image/ });
+    const watch = page.getByRole('button', { name: /Play opening · 24 s with still image/ });
     await expect(page.getByRole('button', { name: 'Begin recovery mission' })).toBeInViewport({ ratio: 1 });
     await expect(watch).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Watch trailer · 2:04' })).toBeInViewport({ ratio: 1 });
     await watch.click();
     await page.getByRole('button', { name: /Show motion/ }).focus();
   } finally {
@@ -116,7 +165,10 @@ test('@cross-browser a film delivery error leaves both the transcript and missio
 
 test('@cross-browser Watch and the transcript work before Resume and captions are available', async ({
   page,
+  browserName,
 }) => {
+  // macOS WebKit uses Option-Tab for native navigation between buttons.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await launchToShip(page, { seed: 'quiet-light' });
   let finishSync!: () => void;
   const pending = new Promise<void>((resolve) => {
@@ -130,13 +182,16 @@ test('@cross-browser Watch and the transcript work before Resume and captions ar
     route.fulfill({ status: 200, body: 'WEBVTT\n\n', contentType: 'text/vtt' }),
   );
   const resume = page.getByRole('button', { name: 'Resume aboard Alexandria' });
-  const watch = page.getByRole('button', { name: /Play opening with still image/ });
+  const watch = page.getByRole('button', { name: /Play opening · 24 s with still image/ });
+  const trailer = page.getByRole('button', { name: 'Watch trailer · 2:04' });
   try {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(resume).toBeDisabled();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Play ship hum' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
+    await expect(trailer).toBeFocused();
+    await page.keyboard.press(`Shift+${tab}`);
     await expect(watch).toBeFocused();
     await page.keyboard.press('Enter');
     const film = page.getByRole('dialog', { name: 'Keep That Light On' });
@@ -157,6 +212,8 @@ test('@cross-browser Watch and the transcript work before Resume and captions ar
   }
   await expect(resume).toBeEnabled();
   await expect(watch).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(trailer).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(resume).toBeFocused();
 });

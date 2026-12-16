@@ -25,7 +25,7 @@ export default function LaunchGate() {
 
   const still = useReducedMotion();
   const volume = useGameStore((state) => state.settings.masterVolume);
-  const [watching, setWatching] = useState<'begin' | 'title' | null>(null);
+  const [watching, setWatching] = useState<'begin' | 'title' | 'trailer' | null>(null);
   const [files, setFiles] = useState<EventBridgeEvents['loading-files']>();
   useEffect(() => EventBridge.subscribe('loading-files', setFiles), []);
   useEffect(() => {
@@ -46,9 +46,14 @@ export default function LaunchGate() {
     });
   }, [actions]);
   const watch = useRef<HTMLButtonElement>(null);
-  const restoreWatch = useRef(false);
+  const trailer = useRef<HTMLButtonElement>(null);
+  const restoreWatch = useRef<'title' | 'trailer' | null>(null);
+  function playOptional(film: 'title' | 'trailer') {
+    cancelSpeech();
+    setWatching(film);
+  }
   const closeFilm = useCallback(() => {
-    restoreWatch.current = watching === 'title';
+    restoreWatch.current = watching === 'begin' ? null : watching;
     setWatching(null);
     if (watching === 'begin') board();
   }, [board, watching]);
@@ -56,8 +61,9 @@ export default function LaunchGate() {
   useModalFocus(open && !watching, dialogRef);
   useEffect(() => {
     if (watching || !restoreWatch.current) return;
-    restoreWatch.current = false;
-    watch.current?.focus();
+    const opener = restoreWatch.current === 'trailer' ? trailer : watch;
+    restoreWatch.current = null;
+    opener.current?.focus();
   }, [watching]);
   // Keep keyboard focus in the dialog until Resume is enabled. Never take
   // focus from someone already using Watch while the archive loads.
@@ -161,20 +167,30 @@ export default function LaunchGate() {
                 <path d="M1 10h25m-9-8 9 8-9 8" stroke="currentColor" strokeWidth="2" />
               </svg>
             </button>
-            <button
-              type="button"
-              ref={watch}
-              aria-describedby="film-audio"
-              className={styles.watch}
-              onClick={() => {
-                cancelSpeech();
-                setWatching('title');
-              }}
-            >
-              {still ? 'Play opening with still image' : 'Watch opening film'} · 24 s
-            </button>
+            <div className={styles.films}>
+              <button
+                type="button"
+                ref={watch}
+                aria-describedby="film-audio"
+                className={styles.watch}
+                onClick={() => playOptional('title')}
+              >
+                {still ? 'Play opening' : 'Watch opening film'} · 24 s
+                {still && <span className={styles.stillHint}> with still image</span>}
+              </button>
+              <button
+                type="button"
+                ref={trailer}
+                aria-describedby="film-audio"
+                className={styles.watch}
+                onClick={() => playOptional('trailer')}
+              >
+                Watch trailer · 2:04
+              </button>
+            </div>
             <p id="film-audio" className={styles.audio}>
-              {returning ? 'Audio starts on play or resume.' : 'Begin includes a skippable film with AI voices.'}
+              {returning ? 'Audio starts on play or resume.' : 'Begin includes the skippable 24-second opening.'}
+              <br />Both films have audio description, AI voices and captions.
               <br />We count anonymous visits and game milestones.
             </p>
           </div>

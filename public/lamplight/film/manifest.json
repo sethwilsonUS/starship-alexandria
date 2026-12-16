@@ -78,5 +78,31 @@
       "bytes": 4958397,
       "sha256": "ae1a9c7a04d4da482f15e02e863773a95ad7bf44afc53fb132b38c92dd03b7a4"
     }
-  ]
+  ],
+  "trailer": {
+    "durationSeconds": 124,
+    "frames": 3720,
+    "assets": [
+      {
+        "file": "trailer.vtt",
+        "bytes": 3594,
+        "sha256": "3c0a70e670e2c6193cbba6995df4cb719b656fe728d84ba8ad90f946a992eb67"
+      },
+      {
+        "file": "trailer.mp4",
+        "bytes": 20090097,
+        "sha256": "fca64667c33b252e44368b50fae2515e1110cd022de6f1eab4528b82796b0f0c"
+      },
+      {
+        "file": "trailer.webm",
+        "bytes": 17216876,
+        "sha256": "8cc2660ada911fcd81489431eb699219d8939bb69b966b1f71cbfbeccdf40b1c"
+      },
+      {
+        "file": "trailer-1080.webm",
+        "bytes": 27233793,
+        "sha256": "7185165184b65b04e6fe9a0421ec64b2cf520d80e2b94f555ac0a5116d0fd701"
+      }
+    ]
+  }
 }

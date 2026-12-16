@@ -2,7 +2,7 @@
 
 The game opens with 24.2 seconds from the December 15, 2026 accessible East Branch trailer. The ship answers a call from a flooded city. Daniel describes the beam cutting through the clouds and the Archivist appearing in the ruined library. The [descriptive transcript](Transcript.md) includes the dialogue, action and sounds.
 
-The first mission, replay and phone preview use the same 720p cut. Each playback requests one video and a separate English WebVTT track. Reduced motion keeps the soundtrack and captions over a still illustration. Skip or Escape takes the player to the deck on their first mission. During a replay or preview, it returns them to the screen where they started.
+The first mission and opening replay use the same short 720p cut. The phone preview and the title screen also offer the complete 2:04 trailer on request. Each playback requests one video and a separate English WebVTT track. Reduced motion keeps the soundtrack and captions over a still illustration. Skip or Escape takes the player to the deck on their first mission. During a replay or preview, it returns them to the screen where they started.
 
 ## Rebuild the game opening
 
@@ -22,6 +22,46 @@ node scripts/lamplight-film/verify.mjs --write
 node scripts/lamplight-film/verify.mjs
 PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test e2e/opening.spec.ts
 ```
+
+## Full in-game trailer
+
+Use the same verified master and subtitle file as the opening. Retain all 3,720 frames, the full stereo mix with audio description and the final chime. Crop only the caption strip. Reflow its 50 cues below the picture using [trailer.vtt](../../public/lamplight/film/trailer.vtt). The [fallback transcript](../../src/content/trailerTranscript.json) groups the same text into paragraphs and spells out the audio description label.
+
+The player picks one file when playback starts. Phones use 720p. The larger WebM is for desktop video frames wider than 1,280 physical pixels. Browsers without VP9 and Opus use the 720p H.264 and AAC version. Switching orientation keeps the same stream. All files are static under `public/lamplight/film/`. Keep the MP4 index and WebM cues at the front for early playback and seeking.
+
+To reproduce the exports in Bash, set `movie` and `captions` as above. Use FFmpeg with libx264, libvpx and libopus.
+
+```bash
+out=.asset-cache/trailer
+mkdir -p "$out"
+source_args=(-nostdin -i "$movie" -map_metadata -1)
+picture=crop=1920:1080:0:0
+ffmpeg "${source_args[@]}" -vf "$picture,scale=1280:-2:flags=lanczos,setsar=1" \
+  -c:v libx264 -threads 6 -preset slow -crf 23 -maxrate 1350k -bufsize 1200k \
+  -profile:v high -level:v 3.1 -x264-params vbv-init=0.50 -g 60 -pix_fmt yuv420p -c:a aac -b:a 128k \
+  -movflags +faststart "$out/trailer.mp4"
+encode_webm() {
+  local settings=(-vf "$picture,scale=$2:-2:flags=lanczos,setsar=1" \
+    -c:v libvpx-vp9 -row-mt 1 -tile-columns 1 -threads 6 -deadline good \
+    -b:v "$3" -maxrate "$4" -bufsize "$5" -g 60 -pix_fmt yuv420p -passlogfile "$out/$1")
+  ffmpeg "${source_args[@]}" "${settings[@]}" -cpu-used 4 -pass 1 -an -f null -
+  ffmpeg "${source_args[@]}" "${settings[@]}" -cpu-used "$6" -pass 2 \
+    -c:a libopus -b:a 112k -cluster_time_limit 1000 -cues_to_front 1 "$out/$1.webm"
+}
+encode_webm trailer 1280 990k 1500k 2000k 2
+encode_webm trailer-1080 1920 1650k 2400k 3000k 3
+python3 - "$captions" "$out/trailer.vtt" <<'PY'
+from pathlib import Path
+import sys
+cues = []
+for block in Path(sys.argv[1]).read_text().strip().split("\n\n"):
+    _, timing, text = block.split("\n", 2)
+    cues.append(timing.replace(",", ".") + "\n" + text)
+Path(sys.argv[2]).write_text("WEBVTT\n\n" + "\n\n".join(cues) + "\n")
+PY
+```
+
+Check the first ten cues against the opening. Verify Haven’s trilling meow at 1:15.467 and the final chime through 2:04. Copy the reviewed trailer files to the same folder as the opening. Run the two manifest commands above and the browser checks in `e2e/first-visit.spec.ts` and `e2e/opening.spec.ts`.
 
 ## Original standalone films
 

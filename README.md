@@ -15,7 +15,9 @@ Most of humanity made it to the colony. Earth's libraries are still down there. 
 
 The first time you choose **Begin recovery mission**, a 24-second film introduces the call from Earth. It has audio description, captions and a still image option that follows reduced motion. Choose **Skip film** or press `Esc` to go straight to the deck. **Resume** takes you directly aboard. You can replay the film from the title screen. [Read the scene descriptions and dialogue](scripts/lamplight-film/Transcript.md).
 
-On a phone, watch the opening or copy the game link for later. Playing requires a keyboard or mouse. Your collection stays in the browser where you play. The live game uses Vercel Web Analytics to count anonymous milestones such as first recoveries. The game sends no save contents, player IDs or accessibility preferences.
+Watch the full **2:04 trailer** from the title screen or the phone preview. It has audio description, English captions and a seek bar. On a phone, you can also copy the game link for later. Playing requires a keyboard or mouse.
+
+Your collection stays in the browser where you play. The live game uses Vercel Web Analytics to count anonymous milestones such as first recoveries. The game sends no save contents, player IDs or accessibility preferences.
 
 ![Sunrise touches the hull of Alexandria above a blue Earth. Light spills from the library ship’s twin domes.](public/lamplight/dawn.webp)
 

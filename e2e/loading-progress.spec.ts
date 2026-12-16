@@ -23,7 +23,7 @@ for (const entry of ['Begin', 'Resume'] as const) {
     const releaseCatalog = await hold(page, '**/content/fragment-texts');
     const gate = page.getByRole('dialog', { name: returning ? /Welcome back/ : 'How to Play' });
     const start = gate.getByRole('button', { name: returning ? /Resume aboard/ : /Begin recovery/ });
-    const watch = gate.getByRole('button', { name: /Play opening with still image/ });
+    const watch = gate.getByRole('button', { name: /Play opening · 24 s with still image/ });
     const status = gate.getByRole('status');
     const files = gate.getByRole('progressbar', { name: 'Game files' });
     const events = () => page.evaluate(() => window.__launchEvents?.map(({ name }) => name));
