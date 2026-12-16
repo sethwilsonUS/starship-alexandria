@@ -54,7 +54,7 @@ const POOL = 'lamplight-rainpool';
 
 export function preloadRuins(scene: Phaser.Scene): void {
   if (!scene.textures.exists(TRACES))
-    scene.load.image(TRACES, ['/lamplight/ruins/traces.webp', '/lamplight/ruins/traces-normal.png']);
+    scene.load.image(TRACES, ['/lamplight/ruins/traces.webp', '/lamplight/ruins/traces-normal.webp']);
   if (!scene.textures.exists(DAPPLE))
     scene.load.spritesheet(DAPPLE, '/lamplight/ruins/dapple.webp', {
       frameWidth: 112,
@@ -73,7 +73,7 @@ export function preloadRuins(scene: Phaser.Scene): void {
     [NEIGHBORHOODS, 'neighborhoods'],
   ]) {
     if (scene.textures.exists(key)) continue;
-    scene.load.image(key, [`/lamplight/ruins/${texture}.png`, `/lamplight/ruins/${texture}-normal.png`]);
+    scene.load.image(key, [`/lamplight/ruins/${texture}.webp`, `/lamplight/ruins/${texture}-normal.webp`]);
   }
 }
 

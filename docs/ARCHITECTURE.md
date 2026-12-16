@@ -184,7 +184,11 @@ Vault clues are scoped to the active expedition and vault ID. They are never mig
 
 ## Audio and motion policy
 
-Every page load begins behind an HTML launch gate. New players receive How to Play. Returning players see a Resume button and their collection progress. Begin and Resume stay disabled until content and core assets are ready. Activating either button unlocks game audio. New players may listen to the prerecorded guide before unlocking the rest of the audio.
+The desktop launch screen offers How to Play for new players and a collection summary on return. During synchronization, the meter counts Phaser file requests as they finish. Large files take longer than small ones. The status changes to “Preparing the deck” while assets decode and the catalog and deck finish loading. Begin or Resume becomes available only when the deck can accept input.
+
+Players can start or stop the ship hum while waiting. The loop follows the saved ambience and volume settings, quiets during guide narration and stops on readiness, failure, film playback or leaving the tab. It never unlocks the game mixer. Begin and Resume unlock game audio. A first Begin offers a skippable opening before the deck. The phone preview waits for an explicit request before fetching the game or the film.
+
+The ship and East Branch soundscapes load with the game. Other sites request their soundscape on the first trip there and reuse the cached audio. The Scriptorium, Cathedral and Collegium share one recording. A failed request leaves the site playable in silence.
 
 - Phaser plays local sound effects, footsteps and ambience.
 - All game speech uses local recordings. [Story cues](../src/content/storyVoice.ts) and [navigation cues](../src/game/audio/navigationNarration.ts) pair the printed text with an ordered list of clip IDs. The [speech player](../src/utils/speech.ts) checks the whole list, buffers the next clip and ducks music once per sequence. A new request or dismissal cancels the entire sequence, including any pending keyboard hint. A reading can pause and resume at the same position.

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { visit } from '@/analytics/browser';
 import { hasSeenOpening } from './openingHistory';
-import { EventBridge } from '@/game/EventBridge';
+import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
+import LoadingHum from './LoadingHum';
 import { useGameStore } from '@/store/gameStore';
 import { cancelSpeech, unlockAudioSystem } from '@/utils/speech';
 import SaveNotice from './SaveNotice';
@@ -25,6 +26,8 @@ export default function LaunchGate() {
   const still = useReducedMotion();
   const volume = useGameStore((state) => state.settings.masterVolume);
   const [watching, setWatching] = useState<'begin' | 'title' | null>(null);
+  const [files, setFiles] = useState<EventBridgeEvents['loading-files']>();
+  useEffect(() => EventBridge.subscribe('loading-files', setFiles), []);
   useEffect(() => {
     if (open && !performance.getEntriesByName('guide-visible').length) performance.mark('guide-visible');
   }, [open]);
@@ -63,10 +66,18 @@ export default function LaunchGate() {
     if (!open || watching || !returning || !panel) return;
     if (document.activeElement === document.body || document.activeElement === panel) {
       if (ready || error) panel.querySelector<HTMLButtonElement>('[data-autofocus]')?.focus();
-      else panel.focus();
+      else {
+        panel.focus();
+        const progress = panel.querySelector('[data-loading]');
+        if (progress && progress.getBoundingClientRect().bottom > window.innerHeight) {
+          progress.scrollIntoView({ block: 'center' });
+        }
+      }
     }
   }, [open, returning, ready, error, watching]);
   if (!open) return null;
+  const loading = !ready && !error;
+  const preparing = files && files.done === files.total;
 
   if (watching) {
     return (
@@ -108,17 +119,35 @@ export default function LaunchGate() {
             <span className={styles.shipName}>Alexandria</span>
           </div>
           <div className={styles.launch}>
-            <div className={styles.status} role={error ? 'alert' : 'status'} aria-live="polite">
-              {error
-                ? 'Archive loading failed. ' + error
-                : ready
-                  ? 'Archive synchronized'
-                  : 'Synchronizing archive…'}
+            <div className={loading ? styles.loading : undefined} data-loading={loading ? '' : undefined}>
+              <div className={styles.status} role={error ? 'alert' : 'status'} aria-live="polite">
+                {error
+                  ? 'Archive loading failed. ' + error
+                  : ready
+                    ? 'Archive synchronized'
+                    : preparing ? 'Preparing the deck…' : 'Loading game files…'}
+              </div>
+              {loading && (
+                <>
+                  {files && !preparing && (
+                    <div className={styles.meter} role="progressbar" aria-label="Game files"
+                      aria-valuenow={files.done} aria-valuemax={files.total}
+                      aria-valuetext={`${files.done} of ${files.total} files checked`}>
+                      <span style={{ width: (files.done / files.total) * 100 + '%' }} />
+                    </div>
+                  )}
+                  {files && !preparing && (
+                    <span className={styles.count} aria-hidden="true">{files.done} / {files.total}</span>
+                  )}
+                  <LoadingHum />
+                </>
+              )}
             </div>
             <SaveNotice place="launch" />
             <button
               type="button"
               className={styles.begin}
+              data-entry=""
               onClick={error ? () => window.location.reload() : begin}
               disabled={!ready && !error}
               data-autofocus={returning ? '' : undefined}

@@ -135,7 +135,7 @@ test('@cross-browser Watch and the transcript work before Resume and captions ar
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(resume).toBeDisabled();
     await page.keyboard.press('Tab');
-    await expect(watch).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Play ship hum' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(watch).toBeFocused();
     await page.keyboard.press('Enter');
