@@ -200,6 +200,28 @@ export function clearTraces(plan: TracePlan, items: Stamp[]) {
 
 export const WATER_FRAMES = 96;
 
+// A few glints cross the submerged grout. Each 2:1 reflection fits inside
+// a pair of wet tiles, even along the dry rim of the swimming pool.
+export function poolReflections(world: GeneratedExpedition) {
+  const glints: { x: number; y: number; scale: number; offset: number }[] = [];
+  if (world.themeId !== 'rec') return glints;
+  const random = new SeededRandom(world.seed + '|pool-reflections');
+  const pairs = [];
+  for (const [row, cells] of world.cells.entries()) {
+    for (const [col, left] of cells.entries()) {
+      const right = cells[col + 1];
+      if (left.walkable && left.surface === 'water' && right?.walkable && right.surface === 'water') {
+        pairs.push({ x: (col + 1) * STEP, y: center(row) });
+      }
+    }
+  }
+  for (const { x, y } of random.shuffle(pairs)) {
+    if (glints.some((g) => Math.hypot(g.x - x, g.y - y) < STEP * 2.5)) continue;
+    glints.push({ x, y, scale: 0.6 + random.next() * 0.36, offset: random.int(0, WATER_FRAMES - 1) });
+  }
+  return glints;
+}
+
 export function traceFrames(time: number, reduced: boolean) {
   return {
     water: reduced ? 0 : Math.floor(time * 0.012) % WATER_FRAMES,

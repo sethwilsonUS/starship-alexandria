@@ -19,7 +19,7 @@ import { isJourney, JourneyScenery } from './journeys';
 import { skylight } from './skylight';
 import { scatterRemnants } from './afterRain';
 import { addHorizon, preloadHorizons } from './ruinsHorizon';
-import { clearTraces, planTraces, traceFrames, WATER_FRAMES } from './ruinsTraces';
+import { clearTraces, planTraces, poolReflections, traceFrames, WATER_FRAMES } from './ruinsTraces';
 import { journeyWeather } from './journeyWeather';
 
 export type { RuinLight } from './scenery';
@@ -845,18 +845,15 @@ export function createRuins(
       .setAlpha(alpha),
     offset: 0,
   }));
-  // A shallow ripple crosses the lanes diagonally. Limit each reflection
-  // to one wet tile so it can't spill across an adjacent dry aisle.
-  if (theme === 'rec') {
-    for (const { x, y, name } of art.floors) {
-      if (name !== 'tilePool0' && name !== 'tilePool1') continue;
-      const offset = (Math.floor(x / STEP) * 13 + Math.floor(y / STEP) * 7) % WATER_FRAMES;
-      const image = scene.add
-        .image(x * ratio, y * ratio, POOL, offset)
-        .setDisplaySize(tileSize, tileSize)
-        .setAlpha(0.48);
-      pools.push({ image, offset });
-    }
+  // Only the reflected light belongs here. The dark puddle underneath
+  // the theatre's roof leak would break the pool into separate islands.
+  for (const { x, y, scale, offset } of poolReflections(expedition)) {
+    const image = scene.add
+      .image(x * ratio, y * ratio, POOL, offset)
+      .setScale(scale * ratio)
+      .setAlpha(0.16)
+      .setBlendMode('ADD');
+    pools.push({ image, offset });
   }
   for (const pool of pools) images.push(pool.image);
   for (const p of plan.marks) {

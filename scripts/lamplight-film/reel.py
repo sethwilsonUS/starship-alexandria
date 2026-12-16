@@ -735,10 +735,14 @@ def sound(inputs):
     wharf.finish("Nell's lantern · broken Fresnel lens")
     light("The light left on", (x, y, 18.26), 1090, (1, 0.33, 0.035), 0.77, kind="POINT")
     light("Stairwell", (x + 3, -3, 10), 150, (1, 0.37, 0.11), 2, (x, 0, 11))
-    beam = light("Hand crank", (x + 1.49, y - 1.23, 18.25), 145000, (1, 0.50, 0.12), 0.46, kind="SPOT")
+    # Sweep through the break in the Fresnel assembly. The source sits just
+    # clear of the flame and stays inside both the lens and its steel cage.
+    beam = light("Hand crank", (x, y, 18.25), 145000, (1, 0.50, 0.12), 0.46, kind="SPOT")
     beam.data.spot_size = 0.25
     beam.data.spot_blend = 0.68
-    for f, a in [(1, -0.64), (73, -0.21), (126, -0.56)]:
+    for f, a in [(1, -0.59), (73, -0.31), (126, -0.56)]:
+        beam.location = (x + 0.46 * cos(a), y + 0.46 * sin(a), 18.25 - 0.46 * 0.24)
+        key(beam, f, "location")
         beam.rotation_euler = Vector((cos(a), sin(a), -0.24)).to_track_quat("-Z", "Y").to_euler()
         key(beam, f, "rotation_euler")
 

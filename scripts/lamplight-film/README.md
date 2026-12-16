@@ -1,12 +1,12 @@
 # Keep That Light On · The late watch
 
-The 22-second opening and 82-second trailer share the call from Earth, the ship’s reply, the dive through the clouds and the landing. The trailer follows the Archivist through all eight recovery sites. Watch the wren from “Hope” reappear on the volume that takes its place in the gallery.
+The 22-second game opening and the original 82-second trailer share the call from Earth, the ship’s reply, the dive through the clouds and the landing. That trailer follows the Archivist through the eight original recovery sites. The later East Branch trailer uses the same revised lighthouse as the game. Watch the wren from “Hope” reappear on the volume that takes its place in the gallery.
 
 The game loads one 720p file on request. A separate caption band remains readable against the changing light. The still version keeps the audio and WebVTT captions while showing a single illustration. Escape or Skip returns focus to the launch panel. Standalone MP4s have the radio lines burned in. Each download has matching WebVTT and SRT captions for the dialogue and sound effects. The trailer, share copy and both excerpts have selectable English captions. The [descriptive transcript](Transcript.md) includes visual action too.
 
 ## The late watch
 
-A single camera move carries us from the whole ship to the lamp on the reader’s desk. At 0:05 the light on the desk becomes the lantern of a lighthouse at the same place in the frame. The radio crackles. The little blue cup on that desk has a counterpart in the game.
+A single camera move carries us from the whole ship to the lamp on the reader’s desk. At 0:05 the light on the desk becomes the lantern of a lighthouse at the same place in the frame. The beam starts just outside the flame, inside the steel cage. Its source moves with the sweep through the broken Fresnel lens. The lower edge grazes the brass railing. The radio crackles. The little blue cup on that desk has a counterpart in the game.
 
 The forward gallery uses the game’s original hull. `nocturne.py` cuts away one solid bank of five windows, opens the loft behind it, then installs the brass arches, panes, recessed shelves, a pair of rolling ladders and an aisle in front of the desk. The writer left their pen resting on the curved pages beside a cup of tea. Reflections from Earth travel along the brass as the sun slips behind the hull.
 
@@ -69,7 +69,7 @@ The production scenes use Blender 5.3.0 and Cycles. Check the available balance 
 | watch | 168 | 64 | The ship’s silhouette resolves into an intimate look into the gallery. |
 | signal | 125 | 64 | Light gathers beneath the hull. The camera follows the beam toward Earth. |
 | evening | 78 | 64 | The illuminated ship heads toward sunrise. |
-| sound | 126 | 24 | A lighthouse beam crosses the drowned city and ferry. |
+| sound | 126 | 64 | The lighthouse shines through the fog above the drowned city. |
 | plunge | 42 | 24 | The transporter descends through three layers of cloud. |
 | garden | 106 | 32 | The camera sweeps in to the light beneath the broken glass. |
 | bind | 144 | 32 | A restored volume settles on its shelf as the gallery opens up. |
@@ -97,10 +97,10 @@ The production scenes use Blender 5.3.0 and Cycles. Check the available balance 
       --input "$f/source/hull.bin.gz" --input "$f/source/skylight.f16.gz" \
       --wall-timeout 4550 --idle-timeout 1400 --out "$f/$shot"
   done
-  # For a new render of a retained take, run only its line below.
-  # The four original movies are included in the delivery.
+  # The East Branch opening uses this 1080p replacement for the original lighthouse.
+  render_shot sound 64 --arg=--width=1920
 
-  # render_shot sound 24
+  # For a new render of another retained take, run only its line below.
   # render_shot plunge 24
   # render_shot garden 32 --input "$f/source/orangery.blend"
   # render_shot bind 32 --input "$f/source/wren.png"
