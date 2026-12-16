@@ -497,7 +497,11 @@
   .panel:has(.loading) .poster { padding-bottom: 0.75rem; }
   .panel:has(.loading) .guide { padding-top: 0.8rem; }
   .panel:has(.loading) .guide :global(.how-to-guide__eyebrow) { margin-bottom: 0.3rem; }
-  .panel:has(.loading) .guide h1 { scroll-margin-block-start: min(23rem, 86svh); }
+  .panel:has(.loading) .guide h1 { scroll-margin-block-start: min(21rem, 75svh); }
   .panel:has(.loading) .watch { margin-top: 0.65rem; }
   .panel:has(.loading) .audio { margin-top: 0.35rem; line-height: 1.3; }
+}
+@media (max-height: 28rem) {
+  /* Make room for the focused heading and the whole meter at 200% zoom. */
+  .panel:has(.loading) .guide :global(.how-to-guide__eyebrow) { display: none; }
 }
