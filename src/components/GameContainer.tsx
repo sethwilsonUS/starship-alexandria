@@ -104,8 +104,9 @@ export default function GameContainer() {
   useEffect(() => {
     if (launchGateOpen || modalOpen || transporting || gamePhase !== 'ship') return;
     const controls = document.getElementById('game-controls');
-    let frame: number;
+    let frame: number | undefined;
     const check = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
       const { session } = useGameStore.getState();
       if (session.launchGateOpen || session.gamePhase !== 'ship' || session.activeUtility) return;
       if (!session.contentReady || !transitionGuard.canAcceptAction()) {
@@ -114,10 +115,12 @@ export default function GameContainer() {
         visit.playable();
       }
     };
-    frame = requestAnimationFrame(check);
     controls?.addEventListener('focus', check);
+    // Modal cleanup may already have focused the deck. An immediate Enter
+    // can open the picker before the next frame, hiding this first handoff.
+    check();
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame !== undefined) cancelAnimationFrame(frame);
       controls?.removeEventListener('focus', check);
     };
   }, [launchGateOpen, gamePhase, modalOpen, transporting]);

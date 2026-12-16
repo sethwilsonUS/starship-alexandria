@@ -168,3 +168,20 @@ test.describe('phone introduction', () => {
     expect(await names(page)).toEqual(['phone_preview']);
   });
 });
+
+test('Enter on the first focused frame records control before the picker opens', async ({ page }) => {
+  await page.goto('/');
+  await begin(page).click();
+  await expect(skip(page)).toBeFocused();
+  // A player can issue the first command before another animation frame.
+  await game(page).evaluate((controls) => {
+    controls.addEventListener('focus', () => queueMicrotask(() => {
+      controls.dispatchEvent(new KeyboardEvent('keydown', {
+        code: 'Enter', key: 'Enter', bubbles: true, cancelable: true,
+      }));
+    }), { once: true });
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^East Branch Public Library, .*Beam down$/ })).toBeFocused();
+  expect((await names(page))?.slice(-2)).toEqual(['deck_playable', 'visit_to_play']);
+});
