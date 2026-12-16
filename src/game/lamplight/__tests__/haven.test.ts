@@ -1,8 +1,12 @@
-import { expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TILE_SIZE } from '@/config/gameConfig';
+import { useGameStore } from '@/store/gameStore';
+import * as speech from '@/utils/speech';
+import { AUDIO_ASSETS } from '../../assets/assetManifest';
 import { generateExpedition } from '../../expeditions';
 import { coord } from '../../player/routes';
-import { createHaven } from '../haven';
+import { createHaven, preloadHaven } from '../haven';
 
 vi.mock('../havenPurr', () => ({ createHavenPurr: () => ({ update() {}, destroy() {} }) }));
 
@@ -25,6 +29,95 @@ function sprite() {
     destroy() {},
   };
 }
+
+describe('Haven’s meow', () => {
+  beforeEach(() => {
+    const { settings, session } = useGameStore.getState();
+    useGameStore.setState({
+      settings: { ...settings, sfxEnabled: true, ambienceEnabled: false, masterVolume: 0.5 },
+      session: { ...session, audioUnlocked: true },
+    });
+    return () => {
+      vi.restoreAllMocks();
+      useGameStore.setState({ settings, session });
+    };
+  });
+
+  it('loads a local audio pair only at the library and reuses the cached clip', () => {
+    const audio = vi.fn();
+    const exists = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const scene = {
+      textures: { exists: () => true }, cache: { audio: { exists } }, load: { audio },
+    } as unknown as Phaser.Scene;
+    preloadHaven(scene);
+    preloadHaven(scene);
+    expect(audio).toHaveBeenCalledOnce();
+    const [key, [ogg, mp3]] = audio.mock.calls[0];
+    expect(AUDIO_ASSETS.some((asset) => asset.key === key)).toBe(false);
+    expect(exists).toHaveBeenCalledWith(key);
+    expect(readFileSync('public' + ogg).subarray(0, 4).toString()).toBe('OggS');
+    expect(readFileSync('public' + mp3).subarray(0, 3).toString()).toBe('ID3');
+  });
+
+  function visit(reduced = false) {
+    const world = generateExpedition({ seed: 'theme-library', themeId: 'library', collectedFragmentIds: [] });
+    const play = vi.fn(), exists = vi.fn(() => true);
+    const scene = {
+      textures: { exists: () => true }, add: { ellipse: sprite, sprite },
+      cache: { audio: { exists } }, sound: { play },
+    } as unknown as Phaser.Scene;
+    const haven = createHaven(scene, world, [])!;
+    const player = { x: world.spawn.x + 2, y: world.spawn.y };
+    haven.setSight(new Set([coord({ x: player.x + 1, y: player.y })]));
+    const advance = (frames: number) => {
+      for (let i = 0; i < frames; i++) haven.update(100, player, reduced, true);
+    };
+    return { haven, player, play, exists, advance };
+  }
+
+  it.each([false, true])('answers once during the second stroke with reduced motion %s', (reduced) => {
+    const { haven, player, play, advance } = visit(reduced);
+    const busy = vi.spyOn(speech, 'isNarrationBusy').mockReturnValue(true);
+    expect(haven.pet({ x: 0, y: 0 })).toBe(false);
+    advance(18);
+    expect(haven.pet(player)).toBe(true);
+    expect(haven.pet(player)).toBe(false);
+    advance(15);
+    expect(play).not.toHaveBeenCalled();
+    advance(1);
+    expect(play).toHaveBeenCalledWith('lamplight-haven-meow', { volume: 0.15 });
+    advance(12);
+    busy.mockReturnValue(false);
+    expect(haven.pet(player)).toBe(true);
+    advance(28);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(play).toHaveBeenLastCalledWith('lamplight-haven-meow', { volume: 0.22 });
+    haven.destroy();
+  });
+
+  it('skips a cancelled gesture, missing clip or muted cue and tolerates a lost device', () => {
+    const { haven, player, play, exists, advance } = visit();
+    expect(haven.pet(player)).toBe(true);
+    advance(10);
+    haven.setSight(new Set());
+    advance(18);
+    haven.setSight(new Set([coord({ x: player.x + 1, y: player.y })]));
+    exists.mockReturnValueOnce(false);
+    expect(haven.pet(player)).toBe(true);
+    advance(28);
+    expect(haven.pet(player)).toBe(true);
+    const { settings } = useGameStore.getState();
+    useGameStore.setState({ settings: { ...settings, sfxEnabled: false } });
+    advance(28);
+    expect(play).not.toHaveBeenCalled();
+    useGameStore.setState({ settings });
+    play.mockImplementationOnce(() => { throw new Error('Audio unavailable'); });
+    expect(haven.pet(player)).toBe(true);
+    advance(28);
+    expect(play).toHaveBeenCalledOnce();
+    haven.destroy();
+  });
+});
 
 it('draws Haven above his own raised perch, below pickups elsewhere and only in sight', () => {
   const world = generateExpedition({ seed: 'returns', themeId: 'library', collectedFragmentIds: [] });
