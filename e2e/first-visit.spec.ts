@@ -47,6 +47,7 @@ test('an uninterrupted film ends on a playable deck with the two complete descri
   await expect.poll(() => properties(page, 'opening_start')).toMatchObject({ outcome: 'playing' });
   const video = page.locator('video');
   await expect(video).toHaveAttribute('aria-hidden', 'true');
+  expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeCloseTo(24.2, 1);
   const cues = await video.evaluate((el: HTMLVideoElement) => Array.from(el.textTracks[0].cues ?? [])
     .slice(-3).map((cue) => (cue as VTTCue).text).join(' '));
   expect(cues.replace(/\s+/g, ' ')).toMatch(/Light cuts through clouds.*A hooded archivist appears in a ruined library/i);
@@ -101,8 +102,9 @@ test('a narrow desktop keeps keyboard play, dismissible guidance and late Skip',
 
 test.describe('phone introduction', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const trailer = (page: Page) => page.getByRole('button', { name: 'Play trailer · 2:04' });
 
-  test('copies only the public URL and starts playback on request without loading the world', async ({ page }) => {
+  test('plays the full trailer on request and copies the public URL without loading the world', async ({ page }) => {
     const paths: string[] = [];
     page.on('request', (req) => paths.push(new URL(req.url()).pathname));
     await page.addInitScript(() => {
@@ -111,7 +113,7 @@ test.describe('phone introduction', () => {
       } });
     });
     await page.goto('/?seed=something-private#section');
-    const play = page.getByRole('button', { name: /Play opening film/ });
+    const play = trailer(page);
     const copy = page.getByRole('button', { name: /Copy game link/ });
     await expect(play).toBeVisible();
     await expectAxeClean(page, 'phone invitation');
@@ -119,11 +121,28 @@ test.describe('phone introduction', () => {
     await expect(play).toBeFocused();
     expect(paths.some((p) => p.startsWith('/lamplight/film/'))).toBe(false);
     await play.tap();
+    const dialog = page.getByRole('dialog', { name: 'Starship Alexandria trailer' });
+    const video = dialog.locator('video');
+    await expect(skip(page)).toBeFocused();
     await expect.poll(() => names(page)).toContain('phone_film_played');
-    await page.getByRole('button', { name: 'Pause film' }).tap();
-    await page.getByRole('button', { name: 'Resume film' }).tap();
+    await dialog.getByRole('button', { name: 'Pause film' }).tap();
+    await expect(video).toHaveAttribute('aria-hidden', 'true');
+    expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeCloseTo(124, 1);
+    const seek = dialog.getByRole('slider', { name: 'Trailer position' });
+    await seek.fill('75');
+    await seek.press('ArrowRight');
+    await expect(seek).toHaveAttribute('aria-valuetext', '1:16 of 2:04');
+    await expect(dialog.getByText('[Haven’s trilling meow.]', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('region', { name: /transcript/i })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Show motion' }).tap();
+    await expect(video).toHaveAttribute('aria-hidden', 'false');
+    await dialog.getByRole('button', { name: 'Resume film' }).tap();
+    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(75.8);
     await skip(page).tap();
     await expect(play).toBeFocused();
+    // A player can make multiple byte-range requests for a single rendition.
+    const streams = new Set(paths.filter((p) => /\.(mp4|webm)$/.test(p)));
+    expect([...streams]).toEqual([expect.stringMatching(/^\/lamplight\/film\/trailer/)]);
     await page.setViewportSize({ width: 844, height: 390 });
     await copy.tap();
     await copy.tap();
@@ -146,6 +165,18 @@ test.describe('phone introduction', () => {
     await expect(game(page)).toBeFocused();
   });
 
+  test('missing captions leave a full transcript and playback returns to the invitation', async ({ page }) => {
+    await page.route('**/lamplight/film/*.vtt', (route) =>
+      route.fulfill({ status: 200, body: 'WEBVTT\n\n', contentType: 'text/vtt' }));
+    await page.goto('/');
+    await trailer(page).press('Enter');
+    await expect(page.getByRole('region', { name: /transcript/i })).toContainText('The ship sails into sunlight.');
+    await expect.poll(() => names(page)).toContain('phone_film_played');
+    await page.locator('video').evaluate((el: HTMLVideoElement) => { el.currentTime = el.duration - 0.5; });
+    await expect(trailer(page)).toBeFocused();
+    expect(await names(page)).toEqual(['phone_preview', 'phone_film_played']);
+  });
+
   test('denied clipboard and video offer a selectable link and an accessible transcript', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: {
@@ -154,10 +185,13 @@ test.describe('phone introduction', () => {
       HTMLVideoElement.prototype.play = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
     });
     await page.goto('/');
-    const play = page.getByRole('button', { name: /Play opening film/ });
+    const play = trailer(page);
     await play.tap();
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText('could not play');
-    await expect(page.getByRole('region', { name: /transcript/ })).toContainText('ruined library');
+    const transcript = page.getByRole('region', { name: /transcript/i });
+    await expect(transcript).toContainText('ruined library');
+    await expect(transcript).toContainText('Haven’s trilling meow.');
+    await expect(transcript).toContainText('Final chime fades.');
     await page.keyboard.press('Escape');
     await expect(play).toBeFocused();
     await page.getByRole('button', { name: /Copy game link/ }).tap();

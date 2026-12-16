@@ -1,31 +1,38 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { visit } from '@/analytics/browser';
 import type { FilmExit } from '@/analytics/visit';
 import { rememberOpening } from './openingHistory';
 import { useModalFocus } from './useModalFocus';
 import prologue from '@/content/openingTranscript.json';
+import trailerTranscript from '@/content/trailerTranscript.json';
 import styles from './LaunchGate.module.css';
 
 type OpeningProps = {
   still: boolean;
-  source: 'begin' | 'phone' | 'title';
+  source: 'begin' | 'phone' | 'title' | 'trailer';
   volume?: number;
   onClose: () => void;
 };
+
+function timestamp(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
 
 export default function OpeningFilm({ still, source, volume = 1, onClose }: OpeningProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const closed = useRef(false);
   const failed = useRef(false);
   const timed = source === 'begin';
+  const trailer = source === 'phone' || source === 'trailer';
   const returnLabel = source === 'phone' ? 'Return to preview' : 'Return to title';
   const video = useRef<HTMLVideoElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<'loading' | 'playing' | 'paused' | 'error'>('loading');
   const playAttempt = useRef(0);
   const [caption, setCaption] = useState('');
+  const [position, setPosition] = useState(0);
   const [noCaptions, setNoCaptions] = useState(false);
   const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
   const showMotion = motionOverride ?? !still;
@@ -35,9 +42,11 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
     closed.current = true;
     if (timed) visit.finishFilm(outcome, blocked);
     video.current?.pause();
-    if (outcome !== 'failed') rememberOpening();
+    // The phone handoff avoids replaying the same intro on this device.
+    // Browsing the trailer from the title never changes first Begin.
+    if (source !== 'trailer' && outcome !== 'failed') rememberOpening();
     onClose();
-  }, [onClose, timed]);
+  }, [onClose, source, timed]);
 
   const fail = useCallback((blocked = false) => {
     if (closed.current || failed.current) return;
@@ -64,7 +73,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
     });
   }, [fail]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (video.current) video.current.volume = volume;
   }, [volume]);
 
@@ -74,14 +83,19 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
     if (phase === 'error') back.current?.focus();
   }, [phase]);
 
-  useEffect(() => {
+  // Keep the playback request in the user-initiated mount, before paint.
+  useLayoutEffect(() => {
     const film = video.current;
     if (!film) return;
     // Some Linux WebKit decoders advertise H.264 but stall after a few frames.
     // Choose a single stream, keeping MP4 for players without VP9 and Opus.
     const webm = film.canPlayType('video/webm; codecs="vp9, opus"');
     const mp4 = film.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"');
-    film.src = webm === 'probably' || !mp4 ? '/lamplight/film/opening.webm' : '/lamplight/film/opening.mp4';
+    const format = webm === 'probably' || !mp4 ? 'webm' : 'mp4';
+    // Choose once. Rotating the phone or resizing must not restart a stream.
+    const large = source === 'trailer' && format === 'webm' && film.clientWidth * window.devicePixelRatio > 1280;
+    const cut = large ? 'trailer-1080' : trailer ? 'trailer' : 'opening';
+    film.src = `/lamplight/film/${cut}.${format}`;
     dialog.current?.scrollIntoView({ block: 'start' });
     back.current?.focus();
     // Keeping captions in a separate band gives them enough contrast in
@@ -102,7 +116,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
     document.addEventListener('visibilitychange', hide);
     // A pending play promise or a silent decoder stall must not strand a
     // player. Pause and background time are never treated as a stalled load.
-    let position = film.currentTime;
+    let lastTime = film.currentTime;
     let lastProgress = performance.now();
     let intentionalPause = false;
     const paused = () => { intentionalPause = true; };
@@ -110,9 +124,9 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
     film.addEventListener('pause', paused);
     film.addEventListener('play', resumed);
     const watchdog = window.setInterval(() => {
-      if (intentionalPause || document.hidden || position !== film.currentTime) {
+      if (intentionalPause || document.hidden || lastTime !== film.currentTime) {
         lastProgress = performance.now();
-        position = film.currentTime;
+        lastTime = film.currentTime;
       } else if (performance.now() - lastProgress >= 12_000) {
         window.clearInterval(watchdog);
         fail();
@@ -130,7 +144,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
       track?.removeEventListener('cuechange', read);
       document.removeEventListener('visibilitychange', hide);
     };
-  }, [play, fail]);
+  }, [play, fail, source, trailer]);
 
   function presented() {
     if (closed.current || failed.current) return;
@@ -153,13 +167,14 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
       aria-describedby="opening-description"
       tabIndex={-1}
       className={styles.film}
+      data-trailer={trailer || undefined}
     >
-      <h1 id="opening-title">Keep That Light On</h1>
+      <h1 id="opening-title">{trailer ? 'Starship Alexandria trailer' : 'Keep That Light On'}</h1>
       <div className={styles.frame}>
         <video
           ref={video}
           playsInline
-          aria-label="Opening film"
+          aria-label={trailer ? 'Full trailer' : 'Opening film'}
           aria-describedby="opening-description"
           muted={process.env.NEXT_PUBLIC_E2E === '1'}
           aria-hidden={!showMotion}
@@ -189,6 +204,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
           }}
           onTimeUpdate={(e) => {
             const film = e.currentTarget;
+            if (trailer) setPosition(Math.floor(film.currentTime));
             if (!film.paused && film.currentTime > 0 && film.readyState >= 3) presented();
             if (!noCaptions && film.currentTime > 0.5 && !film.textTracks[0]?.cues?.length)
               setNoCaptions(true);
@@ -202,7 +218,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
             default
             kind="captions"
             srcLang="en"
-            src="/lamplight/film/opening.vtt"
+            src={trailer ? '/lamplight/film/trailer.vtt' : '/lamplight/film/opening.vtt'}
             label="English"
             onError={() => setNoCaptions(true)}
             onLoad={(event) => setNoCaptions(!event.currentTarget.track.cues?.length)}
@@ -212,9 +228,11 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
       {phase === 'error' ? (
         <p role="alert">The film could not play. {returnLabel} to continue.</p>
       ) : noCaptions ? (
-        <p role="status">Timed captions are unavailable. The radio call is below the controls.</p>
+        <p role="status">Timed captions are unavailable. The {trailer ? 'transcript' : 'radio call'} is below the controls.</p>
       ) : (
-        <p className={styles.captions}>{phase === 'loading' ? 'Loading the opening film…' : caption}</p>
+        <p className={trailer ? `${styles.captions} ${styles.trailerCaptions}` : styles.captions}>
+          {phase === 'loading' ? (trailer ? 'Loading the trailer…' : 'Loading the opening film…') : caption}
+        </p>
       )}
       <div className={styles.filmControls}>
         <button type="button" ref={back} onClick={dismiss}>
@@ -231,7 +249,30 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
           </>
         )}
       </div>
-      {(noCaptions || phase === 'error') && (
+      {trailer && phase !== 'error' && (
+        <label className={styles.timeline}>
+          <input
+            type="range"
+            min={0}
+            max={124}
+            value={position}
+            aria-label="Trailer position"
+            aria-valuetext={`${timestamp(position)} of 2:04`}
+            disabled={phase === 'loading'}
+            onChange={(event) => {
+              const next = event.currentTarget.valueAsNumber;
+              if (video.current) video.current.currentTime = next;
+              setPosition(next);
+            }}
+          />
+          <span aria-hidden="true">{timestamp(position)} / 2:04</span>
+        </label>
+      )}
+      {(noCaptions || phase === 'error') && (trailer ? (
+        <section className={styles.transcript} aria-label="Trailer transcript">
+          {trailerTranscript.map((text) => <p key={text}>{text}</p>)}
+        </section>
+      ) : (
         <section className={styles.transcript} aria-label="Radio call transcript">
           <p>
             <strong>Narrator</strong> {prologue.narrator}
@@ -246,9 +287,11 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
             <strong>Audio description</strong> {prologue.descent} {prologue.arrival}
           </p>
         </section>
-      )}
+      ))}
       <p id="opening-description" className={styles.description}>
-        {prologue.visuals}
+        {trailer
+          ? 'The Archivist answers a call from Earth and meets Haven at East Branch. With audio description and English captions.'
+          : prologue.visuals}
       </p>
     </div>
   );
