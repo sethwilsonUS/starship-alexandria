@@ -85,11 +85,17 @@ for (const [id, label, file, ebook, description] of plates) {
     await expect(again).toBeFocused();
     await page.keyboard.press('Space');
     await expect(illustration).not.toHaveAttribute('src', first);
+    await expect(illustration).toHaveAttribute('src', /^blob:/);
     await expect(illustration).toHaveJSProperty('complete', true);
     await expect(again).toBeFocused();
     expect(await position()).toEqual(before);
     if (id === 'dickinson-hope') {
+      const replayed = await illustration.evaluate((image: HTMLImageElement) => image.src);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
+      // Replay already has focus. Wait for automatic playback to start so
+      // Chromium cannot coalesce the two motion preference changes.
+      await expect(illustration).not.toHaveAttribute('src', replayed);
+      await expect(illustration).toHaveAttribute('src', /^blob:/);
       await expect(again).toBeFocused();
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(play).toBeFocused();
