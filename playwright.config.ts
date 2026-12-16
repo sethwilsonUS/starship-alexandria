@@ -16,9 +16,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  // Phaser movement is intentionally real-time; keeping local concurrency modest
-  // avoids starving WebGL/tween frames while still parallelizing the short views.
-  workers: isCI ? 1 : 2,
+  // Two workers let short journeys overlap the twelve destinations at both
+  // widths. A single CI worker can exhaust the job budget before WebKit runs.
+  workers: 2,
   timeout: 120_000,
   expect: {
     timeout: 15_000,
@@ -62,6 +62,8 @@ export default defineConfig({
       // coverage the animated paths (beam-down tweens, location card fade,
       // movement tweens) get, so keep at least one @motion test green.
       name: 'chromium-motion',
+      // Avoid running two real-time tween sequences together on software WebGL.
+      workers: 1,
       grep: /@motion/,
       use: {
         ...devices['Desktop Chrome'],

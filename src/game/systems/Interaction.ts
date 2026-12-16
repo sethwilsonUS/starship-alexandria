@@ -4,7 +4,7 @@ import { useGameStore } from '@/store/gameStore';
 import type { IControllablePlayer, Interactive, Position } from '@/types/game';
 import { speak, playDiscoveryChime } from '@/utils/speech';
 import { prompts } from '@/game/audio/navigationScript.mjs';
-import { interactionAnnouncement } from '@/game/audio/navigationNarration';
+import { interactionAnnouncement, vaultApproach, type NavigationLine } from '@/game/audio/navigationNarration';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { asPlayerInteractive, resolveInteractionTarget } from '@/game/player/playerContract';
 
@@ -35,6 +35,8 @@ export class InteractionSystem {
   private player: IControllablePlayer | null = null;
   private interactives: Interactive[] = [];
   private currentInteractive: Interactive | typeof petHaven | null = null;
+  private currentVaultOpened = false;
+  private approach?: NavigationLine;
   private boundKeyHandler: (({ action }: { action: GameInputAction }) => void) | null = null;
   private isPlayerMoving = false;
   private readonly pickupCooldowns = new WeakMap<Interactive, number>();
@@ -95,7 +97,7 @@ export class InteractionSystem {
       const target = this.currentInteractive;
       if (!target) return;
       if (target.type === 'pet') {
-        if (!this.canPet()) return;
+        if (!this.canPrompt()) return;
         if (this.haven?.pet(player.getGridPosition())) {
           this.stopPrompt?.();
           this.lastAnnouncedId = target.id;
@@ -148,9 +150,9 @@ export class InteractionSystem {
     if (!this.player) return;
 
     if (this.isPlayerMoving || this.player.celebrating) {
-      // Movement clears the prompt before the new tile is evaluated. A return
-      // to this tile is a fresh discovery cue, even after crossing empty floor.
-      if (this.isPlayerMoving) this.clearPromptAudio();
+      // Hide unavailable controls through the celebration. A vault stays in
+      // place, so its returning prompt needs the same fresh cue as a new tile.
+      if (this.isPlayerMoving || this.currentInteractive?.type === 'vault') this.clearPromptAudio();
       if (this.currentInteractive) {
         this.currentInteractive = null;
         EventBridge.emit('interaction-available', { type: '', label: undefined });
@@ -166,13 +168,20 @@ export class InteractionSystem {
     );
     const found = targetResult.type === 'interaction.available'
       ? this.interactives.find((interactive) => interactive.id === targetResult.target.id)
-      : this.haven?.inReach(pos) && this.canPet() ? petHaven : undefined;
+      : this.haven?.inReach(pos) && this.canPrompt() ? petHaven : undefined;
 
-    if (found && found.id !== this.currentInteractive?.id) {
+    // Turning the lock changes the prompt even if the player hasn't moved.
+    // Publish the new label only when the player can act on it again.
+    if (found?.type === 'vault' && !this.canPrompt()) return;
+    const opened = found?.type === 'vault' && useGameStore.getState().session.vaultOpened;
+    if (found && (found.id !== this.currentInteractive?.id || opened !== this.currentVaultOpened)) {
+      if (opened !== this.currentVaultOpened) this.clearPromptAudio();
+      this.currentVaultOpened = opened;
+      this.approach = found.type === 'vault' ? vaultApproach(found, opened, pos) : undefined;
       this.currentInteractive = found;
       EventBridge.emit('interaction-available', {
         type: found.type,
-        label: found.label,
+        label: this.approach?.text ?? found.label,
         id: found.id,
       });
 
@@ -196,7 +205,7 @@ export class InteractionSystem {
     }
   }
 
-  private canPet() {
+  private canPrompt() {
     const { session } = useGameStore.getState();
     return session.gamePhase === 'exploring' && !session.activeUtility && !this.interactionInFlight;
   }
@@ -208,13 +217,12 @@ export class InteractionSystem {
   }
 
   private announceInteractive(interactive: Interactive | typeof petHaven): void {
-    const { session } = useGameStore.getState();
-    if (session.gamePhase !== 'exploring' || session.activeUtility || this.interactionInFlight) return;
+    if (!this.canPrompt()) return;
     
     this.lastAnnouncedId = interactive.id;
     const line = interactive.type === 'pet'
       ? { text: prompts.pet, voiceLineId: 'nav.pet' }
-      : interactionAnnouncement(interactive);
+      : interactionAnnouncement(interactive, this.approach);
     this.stopPrompt = speak(line.text, { voiceLineId: line.voiceLineId });
   }
 }

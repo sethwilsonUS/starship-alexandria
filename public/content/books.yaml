@@ -348,6 +348,7 @@ books:
         label: Dangerous Knowledge (Chapter IV)
         order: 4
         textFile: frankenstein/chapter-4-dangerous-knowledge.txt
+        proseLines: [[1, 10]]
         sourceLocation: Chapter IV, Victor’s warning to Walton
         themeAffinities: [university, library]
       - id: frankenstein-november
@@ -396,6 +397,7 @@ books:
         label: National Education (Chapter XII)
         order: 12
         textFile: vindication/chapter-12-national-education.txt
+        proseLines: [[1, 8], [9, 16], [18, 35]]
         sourceLocation: Chapter XII, proposal for free coeducational day schools
         themeAffinities: [university]
 
@@ -420,6 +422,7 @@ books:
         label: The Bread of Knowledge (Chapter VII)
         order: 7
         textFile: douglass/chapter-7-bread-of-knowledge.txt
+        proseLines: [[1, 12]]
         sourceLocation: Chapter VII, Douglass exchanges bread for reading lessons
         themeAffinities: [scriptorium, university]
         editorialContext: >-
@@ -749,6 +752,7 @@ books:
         label: "Bottom’s Dream"
         order: 4
         textFile: midsummer/bottom.txt
+        proseLines: [[2, 15]]
         sourceLocation: "Act IV, Scene 1, Bottom wakes"
         themeAffinities: [theatre, university, school]
       - id: midsummer-puck

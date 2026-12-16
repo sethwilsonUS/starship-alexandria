@@ -387,6 +387,20 @@ books:
     expect(output).toContain('Unknown theme affinity "moon-base"');
   });
 
+  it.each(['[[0, 2]]', '[[1, 2], [2, 2]]', '[[1, 4]]', '[[4, 5]]', '[1, 2]'])(
+    'rejects invalid prose lines %s before a passage can lose or repeat text', (ranges) => {
+      const root = createValidContentTree(validGameloop);
+      const file = path.join(root, 'public', 'content', 'books.yaml');
+      writeFileSync(file, readFileSync(file, 'utf8').replace(
+        'textFile: sample.txt', 'textFile: sample.txt\n        proseLines: ' + ranges,
+      ));
+      writeFileSync(path.join(root, 'public', 'content', 'texts', 'sample.txt'), 'One\ntwo\n\nFour');
+      const result = runValidator(root);
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain('proseLines');
+    },
+  );
+
   it('rejects Project Gutenberg boilerplate inside an excerpt', () => {
     const root = createValidContentTree(validGameloop);
     writeFileSync(

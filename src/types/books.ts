@@ -1,4 +1,4 @@
-import type { ContentThemeId, PublicDomainSource } from './content';
+import type { ContentThemeId, ProseLines, PublicDomainSource } from './content';
 
 /** BookFragment is an included excerpt presented in the player's library. */
 
@@ -11,6 +11,7 @@ export interface BookFragment {
   /** Available for catalog-loaded excerpts; optional on legacy save fixtures. */
   sourceLocation?: string;
   themeAffinities?: ContentThemeId[];
+  proseLines?: ProseLines;
   editorialContext?: string;
 }
 
@@ -35,5 +36,6 @@ export interface FragmentDef {
   text: string;
   sourceLocation: string;
   themeAffinities: ContentThemeId[];
+  proseLines?: ProseLines;
   editorialContext?: string;
 }

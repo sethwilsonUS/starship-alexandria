@@ -27,6 +27,25 @@ async function openReader(page: Page, fragment: string, label: string) {
   await expect(page.getByRole('button', { name: 'Close reading view' })).toBeFocused();
 }
 
+test('Frankenstein reflows at the reader’s width and at double text size', async ({ page }) => {
+  await openReader(page, 'frankenstein-chapter-4', 'Dangerous Knowledge (Chapter IV)');
+  const dialog = page.getByRole('dialog');
+  const body = dialog.getByRole('region');
+  const passage = body.locator('p').filter({ hasText: 'I see by your eagerness' });
+  const source = readFileSync('public/content/texts/frankenstein/chapter-4-dangerous-knowledge.txt', 'utf8');
+  const prose = source.trim().replace(/\s+/g, ' ');
+  expect((await passage.textContent())?.trim()).toBe(prose);
+  const height = await passage.evaluate(el => el.clientHeight);
+  await page.setViewportSize({ width: 512, height: 384 });
+  for (let step = 0; step < 4; step++) {
+    await dialog.getByRole('button', { name: 'Increase reading text size' }).press('Enter');
+  }
+  await expect(dialog.getByText('200%')).toBeVisible();
+  await expect.poll(() => passage.evaluate(el => el.clientHeight)).toBeGreaterThan(height);
+  expect(await body.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect((await passage.textContent())?.trim()).toBe(prose);
+});
+
 for (const [id, label, file, ebook, description] of plates) {
   test(id + ' keeps the passage steady during keyboard replay at double zoom', async ({ page }) => {
     const loaded: string[] = [];

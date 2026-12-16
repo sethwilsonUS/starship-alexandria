@@ -707,6 +707,7 @@ export default class ExploreScene extends Scene {
     const vault = this.expedition.vault;
     if (!vault) return;
     const roomName = this.zoneName(vault.zoneId);
+    summarizeRoomContent(this.roomContents, vault.zoneId, 'vault', vault.label);
     this.blockedTiles.add(pointKey(vault.position));
     this.vaultContainer = this.addGroundedSprite(
       vault.position,
@@ -854,7 +855,9 @@ export default class ExploreScene extends Scene {
       this.announcementQueue.announce(isInitialSpawn ? 1200 : 250, () => {
         if (!this.canAnnounce()) return;
         this.announcedRooms.add(zone.id);
-        const room = roomAnnouncement(name, this.roomContents.get(zone.id));
+        // A pickup or a lock can change while the introduction waits.
+        const room = roomAnnouncement(name, this.roomContents.get(zone.id), useGameStore.getState().session.vaultOpened);
+        if (room.inventory) EventBridge.emit('room-inventory', { text: room.inventory });
         if (isInitialSpawn && !useGameStore.getState().hasSeenSurfaceHints) {
           room.text += ' ' + storyPrompts['story.surface'];
           room.voiceLineId.push('story.surface');

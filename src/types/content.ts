@@ -10,6 +10,9 @@ export const CONTENT_THEME_IDS = [
 
 export type ContentThemeId = (typeof CONTENT_THEME_IDS)[number];
 
+/** Inclusive, one-based source lines forming each fixed-width prose paragraph. */
+export type ProseLines = [first: number, last: number][];
+
 /** Provenance retained with every public-domain work in the catalog. */
 export interface PublicDomainSource {
   provider: 'Project Gutenberg';

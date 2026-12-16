@@ -6,7 +6,7 @@ import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
 import type { Interactive } from '@/types/game';
 import type { BookYaml, JournalYaml, NPCYaml } from '@/utils/contentLoader';
 import {
-  chartIntro, interactionAnnouncement, roomAnnouncement, routeAnnouncement, statusAnnouncement,
+  chartIntro, interactionAnnouncement, roomAnnouncement, routeAnnouncement, statusAnnouncement, vaultApproach,
   type NavigationLine,
 } from '../navigationNarration';
 import { bearings, mapDetails } from '../navigationScript.mjs';
@@ -41,8 +41,28 @@ describe('navigation recordings', () => {
       const people = (npcs as NPCYaml[]).filter(({ id }) => site.npcIds.includes(id)).map((n) => n.name);
       for (let books = 0; books <= 4; books++) {
         for (let journals = 0; journals <= 2; journals++) {
-          check(roomAnnouncement(site.roomNames[0], { books, journals, npcs: people, maps: 1 }));
+          check(roomAnnouncement(site.roomNames[0], { books, journals, npcs: people, maps: 1, vault: site.vault?.label }));
         }
+      }
+    }
+  });
+
+  it('announces each named vault in both states without adding a fragment to the floor', () => {
+    for (const site of Object.values(EXPEDITION_THEMES)) {
+      const contents = { books: 0, journals: 0, npcs: [], maps: 0, vault: site.vault?.label };
+      const name = site.roomNames[0];
+      if (!site.vault) {
+        expect(roomAnnouncement(name, contents)).toEqual(roomAnnouncement(name));
+        continue;
+      }
+      const { label } = site.vault;
+      for (const opened of [false, true]) {
+        const room = roomAnnouncement(name, contents, opened);
+        expect(room.text).toBe(name + '. ' + room.inventory);
+        expect(room.text).toBe(name + '. Contains ' + (opened ? 'an open ' : 'a locked ') + label.toLowerCase() + '.');
+        check(room);
+        const item = { type: 'vault', id: 'safe', label, gridX: 4, gridY: 5 } as const;
+        check(interactionAnnouncement(item, vaultApproach(item, opened, { x: 3, y: 5 })));
       }
     }
   });

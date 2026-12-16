@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T22:21:28.550Z",
+  "generatedAt": "2026-12-15T23:32:29.825Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -7560,6 +7560,39 @@
       ]
     },
     {
+      "lineId": "nav.detail.locked",
+      "textHash": "a424e33d90931d1e",
+      "generationHash": "ecb6012927a24c13",
+      "path": "/audio/voices/nav/nav.detail.locked.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 666,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.detail.locked.mp3",
+          "bytes": 10284,
+          "sha256": "32b1c2d7d6353e4da090bca9b45b7c6d46e9c1008866fe3c02db7c1bccf4ebb8",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.detail.locked.ogg",
+          "bytes": 9685,
+          "sha256": "f5221b02e6a435b6f460d6a42efbc76565f0bb8f329aeb59a8ce26c6882bd205",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
       "lineId": "nav.detail.manuscript",
       "textHash": "d16bb3df6fcdeaae",
       "generationHash": "2869fc5a79b02f70",
@@ -7593,19 +7626,19 @@
       ]
     },
     {
-      "lineId": "nav.detail.opened",
-      "textHash": "b19fb8d1b395b333",
-      "generationHash": "92b114679887479f",
-      "path": "/audio/voices/nav/nav.detail.opened.mp3",
+      "lineId": "nav.detail.open",
+      "textHash": "ed077f3d8125d60d",
+      "generationHash": "d91dec04f97d3331",
+      "path": "/audio/voices/nav/nav.detail.open.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 721,
+      "durationMs": 626,
       "formats": [
         {
           "format": "mp3",
-          "path": "/audio/voices/nav/nav.detail.opened.mp3",
-          "bytes": 11015,
-          "sha256": "07b0a16c25207d9b634864752a247c121eaef6fb7b881d92b2f8888c803e7246",
+          "path": "/audio/voices/nav/nav.detail.open.mp3",
+          "bytes": 9553,
+          "sha256": "afdc53373d8d4d2fbc755b56875dba6f02705042864a4f2e4dbee93175a3ef1f",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -7614,9 +7647,9 @@
         },
         {
           "format": "ogg",
-          "path": "/audio/voices/nav/nav.detail.opened.ogg",
-          "bytes": 10547,
-          "sha256": "ce7b7d64b45b23c1c47e635bfe6432483f56f355dd94e8ab439bdee75103ffc5",
+          "path": "/audio/voices/nav/nav.detail.open.ogg",
+          "bytes": 9310,
+          "sha256": "03fd0649da05e3d6f779357d2c24861fec35becc7c80befb90fa4633de39b6b3",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -7716,39 +7749,6 @@
           "path": "/audio/voices/nav/nav.detail.unvisited.ogg",
           "bytes": 12944,
           "sha256": "5e40f3eb5baae844f388b888382808b28f962f3ae6d25e5ab828f4345705cd4c",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.detail.vault",
-      "textHash": "5d55c415e356dd7b",
-      "generationHash": "cbca14d02189c3e3",
-      "path": "/audio/voices/nav/nav.detail.vault.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 645,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.detail.vault.mp3",
-          "bytes": 9918,
-          "sha256": "5aa8ab7c4fe99ad04e4a319dc0bb2246dad3d386f037c4653b46caaeab44fd5d",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.detail.vault.ogg",
-          "bytes": 10096,
-          "sha256": "ceeb7a5c7d8f73fd56f79ccb6c12e54fdaef79aa2f910873581ae83bae9025cf",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -24216,6 +24216,534 @@
           "path": "/audio/voices/nav/nav.unreachable.ogg",
           "bytes": 10867,
           "sha256": "665d10146355c40a0514ad8b1e182e2ea42bb53f2ab4043cade260cafdfc93a4",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.archive-safe",
+      "textHash": "008f54c6cc86ef1e",
+      "generationHash": "721b77ad8b4a0349",
+      "path": "/audio/voices/nav/nav.vault-locked.archive-safe.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1619,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.archive-safe.mp3",
+          "bytes": 23450,
+          "sha256": "ad4a78489cc9ff750af4c0415847091c8d2faca235bb9e9b74da64f7ebb31646",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.archive-safe.ogg",
+          "bytes": 19006,
+          "sha256": "c3781c36c3f67fb5331906be72147447ba8ea063619ea29b4f2a634ad5457a4e",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.merchants-coffer",
+      "textHash": "fdc41d590eace7e3",
+      "generationHash": "946e2faac84b35ea",
+      "path": "/audio/voices/nav/nav.vault-locked.merchants-coffer.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1570,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.merchants-coffer.mp3",
+          "bytes": 23084,
+          "sha256": "e5858771ddc4f806831f11496461c6e56fbd68bb88ba9a0b2971720a110de08d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.merchants-coffer.ogg",
+          "bytes": 20834,
+          "sha256": "6f2a6f14799ac193994cd4421c9e113990f4be7c6f21c13a68c0e642153605ad",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.plate-case",
+      "textHash": "2517d0c39f8e32c1",
+      "generationHash": "474d85c923a22993",
+      "path": "/audio/voices/nav/nav.vault-locked.plate-case.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1414,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.plate-case.mp3",
+          "bytes": 20890,
+          "sha256": "e708ad155f4c28b0ec8b1912183aa7644de31d18af456695734dba46fbecb9c6",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.plate-case.ogg",
+          "bytes": 17236,
+          "sha256": "97b740b63217b59afcb73735f9a564221eadfdcaaaa99b8843f02f04c4561667",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.prompt-box",
+      "textHash": "e51654d031c72b97",
+      "generationHash": "16b4cdb045c8a885",
+      "path": "/audio/voices/nav/nav.vault-locked.prompt-box.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1538,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.prompt-box.mp3",
+          "bytes": 22353,
+          "sha256": "21c0542fb7a29ee73ce6273bf3b7c6b911752d0baf94145063797c64bc9dd548",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.prompt-box.ogg",
+          "bytes": 18403,
+          "sha256": "37ce12838c1036e95abcd4c59c2f20faec3393c8f0075a4a1bf1515b50181528",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.reliquary",
+      "textHash": "f2ba3727a3fa347e",
+      "generationHash": "8c68e0f37767c9be",
+      "path": "/audio/voices/nav/nav.vault-locked.reliquary.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1264,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.reliquary.mp3",
+          "bytes": 18695,
+          "sha256": "2b59f2eda09cfb5aaabd785e6d4ef50e7ecbfc48b6b320945a57047989716e27",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.reliquary.ogg",
+          "bytes": 15221,
+          "sha256": "7d44584d21eec345c5c586c76f8938653350631e229b8599db8c97c21b811fd2",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.seed-bank-cache",
+      "textHash": "a4e46520d3761ba7",
+      "generationHash": "c9e9270a130b5b2a",
+      "path": "/audio/voices/nav/nav.vault-locked.seed-bank-cache.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1814,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.seed-bank-cache.mp3",
+          "bytes": 26375,
+          "sha256": "f3c7d4b0e5a345e70e02f16c41452b3476ace580236f7a57ac386df706b4c3f1",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.seed-bank-cache.ogg",
+          "bytes": 20933,
+          "sha256": "d063bf5d2a75128b96a2c61a6fc9be6bb6818669ec7593c817c477159edcc25a",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.special-collections-lockbox",
+      "textHash": "4f5b5a1051849a96",
+      "generationHash": "fe8af24878f97db1",
+      "path": "/audio/voices/nav/nav.vault-locked.special-collections-lockbox.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 2292,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.special-collections-lockbox.mp3",
+          "bytes": 32958,
+          "sha256": "94f67e7102a877f9478b06c974fe99bbc925574fa1a553c17cee81a39a9f4916",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.special-collections-lockbox.ogg",
+          "bytes": 25527,
+          "sha256": "b203d03dab9981d989c24044e4bf00866e2a089cd35562b9ecb3cce49a43e297",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-locked.tide-chest",
+      "textHash": "e3399aade2479c38",
+      "generationHash": "02e9bc51bfb4678b",
+      "path": "/audio/voices/nav/nav.vault-locked.tide-chest.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1494,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-locked.tide-chest.mp3",
+          "bytes": 21987,
+          "sha256": "623c1f410879b957bb1113c51c07361d232e92331c5b8c0538a05718ac70a6ad",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-locked.tide-chest.ogg",
+          "bytes": 17585,
+          "sha256": "b94b3b1f71d5e22f85cc7d791ec720988c2fc85e71f1b80d45492b72f114d0d5",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.archive-safe",
+      "textHash": "a1e6f74022ae8684",
+      "generationHash": "8bc87c5d08c7d1e4",
+      "path": "/audio/voices/nav/nav.vault-open.archive-safe.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1609,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.archive-safe.mp3",
+          "bytes": 23450,
+          "sha256": "9ada3bfd24692e52ba8a3a4bb3a7ba60b34ac0d530b6da5434423f60eeed1a70",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.archive-safe.ogg",
+          "bytes": 18828,
+          "sha256": "2364957020d8a861ae654571bbbba4a5012a6fd2ce6cde998d572f7cd8501271",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.merchants-coffer",
+      "textHash": "4184b77434b43a27",
+      "generationHash": "6c0155aa67a9e66d",
+      "path": "/audio/voices/nav/nav.vault-open.merchants-coffer.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1462,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.merchants-coffer.mp3",
+          "bytes": 21255,
+          "sha256": "717f49cca78efb05fabbe88673a367a58483bb3cb4b0131d50b7159ff64c52c5",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.merchants-coffer.ogg",
+          "bytes": 18993,
+          "sha256": "9dd203ecf11458e626b0a9d7a0a6b776337976133dd0c8812248e54f157a54d1",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.plate-case",
+      "textHash": "e14b513611930f35",
+      "generationHash": "095481fda40ce543",
+      "path": "/audio/voices/nav/nav.vault-open.plate-case.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1375,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.plate-case.mp3",
+          "bytes": 20158,
+          "sha256": "2922fe1f8f79f564b0e01bf925aaf0f46a0b4c8eee71a4a5fd58a6f45fdd22cb",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.plate-case.ogg",
+          "bytes": 18245,
+          "sha256": "6dd07ae07db91923ca542deb7c4b2ba56c00bdfe266733fca08df3753870fe76",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.prompt-box",
+      "textHash": "5240b5fea4f912c7",
+      "generationHash": "a64784e3aeda7add",
+      "path": "/audio/voices/nav/nav.vault-open.prompt-box.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1595,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.prompt-box.mp3",
+          "bytes": 23450,
+          "sha256": "9a7d65ac3da15a7227737af3e73f03e278cabb5bec5eb53f5069bc308161a712",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.prompt-box.ogg",
+          "bytes": 21201,
+          "sha256": "29b6e6991bbef7dd15ec5f28bc9c13fe76f868b2ef7c6cd170631afcabee503d",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.reliquary",
+      "textHash": "112c348e07bfe598",
+      "generationHash": "e440c28553705c17",
+      "path": "/audio/voices/nav/nav.vault-open.reliquary.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1339,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.reliquary.mp3",
+          "bytes": 19793,
+          "sha256": "5cebfa7c19d614fc956fc219043070a9f7b62300a7941912c1f289b59487cb39",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.reliquary.ogg",
+          "bytes": 17202,
+          "sha256": "e7d276c8485aacc566fec039317750d2703b5313e8012ce749e3c30ddac2a718",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.seed-bank-cache",
+      "textHash": "d756d17601813d2f",
+      "generationHash": "d593cce2505f6688",
+      "path": "/audio/voices/nav/nav.vault-open.seed-bank-cache.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1869,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.seed-bank-cache.mp3",
+          "bytes": 27107,
+          "sha256": "d550c664d8fdab4c4c0a325d74398065c379c95de2131f624877e3606dad3a38",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.seed-bank-cache.ogg",
+          "bytes": 22362,
+          "sha256": "8791b8a75cb1413876ee10c3d756c3d469fb9b1e9ba89d7388ccf51e7544dee4",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.special-collections-lockbox",
+      "textHash": "045bf0e83310d016",
+      "generationHash": "48ffbde0df2deedc",
+      "path": "/audio/voices/nav/nav.vault-open.special-collections-lockbox.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 2293,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.special-collections-lockbox.mp3",
+          "bytes": 32958,
+          "sha256": "e2b673e1282db8bf234a60214891918e54f9c097b16633d3b1890a4eb7c3c055",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.special-collections-lockbox.ogg",
+          "bytes": 25692,
+          "sha256": "ea2afcecc6533c9a701ae0c6d19afd6579a96266e0c62108019ba142d9deb265",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        }
+      ]
+    },
+    {
+      "lineId": "nav.vault-open.tide-chest",
+      "textHash": "78d77b2a89925be6",
+      "generationHash": "124cc9592a1a9593",
+      "path": "/audio/voices/nav/nav.vault-open.tide-chest.mp3",
+      "model": "eleven_v3",
+      "voice": "George",
+      "durationMs": 1446,
+      "formats": [
+        {
+          "format": "mp3",
+          "path": "/audio/voices/nav/nav.vault-open.tide-chest.mp3",
+          "bytes": 21255,
+          "sha256": "eb7ca660f7ae720a64a715e7712ff4c374d9c8c8c29b2739dba9c6592f4495b9",
+          "provenance": {
+            "encoder": "ffmpeg",
+            "encoderVersion": "8.1",
+            "sourceFormat": "wav"
+          }
+        },
+        {
+          "format": "ogg",
+          "path": "/audio/voices/nav/nav.vault-open.tide-chest.ogg",
+          "bytes": 17409,
+          "sha256": "aaf968edc85034077399c8e6015f4a630e8cea3f285317e655998299e1f7fd5a",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

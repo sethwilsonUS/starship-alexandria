@@ -6,20 +6,13 @@ import { speak, cancelSpeech, playUiCue } from '@/utils/speech';
 import { EXPEDITION_THEMES } from '@/game/expeditions';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { coord, routesFrom } from '@/game/player/routes';
-import { chartIntro, routeAnnouncement, routeDistance } from '@/game/audio/navigationNarration';
-import { bearings, mapDetails, prompts } from '@/game/audio/navigationScript.mjs';
+import { bearing, chartIntro, routeAnnouncement, routeDistance } from '@/game/audio/navigationNarration';
+import { mapDetails, prompts } from '@/game/audio/navigationScript.mjs';
 import type { Position } from '@/types/game';
 import { EventBridge } from '@/game/EventBridge';
 import { TILE } from '@/data/tilesets';
 import { useModalFocus } from './useModalFocus';
 import '@/styles/chart.css';
-
-function bearing(a: Position, b: Position) {
-  const x = b.x - a.x,
-    y = b.y - a.y;
-  if (!x && !y) return 'Here';
-  return bearings[(Math.round((Math.atan2(y, x) * 4) / Math.PI) + 8) % 8];
-}
 
 export default function MapOverlay() {
   const open = useGameStore((s) => s.session.gamePhase === 'viewing-map' && s.session.hasAreaMap);

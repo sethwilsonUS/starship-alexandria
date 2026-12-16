@@ -218,6 +218,21 @@ function validateJournals() {
   }
 }
 
+function validateProseLines(prefix, ranges, text) {
+  if (ranges === undefined) return;
+  const lines = text.split(/\r\n?|\n/);
+  let previous = 0;
+  if (!Array.isArray(ranges) || !ranges.length || !ranges.every((pair) => {
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isInteger)) return false;
+    const [first, last] = pair;
+    if (first <= previous || last < first || last > lines.length) return false;
+    previous = last;
+    return lines.slice(first - 1, last).every((line) => line.trim());
+  })) {
+    addError('books.yaml', `${prefix}.proseLines: Expected ordered, non-overlapping line ranges starting at 1 or later, without blank lines`);
+  }
+}
+
 function validateBooks() {
   const data = loadYaml('books.yaml');
   if (!data) return;
@@ -331,6 +346,7 @@ function validateBooks() {
                 addError('books.yaml', `${fragPrefix}: textFile must stay inside content/texts`);
               } else {
                 const text = fs.readFileSync(realTextPath, 'utf8');
+                validateProseLines(fragPrefix, frag.proseLines, text);
                 if (!isNonEmptyString(text)) {
                   addError('books.yaml', `${fragPrefix}: Text file is empty: ${frag.textFile}`);
                 }
