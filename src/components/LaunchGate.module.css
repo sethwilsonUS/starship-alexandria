@@ -564,15 +564,14 @@
   .guide { padding-top: 0.35rem; }
 }
 @media (max-height: 31rem) and (orientation: landscape) {
-  /* Put the controls beside the picture so they never cover captions. */
+  /* Put controls beside the picture. Keep the inherited minimum height
+     so a fallback transcript grows downward, with Skip still reachable. */
   .film[data-trailer]:has(.timeline) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 9.5rem;
     grid-template-rows: 1fr auto auto;
     justify-items: center;
     align-content: center;
-    min-height: 0;
-    height: 100svh;
   }
   .film[data-trailer]:has(.timeline) h1 {
     position: absolute;

@@ -137,7 +137,7 @@ test.describe('phone introduction', () => {
     await dialog.getByRole('button', { name: 'Show motion' }).tap();
     await expect(video).toHaveAttribute('aria-hidden', 'false');
     await dialog.getByRole('button', { name: 'Resume film' }).tap();
-    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(75.8);
+    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(76.1);
     await skip(page).tap();
     await expect(play).toBeFocused();
     // A player can make multiple byte-range requests for a single rendition.
@@ -172,6 +172,9 @@ test.describe('phone introduction', () => {
     await trailer(page).press('Enter');
     await expect(page.getByRole('region', { name: /transcript/i })).toContainText('The ship sails into sunlight.');
     await expect.poll(() => names(page)).toContain('phone_film_played');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(skip(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('slider', { name: 'Trailer position' })).toBeInViewport({ ratio: 1 });
     await page.locator('video').evaluate((el: HTMLVideoElement) => { el.currentTime = el.duration - 0.5; });
     await expect(trailer(page)).toBeFocused();
     expect(await names(page)).toEqual(['phone_preview', 'phone_film_played']);
