@@ -11,7 +11,7 @@ test('@cross-browser optional replay is captioned, still in reduced motion and k
   await page.goto('/?seed=first-light');
   await expect(page.getByRole('dialog').getByRole('status')).toContainText('Archive synchronized');
   expect(requests).toEqual([]);
-  const watch = page.getByRole('button', { name: /Play opening with still image/ });
+  const watch = page.getByRole('button', { name: /Play opening · 24 s with still image/ });
   await watch.focus();
   await page.keyboard.press('Enter');
   const film = page.getByRole('dialog', { name: 'Keep That Light On' });
@@ -144,7 +144,7 @@ test('@cross-browser a film delivery error leaves both the transcript and missio
     await page.setViewportSize({ width: 512, height: 384 });
     await page.goto('/?seed=third-light');
     await expect(page.getByRole('heading', { name: 'How to Play', level: 1 })).toBeFocused();
-    const watch = page.getByRole('button', { name: /Play opening with still image/ });
+    const watch = page.getByRole('button', { name: /Play opening · 24 s with still image/ });
     await expect(page.getByRole('button', { name: 'Begin recovery mission' })).toBeInViewport({ ratio: 1 });
     await expect(watch).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('button', { name: 'Watch trailer · 2:04' })).toBeInViewport({ ratio: 1 });
@@ -182,7 +182,7 @@ test('@cross-browser Watch and the transcript work before Resume and captions ar
     route.fulfill({ status: 200, body: 'WEBVTT\n\n', contentType: 'text/vtt' }),
   );
   const resume = page.getByRole('button', { name: 'Resume aboard Alexandria' });
-  const watch = page.getByRole('button', { name: /Play opening with still image/ });
+  const watch = page.getByRole('button', { name: /Play opening · 24 s with still image/ });
   const trailer = page.getByRole('button', { name: 'Watch trailer · 2:04' });
   try {
     await page.reload({ waitUntil: 'domcontentloaded' });

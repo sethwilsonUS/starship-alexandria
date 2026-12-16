@@ -48,7 +48,7 @@ test('@cross-browser ship hum plays on request and stops for the film and ready 
     await expect.poll(stopped).toBe(true);
     await play.click();
     await expect.poll(playing).toBe(true);
-    await page.getByRole('button', { name: /Play opening with still image/ }).press('Enter');
+    await page.getByRole('button', { name: /Play opening · 24 s with still image/ }).press('Enter');
     await expect(page.getByRole('button', { name: /Skip film/ })).toBeFocused();
     await expect.poll(stopped).toBe(true);
     await page.keyboard.press('Escape');

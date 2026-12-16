@@ -175,7 +175,8 @@ export default function LaunchGate() {
                 className={styles.watch}
                 onClick={() => playOptional('title')}
               >
-                {still ? <>Play opening<span className={styles.stillHint}> with still image</span></> : 'Watch opening film'} · 24 s
+                {still ? 'Play opening' : 'Watch opening film'} · 24 s
+                {still && <span className={styles.stillHint}> with still image</span>}
               </button>
               <button
                 type="button"

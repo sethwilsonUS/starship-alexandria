@@ -129,6 +129,7 @@ test.describe('phone introduction', () => {
     await expect(video).toHaveAttribute('aria-hidden', 'true');
     expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeCloseTo(124, 1);
     const seek = dialog.getByRole('slider', { name: 'Trailer position' });
+    await expectAxeClean(page, 'paused trailer');
     await seek.fill('75');
     await seek.press('ArrowRight');
     await expect(seek).toHaveAttribute('aria-valuetext', '1:16 of 2:04');
@@ -178,6 +179,22 @@ test.describe('phone introduction', () => {
     await page.locator('video').evaluate((el: HTMLVideoElement) => { el.currentTime = el.duration - 0.5; });
     await expect(trailer(page)).toBeFocused();
     expect(await names(page)).toEqual(['phone_preview', 'phone_film_played']);
+  });
+
+  test('a stalled trailer keeps the error, transcript and return control after playback aborts', async ({ page }) => {
+    await page.route('**/lamplight/film/*.{mp4,webm}', () => {});
+    await page.goto('/');
+    await trailer(page).tap();
+    await expect(skip(page)).toBeFocused();
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('The film could not play', { timeout: 20_000 });
+    const back = page.getByRole('button', { name: /Return to preview/ });
+    await expect(back).toBeFocused();
+    await expect(page.getByRole('region', { name: 'Trailer transcript' })).toContainText('Final chime fades.');
+    await expect(page.getByRole('slider')).toHaveCount(0);
+    await back.tap();
+    await expect(trailer(page)).toBeFocused();
+    expect(await names(page)).toEqual(['phone_preview']);
+    expect(await page.evaluate(() => localStorage.getItem('starship-alexandria-opening'))).toBeNull();
   });
 
   test('denied clipboard and video offer a selectable link and an accessible transcript', async ({ page }) => {

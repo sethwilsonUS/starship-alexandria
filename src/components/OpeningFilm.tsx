@@ -33,6 +33,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
   const playAttempt = useRef(0);
   const [caption, setCaption] = useState('');
   const [position, setPosition] = useState(0);
+  const [canSeek, setCanSeek] = useState(false);
   const [noCaptions, setNoCaptions] = useState(false);
   const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
   const showMotion = motionOverride ?? !still;
@@ -66,8 +67,9 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
   const play = useCallback((film: HTMLVideoElement) => {
     const attempt = ++playAttempt.current;
     void film.play().catch((error) => {
-      // Pause, resume and a source change can all settle an older promise.
-      if (attempt !== playAttempt.current) return;
+      // The stall timeout also pauses the player. A late AbortError must
+      // not replace the transcript and return action with a broken Resume.
+      if (closed.current || failed.current || attempt !== playAttempt.current) return;
       if (error.name === 'AbortError' && film.paused) setPhase('paused');
       else fail(error.name === 'NotAllowedError');
     });
@@ -178,6 +180,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
           aria-describedby="opening-description"
           muted={process.env.NEXT_PUBLIC_E2E === '1'}
           aria-hidden={!showMotion}
+          onLoadedMetadata={() => { if (trailer) setCanSeek(true); }}
           onPlay={(e) => {
             // After a seek WebKit can resume the clock without firing another
             // playing event. Keep Pause available while it buffers.
@@ -258,7 +261,7 @@ export default function OpeningFilm({ still, source, volume = 1, onClose }: Open
             value={position}
             aria-label="Trailer position"
             aria-valuetext={`${timestamp(position)} of 2:04`}
-            disabled={phase === 'loading'}
+            disabled={!canSeek || phase === 'loading'}
             onChange={(event) => {
               const next = event.currentTarget.valueAsNumber;
               if (video.current) video.current.currentTime = next;
