@@ -767,7 +767,7 @@ export default class ExploreScene extends Scene {
       .setName('object');
     if (!pad) container.add(softSpot(this, 0, 24, size, size * 0.29, 0x030515, 0.94));
     container.add([glow, sprite]);
-    if (style === 'float') container.setData('pickup', true);
+    if (style === 'float') container.setData({ pickup: true, homeY: container.y });
     return container;
   }
 
@@ -787,14 +787,17 @@ export default class ExploreScene extends Scene {
 
     const container = this.interactiveContainers.get(id);
     if (!container) return;
-    if (container.getData('pickup')) {
-      if (!container.getData('homeY')) container.setData('homeY', container.y);
-      container.setDepth(11).setY(container.getData('homeY') - TILE_SIZE * 1.12);
-    }
+    // Follow the highlight above the hood. Repeated prompts can interrupt
+    // a lift, so always aim for the same height above the floor.
+    this.tweens.killTweensOf(container);
+    const pickup = container.getData('pickup');
+    const y = pickup ? container.getData('homeY') - TILE_SIZE * 1.12 : container.y;
+    if (pickup) container.setDepth(11);
     if (this.shouldAnimate()) {
-      this.tweens.add({ targets: container, scale: 1.12, duration: 140, ease: 'Sine.easeOut' });
+      this.tweens.add({ targets: container, ...(pickup ? { y } : {}), scale: 1.12, duration: 140, ease: 'Sine.easeOut' });
     } else {
       container.setScale(1.1);
+      if (pickup) container.setY(y);
     }
   }
 
@@ -817,9 +820,11 @@ export default class ExploreScene extends Scene {
       type === 'book' ? this.bookContainers : type === 'journal' ? this.journalContainers : null;
     const container = containers?.get(id);
     if (container) {
+      this.tweens.killTweensOf(container);
       container.destroy();
       containers?.delete(id);
     } else if (type === 'map' && this.mapContainer) {
+      this.tweens.killTweensOf(this.mapContainer);
       this.mapContainer.destroy();
       this.mapContainer = null;
     }

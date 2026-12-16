@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EXPEDITION_THEME_IDS, generateExpedition } from '../../expeditions';
 import { buildScenery, preloadRuins } from '../ruins';
 import { horizonMask } from '../ruinsHorizon';
-import { planTraces, traceFrames } from '../ruinsTraces';
+import { planTraces, poolReflections, traceFrames, WATER_FRAMES } from '../ruinsTraces';
 import { center, STEP, sceneryOccupants } from '../scenery';
 
 const frames = { ...traces, ...neighborhoods };
@@ -114,6 +114,33 @@ describe('weathering and distant scenery', () => {
       }
     },
   );
+  it('spaces pool reflections across wet grout without crossing the dry rim', () => {
+    for (const seed of ['theme-rec', 'winter', 'steady-lantern', 'meridian']) {
+      const world = generateExpedition({ themeId: 'rec', seed, collectedFragmentIds: [] });
+      const reflections = poolReflections(world);
+      expect(reflections).toEqual(poolReflections(world));
+      expect(reflections.length).toBeGreaterThan(1);
+      expect(new Set(reflections.map((r) => r.scale)).size).toBeGreaterThan(1);
+      for (const [i, { x, y, scale, offset }] of reflections.entries()) {
+        expect(offset).toBeGreaterThanOrEqual(0);
+        expect(offset).toBeLessThan(WATER_FRAMES);
+        for (const other of reflections.slice(0, i)) {
+          expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThanOrEqual(2.5 * STEP);
+        }
+        for (const edge of [x - 80 * scale, x + 80 * scale]) {
+          for (const side of [y - 40 * scale, y + 40 * scale]) {
+            expect(world.cells[Math.floor(side / STEP)][Math.floor(edge / STEP)]).toMatchObject({
+              walkable: true,
+              surface: 'water',
+            });
+          }
+        }
+      }
+    }
+    const harbor = generateExpedition({ themeId: 'harbor', seed: 'theme-harbor', collectedFragmentIds: [] });
+    expect(poolReflections(harbor)).toEqual([]);
+  });
+
   it('skips the duplicate end frames and holds both loops absolutely still in reduced motion', () => {
     const water = new Set<number>(),
       sun = new Set<number>();
