@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateExpedition } from '../../expeditions';
+import { DEFAULT_FRAGMENT_CATALOG, generateExpedition } from '../../expeditions';
 import { coord } from '../../player/routes';
 import { createHavenRoute } from '../havenRoutes';
 
@@ -18,6 +18,20 @@ describe('Haven in the library', () => {
     const step = route.update(1200, world.spawn);
     expect(step.running).toBe(true);
     expect(route.update(0, world.spawn)).toEqual(step);
+  });
+
+  it('starts on the cart side of the furniture when the usual spot is boxed in', () => {
+    // Two chairs, the journal and a book truck enclose the tile beside returns.
+    const world = generateExpedition({
+      seed: 'east-branch-3252',
+      themeId: 'library',
+      collectedFragmentIds: DEFAULT_FRAGMENT_CATALOG.map((f) => f.id),
+    });
+    const route = createHavenRoute(world);
+    const start = route.update(0, world.spawn);
+    expect(start).not.toMatchObject({ x: world.spawn.x + 3, y: world.spawn.y });
+    const landed = route.update(6500, world.spawn);
+    expect(landed).toMatchObject({ perch: 'returnCart', running: false, elevation: 1 });
   });
 
   it('grounds a jump locally on Reduced Motion and restarts from the same perch', () => {

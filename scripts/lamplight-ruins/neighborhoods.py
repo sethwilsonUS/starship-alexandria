@@ -695,6 +695,103 @@ def terminal(checkout=False):
         receipt_printer(-22)
 
 
+# East Branch. The staff still wash both crocks and shake out the old tea towel.
+def haven_bowls():
+    glaze = material("Milk glaze", "ffefca", gloss=0.25)
+    water = material("Window in the water", "58acc3", "296581", gloss=0.16, freq=5)
+    kibble = [burl, oak, copper, ochre]
+    box(0, 0, 0.6, 80, 43, 1.2, teal, 0.5)
+    for side in (-1, 1):
+        for x, w in [(33, 1), (36, 2)]:
+            box(x * side, 0, 1.25, w, 42, 0.2, cream)
+        for y in range(-19, 20, 3):
+            rod((40 * side, y, 0.7), (side * U(41, 44), y + U(-1, 1), 0.4), 0.4, cream)
+    for x, y in [(-6, 16), (-2, 18), (-3, 14)]:
+        disc(x, y, 1.2, 1.5, 1.9, ochre, 6)
+    for x, y, paint in [(-17, 2, copper), (17, -2, blue)]:
+        disc(x, y, 1.2, 12, 10, paint, 40, 15)
+        ring(x, y, 6, 13.5, 0.8, glaze)
+        ring(x, y, 11, 14, 2, glaze)
+        if x < 0:
+            disc(x, y, 11.2, 12.5, 0.3, walnut, 32)
+            for count, radius in [(13, 9.7), (8, 5.9), (3, 2.1)]:
+                for i in range(count):
+                    a = i * tau / count + U(-0.08, 0.08)
+                    disc(x + radius * cos(a), y + radius * sin(a), 11.4, U(1.6, 2.4),
+                         U(1, 3), pick(kibble), 6)
+        else:
+            disc(x, y, 11.2, 12.5, 0.4, water, 40)
+            # Two broken strokes of reflected window mullion.
+            for dx, length in [(-6, 9), (-2, 6)]:
+                rod((x + dx, y + 4, 11.65), (x + dx + 3, y + 4 - length, 11.65), 0.68, cream)
+
+
+def haven_tray():
+    enamel = material("Sage enamel", "71a49d", "2b635d", freq=5, gloss=0.32)
+    grit = material("Clean litter", "ead5af", "a48866", freq=53)
+    # Tapered pan with rounded corners and a rolled lip. The middle of the
+    # near side drops low enough to step through.
+    def rim(w, d, z):
+        return [(sx * (w - 9) + 9 * cos(a), sy * (d - 9) + 9 * sin(a), z)
+                for corner, (sx, sy) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)])
+                for a in [(corner + i / 6) * pi / 2 for i in range(7)]]
+    slab([(x, y) for x, y, _ in rim(33, 22, 0)], 0, 7, enamel)
+    low, high = rim(33, 22, 6), rim(37, 26, 19)
+    low[7:7] = [(x, 22, 6) for x in [18, 12, -12, -18]]
+    high[7:7] = [(x, 26, z) for x, z in [(18, 19), (12, 12), (-12, 12), (-18, 19)]]
+    n = len(low)
+    solid(low + high, [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], enamel)
+    stroke(high + high[:1], 2.2, enamel)
+    slab([(x, y) for x, y, _ in rim(33, 22, 0)], 7, 2, grit)
+    for _ in range(135):
+        disc(U(-30, 30), U(-19, 19), 9, U(0.4, 1.15), U(0.2, 0.9), pick([cream, grit, burl]), 5)
+    # A slotted scoop rests across the right rim.
+    for x in range(15, 32, 4):
+        box(x, 7, 10.5, 2, 15, 2, cream, 0.6)
+    for y in [0, 14]:
+        box(23, y, 11, 18, 2, 3, cream, 0.5)
+    rod((23, 0, 11), (32, -31, 24), 2.3, cream, 12)
+    rod((29, -20, 20), (33, -33, 25), 3.2, blue, 12)
+
+
+def haven_mouse():
+    # A felt mouse pieced from a worn red book cover. The seam and pale
+    # ears distinguish it from a live mouse even at the ordinary play zoom.
+    stroke([(-7, 1, 2), (-16, 5, 1), (-24, 4, 1), (-28, -2, 1), (-25, -9, 1),
+            (-18, -11, 1), (-16, -16, 1)], 1.15, cream)
+    orb(-3, 0, 10, 11, red, 0.91)
+    rod((0, 0, 10), (16, 5, 8), 10, red, 20, 2.3)
+    for y in [-5, 8]:
+        orb(4, y, 18, 5, cream, 0.69)
+        orb(5, y, 20, 3.4, copper, 0.54)
+    for x in [-10, -6, -2]:
+        z = 10 + 0.91 * (121 - (x + 3) ** 2) ** 0.5
+        rod((x, 0, z), (x + 1.5, 0, z + 0.3), 0.8, cream)
+    orb(10, 7, 12, 1.5, ink)
+    orb(16, 5, 8, 2.5, ink)
+
+
+def haven_ball():
+    wool = material("Darning wool", "ffca69", "c0712d", freq=17)
+    stroke([(2, 3, 6), (8, 7, 1.4), (14, 10, 1.4), (20, 10, 1.4), (25, 7, 1.4),
+            (26, 2, 1.4), (23, -2, 1.4), (17, -4, 1.4), (15, -8, 1.4), (18, -12, 1.4)],
+           1.4, wool)
+    orb(-6, 0, 12, 11.6, copper)
+    # Three overlapping bands of yarn pulled across the crown.
+    for j, angle in enumerate([0.69, -0.86, 0.54]):
+        for i in range(3):
+            offset = (j - 1) * 6 + (i - 1) * 2.4
+            r = (144 - offset ** 2) ** 0.5
+            strand = []
+            for k in range(19):
+                a = pi * k / 18
+                u = r * cos(a)
+                strand.append((-6 + u * cos(angle) - offset * sin(angle),
+                               u * sin(angle) + offset * cos(angle), 12 + r * sin(a)))
+            stroke(strand, 1.42, cream if i == 1 else wool)
+
+
+
 # Riverside. The scoreboard was left at a one-point game.
 def basketball(x, y, z, r):
     orb(x, y, z, r, coral)
@@ -1468,6 +1565,10 @@ for name, draw in [
     ("terminal", terminal),
     ("checkoutTerminal", lambda: terminal(checkout=True)),
     ("returnCart", return_cart),
+    ("havenBowls", haven_bowls),
+    ("havenTray", haven_tray),
+    ("havenMouse", haven_mouse),
+    ("havenBall", haven_ball),
     ("pingPong", ping_pong),
     ("towelRack", towel_rack),
     ("potteryWheel", pottery_wheel),
@@ -1513,7 +1614,7 @@ atlas(
     "neighborhoods",
     supersample=1 if preview else 2,
     save_master=not preview,
-    last_row=("checkoutTerminal",),
+    last_row=("checkoutTerminal", "havenBowls", "havenTray", "havenMouse", "havenBall"),
 )
 (Path(cf.out) / "cycles.json").write_text(
     json.dumps(dict(gpu, seconds=round(time.perf_counter() - start, 3)), indent=2)

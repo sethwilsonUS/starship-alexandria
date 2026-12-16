@@ -42,7 +42,13 @@ export function createHavenRoute(world: GeneratedExpedition) {
   walls[world.extraction.y][world.extraction.x] = TILE.WALL;
   const floor = walls.flatMap((row, y) => row.flatMap((tile, x) => tile === TILE.EMPTY ? [{ x, y }] : []));
   const desk = { x: world.spawn.x + 3, y: world.spawn.y };
-  let here: Spot = floor.reduce((best, p) => distance(p, desk) < distance(best, desk) ? p : best);
+  // The journal and furniture can box in a tile that looks free. Flood
+  // out from the cart to find a desk-side start with a clear first trip.
+  // Sort a copy so subsequent seeded walks keep their original order.
+  const cart = seats.find((s) => s.perch === 'returnCart');
+  const fromCart = cart && routesFrom(cart, walls, []);
+  const byDesk = [...floor].sort((a, b) => distance(a, desk) - distance(b, desk));
+  let here: Spot = byDesk.find((p) => fromCart?.to(p)) ?? byDesk[0];
   const legs: Leg[] = [{ to: here, ms: 3300 }];
   let playful = new SeededRandom(world.seed + '|haven:tag').chance(1 / 12);
   let step: { from: Point; to: Point; age: number } | undefined;

@@ -11,7 +11,7 @@ const info = JSON.parse(await readFile(join(root, 'cycles.json'), 'utf8'));
 assert(info.gpu_active && info.samples === 128, 'Expected production Cycles pass');
 const coordinates = await readFile(join(root, 'neighborhoods.json'));
 const frames = JSON.parse(coordinates);
-assert.equal(Object.keys(frames).length, 80);
+assert.equal(Object.keys(frames).length, 84);
 
 // With the camera between zoom stops, bilinear sampling can reach into
 // the dark backing outside the parquet. Extend the paint and normals

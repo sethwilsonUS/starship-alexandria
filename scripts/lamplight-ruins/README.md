@@ -17,9 +17,11 @@ Each pair contains a material pass at 32 samples and an emission pass at eight s
 
 The last four destinations share [one set of miniatures](neighborhoods.py). A pirate map in chalk and a model solar system made of painted beads hang below the clock at Maple Street. The library has a sunburst window between two green lamps. At Riverside the home team is up by one. A locomotive stands at Union Station. Across the concourse, a neon sign still glows over the two remaining paperbacks at Booked Solid.
 
-The 80 pieces include a school locker with a half-open door, an upturned desk, a gym floor stencil, a wet strip of pool tile, clay tiles splashed with slip, platform rails and the shop counter with an open till. The mobile, shop sign and bulbs use the same camera as the furniture. The map generator reserves floor space beside the locker and till for readable notes. Tests check the ground under each facade and the tile under each solid object.
+The 84 pieces include a school locker with a half-open door, an upturned desk, a gym floor stencil, a wet strip of pool tile, clay tiles splashed with slip, platform rails and the shop counter with an open till. The mobile, shop sign and bulbs use the same camera as the furniture. The map generator reserves floor space beside the locker and till for readable notes. Tests check the ground under each facade and the tile under each solid object.
 
 At the circulation desk, the last receipt curls over the edge of the counter. Haven left a paw print on the printer lid in blue stamp ink. The `checkoutTerminal` frame keeps the printer out of the computer lab. It occupies spare space on the last row of the atlas so the older pieces keep their original coordinates and wood grain.
+
+The last row also holds four signs of life at East Branch. The paired crocks sit on a striped tea towel by checkout. A shallow green litter pan with a scoop fits in the tiled computer lab. Look beside the armchairs for a red mouse in the children’s room and a ball of yarn in the reading room. The fixtures take a single tile each. The toys have smaller shadows and can be stepped over. Place these pieces after fitting the cart so they never claim a destination or displace an existing chair.
 
 The library’s parquet alternates the grain direction every three boards. Keep the wood tones close together so a sunbeam can cross the floor without the seams competing with books, paws or the edges of furniture. Check the aisle under the sunburst window and the darker paths between shelves at play size.
 
@@ -36,6 +38,8 @@ node "$s/neighborhoods.mjs" "$d/approved"
 node "$s/manifest.mjs" --write
 node "$s/manifest.mjs"
 ```
+
+For a local production bake on Apple Silicon, prefix the render command with `COLAB_FORCE_ALLOW_METAL=1` and replace `--target colab --gpu L4` with `--target local`. Different GPU backends can introduce tiny differences in the original paint. For an addition to the last row, verify the existing rectangles still match and copy just the new RGBA rectangles from each packed pass onto the previous sheet before writing the manifest.
 
 To check framing locally, replace `--target colab --gpu L4` with `--target local --arg preview` and write to a different directory. Review both color and normals. The rows in the Blender master are separated along the camera ray to isolate shadows. Judge grounding at the projected origins in the game. Check the paper airplane and locker, the slant of the sun through the branch window, the column of light from the headlamp, the sign over the cashbox and the edge of the wet tiles with and without motion.
 

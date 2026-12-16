@@ -60,6 +60,12 @@ export class NeighborhoodScenery extends Scenery {
       const x = center(entity.position.x);
       const y = center(entity.position.y);
       const scale = entity.scale ?? 0.85;
+      if (entity.propId === 'havenMouse' || entity.propId === 'havenBall') {
+        // A small contact shadow under the stuffing, leaving the tail on the floor.
+        this.shade(x - 2, y + 1, 39 * scale, 26 * scale, 0.83);
+        this.place(this.details, entity.propId, x, y, scale);
+        continue;
+      }
       if (entity.rug) this.place(this.inlay, entity.rug, x, y, 0.67);
       this.feature(entity === checkout ? 'checkoutTerminal' : entity.propId, x, y, scale, entity.blocksMovement);
       if (entity.propId === 'cashbox') this.fire(x, y - 34, 0xffce7c, 161, 0.64);
