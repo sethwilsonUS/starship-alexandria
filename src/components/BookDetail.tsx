@@ -116,7 +116,7 @@ export default function BookDetail() {
           <div className={styles.sizing} role="group" aria-label="Reading text size">
             <button
               type="button"
-              aria-label="Decrease reading text size"
+              aria-label="Decrease reading text size · A−"
               aria-disabled={size === 100}
               onClick={() => setSize((n) => Math.max(100, n - 25))}
             >
@@ -127,7 +127,7 @@ export default function BookDetail() {
             </span>
             <button
               type="button"
-              aria-label="Increase reading text size"
+              aria-label="Increase reading text size · A+"
               aria-disabled={size === 200}
               onClick={() => setSize((n) => Math.min(200, n + 25))}
             >

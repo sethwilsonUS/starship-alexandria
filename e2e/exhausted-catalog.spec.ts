@@ -142,7 +142,7 @@ test('an exhausted catalog still allows expeditions and grants the vault lore re
   );
   await page.keyboard.press('Escape');
   await expect(archive).toBeHidden();
-  const newExpedition = library.getByRole('button', { name: 'Begin another expedition to Earth' });
+  const newExpedition = library.getByRole('button', { name: /^New expedition\b/ });
   await expect(newExpedition).toBeVisible();
   await newExpedition.focus();
   await page.keyboard.press('Enter');

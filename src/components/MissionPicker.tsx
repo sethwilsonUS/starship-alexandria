@@ -147,7 +147,8 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
             type="button"
             className={styles.close}
             onClick={close}
-            aria-label="Close destination picker (Esc)"
+            aria-label="Close destination picker · Esc"
+            aria-keyshortcuts="Escape"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
               <path d="M5 5l14 14m-14 0L19 5" stroke="currentColor" strokeWidth="2" />

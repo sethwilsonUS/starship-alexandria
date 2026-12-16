@@ -151,8 +151,8 @@ function Chart() {
             </span>
             <h2>{title}</h2>
           </div>
-          <button className="chart-close" aria-label="Close area map" onClick={close} data-autofocus>
-            Close <kbd aria-hidden="true">Esc</kbd>
+          <button className="chart-close" aria-keyshortcuts="Escape" onClick={close} data-autofocus>
+            Close area map <kbd>Esc</kbd>
           </button>
         </header>
         <div className="chart-columns">

@@ -406,7 +406,7 @@ test('Surprise Me never immediately repeats the previous destination', async ({ 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('region', { name: 'Library Collection' })).toBeVisible();
 
-  const newExpedition = page.getByRole('button', { name: 'Begin new expedition to Earth' });
+  const newExpedition = page.getByRole('button', { name: /^New expedition\b/ });
   await newExpedition.focus();
   await page.keyboard.press('Enter');
   picker = page.getByRole('dialog', { name: 'Choose the next recovery site' });
