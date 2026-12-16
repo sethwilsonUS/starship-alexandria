@@ -17,11 +17,12 @@ const keys = new Set();
 function atlas(name, metadata, expectedHeight) {
   const file = directory + metadata + '.json';
   const frames = JSON.parse(read(file));
-  for (const [key, { left, top, w, h, ox, oy }] of Object.entries(frames)) {
+  for (const [key, { left, top, w, h, ox, oy, density = 1 }] of Object.entries(frames)) {
     assert(!keys.has(key), 'Duplicate frame ' + key);
     keys.add(key);
     assert([left, top, w, h, ox, oy].every(Number.isInteger));
-    assert(w > 0 && h > 0 && left >= 0 && top >= 0 && left + w <= 2048 && top + h <= expectedHeight);
+    assert([1, 2, 3].includes(density), key);
+    assert(w > 0 && h > 0 && left >= 0 && top >= 0 && left + w * density <= 2048 && top + h * density <= expectedHeight);
   }
   const images = [name + '.png', name + '-normal.png'].map((image) => {
     const path = directory + image;
@@ -38,13 +39,23 @@ function atlas(name, metadata, expectedHeight) {
 // The aftermath atlas has no tileable floor crops. Its two-pixel gutters should be
 // clear on every side. A missing rib or the tip of a broken spar is easy to
 // overlook in a 53-piece contact sheet.
-const aftermath = atlas('aftermath', 'aftermath', 960);
-const neighborhoods = atlas('neighborhoods', 'neighborhoods', 1216);
+const aftermath = atlas('aftermath', 'aftermath', 848);
+const neighborhoods = atlas('neighborhoods', 'neighborhoods', 896);
 for (const files of [aftermath, neighborhoods]) {
   const pieces = JSON.parse(read(files[2].file));
+  const bounds = Object.entries(pieces).map(([name, { left, top, w, h, density = 1 }]) => ({
+    name, left, top, w: w * density, h: h * density,
+  }));
+  for (const a of bounds) {
+    for (const b of bounds) {
+      if (a === b) continue;
+      assert(a.left + a.w + 8 <= b.left || b.left + b.w + 8 <= a.left ||
+        a.top + a.h + 8 <= b.top || b.top + b.h + 8 <= a.top, 'Gutter ' + a.name + '/' + b.name);
+    }
+  }
   for (const { file } of files.slice(0, 2)) {
     const alpha = await sharp(read(file)).extractChannel('alpha').raw().toBuffer();
-    for (const [name, { left, top, w, h }] of Object.entries(pieces)) {
+    for (const { name, left, top, w, h } of bounds) {
       // A repeating tile deliberately fills the crop all the way out.
       if (name.startsWith('tile')) {
         assert.deepEqual([w, h], [80, 80], name);
@@ -144,6 +155,7 @@ const sources = [
   'aftermath.py',
   'neighborhoods.py',
   'neighborhoods.mjs',
+  'detail.mjs',
   'conservatory.py',
   'orangery.py',
   'pack.mjs',
@@ -159,7 +171,7 @@ const record = {
   license: 'MIT (see LICENSE in the repository root)',
   origin: 'Original procedural models adapted from the Starship Alexandria Scriptorium bake-off',
   renderer:
-    'Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath and neighborhoods at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.',
+    'Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath and neighborhoods at 2x and for their close-ups at 4x, 7x, 8x and 16x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.',
   recipe:
     'Follow scripts/lamplight-ruins/README.md and NOCTURNE.md to render the base and Colab layers and pack the masters',
   sources: sources.map(hash),

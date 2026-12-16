@@ -8,6 +8,23 @@ export const SHIP_TERMINAL = { x: 366, y: 591 } as const;
 export const SHIP_WALK = { left: 338, right: 1205, top: 554, bottom: 716 } as const;
 
 /**
+ * The back of the rug is only 36px in front of the crew. Walk in a
+ * shallow arc around their workspaces so the hood clears both faces.
+ * Project only the soles. Station ranges, destinations and travel times
+ * remain in deck coordinates. This is linear in y and always monotone.
+ */
+export function deckFootY(x: number, y: number, crew: readonly { x: number }[], inverse = false) {
+  const front = 631;
+  if (y >= front) return y;
+  let distance = Infinity;
+  for (const person of crew) distance = Math.min(distance, Math.abs(person.x - x));
+  if (distance >= 142) return y;
+  const t = Math.min(1, (142 - distance) / 107);
+  const compression = 1 - (48 / (front - SHIP_WALK.top)) * t * t * (3 - 2 * t);
+  return front - (front - y) * (inverse ? 1 / compression : compression);
+}
+
+/**
  * Frame the stained glass above the usual walk. A short ultrawide window
  * can fit the floor or the high vault, so let the player look up by walking
  * towards the shelves. The camera stays still on a normal desktop.
@@ -289,6 +306,7 @@ export interface ShipDeck {
   readonly elapsedMs: number;
   readonly description: string;
   readonly pad: { x: number; y: number };
+  setDetail: (enabled: boolean) => void;
   setCharge: (amount: number) => void;
   setBay: (index: number) => void;
   destroy: () => void;
@@ -320,7 +338,35 @@ export function createShip(
     const wings = keep(scene.add.image(720, 250, WINGS).setDepth(-11));
     if (!view.starboard) wings.setCrop(0, 0, SHIP_ART.width / 2, 420);
   }
-  keep(scene.add.image(720, 432, deckKey).setDepth(-8));
+  const painting = keep(scene.add.image(720, 432, deckKey).setDepth(-8));
+  const detailKey = 'detail-' + deckKey;
+  let detail: HTMLImageElement | undefined;
+  // Keep the verified standard image on screen until the optional replacement
+  // decodes. Never put a slow second download on the boarding critical path.
+  function setDetail(enabled: boolean) {
+    if (!enabled) {
+      if (!detail) return;
+      if (!disposed) painting.setTexture(deckKey).setDisplaySize(SHIP_ART.width, SHIP_ART.height);
+      if (scene.textures.exists(detailKey)) scene.textures.remove(detailKey);
+      detail.removeAttribute('src');
+      detail = undefined;
+      return;
+    }
+    if (disposed || detail) return;
+    const image = new Image();
+    detail = image;
+    image.src = '/graphics/deck/deck-' + roomName(room, phase) + '.webp';
+    image.decode().then(() => {
+      if (disposed || detail !== image || !painting.scene) return;
+      const offline = process.env.NEXT_PUBLIC_E2E === '1' && image.naturalWidth === 5840 && image.naturalHeight === 3280;
+      if (!offline && (image.naturalWidth !== 3942 || image.naturalHeight !== 2214)) return;
+      if (scene.textures.addImage(detailKey, image)) {
+        painting.setTexture(detailKey).setDisplaySize(SHIP_ART.width, SHIP_ART.height);
+      }
+    }).catch(() => {
+      // A failed request, invalid WebP or early departure leaves Standard in place.
+    });
+  }
   // The pin in all four Cycles scenes projects to (720, 177).
   const wren = keep(scene.add.image(720, 147, WREN, 0).setDepth(-7).setDisplaySize(96, 96));
   const reflectedSky = createLightLoop(
@@ -581,6 +627,7 @@ export function createShip(
     scene.events.off('shutdown', destroy);
     for (const item of objects) if (item.scene) item.destroy();
     objects.length = 0;
+    setDetail(false);
   }
   update(0, 0);
   scene.events.on('update', update);
@@ -593,6 +640,7 @@ export function createShip(
     },
     description: describeShip(collected, { room, phase }),
     pad: { ...SHIP_PAD },
+    setDetail,
     setBay(index) {
       if (disposed) return;
       const next = Math.min(bayCount - 1, count(index));

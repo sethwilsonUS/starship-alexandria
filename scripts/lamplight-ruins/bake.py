@@ -1549,7 +1549,18 @@ stamp("cabinet", monastic_shelf)
 stamp("broken", aisle_pier)
 
 
-def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False, last_row=()):
+def detail_pass(names, width, density, preview):
+    """Render a few small pieces at close-up scale, including world normals."""
+    global W
+    W = width
+    for name in list(pieces):
+        if name not in names:
+            del pieces[name]
+    assert set(names) == set(pieces)
+    atlas("detail", "detail", density=density, save_master=not preview)
+
+
+def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False, last_row=(), density=1):
     # Bin pack by descending height with generous gutters for accurate per-asset
     # bounce and extra space under tall arches for their shadow.
     global H
@@ -1573,7 +1584,7 @@ def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False
     if H > W:
         raise ValueError("Atlas too high")
     camera.ortho_scale = W / 64
-    scene.render.resolution_x, scene.render.resolution_y = W, H
+    scene.render.resolution_x, scene.render.resolution_y = W * density, H * density
     (args.out / f"{metadata}.json").write_text(json.dumps(records, separators=(",", ":")) + "\n")
     if args.layout:
         return
@@ -1605,6 +1616,10 @@ def atlas(file="archive", metadata="frames", *, supersample=1, save_master=False
             )
         ):
             retreat = 1630
+        if density > 1 and len(pieces) == 1:
+            # A single close-up model has no neighbors to cast shadows.
+            # Keep its local ground at Z=0 for inspection in Blender.
+            retreat = 0
 
         def to_world(a, b, c):
             return world(a * s + dx, b * s + dy + retreat * 0.5, c * s + retreat)

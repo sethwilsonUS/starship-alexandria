@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { GraphicsControl, GraphicsMode } from '@/game/viewport';
 import { visit } from '@/analytics/browser';
 import { hasSeenOpening } from './openingHistory';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
@@ -14,7 +15,7 @@ import HowToPlayContent from './HowToPlayContent';
 import { useModalFocus } from './useModalFocus';
 import styles from './LaunchGate.module.css';
 
-export default function LaunchGate() {
+export default function LaunchGate({ graphics }: { graphics?: GraphicsControl }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const open = useGameStore((state) => state.session.launchGateOpen);
   const ready = useGameStore((state) => state.session.contentReady);
@@ -26,6 +27,7 @@ export default function LaunchGate() {
   const still = useReducedMotion();
   const volume = useGameStore((state) => state.settings.masterVolume);
   const [watching, setWatching] = useState<'begin' | 'title' | 'trailer' | null>(null);
+  const [mode, setMode] = useState<GraphicsMode>('standard');
   const [files, setFiles] = useState<EventBridgeEvents['loading-files']>();
   useEffect(() => EventBridge.subscribe('loading-files', setFiles), []);
   useEffect(() => {
@@ -39,12 +41,13 @@ export default function LaunchGate() {
 
   const board = useCallback(() => {
     if (!useGameStore.getState().session.launchGateOpen) return;
+    graphics?.apply(mode);
     actions.acceptLaunchGate();
     EventBridge.emit('launch-accepted');
     requestAnimationFrame(() => {
       if (document.activeElement === document.body) document.getElementById('game-controls')?.focus();
     });
-  }, [actions]);
+  }, [actions, graphics, mode]);
   const watch = useRef<HTMLButtonElement>(null);
   const trailer = useRef<HTMLButtonElement>(null);
   const restoreWatch = useRef<'title' | 'trailer' | null>(null);
@@ -107,6 +110,7 @@ export default function LaunchGate() {
       <div
         ref={dialogRef}
         className={styles.panel}
+        data-graphics={graphics ? true : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={returning ? 'resume-title' : 'how-to-launch-title'}
@@ -188,6 +192,27 @@ export default function LaunchGate() {
                 Watch trailer · 2:04
               </button>
             </div>
+            {graphics && (
+              <div className={styles.graphics}>
+                <label htmlFor="launch-graphics">Graphics</label>
+                <select
+                  id="launch-graphics"
+                  disabled={!ready}
+                  value={mode}
+                  aria-describedby="graphics-note"
+                  onChange={(event) => setMode(event.target.value as GraphicsMode)}
+                >
+                  <option value="standard">Standard</option>
+                  <option value="enhanced">Enhanced · 1080p at 16:9</option>
+                  <option value="ultra">Ultra · 1440p at 16:9</option>
+                </select>
+                <span id="graphics-note" aria-live="polite" aria-atomic="true">
+                  {mode === 'standard'
+                    ? 'Higher settings are experimental and last until reload.'
+                    : 'Experimental. Return to Standard in Options (O) if the game slows down.'}
+                </span>
+              </div>
+            )}
             <p id="film-audio" className={styles.audio}>
               {returning ? 'Audio starts on play or resume.' : 'Begin includes the skippable 24-second opening.'}
               <br />Both films have audio description, AI voices and captions.

@@ -1,8 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { deckCenterY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD } from '../ship';
+import { deckCenterY, deckFootY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD } from '../ship';
 import { desktopViewport } from '../../viewport';
 
 describe('deck framing', () => {
+  it('keeps a clear sightline over the hood and an invertible walk near both crew members', () => {
+    const crew = [{ x: 563, y: 518 }, { x: 944, y: 518 }];
+    for (const person of crew) {
+      for (const dx of [-30, 0, 30]) {
+        const x = person.x + dx;
+        const back = deckFootY(x, 554, crew);
+        expect(back - 117).toBeGreaterThan(person.y - 42);
+        let prev = back - 1;
+        for (let y = 554; y <= 716; y += 3) {
+          const sole = deckFootY(x, y, crew);
+          expect(sole).toBeGreaterThan(prev);
+          expect(deckFootY(x, sole, crew, true)).toBeCloseTo(y);
+          prev = sole;
+        }
+      }
+    }
+    expect(deckFootY(720, 554, crew)).toBe(554);
+    expect(deckFootY(SHIP_PAD.x, SHIP_PAD.y, crew)).toBe(SHIP_PAD.y);
+  });
+
   it('holds the camera still at 16:9 and reveals more glass after the fifth shelf', () => {
     expect(deckCenterY(864, 631, 864)).toBe(432);
     expect(deckCenterY(864, 631, 864, true)).toBeLessThan(400);

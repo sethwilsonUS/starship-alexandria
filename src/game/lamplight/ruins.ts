@@ -14,7 +14,7 @@ import { isNeighborhood, NeighborhoodScenery } from './neighborhoods';
 import journeyData from '../../../public/lamplight/ruins/journeys.json';
 import aftermathData from '../../../public/lamplight/ruins/aftermath.json';
 import traceData from '../../../public/lamplight/ruins/traces.json';
-import { BRASS, STEP, Scenery, center, type RuinLight, type Stamp, type Wash } from './scenery';
+import { BRASS, STEP, Scenery, center, detailDepth, type RuinLight, type Stamp, type Wash } from './scenery';
 import { isJourney, JourneyScenery } from './journeys';
 import { skylight } from './skylight';
 import { scatterRemnants } from './afterRain';
@@ -29,6 +29,7 @@ export interface RuinLayer {
   images: Phaser.GameObjects.Image[];
   furniture: Phaser.GameObjects.Image[];
   lights: RuinLight[];
+  castLights: RuinLight[];
   update?(time: number, reduced: boolean, counting?: boolean): void;
   destroy(): void;
 }
@@ -77,7 +78,9 @@ export function preloadRuins(scene: Phaser.Scene): void {
   }
 }
 
-type Frame = { left: number; top: number; w: number; h: number; ox: number; oy: number };
+// Only the atlas coordinates use physical texels. Keep the projected
+// size and anchor in the same units as clearances, shadows and footsteps.
+type Frame = { left: number; top: number; w: number; h: number; ox: number; oy: number; density?: number };
 type Rectangles = Record<string, Frame>;
 const WASHES = 'lamplight-ruin-washes';
 const ICE = 0x88d8ff;
@@ -745,7 +748,8 @@ function registerFrames(scene: Phaser.Scene, theme: GeneratedExpedition['themeId
   function register(key: string, frames: Rectangles) {
     const atlas = scene.textures.get(key);
     for (const [name, frame] of Object.entries(frames)) {
-      if (!atlas.has(name)) atlas.add(name, 0, frame.left, frame.top, frame.w, frame.h);
+      const density = frame.density ?? 1;
+      if (!atlas.has(name)) atlas.add(name, 0, frame.left, frame.top, frame.w * density, frame.h * density);
       lookup[name] = { ...frame, key };
     }
   }
@@ -783,13 +787,14 @@ export function createRuins(
   const tide = theme === 'harbor' ? new QuayTide(expedition.seed) : undefined;
   const channel = school && createChannel(scene, school.position.x, school.position.y, ratio);
   const art = buildScenery(expedition, Boolean(choir), Boolean(school));
-  const paint = (stamps: Stamp[]) => {
+  const paint = (stamps: Stamp[], layer: 'floor' | 'detail' | 'wall' = 'floor') => {
     for (const { name, x, y, scale, alpha, solid } of stamps) {
+      const depth = layer === 'detail' ? detailDepth(y * ratio, tileSize) : layer === 'wall' ? 0.08 : 0;
       // The rotunda already contains emissive glass, local mist and glossy
       // water. Sample the complete radiance pass on both renderers.
       if (name === 'stage' && scene.textures.exists('wings-score')) {
         stage = scene.add.image(x * ratio, (y + 36) * ratio, 'wings-score')
-          .setOrigin(0.5, 1).setDisplaySize(376 * ratio, 141 * ratio);
+          .setOrigin(0.5, 1).setDisplaySize(376 * ratio, 141 * ratio).setDepth(depth);
         images.push(stage);
         EventBridge.on('supper', workLight);
         continue;
@@ -799,7 +804,7 @@ export function createRuins(
           scene.add
             .image(x * ratio, y * ratio, ORANGERY)
             .setOrigin(0.5, 1)
-            .setDisplaySize(448 * scale * ratio, 252 * scale * ratio),
+            .setDisplaySize(448 * scale * ratio, 252 * scale * ratio).setDepth(depth),
         );
         continue;
       }
@@ -808,8 +813,9 @@ export function createRuins(
       const image = scene.add
         .image(x * ratio, y * ratio, frame.key, name)
         .setOrigin(frame.ox / frame.w, frame.oy / frame.h)
-        .setScale(scale * ratio)
+        .setScale((scale * ratio) / (frame.density ?? 1))
         .setAlpha(alpha);
+      if (depth) image.setDepth(depth);
       if (webgl) image.setLighting(true);
       if (solid) furniture.push(image);
       images.push(image);
@@ -823,7 +829,8 @@ export function createRuins(
         .setDisplaySize(w * ratio, h * ratio)
         .setAlpha(alpha)
         .setTint(tint);
-      if (additive) image.setBlendMode('ADD');
+      // Fixture glow must reach the painted wick or screen, below the sun flecks at 0.1.
+      if (additive) image.setBlendMode('ADD').setDepth(0.09);
       images.push(image);
     }
   };
@@ -832,7 +839,7 @@ export function createRuins(
   const lapping = tide && createLapping(scene);
   const outer = tide && createOuterWater(scene, expedition, ratio);
   paint(plan.stains);
-  paint(clearTraces(plan, art.inlay));
+  paint(clearTraces(plan, art.inlay, frames));
   const pools = plan.pools.map(({ x, y, scale, alpha }) => ({
     image: scene.add
       .image(x * ratio, y * ratio, POOL, 0)
@@ -869,12 +876,14 @@ export function createRuins(
     );
   }
   paint(plan.marks);
+  const details = clearTraces(plan, art.details, frames);
+  for (const { contact } of details) if (contact) art.shadow.push(contact);
   washes(art.shadow, false);
   const sky = skylight(scene, expedition, ratio);
   images.push(...sky.images);
   choir?.project();
-  paint(clearTraces(plan, art.details));
-  paint(art.walls);
+  paint(details, 'detail');
+  paint(art.walls, 'wall');
   washes(art.glow, true);
   const lights = art.lights.map((light) => ({
     ...light,
@@ -924,6 +933,11 @@ export function createRuins(
     images,
     furniture,
     lights,
+    castLights: [...lights, ...sky.shafts, {
+      x: (expedition.extraction.x + 0.5) * tileSize,
+      y: (expedition.extraction.y + 0.5) * tileSize,
+      color: 0x52eaff, radius: 172, intensity: 0.8,
+    }],
     destroy() {
       if (stage) EventBridge.off('supper', workLight);
       choir?.destroy();

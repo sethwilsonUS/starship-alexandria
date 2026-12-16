@@ -55,3 +55,12 @@ __pycache__/
 # Claude Code local settings and launch config
 .claude/settings.local.json
 .claude/launch.json
+
+# Local render passes and browser QA
+/.scratch/
+
+# Offline high-resolution video masters
+/artifacts/4k/
+
+# Local gameplay captures and review material
+/artifacts/polish/

@@ -1,4 +1,6 @@
 import type Phaser from 'phaser';
+import archive from '../../../../public/lamplight/ruins/frames.json';
+import aftermath from '../../../../public/lamplight/ruins/aftermath.json';
 import landmarks from '../../../../public/lamplight/ruins/journeys.json';
 import neighborhoods from '../../../../public/lamplight/ruins/neighborhoods.json';
 import traces from '../../../../public/lamplight/ruins/traces.json';
@@ -6,12 +8,21 @@ import { describe, expect, it, vi } from 'vitest';
 import { EXPEDITION_THEME_IDS, generateExpedition } from '../../expeditions';
 import { buildScenery, preloadRuins } from '../ruins';
 import { horizonMask } from '../ruinsHorizon';
-import { planTraces, poolReflections, traceFrames, WATER_FRAMES } from '../ruinsTraces';
+import { clearTraces, planTraces, poolReflections, traceFrames, WATER_FRAMES } from '../ruinsTraces';
 import { center, STEP, sceneryOccupants } from '../scenery';
 
-const frames = { ...traces, ...neighborhoods };
+const frames: Record<string, { w: number; h: number; ox: number; oy: number }> = {
+  ...archive, ...aftermath, ...landmarks, ...traces, ...neighborhoods,
+};
 
 describe('weathering and distant scenery', () => {
+  it('skips missing optional paper art before computing its bounds or trying to paint it', () => {
+    const plan = { marks: [], pools: [], stains: [], footprints: [], stances: [] };
+    const page = { name: 'folio0', x: 240, y: 180, scale: 1, alpha: 1 };
+    expect(clearTraces(plan, [page], {})).toEqual([]);
+    expect(clearTraces(plan, [page], frames)).toEqual([page]);
+  });
+
   it('preloads shared atlases without depending on separate frame metadata responses', () => {
     const load = { image: vi.fn(), spritesheet: vi.fn(), json: vi.fn() };
     preloadRuins({ textures: { exists: () => false }, load } as unknown as Phaser.Scene);
@@ -92,6 +103,66 @@ describe('weathering and distant scenery', () => {
         }
       }
     }
+  });
+
+  it.each([
+    ['scriptorium', 'polish-9'], ['cathedral', 'polish-18'], ['university', 'zoomies-439'],
+    ['gardens', 'polish-23'], ['harbor', 'polish-1'], ['theatre', 'polish-15'],
+    ['observatory', 'polish-7'], ['caravan', 'winter'], ['school', 'polish-13'],
+    ['library', 'meridian'], ['rec', 'polish-25'], ['depot', 'polish-0'],
+  ] as const)('leaves room for the player at %s interactions', (themeId, seed) => {
+    const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+    const art = buildScenery(world);
+    const plan = planTraces(world, art, frames);
+    const loose = clearTraces(plan, [...art.details, ...art.inlay], frames).filter(
+      (s) => !s.solid && /^(folio|vellum|books|salvage|satchel|tickets)/.test(s.name),
+    );
+    const bases = [world.extraction];
+    for (const item of [...world.entities, world.vault]) {
+      if (!item) continue;
+      const { x, y } = item.position;
+      const perch = 'propId' in item;
+      if (perch && !['returnCart', 'terminal', 'armchair'].includes(item.propId)) continue;
+      bases.push(item.position);
+      if (!perch && 'kind' in item && item.kind !== 'npc') continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          if (perch || !dx || !dy) bases.push({ x: x + dx, y: y + dy });
+        }
+      }
+    }
+    for (const { name, x, y, scale } of [...loose, ...plan.marks]) {
+      const { w, h, ox, oy } = frames[name];
+      const conflict = bases.find((p) => world.cells[p.y]?.[p.x]?.walkable &&
+        center(p.x) + 40 > x - ox * scale && center(p.x) - 40 < x + (w - ox) * scale &&
+        center(p.y) + 46 > y - oy * scale && center(p.y) - 46 < y + (h - oy) * scale);
+      expect(conflict, name).toBeUndefined();
+    }
+  });
+
+  it.each(['theme-library', 'zoomies-439'])('keeps Haven’s approaches clear in %s', (seed) => {
+    const world = generateExpedition({ themeId: 'library', seed, collectedFragmentIds: [] });
+    const art = buildScenery(world);
+    const plan = planTraces(world, art, frames);
+    const slips = plan.marks.find((item) => item.name === 'holdSlips')!;
+    const dx = center(world.spawn.x) - slips.x, dy = center(world.spawn.y) - slips.y;
+    expect(Math.hypot(dx, dy)).toBeLessThan(7 * STEP);
+    for (const item of world.entities) {
+      if (item.kind !== 'prop' || !['terminal', 'armchair', 'returnCart'].includes(item.propId)) continue;
+      const { x, y } = item.position;
+      const rubble = art.inlay.filter((t) => /^(fault|satchel|salvage|shards)/.test(t.name) &&
+        Math.abs(Math.floor(t.x / STEP) - x) <= 1 && Math.abs(Math.floor(t.y / STEP) - y) <= 1);
+      expect(rubble, item.propId).toEqual([]);
+    }
+  });
+
+  it('takes the contact shadow with any discarded stack of books', () => {
+    const world = generateExpedition({ themeId: 'library', seed: 'theme-library', collectedFragmentIds: [] });
+    const art = buildScenery(world);
+    const details = clearTraces(planTraces(world, art, frames), art.details, frames);
+    const culled = art.details.find((s) => s.name.startsWith('books') && !details.includes(s));
+    expect(culled?.contact).toBeDefined();
+    expect(art.shadow).not.toContainEqual(culled?.contact);
   });
 
   it.each(['harbor', 'observatory', 'caravan'] as const)(

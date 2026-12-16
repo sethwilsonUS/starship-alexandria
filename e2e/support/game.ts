@@ -1,6 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '../fixtures';
+import { planPath } from './path';
+import type { GraphicsMode } from '../../src/game/viewport';
+
+export { planPath, type PathStep } from './path';
 
 export type ThemeId = 'scriptorium' | 'cathedral' | 'university' | 'gardens' | 'harbor' | 'theatre' | 'observatory' | 'caravan' | 'school' | 'library' | 'rec' | 'depot';
 export type EntityKind = 'fragment' | 'npc' | 'journal' | 'map' | 'clue' | 'prop';
@@ -55,7 +59,24 @@ export async function expectAxeClean(page: Page, surface: string): Promise<void>
   expect(result.violations, `${surface} accessibility violations:\n${details.join('\n')}`).toEqual([]);
 }
 
-export async function launchToShip(page: Page, options: { seed?: string; returning?: boolean } = {}): Promise<void> {
+// CI runs on a software adapter. Override only the advertised capabilities
+// for journeys that exercise opt-in modes. Phaser still draws the real frames.
+export async function reportAdapter(page: Page, name: string) {
+  await page.addInitScript((adapter) => {
+    Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
+    const proto = WebGLRenderingContext.prototype;
+    const query = proto.getParameter;
+    proto.getParameter = function (key: number) {
+      if (key === 0x9246 || key === this.RENDERER) return adapter;
+      return query.call(this, key);
+    };
+  }, name);
+}
+
+export async function launchToShip(
+  page: Page,
+  options: { seed?: string; returning?: boolean; graphics?: GraphicsMode } = {},
+): Promise<void> {
   const query = new URLSearchParams({ seed: options.seed ?? 'playwright-archive' });
   await page.goto(`/?${query.toString()}`);
 
@@ -64,6 +85,13 @@ export async function launchToShip(page: Page, options: { seed?: string; returni
   });
   await expect(gate).toBeVisible();
   await expect(gate.getByRole('status')).toContainText('Archive synchronized');
+
+  if (options.graphics) {
+    const graphics = gate.getByRole('combobox', { name: 'Graphics' });
+    await expect(graphics).toHaveValue('standard');
+    await expect(graphics).toHaveAccessibleDescription(/experimental/i);
+    if (options.graphics !== 'standard') await graphics.selectOption(options.graphics);
+  }
 
   const begin = gate.getByRole('button', {
     name: options.returning ? /Resume aboard Alexandria/ : /Begin recovery mission/,
@@ -133,23 +161,6 @@ export async function moveToEntity(page: Page, kind: EntityKind, range: 'on' | '
   await moveToPoint(page, entity.position, range);
 }
 
-/** BFS keyboard route from the snapshot's player position to the target, honoring blockers. */
-export function planPath(snapshot: E2ESnapshot, target: Point, range: 'on' | 'adjacent' = 'on'): PathStep[] {
-  const blocked = new Set(
-    snapshot.entities
-      .filter((entity) => entity.blocksMovement)
-      .map((entity) => pointKey(entity.position)),
-  );
-  if (snapshot.vault) blocked.add(pointKey(snapshot.vault.position));
-
-  const goals = range === 'on'
-    ? [target]
-    : neighbors(target).filter((point) => isWalkable(snapshot, point) && !blocked.has(pointKey(point)));
-  const path = bfs(snapshot, snapshot.player, goals, blocked);
-  if (!path) throw new Error(`No keyboard path from ${pointKey(snapshot.player)} to ${range} ${pointKey(target)}`);
-  return path;
-}
-
 export async function moveToPoint(page: Page, target: Point, range: 'on' | 'adjacent' = 'on'): Promise<void> {
   const snapshot = await readSnapshot(page);
   const path = planPath(snapshot, target, range);
@@ -183,76 +194,4 @@ export async function expectInteractionPrompt(page: Page, name: RegExp): Promise
   const prompt = page.getByRole('status', { name });
   await expect(prompt).toBeVisible();
   return prompt;
-}
-
-export interface PathStep {
-  key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
-  to: Point;
-}
-
-function bfs(
-  snapshot: E2ESnapshot,
-  start: Point,
-  goals: Point[],
-  blocked: Set<string>,
-): PathStep[] | null {
-  const goalKeys = new Set(goals.map(pointKey));
-  const startKey = pointKey(start);
-  if (goalKeys.has(startKey)) return [];
-
-  const queue: Point[] = [start];
-  const visited = new Set([startKey]);
-  const previous = new Map<string, { from: string; key: PathStep['key']; point: Point }>();
-
-  for (let index = 0; index < queue.length; index += 1) {
-    const current = queue[index];
-    for (const { point, key } of keyedNeighbors(current)) {
-      const nextKey = pointKey(point);
-      if (visited.has(nextKey) || blocked.has(nextKey) || !isWalkable(snapshot, point)) continue;
-      visited.add(nextKey);
-      previous.set(nextKey, { from: pointKey(current), key, point });
-      if (goalKeys.has(nextKey)) return rebuildPath(previous, startKey, nextKey);
-      queue.push(point);
-    }
-  }
-  return null;
-}
-
-function rebuildPath(
-  previous: Map<string, { from: string; key: PathStep['key']; point: Point }>,
-  startKey: string,
-  goalKey: string,
-): PathStep[] {
-  const reversed: PathStep[] = [];
-  let cursor = goalKey;
-  while (cursor !== startKey) {
-    const entry = previous.get(cursor);
-    if (!entry) throw new Error(`Broken BFS predecessor chain at ${cursor}`);
-    reversed.push({ key: entry.key, to: entry.point });
-    cursor = entry.from;
-  }
-  return reversed.reverse();
-}
-
-function isWalkable(snapshot: E2ESnapshot, point: Point): boolean {
-  return point.x >= 0
-    && point.y >= 0
-    && Boolean(snapshot.cells[point.y]?.[point.x]?.walkable);
-}
-
-function keyedNeighbors(point: Point): Array<{ point: Point; key: PathStep['key'] }> {
-  return [
-    { point: { x: point.x, y: point.y - 1 }, key: 'ArrowUp' },
-    { point: { x: point.x, y: point.y + 1 }, key: 'ArrowDown' },
-    { point: { x: point.x - 1, y: point.y }, key: 'ArrowLeft' },
-    { point: { x: point.x + 1, y: point.y }, key: 'ArrowRight' },
-  ];
-}
-
-function neighbors(point: Point): Point[] {
-  return keyedNeighbors(point).map((entry) => entry.point);
-}
-
-function pointKey(point: Point): string {
-  return `${point.x},${point.y}`;
 }

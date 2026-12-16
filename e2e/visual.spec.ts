@@ -5,12 +5,15 @@ import {
   launchToShip,
   moveToEntity,
   openMissionPicker,
+  reportAdapter,
 } from './support/game';
 
 test('@visual launch, ship, and destination registry remain visually stable', async ({ page }) => {
+  await reportAdapter(page, 'Desktop GPU');
   await page.goto('/?seed=visual-shell');
   const gate = page.getByRole('dialog', { name: 'How to Play' });
   await expect(gate.getByRole('status')).toContainText('Archive synchronized');
+  await expect(gate.getByRole('combobox', { name: 'Graphics' })).toHaveValue('standard');
   await expect(page).toHaveScreenshot('launch-gate.png', { fullPage: true });
 
   const desktopViewport = page.viewportSize();

@@ -1,6 +1,7 @@
 import { TILE } from '@/data/tilesets';
 import type { Direction } from '@/types/game';
 import type { GeneratedExpedition, Point } from '../expeditions';
+import { isHavenPerch } from '../expeditions/furnishings';
 import { SeededRandom } from '../expeditions/rng';
 import { neighbors, routesFrom } from '../player/routes';
 
@@ -35,7 +36,7 @@ export function createHavenRoute(world: GeneratedExpedition) {
     walls[position.y][position.x] = TILE.WALL;
     if (entity.kind !== 'prop') continue;
     const perch = entity.propId;
-    if (perch === 'returnCart' || perch === 'armchair' || perch === 'terminal') {
+    if (isHavenPerch(perch)) {
       seats.push({ ...position, perch });
     }
   }

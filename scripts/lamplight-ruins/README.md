@@ -2,6 +2,8 @@
 
 All buildings, furniture, terrain, plants and materials are original procedural Blender models under the repository MIT license. Only baked 2D assets ship. The orthographic camera looks north from 60 degrees above the floor. One bay spans 80 logical pixels. Each frame has a deterministic seed and a projected anchor `ox, oy` relative to the upper left of its packed rectangle.
 
+Use an isolated checkout for rebuilds. The neighborhood and aftermath base bakes produce intermediate sheets. Finish either with the [foreground detail passes](#foreground-detail-passes) before serving the game or refreshing the manifest. For a detail-only change, start with the checked-in sheets.
+
 ## Base artwork
 
 The original four destinations and shared helpers live in `bake.py`. The quay, opera house, observatory and caravanserai share the second atlas built by `journeys.py`. From the repository root, use Blender 5.3.0 (build 02f0899d78e3) to rebuild either. For a quick layout test, append `-- --layout --out /tmp/ruins-layout`.
@@ -25,7 +27,7 @@ The last four destinations share [one set of miniatures](neighborhoods.py). A pi
 
 The 84 pieces include a school locker with a half-open door, an upturned desk, a gym floor stencil, a wet strip of pool tile, clay tiles splashed with slip, platform rails and the shop counter with an open till. The mobile, shop sign and bulbs use the same camera as the furniture. The map generator reserves floor space beside the locker and till for readable notes. Tests check the ground under each facade and the tile under each solid object.
 
-At the circulation desk, the last receipt curls over the edge of the counter. Haven left a paw print on the printer lid in blue stamp ink. The `checkoutTerminal` frame keeps the printer out of the computer lab. It occupies spare space on the last row of the atlas so the older pieces keep their original coordinates and wood grain.
+At the circulation desk, the last receipt curls over the edge of the counter. Haven left a paw print on the printer lid in blue stamp ink. The `checkoutTerminal` frame keeps the printer out of the computer lab. It occupies spare space on the last row of the base bake so the older pieces keep their original wood grain.
 
 The last row also holds four signs of life at East Branch. The paired crocks sit on a striped tea towel by checkout. A shallow green litter pan with a scoop fits in the tiled computer lab. Look beside the armchairs for a red mouse in the children’s room and a ball of yarn in the reading room. The fixtures take a single tile each. The toys have smaller shadows and can be stepped over. Place these pieces after fitting the cart so they never claim a destination or displace an existing chair.
 
@@ -41,8 +43,6 @@ colab-force blender-run "$s/neighborhoods.py" --input "$s/bake.py" --target cola
 colab-force usage
 colab-force inspect "$d/approved/neighborhoods.blend" --out "$d/inspection" --max-tris 1500000
 node "$s/neighborhoods.mjs" "$d/approved"
-node "$s/manifest.mjs" --write
-node "$s/manifest.mjs"
 ```
 
 For a local production bake on Apple Silicon, prefix the render command with `COLAB_FORCE_ALLOW_METAL=1` and replace `--target colab --gpu L4` with `--target local`. Different GPU backends can introduce tiny differences in the original paint. For an addition to the last row, verify the existing rectangles still match and copy just the new RGBA rectangles from each packed pass onto the previous sheet before writing the manifest.
@@ -87,10 +87,34 @@ Use the installed colab-force CLI with an authorized GPU budget and an unused se
     --input "$s/bake.py" --out "$d/atlas" --wall-timeout 1800 --idle-timeout 1200
 )
 node scripts/lamplight-ruins/pack.mjs .asset-cache/deluge
-node scripts/lamplight-ruins/manifest.mjs --write
 ```
 
-Run `node scripts/lamplight-ruins/manifest.mjs` alone to verify the checked-in SHA-256 hashes, dimensions, distinct names, bounds and alpha gutters. Blender builds and devices can affect exact bytes. Inspect every changed frame before accepting a new manifest or screenshot.
+## Foreground detail passes
+
+The twelve arrival pieces and five nearby library props share the existing two atlas pairs. The return cart has two level stacks for Haven’s paws. Check the page edges, bookmark and gilt rules at the closest camera position. In the game, each cart wheel should touch its small shadow. The cart has three texels per world unit and the other sixteen pieces have two. Atlas `left, top` are texel coordinates. Multiply `w, h` by `density` (default 1) for sampling, keeping the logical dimensions and anchor for placement, shadows and occlusion.
+
+These commands reproduce the 128-sample Cycles color and eight-sample raw world-normal passes on Apple Silicon. The cart renders at 16×, the library furniture and parquet at 8×, the lamp and inlays at 7× and the earlier arrival pieces at 4×. For an available Colab GPU, substitute `--target colab --gpu L4` for `--target local`. Pick an empty output directory when preserving earlier Blender masters.
+
+```sh
+s=scripts/lamplight-ruins
+d=.scratch/detail
+export COLAB_FORCE_ALLOW_METAL=1
+colab-force blender-run "$s/neighborhoods.py" --input "$s/bake.py" --target local --arg cart --out "$d/returns"
+colab-force blender-run "$s/neighborhoods.py" --input "$s/bake.py" --target local --arg closeups --out "$d/neighborhoods"
+colab-force blender-run "$s/neighborhoods.py" --input "$s/bake.py" --target local --arg inlay --out "$d/inlay"
+colab-force blender-run "$s/aftermath.py" --input "$s/bake.py" --target local --arg closeups --out "$d/aftermath"
+colab-force usage
+for model in returns neighborhoods inlay aftermath; do
+  colab-force inspect "$d/$model/detail.blend" --out "$d/$model-inspection" --max-tris 1500000
+done
+node "$s/detail.mjs" "$d"
+node "$s/manifest.mjs" --write
+node "$s/manifest.mjs"
+```
+
+For only the two Haven takes, omit the aftermath pass and run `node "$s/detail.mjs" "$d" --film-only` in place of the last three commands. Keep `film.json`, `film.png` and `film-normal.png` together in `.scratch/detail/` for the offline camera. This 4096 × 3968 pair stays out of the game download.
+
+Check the cart alone at ground level. In multi-object Blender inspections, the rows are separated along the camera ray to isolate shadows. Confirm contact at the projected origins in game. Run `node scripts/lamplight-ruins/manifest.mjs` alone to verify the checked-in SHA-256 hashes, dimensions, distinct names, bounds and alpha gutters. Blender builds and devices can affect exact bytes. Inspect every changed frame before accepting a new manifest or screenshot.
 
 ## Placement and review
 

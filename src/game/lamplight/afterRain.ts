@@ -1,4 +1,5 @@
 import { SeededRandom } from '@/game/expeditions/rng';
+import { isHavenPerch } from '@/game/expeditions/furnishings';
 import type { GeneratedExpedition, ThemeId } from '@/game/expeditions/types';
 import { center, STEP, roofLeak, sceneryOccupants, type Scenery } from './scenery';
 
@@ -26,6 +27,16 @@ export function scatterRemnants(world: GeneratedExpedition, art: Scenery): void 
   const { themeId, spawn, zones } = world;
   const rng = new SeededRandom(world.seed + '|' + themeId + '|after-rain');
   const taken = new Set(sceneryOccupants(world).map(({ position: p }) => p.x + ',' + p.y));
+  // Haven's face, ears and floating heart project onto the row behind
+  // his seat. Keep the player’s approaches clear too, especially the path
+  // past the front of the desk when they play tag.
+  for (const item of world.entities) {
+    if (item.kind !== 'prop' || !isHavenPerch(item.propId)) continue;
+    const { x, y } = item.position;
+    for (let col = x - 1; col <= x + 1; col++) {
+      for (let row = y - 1; row <= y + 1; row++) taken.add(col + ',' + row);
+    }
+  }
   // A loose lamp need not block a footstep, but its base must not float
   // above a puddle either. Reserve the real locations of the painted lights.
   for (const { name, x, y } of art.details) {

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { GeneratedExpedition, ThemeId } from '@/game/expeditions/types';
 import { SeededRandom } from '@/game/expeditions/rng';
-import { center } from './scenery';
+import { center, type RuinLight } from './scenery';
 
 const light: Record<ThemeId, [color: string, strength: number, angle: number]> = {
   scriptorium: ['#aad9ff', 0.29, -0.43],
@@ -113,7 +113,8 @@ function projection(scene: Phaser.Scene, theme: ThemeId) {
  * Both follow the architecture in world space. */
 export function skylight(scene: Phaser.Scene, world: GeneratedExpedition, ratio: number) {
   const theme = world.themeId;
-  const [, strength, angle] = light[theme];
+  const [tint, strength, angle] = light[theme];
+  const shafts: RuinLight[] = [];
   const key = projection(scene, theme);
   const origin = world.cells[world.spawn.y][world.spawn.x].zoneId;
   const images: Phaser.GameObjects.Image[] = [];
@@ -126,6 +127,9 @@ export function skylight(scene: Phaser.Scene, world: GeneratedExpedition, ratio:
     const x = (center(point.x) + side * (first ? 211 : 99)) * ratio;
     const y = (center(point.y) + (first ? -61 : rng.int(-75, 75))) * ratio;
     const spread = (first ? 834 : 619) * ratio;
+    // Sample the same shafts for the cast. Keep these broad sources out
+    // of the seven hardware point-light slots reserved for fixtures.
+    shafts.push({ x, y, color: parseInt(tint.slice(1), 16), radius: spread / 2, intensity: strength * 2.8 });
     images.push(
       scene.add.image(x, y, key, 'cover').setDisplaySize(spread, spread).setAlpha(0.52),
       scene.add
@@ -136,5 +140,5 @@ export function skylight(scene: Phaser.Scene, world: GeneratedExpedition, ratio:
         .setAlpha(strength),
     );
   }
-  return { images, releaseTexture: () => scene.textures.remove(key) };
+  return { images, shafts, releaseTexture: () => scene.textures.remove(key) };
 }

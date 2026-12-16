@@ -38,7 +38,7 @@
         "lint": "eslint src/",
         "typecheck": "tsc --noEmit",
         "validate-content": "node scripts/validate-content.js",
-        "validate-assets": "node scripts/validate-assets.mjs && node --experimental-strip-types scripts/lamplight-cast/verify.mjs && node scripts/lamplight-ruins/manifest.mjs && node --experimental-strip-types scripts/lamplight-ship/verify.mjs && node --experimental-strip-types scripts/lamplight-objects/verify.mjs && node --experimental-strip-types scripts/lamplight-locks/verify.mjs && node scripts/lamplight-film/verify.mjs && node scripts/fifth/manifest.mjs",
+        "validate-assets": "node scripts/validate-assets.mjs && node --experimental-strip-types scripts/lamplight-cast/verify.mjs && node scripts/lamplight-ruins/manifest.mjs && node --experimental-strip-types scripts/lamplight-ship/verify.mjs && node --experimental-strip-types scripts/lamplight-ship/deck-detail.mjs --check && node --experimental-strip-types scripts/lamplight-objects/verify.mjs && node --experimental-strip-types scripts/lamplight-locks/verify.mjs && node scripts/lamplight-film/verify.mjs && node scripts/fifth/manifest.mjs",
         "refresh-assets": "node scripts/import-external-game-assets.mjs",
         "generate-assets": "npm run generate:game-assets",
         "generate:game-assets": "node scripts/generate-game-assets.mjs",

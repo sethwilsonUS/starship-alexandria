@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Starship Alexandria • Visual review</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --navy: #071220;
+        --mid: #142b3e;
+        --pale: #f9f2df;
+        --ink: #bfe1ee;
+        --teal: #96ece2;
+        --gold: #ffdc91;
+        --line: #51798c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse 90% 25rem at top, #163550, transparent), var(--navy);
+        color: var(--pale);
+        font:
+          1.125rem/1.55 system-ui,
+          -apple-system,
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      body > header,
+      main,
+      footer {
+        max-width: 96rem;
+        margin: auto;
+        padding: 0 clamp(0.8rem, 3.3vw, 3.75rem);
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1,
+      h2,
+      .serif {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: clamp(1.55rem, 3vw, 2.25rem);
+      }
+      h2 {
+        font-size: clamp(1.8rem, 4vw, 3.15rem);
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 0.22em;
+        text-decoration-thickness: 1.5px;
+      }
+      a:hover {
+        color: white;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        min-height: 6.5rem;
+        padding-block: 1rem !important;
+      }
+      header a:first-of-type {
+        margin-left: auto;
+      }
+      header div {
+        flex: 1 1 auto;
+      }
+      header svg {
+        width: 3.5rem;
+        color: var(--gold);
+      }
+      .kicker,
+      label span,
+      .stamp {
+        display: block;
+        font-size: 0.88rem;
+        color: var(--teal);
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        font-weight: 700;
+      }
+      .kicker {
+        letter-spacing: 0.21em;
+      }
+      label span {
+        margin-bottom: 0.38rem;
+      }
+      select,
+      button {
+        border: 1px solid #7796a6;
+        border-radius: 0.48rem;
+        padding: 0.56rem 0.86rem;
+        color: var(--pale);
+        background: var(--mid);
+        font: 600 1.04rem/1.35 system-ui;
+        min-height: 3rem;
+        cursor: pointer;
+      }
+      select {
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      button[aria-pressed='true'] {
+        color: #0a1d29;
+        background: var(--gold);
+        border-color: var(--gold);
+      }
+      button[aria-pressed='true']::before {
+        content: '✓ ';
+        font-weight: 800;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 1px var(--gold);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 4px solid #ffdd77;
+        outline-offset: 4px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 0.9rem;
+        align-items: end;
+        border-block: 1px solid var(--line);
+        padding: 1rem 0;
+      }
+      label {
+        min-width: 0;
+      }
+      .row,
+      .nav,
+      .actions,
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        align-items: center;
+      }
+      .row,
+      .actions {
+        justify-content: space-between;
+      }
+      .row {
+        margin: 1.3rem 0 0.8rem;
+      }
+      .row > div:first-child {
+        flex: 1 1 19rem;
+      }
+      .meta {
+        font-size: 1rem;
+        color: var(--ink);
+        margin-top: 0.4rem;
+      }
+      #number {
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        font-size: 1rem;
+      }
+      .actions {
+        margin-bottom: 1rem;
+      }
+      #zoomValue {
+        color: var(--pale);
+        min-width: 3.6rem;
+        text-align: center;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+      }
+      #stage {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        border: 1px solid #a9a485;
+        background: #020814;
+        border-radius: 0.6rem;
+        aspect-ratio: 16/9;
+        max-width: 128vh;
+        margin-inline: auto;
+      }
+      #stage > * {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        user-select: none;
+        transform-origin: center;
+      }
+      #stage.pannable {
+        cursor: grab;
+        touch-action: none;
+      }
+      #stage.pannable:active {
+        cursor: grabbing;
+      }
+      #stage > img {
+        pointer-events: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      figcaption {
+        margin: 1.25rem 0;
+      }
+      #caption {
+        max-width: 73ch;
+        font-size: 1.14em;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .notes p {
+        border-inline-start: 0.2rem solid #7091a7;
+        padding: 0.35rem 1.2rem;
+        color: #d6e6ec;
+      }
+      .notes p.current {
+        border-color: var(--gold);
+        background: #102438;
+        color: var(--pale);
+      }
+      .notes strong {
+        display: block;
+        color: var(--gold);
+      }
+      aside {
+        padding: 1rem 0;
+        border-top: 1px solid var(--line);
+        margin-top: 1.5rem;
+      }
+      summary {
+        color: var(--teal);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        max-width: 74ch;
+        margin: 0.8rem 0;
+      }
+      footer {
+        padding-block: 1.5rem 4rem;
+        color: var(--ink);
+      }
+      footer h2 {
+        font-size: 1.7rem;
+        margin: 1rem 0;
+        color: var(--pale);
+      }
+      footer a {
+        display: inline-block;
+        padding: 0.5rem 0;
+        margin-right: 1.35rem;
+      }
+      #open {
+        display: inline-block;
+        padding: 0.6rem 0;
+      }
+      .sr,
+      .skip:not(:focus) {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .skip:focus {
+        display: block;
+        margin: 1rem;
+      }
+      @media (max-width: 66em) {
+        .choices {
+          grid-template-columns: 1fr 1fr;
+        }
+        .nav {
+          grid-column: 1/-1;
+        }
+        #stage {
+          max-height: none;
+          max-width: none;
+        }
+      }
+      @media (max-width: 44em) {
+        .choices,
+        .notes {
+          grid-template-columns: 100%;
+        }
+        header svg,
+        header > a {
+          display: none;
+        }
+        #stage {
+          border-radius: 0.2rem;
+        }
+        .nav,
+        .buttons {
+          gap: 0.45rem;
+        }
+        button {
+          padding: 0.6rem 0.72rem;
+        }
+        .row {
+          margin-top: 0.8rem;
+        }
+        .buttons button {
+          flex-grow: 1;
+        }
+        #pan {
+          width: 100%;
+        }
+      }
+      @media (forced-colors: active) {
+        button[aria-pressed='true'],
+        .current {
+          outline: 3px solid Highlight;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#stage">Skip to the comparison</a>
+    <header>
+      <svg viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="35" cy="35" r="27" />
+        <path
+          d="M35 2l3 15 12 4-12 3-3 12-3-12-12-3 12-4zM5 32q15-5 30 6 15-11 30-6v21q-15-4-30 5-15-9-30-5zM35 38v20M10 38q11-3 20 4m10 0q9-7 20-4M10 43q11-3 20 4m10 0q9-7 20-4"
+        />
+      </svg>
+      <div>
+        <span class="kicker">Starship Alexandria</span>
+        <h1>Visual review</h1>
+      </div>
+      <a href="#help">Keyboard help</a><a href="#films">Full films</a>
+    </header>
+    <main>
+      <noscript
+        >Enable JavaScript to compare the local frames. The complete films and review notes are linked
+        below.</noscript
+      >
+      <nav class="choices" aria-label="Choose a comparison">
+        <label
+          ><span>Collection</span
+          ><select id="section"></select
+        ></label>
+        <label
+          ><span>Moment</span
+          ><select id="moment"></select
+        ></label>
+        <div class="nav">
+          <button id="prev" aria-label="Previous comparison">← Previous</button
+          ><button id="next" aria-label="Next comparison">Next →</button>
+        </div>
+      </nav>
+      <div class="row">
+        <div>
+          <h2 id="title"></h2>
+          <p id="meta" class="meta"></p>
+        </div>
+        <span id="number"></span>
+      </div>
+      <div class="actions">
+        <div class="buttons" role="group" aria-label="Version">
+          <button id="before" aria-pressed="false">Before</button
+          ><button id="after" aria-pressed="true">After</button><button id="swap">Switch</button>
+        </div>
+        <div id="zoom" class="buttons" role="group" aria-label="Magnification">
+          <button id="less" aria-label="Zoom out">−</button><span id="zoomValue">100%</span
+          ><button id="more" aria-label="Zoom in">+</button><button id="reset">Fit</button>
+        </div>
+        <div class="buttons" id="player" hidden>
+          <button id="play">Play clip</button><button id="restart">Rewind</button>
+        </div>
+      </div>
+      <div id="notice" role="status" class="sr" aria-live="polite" aria-atomic="true"></div>
+      <figure aria-labelledby="title">
+        <div id="stage" tabindex="0" role="group" aria-label="Comparison viewer" aria-describedby="keys">
+          <img id="still" alt="" />
+          <video
+            id="movie"
+            controls
+            playsinline
+            hidden
+            preload="metadata"
+            muted
+            aria-describedby="caption oldNote newNote"
+          ></video>
+        </div>
+        <div class="row">
+          <div class="buttons" id="pan" hidden role="group" aria-label="Pan enlarged image">
+            <button id="west" aria-label="Pan left">←</button
+            ><button id="east" aria-label="Pan right">→</button>
+            <button id="north" aria-label="Pan up">↑</button
+            ><button id="south" aria-label="Pan down">↓</button>
+          </div>
+          <a id="open" target="_blank" rel="noopener">Open original size in a new tab</a>
+        </div>
+        <figcaption>
+          <p id="caption"></p>
+          <div class="notes">
+            <p><strong>Before</strong><span id="oldNote"></span></p>
+            <p><strong>After</strong><span id="newNote"></span></p>
+          </div>
+        </figcaption>
+      </figure>
+      <aside>
+        <details id="help">
+          <summary>Keyboard, zoom and playback</summary>
+          <p id="keys">
+            With the viewer focused, press Space to switch versions. Use plus or minus to zoom an image, the
+            arrow keys to move around it and 0 to fit. Use the left and right bracket keys to change moments.
+            Tab reaches all controls.
+          </p>
+          <p>
+            At 100% the whole frame fits the viewer. Zoom goes up to 800%. Drag to pan. Switching versions
+            preserves the magnification and position. Clips start paused and have no audio. Both versions
+            share the same playhead. Listen to the full described film below.
+          </p>
+        </details>
+        <details>
+          <summary>How the comparisons were made</summary>
+          <p>
+            Both versions use the same seeds and routes. Framing matches except where the comparison
+            demonstrates a camera correction. The original includes the experimental resolution selector. Most
+            play footage uses the Standard renderer. The second walk at each destination uses Ultra, with
+            Enhanced for the library. Diagnostic close-ups use the game camera at triple size. Some blinking,
+            idle animation, water and particles differ slightly between captures.
+          </p>
+          <p>
+            Film frame numbers refer to the raw take. Seconds refer to the final 124-second described edit.
+            Navigation and reading panels are included to check that the same interactions still work. The
+            footage is local to this review.
+          </p>
+        </details>
+      </aside>
+    </main>
+    <footer>
+      <h2 id="films">Keep That Light On</h2>
+      <p>Three 4K editions at 30 frames per second</p>
+      <a href="../4k/Starship-Alexandria-4K.mp4">Standard · 1 min 48 s</a>
+      <a href="../4k/Starship-Alexandria-Described-4K.mp4">Audio description · 2 min 4 s</a>
+      <a href="../4k/Starship-Alexandria-Accessible-4K.mp4"
+        >Audio description with open captions · 2 min 4 s</a
+      >
+      <p>
+        <a href="../4k/Starship-Alexandria-Described-4K.md">Described transcript</a
+        ><a href="../4k/Starship-Alexandria-4K.md">Standard transcript</a>
+        <a href="Coverage.md">Coverage and limits</a><a href="Release.md">Release assessment</a
+        ><a href="Delivery.md">Download and memory checks</a>
+      </p>
+    </footer>
+    <script>
+      const catalog = 'REVIEW_ITEMS';
+      const el = (id) => document.getElementById(id);
+      const section = el('section'),
+        moment = el('moment'),
+        still = el('still'),
+        movie = el('movie'),
+        stage = el('stage');
+      let chapter = 0,
+        index = 0,
+        side = 'after',
+        scale = 1,
+        x = 0,
+        y = 0,
+        drag = null,
+        video = false,
+        generation = 0;
+      const item = () => catalog[chapter].items[index];
+      const say = (text) => (el('notice').textContent = text);
+      const where = () => [catalog[chapter].label, item().title, side].join('. ');
+      const clamp = (val, max) => Math.min(max, Math.max(-max, val));
+      function move(a, b) {
+        x = clamp(a, (scale - 1) / 2);
+        y = clamp(b, (scale - 1) / 2);
+        still.style.transform = 'translate(' + x * 100 + '%,' + y * 100 + '%) scale(' + scale + ')';
+      }
+      function zoom(value, announce = true) {
+        if (video) return;
+        const previous = scale;
+        scale = Math.max(1, Math.min(8, value));
+        move((x * scale) / previous, (y * scale) / previous);
+        stage.classList.toggle('pannable', scale > 1);
+        el('pan').hidden = scale === 1;
+        el('zoomValue').textContent = Math.round(scale * 100) + '%';
+        if (announce) say('Zoom ' + el('zoomValue').textContent);
+      }
+      function bind(id, fn) {
+        el(id).addEventListener('click', fn);
+      }
+      function show(keep = false) {
+        const entry = item();
+        const ticket = ++generation;
+        const time = keep && video ? movie.currentTime : 0;
+        const resume = keep && video && !movie.paused && !movie.ended;
+        movie.pause();
+        video = entry.file.endsWith('.mp4');
+        const src = side + '/' + entry.file;
+        for (const id of ['before', 'after']) el(id).setAttribute('aria-pressed', String(side === id));
+        el('number').textContent =
+          index +
+          1 +
+          ' of ' +
+          catalog[chapter].items.length +
+          ' · ' +
+          (side === 'after' ? 'After' : 'Before');
+        el('title').textContent = entry.title;
+        el('meta').textContent = entry.meta + (video ? ' · silent clip' : '');
+        el('caption').textContent = entry.scene;
+        for (const [key, id] of [
+          ['before', 'oldNote'],
+          ['after', 'newNote'],
+        ]) {
+          el(id).textContent = entry[key];
+          el(id).parentElement.classList.toggle('current', side === key);
+        }
+        el('open').href = src;
+        el('open').textContent =
+          'Open ' + side + ' ' + (video ? 'clip' : 'image at full size') + ' in a new tab ↗';
+        el('zoom').hidden = video;
+        el('player').hidden = !video;
+        movie.hidden = !video;
+        still.hidden = video;
+        el('pan').hidden = video || scale === 1;
+        if (video) {
+          movie.setAttribute('aria-label', side + ' · ' + entry.title + ' · silent comparison');
+          movie.onloadedmetadata = () => {
+            if (ticket !== generation) return;
+            if (time > 0) movie.currentTime = Math.min(time, movie.duration - 0.01);
+            if (resume) movie.play().catch(() => say('Press Play clip to continue.'));
+          };
+          movie.src = src;
+          stage.classList.remove('pannable');
+        } else {
+          if (movie.hasAttribute('src')) {
+            movie.removeAttribute('src');
+            movie.load();
+          }
+          still.alt = side + '. ' + entry.scene + ' ' + entry[side];
+          still.src = src;
+          if (!keep) zoom(1, false);
+        }
+        say(where() + '. ' + entry[side]);
+      }
+      function changeSection(i, j = 0) {
+        chapter = i;
+        section.selectedIndex = i;
+        moment.replaceChildren(
+          ...catalog[i].items.map((entry, n) => new Option(n + 1 + ' · ' + entry.title, n)),
+        );
+        choose(j);
+      }
+      function choose(j) {
+        index = j;
+        moment.selectedIndex = j;
+        show();
+      }
+      function step(d) {
+        const j = index + d;
+        if (j >= 0 && j < catalog[chapter].items.length) return choose(j);
+        const next = (chapter + d + catalog.length) % catalog.length;
+        changeSection(next, d < 0 ? catalog[next].items.length - 1 : 0);
+      }
+      function switchTo(value) {
+        if (side !== value) {
+          side = value;
+          show(true);
+        }
+      }
+      function toggle() {
+        switchTo(side === 'before' ? 'after' : 'before');
+      }
+      section.onchange = () => changeSection(section.selectedIndex);
+      moment.onchange = () => choose(moment.selectedIndex);
+      bind('prev', () => step(-1));
+      bind('next', () => step(1));
+      bind('before', () => switchTo('before'));
+      bind('after', () => switchTo('after'));
+      bind('swap', toggle);
+      bind('less', () => zoom(scale / Math.SQRT2));
+      bind('more', () => zoom(scale * Math.SQRT2));
+      bind('reset', () => zoom(1));
+      bind('play', () =>
+        movie.paused
+          ? movie.play().catch(() => say('Playback unavailable. Open the clip in a new tab.'))
+          : movie.pause(),
+      );
+      bind('restart', () => {
+        movie.pause();
+        movie.currentTime = 0;
+      });
+      movie.onplay = () => (el('play').textContent = 'Pause clip');
+      movie.onpause = () => (el('play').textContent = 'Play clip');
+      const pans = {
+        ArrowLeft: [0.2, 0],
+        ArrowRight: [-0.2, 0],
+        ArrowUp: [0, 0.2],
+        ArrowDown: [0, -0.2],
+      };
+      function pan(key) {
+        const [a, b] = pans[key];
+        move(x + a, y + b);
+      }
+      for (const [i, id] of ['west', 'east', 'north', 'south'].entries())
+        bind(id, () => pan(Object.keys(pans)[i]));
+      stage.onkeydown = (e) => {
+        if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = e.key;
+        if (k === ' ') toggle();
+        else if (k === '[' || k === ']') step(k === '[' ? -1 : 1);
+        else if (!video && k in pans && scale > 1) pan(k);
+        else if (!video && ['+', '=', '-', '0'].includes(k))
+          zoom(k === '0' ? 1 : k === '-' ? scale / Math.SQRT2 : scale * Math.SQRT2);
+        else return;
+        e.preventDefault();
+      };
+      stage.onpointerdown = (e) => {
+        if (video || scale === 1) return;
+        drag = [e.clientX, e.clientY, x, y];
+        stage.setPointerCapture(e.pointerId);
+      };
+      stage.onpointermove = (e) => {
+        if (!drag) return;
+        move(
+          drag[2] + (e.clientX - drag[0]) / stage.clientWidth,
+          drag[3] + (e.clientY - drag[1]) / stage.clientHeight,
+        );
+      };
+      stage.onlostpointercapture = () => (drag = null);
+      section.replaceChildren(...catalog.map((s, i) => new Option(s.label, i)));
+      changeSection(0);
+    </script>
+  </body>
+</html>

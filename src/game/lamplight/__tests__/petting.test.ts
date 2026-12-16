@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TILE_SIZE } from '@/config/gameConfig';
 import { Player } from '../../entities/Player';
 import { archivistFrame, lanternOffsets, PET_DURATION_MS, victoryFrame } from '../cast';
+import { petGesture } from '../petting';
 import * as lights from '../characterLight';
 
 vi.mock('phaser', () => ({ BlendModes: { ADD: 1 } }));
@@ -11,13 +12,17 @@ const center = 4.5 * TILE_SIZE;
 
 function archivist() {
   const ring = {
+    x: 0,
     alpha: 1,
     scaleX: 1,
     setStrokeStyle() { return this; },
     setScale(x: number) { this.scaleX = x; return this; },
     setAlpha(a: number) { this.alpha = a; return this; },
   };
+  const keyline = { ...ring };
+  let first = true;
   const layer = () => ({
+    x: 0,
     frame: { width: 192, height: 192 },
     texture: { getSourceImage: () => null },
     setAlpha() { return this; },
@@ -29,25 +34,49 @@ function archivist() {
     setBlendMode() { return this; },
     once() {},
   });
+  const images: ReturnType<typeof layer>[] = [];
   const scene = {
     game: { renderer: {} },
     textures: { exists: () => true, createCanvas: () => ({}) },
     add: {
-      ellipse: () => ring,
+      ellipse: () => {
+        if (!first) return ring;
+        first = false;
+        return keyline;
+      },
       sprite: layer,
-      image: layer,
+      image: () => {
+        const image = layer();
+        images.push(image);
+        return image;
+      },
       container: (x: number, y: number) => ({
         x, y, scene, depth: 0,
+        addAt() {},
+        getIndex: () => 2,
         add(child: { parentContainer: unknown }) { child.parentContainer = this; },
         setPosition(u: number, v: number) { this.x = u; this.y = v; },
         setDepth(n: number) { this.depth = n; return this; },
       }),
     },
   } as unknown as Phaser.Scene;
-  return Object.assign(new Player(scene, 4, 4), { locator: ring });
+  const player = new Player(scene, 4, 4);
+  return Object.assign(player, { locator: ring, keyline, sole: images[0], shade: images[1] });
 }
 
 describe('the archivist offers a hand', () => {
+  it('keeps the gesture on Haven’s capped clock when Phaser smooths slow frames', () => {
+    const player = archivist();
+    expect(player.petHaven({ x: 4, y: 3 }, 38)).toBe(true);
+    player.update(16, false, exploring, 0);
+    expect(player.petPose?.elapsed).toBe(0);
+    player.update(16, false, exploring, 750);
+    expect(player.petPose?.elapsed).toBe(100);
+    for (let t = 100; t < PET_DURATION_MS; t += 100) player.update(16, false, exploring, 750);
+    expect(player.petPose).toBeNull();
+    expect(player.getGridPosition()).toEqual({ x: 4, y: 4 });
+  });
+
   it('places the rim light and lamp in world space at rest, midstep and in a salute', () => {
     const player = archivist();
     const illuminate = vi.spyOn(lights, 'characterLight');
@@ -95,7 +124,13 @@ describe('the archivist offers a hand', () => {
         const { side, frame, x, y, hand, reach, paws } = player.petPose!;
         frames.add(frame);
         expect(player.getDirection()).toBe(side === 1 ? 'right' : 'left');
-        expect(player.container.depth).toBeGreaterThan(10.45);
+        const { behind, bootX, ringScale } = player.petPose!;
+        expect(player.container.depth).toBe(behind ? 10 : 10.75);
+        for (const layer of [player.sole, player.shade, player.locator, player.keyline])
+          expect(layer.x).toBeCloseTo(bootX);
+        expect(player.locator.scaleX).toBeCloseTo(ringScale);
+        expect(player.keyline.scaleX).toBeCloseTo(ringScale);
+        expect(player.keyline.alpha).toEqual(player.locator.alpha);
         expect(player.celebrating).toBe(false);
         expect(player.getPixelPosition()).toEqual({ x: center, y: center });
         const [lampX, lampY] = lanternOffsets[frame];
@@ -107,7 +142,7 @@ describe('the archivist offers a hand', () => {
           expect(paws.y).toBeCloseTo(center + dy * TILE_SIZE + 17 - height);
         }
         if (reach === 1) {
-          expect(Math.abs(hand.x - (paws.x - side * 12))).toBeLessThan(4);
+          expect(Math.abs(hand.x - (paws.x - side * 16))).toBeLessThan(4);
           expect(Math.abs(hand.y - (paws.y - 44))).toBeLessThan(4);
         }
       }
@@ -115,9 +150,44 @@ describe('the archivist offers a hand', () => {
       player.update(40, false, exploring);
       expect(player.petPose).toBeNull();
       expect(player.bearer.parent.x).toBe(0);
+      for (const layer of [player.sole, player.shade, player.locator, player.keyline])
+        expect(layer.x).toBeCloseTo(0);
       expect(player.bearer.parent.y).toBe(0);
       expect(player.container.depth).toBe(10);
       expect(player.getGridPosition()).toEqual({ x: 4, y: 4 });
+    }
+  });
+
+  it.each([21, 27, 38])('keeps the boots and the locator clear throughout a high reach at %i', (height) => {
+    const tile = { x: 4, y: 4 };
+    const feet = TILE_SIZE * 0.38;
+    const origin = { x: center, y: center };
+    // The cart and checkout are the widest seats. Use the whole tile and
+    // include both the ink and the illuminated edge of the locator.
+    const half = TILE_SIZE / 2;
+    const outline = TILE_SIZE * 0.47 + 2.5;
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+      if (!dx && !dy) continue;
+      for (const direction of [-1, 1] as const) {
+        const seat = { x: tile.x + dx, y: tile.y + dy };
+        const gesture = petGesture(origin, tile, seat, height, direction, feet, TILE_SIZE * 1.26);
+        for (let t = 0; t <= PET_DURATION_MS; t += 10) {
+          const { x, y, bootX, ringScale, behind, reach } = gesture(t, false);
+          const distance = Math.abs(x + bootX - dx * TILE_SIZE);
+          const shoeY = y + feet - dy * TILE_SIZE;
+          if (behind) {
+            expect(shoeY).toBeLessThan(-20);
+            expect(reach).toBeLessThan(1);
+          } else if (shoeY < 37) {
+            // A tiny antialias fringe at rest must never grow over the prop.
+            expect(distance - ringScale * outline).toBeGreaterThanOrEqual(half - 0.11);
+          }
+          if (reach === 1) {
+            expect(distance).toBeGreaterThan(half + 21);
+            expect(Math.abs(shoeY)).toBeLessThan(half - 18);
+          }
+        }
+      }
     }
   });
 
@@ -129,7 +199,7 @@ describe('the archivist offers a hand', () => {
       const { x, paws, hand } = player.petPose!;
       expect(x * side).toBeLessThan(0);
       expect(Math.abs(paws.x - center) + 30).toBeLessThanOrEqual(TILE_SIZE / 2);
-      expect(Math.abs(hand.x - (paws.x - side * 12))).toBeLessThan(4);
+      expect(Math.abs(hand.x - (paws.x - side * 16))).toBeLessThan(4);
     }
   });
 

@@ -13,6 +13,38 @@ const neighbors = ({ x, y }: Point) => [
   { x: x - 1, y },
 ];
 
+export function isHavenPerch(name: string): name is 'returnCart' | 'armchair' | 'terminal' {
+  return name === 'returnCart' || name === 'armchair' || name === 'terminal';
+}
+
+/** Places where a player is invited to stop. A painted scrap can be walked on,
+ * so reserve these only in the dressing pass, after all placement and routing.
+ * Haven accepts diagonal approaches too, then the player steps to his side. */
+export function interactionStances(world: GeneratedExpedition): Point[] {
+  const stances = new Map<string, Point>();
+  const reserve = (p: Point) => {
+    if (world.cells[p.y]?.[p.x]?.walkable) stances.set(key(p), p);
+  };
+  const approach = (p: Point) => {
+    reserve(p);
+    neighbors(p).forEach(reserve);
+  };
+  reserve(world.extraction);
+  if (world.vault) approach(world.vault.position);
+  for (const entity of world.entities) {
+    const p = entity.position;
+    if (entity.kind === 'npc') approach(p);
+    else if (entity.kind !== 'prop') reserve(p);
+    else if (isHavenPerch(entity.propId)) {
+      approach(p);
+      for (const dx of [-1, 1]) {
+        for (const dy of [-1, 1]) reserve({ x: p.x + dx, y: p.y + dy });
+      }
+    }
+  }
+  return [...stances.values()];
+}
+
 /** A candidate is safe if every approach can still reach every other
  * approach around its base. Only search the eight surrounding squares.
  * Skipping a tight spot keeps doors and passages open without rerolling

@@ -73,12 +73,38 @@ export function characterLight(
   if (lantern) add(lantern, 233, 1.36, 0xffb764);
   // Quantize to the source pixels. Opposing sources shorten the shadow.
   const scale = 14 / Math.max(weight, Math.hypot(x, y));
+  // Direction and exposure are separate. Standing under a lamp shortens
+  // the shadow, but should still bring the coat into the light.
+  const color = [r, g, b].map(v => Math.round(v / weight));
+  const exposure = Math.round(32 * (1 - 1 / weight)) / 32;
   return {
+    exposure,
+    color,
     dx: Math.round(x * scale),
     dy: Math.round(y * scale),
-    tint: 'rgb(' + [r, g, b].map((v) => Math.round(v / weight)).join(',') + ')',
+    tint: 'rgb(' + color.join(',') + ')',
     bounce: reflected[surface],
   };
+}
+
+/**
+ * A broad key and a cooler shadow across the original ink. Interpolate
+ * these four multipliers on the existing quad, including during a scan.
+ * Each channel retains at least 75% of its value so eyes, ivory strokes
+ * and dark costumes stay legible even at the unlit end of a corridor.
+ */
+export function celTints({ color, dx, dy, exposure }: ReturnType<typeof characterLight>, flip = false) {
+  const x = flip ? -dx : dx;
+  function corner(u: number, v: number) {
+    const facing = Math.max(-1, Math.min(1, (u * x + v * dy) / 14));
+    const shade = 0.5 - facing * 0.5;
+    const value = 0.99 + 0.08 * exposure - 0.085 * shade;
+    const chroma = 0.33 - 0.15 * shade;
+    const channel = (c: number, ambient: number) =>
+      Math.min(255, Math.max(192, Math.round(c * chroma + (value - chroma) * 255 + ambient * shade)));
+    return (channel(color[0], 0) << 16) | (channel(color[1], 7) << 8) | channel(color[2], 19);
+  }
+  return [corner(-1, -1), corner(1, -1), corner(-1, 1), corner(1, 1)] as const;
 }
 
 /** The sheet is twice the logical size. Subtract a shifted silhouette from
@@ -99,13 +125,27 @@ export function paintLight(
   draw(-light.dx, -light.dy);
   ctx.globalCompositeOperation = 'source-in';
   ctx.fillStyle = light.tint;
-  ctx.globalAlpha = 0.4;
+  ctx.globalAlpha = 0.44;
+  ctx.fillRect(0, 0, w, h);
+  // Feather the key across the lit side, reserving the strongest colour
+  // for the outer edge. The same cel mask works on the Canvas fallback.
+  const cx = w / 2, cy = h / 2;
+  const key = ctx.createRadialGradient(
+    cx + light.dx * w / 31, cy + light.dy * h / 31, 0,
+    cx + light.dx * w / 31, cy + light.dy * h / 31, w * 0.72,
+  );
+  key.addColorStop(0, light.tint);
+  key.addColorStop(0.48, 'rgba(' + light.color.join(',') + ',0.37)');
+  key.addColorStop(1, 'transparent');
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.globalAlpha = 0.19 + 0.11 * light.exposure;
+  ctx.fillStyle = key;
   ctx.fillRect(0, 0, w, h);
   ctx.globalCompositeOperation = 'source-over';
   const wash = ctx.createLinearGradient(0, h * 0.58, 0, h * 0.88);
   wash.addColorStop(0, 'transparent');
   wash.addColorStop(1, light.bounce);
-  ctx.globalAlpha = 0.16;
+  ctx.globalAlpha = light.bounce === reflected.transporter ? 0.34 : 0.21;
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, w, h);
   ctx.globalCompositeOperation = 'destination-in';

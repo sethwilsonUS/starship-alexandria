@@ -23,6 +23,12 @@ function facing(name: keyof typeof frames, scale: number) {
   return 4 + (h - oy - 2) * scale;
 }
 
+// Distance to the front casters from each cart's projected Blender origin.
+// Their small contact patches sit outside the broad shadow under the frame.
+const axles: Record<string, [x: number, y: number]> = {
+  returnCart: [36, 15], bookTruck: [31, 11], ballCart: [36, 18.5], baggageCart: [40.5, 17.5],
+};
+
 const landmarkScale = 0.92;
 const setback = STEP * 2.5 + facing('locomotive', landmarkScale);
 export const headlamp = {
@@ -68,6 +74,13 @@ export class NeighborhoodScenery extends Scenery {
       }
       if (entity.rug) this.place(this.inlay, entity.rug, x, y, 0.67);
       this.feature(entity === checkout ? 'checkoutTerminal' : entity.propId, x, y, scale, entity.blocksMovement);
+      const axle = axles[entity.propId];
+      if (axle) {
+        const [dx, dy] = axle;
+        for (const side of [-1, 1]) {
+          this.shade(x + dx * side * scale, y + (dy + 1.5) * scale, 22 * scale, 9 * scale, 0.77);
+        }
+      }
       if (entity.propId === 'cashbox') this.fire(x, y - 34, 0xffce7c, 161, 0.64);
       if (entity.propId === 'terminal') {
         this.fire(x + (entity === checkout ? 21 * scale : 0), y - 22 * scale, 0x70ffc5, 119, 0.48);

@@ -497,9 +497,10 @@ function draw(treatment) {
     const hand = deck ? null : wrist(g, true);
     const far = stride(g, false, true);
     const near = stride(g, true, true);
+    const brace = g.pet?.brace ?? 0;
     const feet =
-      boot(50 + 10.7 * far.advance + (g.step ?? 0), 85 - far.lift, 1, false, far.pitch) +
-      boot(46 + 10.7 * near.advance - (g.step ?? 0), 86 - near.lift, 1, false, near.pitch);
+      boot(50 + 10.7 * far.advance + (g.step ?? 0) - brace, 85 - far.lift - (g.pet?.farLift ?? 0), 1, false, far.pitch) +
+      boot(46 + 10.7 * near.advance - (g.step ?? 0) - brace, 86 - near.lift - (g.pet?.nearLift ?? 0), 1, false, near.pitch);
     const tails = rotate(
       3.5 * wave(0.9) + 2.5 * rise(0.81),
       40,
@@ -515,19 +516,22 @@ function draw(treatment) {
       cut('M37 46Q26 45 21 44L12 40L15 45L10 48Q21 53 34 52Z', 'silk', 1.25) +
         wash('M14 47L22 49L32 48L21 51Z', '#b06334')
     );
-    const base = at(
-      0,
-      bob,
-      tails +
-        cloth +
-        cut('M41 46L59 48L63 73Q58 81 27 75L38 56Z', 'robe') +
+    // Keep the hood upright and fit the stance under the sloping hem.
+    // The cloak flutters behind the shoulders independently of the boots.
+    const tunic = cut('M41 46L59 48L63 73Q58 81 27 75L38 56Z', 'robe') +
         line('M32 73Q50 76 62 72', brass, 1.7) +
         shape('M41 49L58 48L58 69L32 68Z', 'cape', ink, 1.2) +
         line('M48 50L33 66', ink, 6) +
         line('M48 50L33 66', '#aa5432', 3.5) +
         line('M41 66L60 65', ink, 6) +
-        line('M41 66L60 65', '#a35838', 3) +
-        bookbag(35 - 0.9 * wave(0.7), 63 + bagY - bob, -9 + 5.1 * wave(0.6))
+        line('M41 66L60 65', '#a35838', 3);
+    const base = at(
+      0,
+      bob,
+      tails +
+        cloth +
+        (brace ? group('matrix(1 0 ' + -brace / 50 + ' 1 ' + (brace * 36 / 50) + ' 0)', tunic) : tunic) +
+        bookbag(35 - 0.9 * wave(0.7) - brace * 0.21, 63 + bagY - bob, -9 + 5.1 * wave(0.6))
     );
     const reach =
       cut('M50 50L67 45L76 40L78 46Q65 58 54 60Z', 'fold') +
@@ -570,7 +574,7 @@ function draw(treatment) {
   // Put the light safely on the far side of the satchel. The brass rim,
   // thumb seam and three curled fingers stay legible in the close-up.
   function offerHand(i, raised, mirrored, offsets) {
-    const { x, y, bend, brush, lift, lampX, lampY } = petDrawing(i, raised);
+    const { x, y, bend, brush, lift, brace, lampX, lampY } = petDrawing(i, raised);
     const bob = (raised ? -1.8 : 5.6) * bend - 0.58 * lift;
     const g = {
       ...gait(0),
@@ -587,11 +591,14 @@ function draw(treatment) {
     let art = '';
     for (edge of [ink, rim, false]) {
       g.pet = {
+        brace,
+        farLift: i === 1 ? 2 : i === 2 ? 4 : 0,
+        nearLift: i === 3 ? 4 : i === 4 ? 3 : 0,
         farSleeve: bentSleeve(47, 50 + bob, 35, 55 + bob, lampX + 3, lampY - 14, 'fold'),
         lamp: lens(lampX, lampY) + at(lampX, lampY - 15,
           cut('M-2-1Q0-5 4-3L7 0L6 4L1 3Q-3 3-2-1Z', 'glove') +
           line('M0-1Q1-3 4-1 M2 0L4 1', '#ffbf7b', 1.15)),
-        stroke: bentSleeve(47, 52 + bob, 48 + 13 * bend, 70 + bob - (raised ? 16 : 3) * bend, x, y, 'cape') +
+        stroke: bentSleeve(47 - 0.19 * brace, 52 + bob, 48 + 13 * bend, 70 + bob - (raised ? 16 : 3) * bend, x, y, 'cape') +
           at(x, y, rotate(59 * (1 - bend) + 7 * brush, 0, 0,
             cut('M-4-2Q-3-5 0-5Q6-5 7-1Q8 1 6 2L1 1L1 3Q-3 4-5 1Z', 'glove') +
             wash('M-3-2Q0-6 6-2L6 0L3-1L0-1L-1 1Z', '#c46538') +

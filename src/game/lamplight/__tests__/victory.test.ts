@@ -9,7 +9,7 @@ vi.mock('../bearer', () => ({
 }));
 
 function archivist() {
-  const actor = { add: vi.fn(), setDepth: vi.fn().mockReturnThis(), x: 0, y: 0 };
+  const actor = { add: vi.fn(), addAt: vi.fn(), getIndex: () => 2, setDepth: vi.fn().mockReturnThis(), x: 0, y: 0 };
   const scene = {
     add: { container: () => actor, ellipse: () => ({ setStrokeStyle: vi.fn() }) },
   } as unknown as Phaser.Scene;
