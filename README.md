@@ -95,12 +95,12 @@ With a mouse, click a deck station to walk over and use it. On Earth, click expl
 
 ## Run locally
 
-Use Node.js 22 (the exact version is in [`.nvmrc`](.nvmrc)) and npm.
+Use Node.js 26 (the exact version is in [`.nvmrc`](.nvmrc)) and npm.
 
 ```bash
 git clone https://github.com/sethwilsonUS/starship-alexandria.git
 cd starship-alexandria
-nvm use
+nvm install
 npm ci
 npm run dev
 ```
