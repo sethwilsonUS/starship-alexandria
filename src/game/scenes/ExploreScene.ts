@@ -198,7 +198,6 @@ export default class ExploreScene extends Scene {
     };
     if (this.shouldAnimate()) {
       this.camera.setZoom(1.94);
-      this.camera.zoomTo(1, 2320, 'Sine.easeInOut');
       transport(
         this,
         this.player.container,
@@ -208,8 +207,8 @@ export default class ExploreScene extends Scene {
           this.charge = level;
         },
         ready,
+        () => playCue(this, ASSET_KEYS.audio.cues.transporter, 0.34),
       );
-      this.time.delayedCall(680, () => playCue(this, ASSET_KEYS.audio.cues.transporter, 0.34));
     } else ready();
     this.input.on('pointerdown', this.pointToWalk, this);
   }

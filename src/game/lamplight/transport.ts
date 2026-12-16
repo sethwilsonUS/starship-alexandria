@@ -1,6 +1,7 @@
 import { BlendModes, type Scene, type GameObjects } from 'phaser';
 import type { Archivist } from './bearer';
 import { softSpot } from './bearer';
+import { advanceArrival, ARRIVAL_MS } from './arrival';
 
 const tau = Math.PI * 2;
 function ease(p: number) {
@@ -24,9 +25,10 @@ export function transport(
   kind: 'depart' | 'arrive' | 'return',
   charge: (energy: number) => void,
   done: () => void,
+  arrivalCue?: () => void,
 ) {
   const arriving = kind !== 'depart';
-  const duration = kind === 'return' ? 1060 : arriving ? 2340 : 1810;
+  const duration = kind === 'return' ? 1060 : arriving ? ARRIVAL_MS : 1810;
   const { x } = actor,
     y = actor.y + bearer.feet;
   const { sprite, size } = bearer;
@@ -147,7 +149,12 @@ export function transport(
   let elapsed = 0,
     disposed = false;
   function update(_time: number, dt: number) {
-    elapsed += dt;
+    if (kind === 'arrive') {
+      const step = advanceArrival(elapsed, document.hidden ? 0 : scene.game.loop.rawDelta);
+      elapsed = step.elapsed;
+      scene.cameras.main.setZoom(step.zoom);
+      if (step.playCue) arrivalCue?.();
+    } else elapsed += dt;
     frame(Math.min(1, elapsed / duration));
     if (elapsed >= duration) {
       cleanup();
