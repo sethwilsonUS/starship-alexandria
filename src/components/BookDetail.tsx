@@ -15,6 +15,16 @@ import { unlockInteractions } from '@/game/systems/Interaction';
 import { isNativeInteractiveTarget } from '@/utils/domEvents';
 import { useModalFocus } from './useModalFocus';
 
+function TextSizeIcon({ increase = false }: { increase?: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 28 18" width="1.5em" height="1em" fill="none"
+      stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round">
+      <path d="M2 16 7 2h1l5 14M3.5 11h8M16 9h11" />
+      {increase && <path d="M21.5 3.5v11" />}
+    </svg>
+  );
+}
+
 /**
  * Reading a found book fragment. WCAG contrast for text.
  * Close with Space/Enter. The reader can pause and resume the recorded excerpt.
@@ -116,22 +126,22 @@ export default function BookDetail() {
           <div className={styles.sizing} role="group" aria-label="Reading text size">
             <button
               type="button"
-              aria-label="Decrease reading text size · A−"
+              aria-label="Decrease reading text size"
               aria-disabled={size === 100}
               onClick={() => setSize((n) => Math.max(100, n - 25))}
             >
-              A−
+              <TextSizeIcon />
             </button>
             <span aria-live="polite" aria-atomic="true">
               {size}%
             </span>
             <button
               type="button"
-              aria-label="Increase reading text size · A+"
+              aria-label="Increase reading text size"
               aria-disabled={size === 200}
               onClick={() => setSize((n) => Math.min(200, n + 25))}
             >
-              A+
+              <TextSizeIcon increase />
             </button>
           </div>
           <button

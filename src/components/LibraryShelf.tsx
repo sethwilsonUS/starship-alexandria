@@ -223,7 +223,7 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
           type="button"
           className={styles.depart}
           onClick={actions.openMissionPicker}
-          aria-keyshortcuts="Enter"
+          aria-label={complete ? 'New expedition. Enter to revisit Earth.' : 'New expedition. Enter to choose a site on Earth.'}
         >
           <Icon name="flight" /> New expedition <kbd>Enter</kbd>
         </button>
