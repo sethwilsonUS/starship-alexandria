@@ -1,3 +1,4 @@
+import archive from '../../../public/lamplight/ruins/frames.json';
 import { SeededRandom } from '@/game/expeditions/rng';
 import type { GeneratedExpedition, Zone } from '@/game/expeditions/types';
 
@@ -16,6 +17,7 @@ export type Stamp = {
   scale: number;
   alpha: number;
   solid?: boolean;
+  contact?: Wash;
 };
 export type Wash = {
   name: string;
@@ -73,6 +75,29 @@ export function center(index: number): number {
   return STEP * (index + 0.5);
 }
 
+// The 50-row world fits between the floor (0) and the walls (0.08).
+// Loose props and solid furniture must sort together by their bases,
+// including when a raised desk returns to its original position.
+export function detailDepth(y: number, tileSize: number): number {
+  return 0.01 + y / tileSize * 0.001;
+}
+
+export function furnitureDepth(
+  item: { x: number; y: number; displayOriginY: number; scaleY: number },
+  x: number,
+  y: number,
+  tileSize: number,
+): number {
+  // The projected origin can sit well below the middle of a tile. Use
+  // the tile row to decide who's in front and the painted top for contact.
+  const behind =
+    y < Math.floor(item.y / tileSize) * tileSize &&
+    Math.abs(x - item.x) < tileSize &&
+    y + tileSize * 0.6 > item.y - item.displayOriginY * item.scaleY;
+  // Walking feet sit at 10, the raised glove at 10.75.
+  return behind ? 10.25 + item.y / tileSize * 0.001 : detailDepth(item.y, tileSize);
+}
+
 /** Common origin for the stain, falling drops and ripples. At the theatre
  * water falls through the torn east box. In Room Twelve it falls in the
  * first available space between desks near the center of the room. */
@@ -108,16 +133,18 @@ export abstract class Scenery {
   readonly lights: RuinLight[] = [];
   protected readonly rng: SeededRandom;
   protected readonly occupied = new Set<string>();
+  private readonly solidBases = new Set<string>();
   private readonly floorLightTiles = new Set<string>();
   protected readonly byId = new Map<string, Zone>();
 
   constructor(protected readonly world: GeneratedExpedition) {
     this.rng = new SeededRandom(world.seed + '|' + world.themeId + '|lamplight');
     for (const z of world.zones) this.byId.set(z.id, z);
-    for (const {
-      position: { x, y },
-    } of sceneryOccupants(world))
-      this.occupied.add(x + ',' + y);
+    for (const item of sceneryOccupants(world)) {
+      const key = item.position.x + ',' + item.position.y;
+      this.occupied.add(key);
+      if ('propId' in item && item.blocksMovement) this.solidBases.add(key);
+    }
   }
 
   protected sortByDepth() {
@@ -186,6 +213,15 @@ export abstract class Scenery {
   }
 
   protected feature(name: string, x: number, y: number, scale = 1, solid = false): void {
+    // A full writing table projects wider than its base. Keep the generous
+    // silhouette when freestanding, but leave room for the next fixture in
+    // a packed row. Scale the lamp and contact shadow along with the fixture.
+    if (solid && name in archive) {
+      const col = Math.floor(x / STEP), row = Math.floor(y / STEP);
+      const frame = archive[name as keyof typeof archive];
+      if (this.solidBases.has((col - 1) + ',' + row)) scale = Math.min(scale, (STEP / 2 - 2) / frame.ox);
+      if (this.solidBases.has((col + 1) + ',' + row)) scale = Math.min(scale, (STEP / 2 - 2) / (frame.w - frame.ox));
+    }
     if (solid && fittings[name]) {
       const [limit, originY] = fittings[name];
       scale = Math.min(scale, limit);
@@ -195,8 +231,13 @@ export abstract class Scenery {
       this.place(this.inlay, damage[name], x, y, 0.69, 0.94);
     }
     const wide = ['desk', 'lab', 'pew', 'seedbank', 'sphere', 'telescope'].includes(name);
-    this.shade(x + 3, y + 8, (wide ? 210 : 108) * scale, (wide ? 110 : 67) * scale, 0.81);
-    this.details.push({ name, x, y, scale, alpha: 1, solid });
+    // Filter the contact with its parent. Leaving it behind when stray
+    // books or pages are culled reads as an unexplained dark hole.
+    const contact = {
+      name: 'shade', x: x + 3, y: y + 8, w: (wide ? 210 : 108) * scale,
+      h: (wide ? 110 : 67) * scale, alpha: 0.81, tint: 0xffffff,
+    };
+    this.details.push({ name, x, y, scale, alpha: 1, solid, contact });
     switch (name) {
       // The offsets here are the projected wick positions in aftermath.py.
       case 'press':

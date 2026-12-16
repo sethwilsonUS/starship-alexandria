@@ -1,4 +1,5 @@
 import type { GeneratedExpedition, ThemeId } from '@/game/expeditions/types';
+import { interactionStances } from '@/game/expeditions/furnishings';
 import { SeededRandom } from '@/game/expeditions/rng';
 import { STEP, center, roofLeak, sceneryOccupants, type Stamp, type Scenery } from './scenery';
 
@@ -41,6 +42,7 @@ export type TracePlan = {
   pools: Stamp[];
   stains: Stamp[];
   footprints: Footprint[];
+  stances: Footprint[];
 };
 
 function overlap(a: Footprint, b: Footprint) {
@@ -49,6 +51,15 @@ function overlap(a: Footprint, b: Footprint) {
 
 function rect(x: number, y: number, rx: number, ry: number): Footprint {
   return { left: x - rx, right: x + rx, top: y - ry, bottom: y + ry };
+}
+
+function bounds(frame: Frame, x: number, y: number, scale: number): Footprint {
+  return {
+    left: x - frame.ox * scale,
+    top: y - frame.oy * scale,
+    right: x + (frame.w - frame.ox) * scale,
+    bottom: y + (frame.h - frame.oy) * scale,
+  };
 }
 
 export function planTraces(
@@ -65,6 +76,11 @@ export function planTraces(
     stains: Stamp[] = [];
   const x0 = center(spawn.x),
     y0 = center(spawn.y);
+  // The lantern swings beyond the standing tile, and the locator extends
+  // 45 px below its center. Leave a small margin for their silhouettes.
+  const stances = interactionStances(world).map(({ x, y }) =>
+    rect(center(x), center(y) - 6, 48, 55),
+  );
   const obstacles = sceneryOccupants(world).map(({ position: p }) =>
     rect(center(p.x), center(p.y), 38, 38),
   );
@@ -127,13 +143,11 @@ export function planTraces(
       const scale = factor * size;
       for (const { x, y, score } of candidates) {
         if (factor > 0.7 && score > 3.8) continue;
-        const r = {
-          left: x - frame.ox * scale,
-          top: y - frame.oy * scale,
-          right: x + (frame.w - frame.ox) * scale,
-          bottom: y + (frame.h - frame.oy) * scale,
-        };
+        const r = bounds(frame, x, y, scale);
         if (!fits(r)) continue;
+        // Move distinctive keepsakes out of the action. Puddles, cracks
+        // and the grain of the boards can continue underneath the player.
+        if (layer === marks && name !== 'rain' && stances.some((s) => overlap(r, s))) continue;
         // Reeds spread from the grass, never an isolated green bar on a path.
         if (
           name === 'bracken' &&
@@ -173,28 +187,33 @@ export function planTraces(
       used.push(zone.center);
     }
   }
-  return { marks, pools, footprints, stains };
+  return { marks, pools, footprints, stains, stances };
 }
 
 // Never layer stray pages over a delicately drawn silhouette. Leave all
 // meaningful items (including the base of the stage drip) in place.
-export function clearTraces(plan: TracePlan, items: Stamp[]) {
+export function clearTraces(plan: TracePlan, items: Stamp[], frames: Record<string, Frame>) {
   const papers: Stamp[] = [];
   return items.filter((item) => {
     if (item.solid) return true;
     const { name, x, y } = item;
-    const paper = /^folio/.test(name);
-    if (paper) {
+    const paper = /^(folio|vellum|books|salvage|satchel|tickets)/.test(name);
+    if (!paper && !/^(shards|leaves|spars|petals|fault|prisms|joist|tidemark|mapleDrift|potsherds)/.test(name))
+      return true;
+    if (name === 'tidemark1' && plan.pools.some((p) => p.x === x && p.y === y)) return true;
+    // An optional page without a frame cannot be measured or painted.
+    if (paper && !frames[name]) return false;
+    const r = paper ? bounds(frames[name], x, y, item.scale) : rect(x, y, 22, 22);
+    if (plan.footprints.some((f) => overlap(f, r))) return false;
+    if (paper && plan.stances.some((s) => overlap(s, r))) return false;
+    // Leave a margin between the two dressing passes. In particular, a
+    // stray page beside the stack of slips can read as one oversized pile.
+    if (paper && plan.marks.some((m) => Math.hypot(x - m.x, y - m.y) < STEP)) return false;
+    if (name.startsWith('folio')) {
       if (papers.some((p) => Math.hypot(x - p.x, y - p.y) < 154)) return false;
       papers.push(item);
     }
-    if (
-      !paper &&
-      !/^(vellum|books|shards|leaves|spars|petals|fault|prisms|joist|salvage|satchel|tidemark|mapleDrift|tickets|potsherds)/.test(name)
-    )
-      return true;
-    if (name === 'tidemark1' && plan.pools.some((p) => p.x === x && p.y === y)) return true;
-    return !plan.footprints.some((f) => overlap(f, rect(x, y, 22, 22)));
+    return true;
   });
 }
 

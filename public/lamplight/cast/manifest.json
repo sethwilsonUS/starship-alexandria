@@ -4,7 +4,7 @@
   "origin": "Original Lamplight vector characters for Starship Alexandria",
   "renderer": "@resvg/resvg-js@2.6.2",
   "sheetEncoder": {
-    "sharp": "0.35.3",
+    "sharp": "0.35.6",
     "libwebp": "1.6.0",
     "lossless": true,
     "effort": 6,
@@ -14,11 +14,11 @@
   "sources": [
     {
       "file": "scripts/lamplight-cast/archivist.mjs",
-      "sha256": "a5d07885e3f84bfa748dea274ce38e63949ca0db92fd7b089a60e0ab50d75436"
+      "sha256": "356250a673bea915a41965c4098297684574f0fb218b8f1b1825801d7a69eb35"
     },
     {
       "file": "src/game/lamplight/petDrawing.mjs",
-      "sha256": "0f404904a43ee2d00c5189b19d2a387c3f1b4297ec31abc51169bc03ac90e321"
+      "sha256": "1334f027954942f24b3dc847549701c3391b462b40d70cd1251f1535b943c626"
     },
     {
       "file": "scripts/lamplight-cast/survivors.mjs",
@@ -70,8 +70,8 @@
       "height": 3456,
       "frames": 288,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "c7ad91af4cc300f9cde71c52ba9eb266c689a1d3277de42fe860a9178db03928",
-      "rgbaSha256": "9938c7de52ae141856abcf1446259a0796a14d69300301a63c996eeaa94f29ee"
+      "sha256": "f465acc4cb538e9733378c51fbf2479388b460f24f42b3c22576d0fa79464dbc",
+      "rgbaSha256": "255cc2f0aba5512277bf8e190b65f9e6c615b90e628fb6b35bd319b6260b02f8"
     },
     {
       "file": "deck-archivist.webp",

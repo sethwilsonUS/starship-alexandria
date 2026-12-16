@@ -2,6 +2,7 @@ import { BlendModes, type Scene, type GameObjects } from 'phaser';
 import type { Archivist } from './bearer';
 import { softSpot } from './bearer';
 import { advanceArrival, ARRIVAL_MS } from './arrival';
+import { renderDensity } from '../viewport';
 
 const tau = Math.PI * 2;
 function ease(p: number) {
@@ -152,7 +153,7 @@ export function transport(
     if (kind === 'arrive') {
       const step = advanceArrival(elapsed, document.hidden ? 0 : scene.game.loop.rawDelta);
       elapsed = step.elapsed;
-      scene.cameras.main.setZoom(step.zoom);
+      scene.cameras.main.setZoom(step.zoom * renderDensity(scene.game));
       if (step.playCue) arrivalCue?.();
     } else elapsed += dt;
     frame(Math.min(1, elapsed / duration));

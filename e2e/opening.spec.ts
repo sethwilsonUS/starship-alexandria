@@ -215,5 +215,10 @@ test('@cross-browser Watch and the transcript work before Resume and captions ar
   await page.keyboard.press(tab);
   await expect(trailer).toBeFocused();
   await page.keyboard.press('Tab');
+  const graphics = page.getByRole('combobox', { name: 'Graphics' });
+  if (await graphics.isVisible()) {
+    await expect(graphics).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
   await expect(resume).toBeFocused();
 });

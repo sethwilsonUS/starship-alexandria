@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, type ForwardedRef } from 'react';
+import type { GraphicsControl } from '@/game/viewport';
 import StartGame from '@/game/main';
 
 export interface IRefPhaserGame {
@@ -27,7 +28,9 @@ export function transferPhaserGameRef(
   if (game) assignPhaserGameRef(nextRef, { game, scene: null });
 }
 
-export const PhaserGame = forwardRef<IRefPhaserGame>(function PhaserGame(_, ref) {
+type Props = { onGraphics: (control: GraphicsControl) => void };
+
+export const PhaserGame = forwardRef<IRefPhaserGame, Props>(function PhaserGame({ onGraphics }, ref) {
   const game = useRef<Phaser.Game | null>(null);
   const latestRef = useRef(ref);
 
@@ -43,7 +46,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame>(function PhaserGame(_, ref)
     let disposed = false;
     queueMicrotask(() => {
       if (disposed) return;
-      game.current = StartGame('game-container');
+      game.current = StartGame('game-container', onGraphics);
       assignPhaserGameRef(latestRef.current, { game: game.current, scene: null });
     });
 
@@ -54,7 +57,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame>(function PhaserGame(_, ref)
       game.current = null;
       assignPhaserGameRef(latestRef.current, null);
     };
-  }, []);
+  }, [onGraphics]);
 
   return <div id="game-container" role="img" aria-label="Starship Alexandria game world" />;
 });

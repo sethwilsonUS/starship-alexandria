@@ -5,6 +5,8 @@ import { beaconSweep } from './fifthLight';
 import { center, roofLeak } from './scenery';
 import { headlamp } from './neighborhoods';
 import { BEACON_LIGHT } from './journeys';
+import { overlayFrame } from './overlayFrame';
+import { renderDensity } from '../viewport';
 
 /** Beams start at the beacon glass or proscenium lamps and pass behind
  * the bearer, below the fog. */
@@ -205,8 +207,10 @@ export function journeyWeather(
     particles.clear();
     if (leak && runoff) drawRunoff(runoff.clear(), time, leak.scale);
     if (theme === 'theatre') return;
-    const width = scene.cameras.main.width + 40,
-      height = scene.cameras.main.height + 40;
+    const view = overlayFrame(scene.cameras.main, renderDensity(scene.game));
+    particles.setPosition(view.left, view.top);
+    const width = view.width + 40,
+      height = view.height + 40;
     const seconds = time / 1000;
     for (const { u, v, rate, phase } of points) {
       const drift = seconds * rate;

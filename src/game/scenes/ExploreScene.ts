@@ -1,3 +1,4 @@
+import { isJourney } from '../lamplight/journeys';
 import { createHaven, preloadHaven } from '../lamplight/haven';
 import { preloadChoir } from '../lamplight/choir';
 import { harbourImage, islandKey } from '../lamplight/island';
@@ -22,7 +23,10 @@ import { FogRenderer } from '../systems/FogRenderer';
 import { summarizeRoomContent, type RoomContentSummary } from '../systems/PlacementSystem';
 import { ASSET_KEYS, preloadSiteAmbience } from '@/game/assets/assetManifest';
 import { createRuins, type RuinLayer } from '../lamplight/ruins';
+import { furnitureDepth } from '../lamplight/scenery';
 import { transport } from '../lamplight/transport';
+import { overlayFrame } from '../lamplight/overlayFrame';
+import { renderDensity } from '../viewport';
 import { preloadRoom } from '../lamplight/ship';
 import { objectKey } from '../lamplight/objects';
 import { routesFrom } from '../player/routes';
@@ -81,6 +85,7 @@ export default class ExploreScene extends Scene {
   private fogRenderer!: FogRenderer;
   private camera!: Phaser.Cameras.Scene2D.Camera;
   private preCloseUpZoom: number | null = null;
+  private petReturn?: { x: number; y: number; factor: number; elapsed: number; weight: number };
   private expedition!: GeneratedExpedition;
   private theme!: ExpeditionTheme;
   private mapData!: RenderedExpeditionMap;
@@ -145,11 +150,11 @@ export default class ExploreScene extends Scene {
     // The ship pad stays home; surface soundscapes carry their own musicality.
     stopMusic(this);
     this.createTilemap();
-    this.fogRenderer = new FogRenderer(this, this.mapData.walls);
+    this.fogRenderer = new FogRenderer(this, this.mapData.walls, isJourney(themeId));
 
     const { x: spawnX, y: spawnY } = this.expedition.spawn;
     this.player = new Player(this, spawnX, spawnY);
-    if (themeId === 'library') this.haven = createHaven(this, this.expedition, this.ruins.furniture, this.player);
+    if (themeId === 'library') this.haven = createHaven(this, this.expedition, this.ruins.furniture, this.player, this.ruins.castLights);
     this.events.on('postupdate', this.animateCast, this);
     this.events.once('shutdown', () => {
       this.events.off('postupdate', this.animateCast, this);
@@ -189,19 +194,20 @@ export default class ExploreScene extends Scene {
     const worldWidth = this.expedition.width * TILE_SIZE;
     const worldHeight = this.expedition.height * TILE_SIZE;
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
-    this.camera = this.cameras.main;
+    const density = renderDensity(this.game);
+    this.camera = this.cameras.main.setZoom(density);
     this.camera.startFollow(this.player.getSprite(), false, 0.15, 0.15);
     this.watchCameraBounds(worldWidth, worldHeight);
     this.createAtmosphere();
     this.publishE2ESnapshot();
     const ready = () => {
-      this.camera.setZoom(1);
+      this.camera.setZoom(renderDensity(this.game));
       transitionGuard.release();
       EventBridge.emit('transport', { active: false });
       EventBridge.emit('location-card', { title: this.theme.title, kicker: this.theme.kicker });
     };
     if (this.shouldAnimate()) {
-      this.camera.setZoom(1.94);
+      this.camera.setZoom(1.94 * density);
       transport(
         this,
         this.player.container,
@@ -222,6 +228,7 @@ export default class ExploreScene extends Scene {
   // Only the camera can travel into the surrounding fog.
   private watchCameraBounds(width: number, height: number) {
     const { camera } = this;
+    let density = renderDensity(this.game);
     const canvas = this.game.canvas;
     const world = canvas.closest('.game-world');
     const hud = document.querySelector('.hud');
@@ -236,8 +243,11 @@ export default class ExploreScene extends Scene {
     const fit = () => {
       // A static pet pose in reduced motion must never change the follow target.
       const pet = this.preCloseUpZoom === null ? null : this.player.petPose;
-      if (zoom === camera.zoom && framedReach === pet?.reach) return;
-      zoom = camera.zoom;
+      // Layout distances and the harbour offset use the logical frame.
+      // Only the cinematic part of the zoom changes the visible world.
+      const magnification = camera.zoom / density;
+      if (zoom === magnification && framedReach === pet?.reach) return;
+      zoom = magnification;
       framedReach = pet?.reach;
       if (pet) {
         const { x, y } = this.player.container;
@@ -247,6 +257,10 @@ export default class ExploreScene extends Scene {
           (x - pet.paws.x + pet.side * 23) * pet.reach,
           (y - pet.paws.y + 29) * pet.reach,
         );
+        this.petReturn = { ...camera.followOffset, factor: zoom, elapsed: 0, weight: 1 };
+      } else if (this.petReturn) {
+        const { x, y, weight } = this.petReturn;
+        camera.setFollowOffset(x * weight, y * weight);
       } else camera.setFollowOffset(0, offset / zoom);
       // A raised page reaches 17px above the north wall. At the south wall
       // the boots have 78px of clearance. These distances scale with the actor.
@@ -259,11 +273,12 @@ export default class ExploreScene extends Scene {
       if (!camera.scene) return;
       const view = canvas.getBoundingClientRect();
       const shell = world?.getBoundingClientRect() ?? view;
+      const frameHeight = camera.height / density;
       if (this.expedition.themeId === 'harbor' && this.textures.exists(islandKey)) {
-        const reserve = (view.height < 550 ? 127 : 140) * camera.height / Math.max(view.height, 1);
-        offset = Math.min(174, Math.max(0, camera.height / 2 - reserve - 85));
+        const reserve = (view.height < 550 ? 127 : 140) * frameHeight / Math.max(view.height, 1);
+        offset = Math.min(174, Math.max(0, frameHeight / 2 - reserve - 85));
       }
-      const scale = camera.height / (view.height || camera.height);
+      const scale = frameHeight / (view.height || frameHeight);
       // Account for the letterbox on narrow screens. The lifted icon can
       // extend above the wall even when the HUD clears the canvas.
       const hudBottom = Math.max(hud?.getBoundingClientRect().bottom ?? 0, objective?.getBoundingClientRect().bottom ?? 0);
@@ -280,6 +295,14 @@ export default class ExploreScene extends Scene {
     let viewWidth = camera.width;
     let viewHeight = camera.height;
     const resize = () => {
+      // Dropping back to Standard keeps the current expedition and any
+      // temporary close-up. Only the drawing scale changes.
+      const next = renderDensity(this.game);
+      if (next !== density) {
+        camera.setZoom(camera.zoom * next / density);
+        if (this.preCloseUpZoom !== null) this.preCloseUpZoom *= next / density;
+        density = next;
+      }
       measure();
       if (camera.width === viewWidth && camera.height === viewHeight) return;
       viewWidth = camera.width;
@@ -364,9 +387,21 @@ export default class ExploreScene extends Scene {
       document.hidden ? 0 : this.game.loop.rawDelta,
     );
     const pet = reduced ? null : this.player.petPose;
-    const factor = closeUpMs !== null
+    let factor = closeUpMs !== null
       ? closeUpZoom('complete', closeUpMs)
       : pet ? closeUpZoom('pet', pet.elapsed) : null;
+    // Walking away cancels the gesture immediately. Release both camera
+    // axes and the zoom over the next step, without delaying movement.
+    const back = this.petReturn;
+    if (back && !pet) {
+      back.elapsed += Math.min(delta, 100);
+      if (reduced || !this.canAnnounce() || factor !== null || back.factor < 1.002 || back.elapsed >= 240) {
+        this.petReturn = undefined;
+      } else {
+        back.weight = (1 + Math.cos(Math.PI * back.elapsed / 240)) / 2;
+        factor = 1 + (back.factor - 1) * back.weight;
+      }
+    }
     if (factor !== null) {
       this.preCloseUpZoom ??= this.camera.zoom;
       this.camera.setZoom(this.preCloseUpZoom * factor);
@@ -375,16 +410,12 @@ export default class ExploreScene extends Scene {
       this.preCloseUpZoom = null;
     }
     this.ruins.update?.(time, reduced, session.currentDialogue?.[0]?.illustration === 'count');
-    // A desk can cover the boots one row behind it. Only raise its painted
-    // face where it overlaps the player, leaving shadows and rugs on the floor.
-    const actor = this.player.container;
+    // The hand gesture can carry the boots off the camera's grid anchor.
+    const stance = this.player.petPose;
+    const x = this.player.container.x + (stance ? stance.x + stance.bootX : 0);
+    const y = this.player.container.y + (stance?.y ?? 0);
     for (const item of this.ruins.furniture) {
-      const behind =
-        actor.y < item.y &&
-        Math.abs(actor.x - item.x) < TILE_SIZE &&
-        actor.y + TILE_SIZE * 0.6 > item.y - item.displayOriginY * item.scaleY;
-      // Keep the desk above walking feet but below a perched cat and the outstretched glove.
-      const depth = behind ? 10.25 : 0;
+      const depth = furnitureDepth(item, x, y, TILE_SIZE);
       if (item.depth !== depth) item.setDepth(depth);
     }
     // Follow the actual actor at each magnification. Phaser clamps the view
@@ -402,7 +433,7 @@ export default class ExploreScene extends Scene {
     }
     const pad = this.expedition.extraction;
     const ground = col === pad.x && row === pad.y ? 'transporter' : this.expedition.cells[row][col].surface;
-    this.player.bearer.illuminate(this.theme.id, ground, this.ruins.lights);
+    this.player.bearer.illuminate(this.theme.id, ground, this.ruins.castLights);
     const lamp = this.player.bearer.lamp;
     if (this.lamp) {
       const { x, y } = lamp;
@@ -429,7 +460,7 @@ export default class ExploreScene extends Scene {
       const frame = npcFrame(id, time, reduced);
       if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
       const cell = this.expedition.cells[Math.floor(group.y / TILE_SIZE)][Math.floor(group.x / TILE_SIZE)];
-      survivor.illuminate(this.theme.id, cell.surface, this.ruins.lights, lamp);
+      survivor.illuminate(this.theme.id, cell.surface, this.ruins.castLights, lamp);
     });
   }
 
@@ -760,6 +791,7 @@ export default class ExploreScene extends Scene {
     if (npcId) {
       const size = TILE_SIZE * 1.16;
       const feet = TILE_SIZE * 0.38;
+      container.setData({ homeY: container.y, anchorY: feet });
       this.survivors.set(npcId, new LitCharacter(container, feet, size, texture));
       return container;
     }
@@ -780,11 +812,13 @@ export default class ExploreScene extends Scene {
   private setInteractiveHighlight(id: string | undefined): void {
     if (this.highlightedInteractiveId && this.highlightedInteractiveId !== id) {
       const previous = this.interactiveContainers.get(this.highlightedInteractiveId);
-      if (previous) {
+      if (previous?.active) {
         this.tweens.killTweensOf(previous);
-        previous.setScale(1);
-        if (previous.getData('pickup'))
-          previous.setDepth(DISCOVERED_INTERACTIVE_DEPTH).setY(previous.getData('homeY'));
+        if (previous.getData('pickup')) previous.setDepth(DISCOVERED_INTERACTIVE_DEPTH);
+        const y = previous.getData('homeY') ?? previous.y;
+        if (this.shouldAnimate()) {
+          this.tweens.add({ targets: previous, y, scale: 1, duration: 125, ease: 'Sine.easeOut' });
+        } else previous.setScale(1).setY(y);
       }
     }
     this.highlightedInteractiveId = id ?? null;
@@ -796,13 +830,16 @@ export default class ExploreScene extends Scene {
     // a lift, so always aim for the same height above the floor.
     this.tweens.killTweensOf(container);
     const pickup = container.getData('pickup');
-    const y = pickup ? container.getData('homeY') - TILE_SIZE * 1.12 : container.y;
+    // Grow from the feet. Scaling around the middle of the sprite used
+    // to slide a speaker's boots and contact shadow across the floor.
+    const scale = this.shouldAnimate() ? 1.12 : 1.1;
+    const lift = pickup ? TILE_SIZE * 1.12 : (container.getData('anchorY') ?? 0) * (scale - 1);
+    const y = (container.getData('homeY') ?? container.y) - lift;
     if (pickup) container.setDepth(11);
     if (this.shouldAnimate()) {
-      this.tweens.add({ targets: container, ...(pickup ? { y } : {}), scale: 1.12, duration: 140, ease: 'Sine.easeOut' });
+      this.tweens.add({ targets: container, y, scale, duration: 140, ease: 'Sine.easeOut' });
     } else {
-      container.setScale(1.1);
-      if (pickup) container.setY(y);
+      container.setScale(scale).setY(y);
     }
   }
 
@@ -918,6 +955,7 @@ export default class ExploreScene extends Scene {
 
   private createAtmosphere() {
     const camera = this.camera;
+    let density = renderDensity(this.game);
     const key = 'lamplight-vignette';
     if (!this.textures.exists(key)) {
       const texture = this.textures.createCanvas(key, 512, 320)!;
@@ -932,17 +970,11 @@ export default class ExploreScene extends Scene {
       texture.refresh();
     }
     const vignette = this.add.image(0, 0, key).setDepth(110).setScrollFactor(0);
-    const resize = () => {
-      const { width, height } = camera;
-      vignette.setPosition(width / 2, height / 2).setDisplaySize(width, height);
-    };
-    resize();
-    this.scale.on(Scale.Events.RESIZE, resize);
     const dustColor = this.theme.id === 'gardens' ? 0xd9ff80 : 0xffdb91;
     const dust = this.add
       .particles(0, 0, falloffTexture(this, dustColor), {
-        x: () => Math.random() * camera.width,
-        y: () => Math.random() * camera.height,
+        x: () => Math.random() * camera.width / density,
+        y: () => Math.random() * camera.height / density,
         scale: { start: 0.05, end: 0.015 },
         alpha: { start: 0.62, end: 0 },
         lifespan: 5100,
@@ -954,6 +986,14 @@ export default class ExploreScene extends Scene {
       })
       .setDepth(7)
       .setScrollFactor(0);
+    const resize = () => {
+      density = renderDensity(this.game);
+      const { width, height, left, top } = overlayFrame(camera, density);
+      vignette.setPosition(camera.width / 2, camera.height / 2).setDisplaySize(width, height);
+      dust.setPosition(left, top);
+    };
+    resize();
+    this.scale.on(Scale.Events.RESIZE, resize);
     const floaters = [...this.interactiveContainers.values()]
       .filter((c) => c.getData('pickup'))
       .map((c) => c.getByName('object') as Phaser.GameObjects.Sprite);
@@ -1025,7 +1065,7 @@ export default class ExploreScene extends Scene {
       finish();
       return;
     }
-    this.camera.zoomTo(1.74, 1660, 'Sine.easeInOut');
+    this.camera.zoomTo(1.74 * renderDensity(this.game), 1660, 'Sine.easeInOut');
     transport(
       this,
       this.player.container,
@@ -1097,6 +1137,7 @@ export default class ExploreScene extends Scene {
 
   private resetSceneCollections(): void {
     this.preCloseUpZoom = null;
+    this.petReturn = undefined;
     this.lastZoneId = null;
     this.revealedZoneIds.clear();
     this.bookContainers.clear();

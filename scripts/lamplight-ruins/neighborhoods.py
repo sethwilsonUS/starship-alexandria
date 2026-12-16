@@ -25,6 +25,7 @@ from bake import (
     scene,
     stamp,
     pieces,
+    detail_pass,
     batches,
     atlas,
     U,
@@ -71,6 +72,12 @@ from bake import (
     slate,
 )
 
+# The same invitation to return, ink blots, carpet and brass lamp appear
+# throughout the archives. Keep the original deterministic pieces for film.
+if "inlay" in modes:
+    inlay = {name: pieces[name] for name in (
+        "return", "runner", "rug0", "shards0", "shards1", "shards2", "folio0", "folio1", "folio2", "lamp"
+    )}
 pieces.clear()
 cream = material("Sun-bleached paint", "fff6e0", "c0ad96", freq=11)
 steel = material("Brushed steel", "a3bac8", metal=0.58, gloss=0.28)
@@ -628,14 +635,77 @@ def book_truck():
         box(x, 0, 37, 4, 28, 46, green, 1)
 
 
+def returned_volume(x, y, z, w, d, h, angle, cloth, spine, gilt=False):
+    # The home videos and the in-game pet camera both see the fore edges.
+    # Folded signatures sit between thicker boards. Alternate which side of
+    # the books faces us, so ribbons and the raised bands are both visible.
+    def part(u, v, k, a, b, c, mat, bevel=0):
+        box(x + u * cos(angle) - v * sin(angle), y + u * sin(angle) + v * cos(angle),
+            z + k, a, b, c, mat, bevel, angle)
+    for edge in (0.7, h - 0.7):
+        part(0, 0, edge, w, d, 1.4, cloth, 0.48)
+    part(0, -spine * 0.2, h / 2, w - 2.2, d - 2.5, h - 2.6, page, 0.45)
+    # Milled spine with a pair of raised brass rules at each end.
+    part(0, spine * (d / 2 - 0.8), h / 2, w - 0.1, 2.1, h - 0.6, cloth, 0.9)
+    for side in (-1, 1):
+        for inset in (3.2, 4.6):
+            part(side * (w / 2 - inset), spine * (d / 2 + 0.24), h / 2,
+                 0.56, 0.32, h - 2.8, chain, 0.1)
+        for k in (h * 0.34, h * 0.59):
+            part(side * (w / 2 - 1.1), 0, k, 0.16, d - 3.6, 0.32, burl)
+    for k in (h * 0.38, h * 0.66):
+        part(0, -spine * (d / 2 - 1.05), k, w - 3, 0.2, 0.36, burl)
+    if gilt:
+        for side in (-1, 1):
+            part(0, side * (d / 2 - 2.7), h, w - 5.9, 0.5, 0.14, chain)
+            part(side * (w / 2 - 2.7), 0, h, 0.5, d - 5, 0.14, chain)
+            for end in (-1, 1):
+                part(side * (w / 2 - 4), end * (d / 2 - 4), h, 1.45, 1.45, 0.26, gold, 0.12)
+
+
 def return_cart():
-    cart(0, 0, 84, 38, blue)
-    box(0, 0, 23, 78, 35, 19, blue, 1.5)
-    box(0, 18, 25, 44, 2, 8, cream, 0.35)
-    bookpile(-14, 0, 32, 4)
-    bookpile(19, 1, 32, 2)
-    box(11, 18, 48, 18, 19, 3, coral, 0.7, 0.21)
-    box(11, 18, 50, 12, 3, 1, cream, 0, 0.21)
+    # A low enamel sill with four rubber casters. Keep the front pair
+    # visible below the tray and the pale handles outside the two stacks.
+    box(0, 0, 16, 84, 38, 6, blue, 1.3)
+    box(0, 0, 25, 78, 35, 14, blue, 1.4)
+    box(0, 0, 32, 80, 36, 2, iron, 0.65)
+    box(0, 18.1, 32.5, 80, 1.3, 3, blue, 0.48)
+    box(0, 18.76, 33.25, 77, 0.38, 0.64, chain)
+    for side in (-1, 1):
+        a = side * 36
+        for b in (-15, 15):
+            rod((a, b - 2.2, 6), (a, b + 2.2, 6), 6, rubber, 32)
+            rod((a, b + 2.2, 6), (a, b + 2.7, 6), 3.6, steel, 32)
+            rod((a, b + 2.7, 6), (a, b + 3, 6), 1.65, gold, 16)
+            disc(a, b, 9, 2, 42, steel, 24)
+        rod((a, -15, 51), (a, 15, 51), 2, steel, 24)
+        rod((a, -8, 51), (a, 8, 51), 2.45, walnut, 24)
+        for b in (-9, 8):
+            rod((a, b, 51), (a, b + 1, 51), 2.55, chain, 24)
+        for u in (22, 33):
+            rod((side * u, 17.25, 25), (side * u, 17.9, 25), 1.4, bronze, 16)
+    # Library card holder and a small indigo index mark.
+    box(0, 17.65, 25, 31, 1.5, 9.4, bronze, 0.6)
+    box(0, 18.5, 25.2, 27, 0.4, 6.6, page)
+    box(-8, 18.8, 25.2, 4, 0.2, 4.2, teal)
+    for n, length in enumerate((12, 8)):
+        box(-2 + length / 2, 18.8, 26.5 - n * 2.6, length, 0.2, 0.95, iron)
+    # Two level stacks form Haven's perch. Projected paws sit 23 units
+    # above the axle line, well inside both top boards.
+    jade_cloth = material("Evergreen linen", "3b9682", "176657", freq=11)
+    maroon = material("Oxblood calfskin", "a83c30", "702321", freq=8)
+    returned_volume(-16.9, -1, 33, 30, 33, 12, 0.07, teal, 1)
+    returned_volume(-16.9, -1.5, 45, 29, 35, 11, 0.115, golden, -1)
+    returned_volume(-16.8, 1, 56, 29.8, 35, 13, -0.088, jade_cloth, -1, True)
+    returned_volume(16.8, -1, 33, 29.5, 31, 11, -0.09, maroon, -1)
+    returned_volume(16.8, 0.5, 44, 28.5, 32, 12, 0.11, leather[5], -1)
+    returned_volume(16.8, 0, 56, 30, 34, 13, 0.065, maroon, 1, True)
+    # A bookmark curling forward from the green book.
+    ribbon = [(15, 62), (21, 62), (22.5, 60), (23.2, 56), (23.5, 51)]
+    for a, b in zip(ribbon, ribbon[1:]):
+        solid([(u, v, k) for v, k in (a, b) for u in (-12, -8)], [(0, 1, 3, 2)], scarlet)
+    for a in (-12, -8):
+        solid([(a, 23.5, 51), (a, 23.7, 47), (-10, 23.5, 51)], [(0, 1, 2)], scarlet)
 
 
 def armchair():
@@ -1283,9 +1353,12 @@ def holds():
         x, y = U(-38, 30), U(-16, 14)
         a = U(-0.32, 0.32)
         box(x, y, j * 2, 29, 38, 1, cream, 0, a)
-        for k in range(6):
-            box(x, y - 10 + k * 4, j * 2 + 0.6, 19, 0.87, 0.2, blue, 0, a)
-        box(x + 6, y + 10, j * 2 + 1, 8, 4, 1, red, 0, a)
+        # Rotate the writing and the stamped date with the paper.
+        for k, length in enumerate((11, 18, 17, 13, 19)):
+            u, v = (length - 19) / 2, -11 + k * 4
+            box(x + u * cos(a) - v * sin(a), y + u * sin(a) + v * cos(a),
+                j * 2 + 0.6, length, 0.9, 0.2, blue, 0, a)
+        box(x + 6 * cos(a) - 11 * sin(a), y + 6 * sin(a) + 11 * cos(a), j * 2 + 0.7, 8, 4, 0.35, red, 0, a)
 
 
 def specs():
@@ -1589,6 +1662,11 @@ for name, draw in [
     ("ticketWindow", kiosk),
 ]:
     stamp(name, draw)
+    if name == "returnCart":
+        # Preserve the original projected anchor and its full two-pixel gutter.
+        w, h, ox, oy, *rest = pieces[name]
+        assert ox <= 44 and oy <= 59 and w - ox <= 44 and h - oy <= 20, pieces[name][:4]
+        pieces[name] = (88, 79, 44, 59, *rest)
 
 for i in range(2):
     stamp("lockers" + str(i), lambda: lockers(4, 0, -19, i))
@@ -1609,13 +1687,22 @@ scene.cycles.diffuse_bounces = 3
 scene.cycles.adaptive_threshold = 0.012
 scene.render.use_persistent_data = False
 start = time.perf_counter()
-atlas(
-    "neighborhoods",
-    "neighborhoods",
-    supersample=1 if preview else 2,
-    save_master=not preview,
-    last_row=("checkoutTerminal", "havenBowls", "havenTray", "havenMouse", "havenBall"),
-)
+if "inlay" in modes:
+    pieces.update(inlay)
+    detail_pass([*inlay, "holdSlips"], 624, 2 if preview else 7, preview)
+elif "cart" in modes:
+    detail_pass(["returnCart"], 144, 8 if preview else 16, preview)
+elif "closeups" in modes:
+    detail_pass(["armchair", "terminal", "checkoutTerminal", "bookTruck", "scienceFair", "ballCart",
+                 "baggageCart", "tileParquet0", "tileParquet1", "tileParquet2"], 544, 4 if preview else 8, preview)
+else:
+    atlas(
+        "neighborhoods",
+        "neighborhoods",
+        supersample=1 if preview else 2,
+        save_master=not preview,
+        last_row=("checkoutTerminal", "havenBowls", "havenTray", "havenMouse", "havenBall"),
+    )
 (Path(cf.out) / "cycles.json").write_text(
     json.dumps(dict(gpu, seconds=round(time.perf_counter() - start, 3)), indent=2)
 )

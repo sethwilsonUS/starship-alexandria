@@ -6,9 +6,10 @@ import { useSaveProblem } from '@/store/browserStorage';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { playUiCue } from '@/utils/speech';
 import { useModalFocus } from './useModalFocus';
+import type { GraphicsControl } from '@/game/viewport';
 import SaveNotice from './SaveNotice';
 
-export default function SettingsModal() {
+export default function SettingsModal({ graphics }: { graphics?: GraphicsControl }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const open = useGameStore((state) => state.session.activeUtility === 'settings');
   const settings = useGameStore((state) => state.settings);
@@ -127,6 +128,17 @@ export default function SettingsModal() {
             </div>
           </fieldset>
 
+          {graphics && graphics.mode !== 'standard' && (
+            <fieldset className="settings-form__group">
+              <legend>Graphics</legend>
+              <button type="button" className="archive-button" onClick={() => {
+                graphics.apply('standard');
+                dialogRef.current?.querySelector<HTMLElement>('#settings-title')?.focus();
+              }}>
+                Return to Standard graphics
+              </button>
+            </fieldset>
+          )}
           <fieldset className="settings-form__group settings-form__motion">
             <legend>Motion</legend>
             <p>Choose how decorative movement and transitions behave.</p>

@@ -17,6 +17,7 @@ from bake import (
     scene,
     stamp,
     pieces,
+    detail_pass,
     atlas,
     U,
     R,
@@ -963,7 +964,11 @@ scene.cycles.diffuse_bounces = 3
 scene.cycles.adaptive_threshold = 0.015
 scene.render.use_persistent_data = False
 start = time.perf_counter()
-atlas("aftermath", "aftermath", supersample=1 if preview else 2, save_master=not preview)
+if "closeups" in modes:
+    detail_pass(["press", "bell", "planetarium", "wheelbarrow", "school", "piano", "chronometer", "spices"],
+                616, 4, preview)
+else:
+    atlas("aftermath", "aftermath", supersample=1 if preview else 2, save_master=not preview)
 (Path(cf.out) / "cycles.json").write_text(
     json.dumps(dict(gpu, seconds=round(time.perf_counter() - start, 3)), indent=2)
 )

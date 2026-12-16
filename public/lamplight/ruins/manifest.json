@@ -2,12 +2,12 @@
   "copyright": "Copyright (c) 2025-2026 Seth Wilson",
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original procedural models adapted from the Starship Alexandria Scriptorium bake-off",
-  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath and neighborhoods at 2x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.",
+  "renderer": "Blender 5.3.0 Cycles, 32 samples for base materials, 128 for aftermath and neighborhoods at 2x and for their close-ups at 4x, 7x, 8x and 16x, 256 for the orangery at 10x and 8 for raw world normals. Nocturne uses up to 160 samples at 3x for debris, 96 at 2x for weathering, 144 at 4K for horizons, 48 for water and 64 for canopy light.",
   "recipe": "Follow scripts/lamplight-ruins/README.md and NOCTURNE.md to render the base and Colab layers and pack the masters",
   "sources": [
     {
       "file": "scripts/lamplight-ruins/bake.py",
-      "sha256": "2aa418291a1e69f79e61414840ffe720530b3ae0042b64d800419bd8890107c2"
+      "sha256": "d44033e2f4d4483b23f40f933538468cc4a20857f9f7b871f803524715d16e87"
     },
     {
       "file": "scripts/lamplight-ruins/journeys.py",
@@ -15,15 +15,19 @@
     },
     {
       "file": "scripts/lamplight-ruins/aftermath.py",
-      "sha256": "f255509ff953a1959c74ce2c09e8963e5ae5f3f5bb52ab9d7a2af9a4f550a04e"
+      "sha256": "832c2173a4ce3783e525c144fc32af397a31b917ec11845d21b288c062fb14e1"
     },
     {
       "file": "scripts/lamplight-ruins/neighborhoods.py",
-      "sha256": "be47036f1c247110033d31bbb1269764d072c291dade7dc1fab1147aa9157543"
+      "sha256": "ddf7495cad718b679d09b919328f0dea5b09f76d57fb0c3abf7ed6bd8d712d52"
     },
     {
       "file": "scripts/lamplight-ruins/neighborhoods.mjs",
       "sha256": "298939a3d08802424d63a410cd4ed238daec7adc817e58cbdadd72856db67447"
+    },
+    {
+      "file": "scripts/lamplight-ruins/detail.mjs",
+      "sha256": "88ddddfc4d88917eb9c045b6493a1f215c579f71f002a299a986419c892030c3"
     },
     {
       "file": "scripts/lamplight-ruins/conservatory.py",
@@ -99,36 +103,36 @@
     },
     {
       "file": "public/lamplight/ruins/aftermath.png",
-      "sha256": "d4b1fd10bc710e3c01035bf4635133f928e0d8172eb68a9de3a2637f584596ee",
+      "sha256": "e0526f75ffe519d9209bf90aacf33b718ececd24ad80951b98d43a654e5ff7fd",
       "width": 2048,
-      "height": 960
+      "height": 848
     },
     {
       "file": "public/lamplight/ruins/aftermath-normal.png",
-      "sha256": "19f56438c0db817c910f74fc4ba4f37023e0e868e13936021f4dd34f0f9622eb",
+      "sha256": "b21f13e0410c748b4c59f7e9149eb9b83742dc201c1f6276fa29a0014f179ebe",
       "width": 2048,
-      "height": 960
+      "height": 848
     },
     {
       "file": "public/lamplight/ruins/aftermath.json",
-      "sha256": "0c5687a332d2a10ac8abeca2d22cad2a59e86be058b494cbfd2bcd3e35db26da",
+      "sha256": "bc283355e9f9363ecaeeec0da72b3f4c4ed5082bd09b240f7df942503852897f",
       "frames": 53
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.png",
-      "sha256": "77e270f4880f1acee8b162e161d485859c0de4fdd210a60dceaa78b07a39e0a6",
+      "sha256": "a547d03c3609475f390acae9413ab478c462fd9a6606b4b67d8b02a63b17dd72",
       "width": 2048,
-      "height": 1216
+      "height": 896
     },
     {
       "file": "public/lamplight/ruins/neighborhoods-normal.png",
-      "sha256": "905d245df7e301c75f087231cbe41f2611efd9316103bc4cfe15439f45e174d7",
+      "sha256": "294989d7731433909dde98ce73fc354da29639385d928f4a8712b376c1a7123d",
       "width": 2048,
-      "height": 1216
+      "height": 896
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.json",
-      "sha256": "1dfae71d754e48aa610c14edf4a0cf5d1fa7a7bf87853a8262b15e9b7925734f",
+      "sha256": "86dea4df694e05fe3819977eb25a8fd67663287ab5abd15a47fb02d5a9aa1035",
       "frames": 84
     },
     {
@@ -192,27 +196,27 @@
     },
     {
       "file": "public/lamplight/ruins/aftermath.webp",
-      "sha256": "c6f9ae3a445fac50138731d92908fee316dd5da8953c06473e2f02b93047e084",
+      "sha256": "529e3510b2d06c26337b35263892260b3a51577fefa5cda44ac68d21255c862d",
       "width": 2048,
-      "height": 960
+      "height": 848
     },
     {
       "file": "public/lamplight/ruins/aftermath-normal.webp",
-      "sha256": "fdb11fa32519d053b3f5eee69d11eef224f0f676ae99bb18384284b5a09fed4e",
+      "sha256": "a3d6fe5756700f0616fccab6fe4db848cfe5784500213e840289a5014ae098ff",
       "width": 2048,
-      "height": 960
+      "height": 848
     },
     {
       "file": "public/lamplight/ruins/neighborhoods.webp",
-      "sha256": "3c7b343a1211a5c224de2375c68b0f39836a5a87d7e87bb992f743fcd8e8760b",
+      "sha256": "c1337b5f725bcaa8fbd24c2e2636ff372a263dc160704d30e10c1abb13043de8",
       "width": 2048,
-      "height": 1216
+      "height": 896
     },
     {
       "file": "public/lamplight/ruins/neighborhoods-normal.webp",
-      "sha256": "dfe69fc5489afb26895aa376fe407df85ec6cd56bea4b54196fde6bfbc13336c",
+      "sha256": "1b0759ba10ef3e8e3bb1ff3f7d16a622ef8a57368ef3f3c0090db0a1d6fb7d33",
       "width": 2048,
-      "height": 1216
+      "height": 896
     },
     {
       "file": "public/lamplight/ruins/traces-normal.webp",

@@ -9,7 +9,7 @@ export class Player implements IControllablePlayer {
   readonly container: Phaser.GameObjects.Container;
   readonly bearer: Bearer;
   private readonly figure: Phaser.GameObjects.Container;
-  private readonly ring: Phaser.GameObjects.Ellipse;
+  private readonly rings: Phaser.GameObjects.Ellipse[];
   private petting?: ReturnType<typeof petGesture>;
   private petElapsed = 0;
   private contact: ReturnType<ReturnType<typeof petGesture>> | null = null;
@@ -29,13 +29,19 @@ export class Player implements IControllablePlayer {
   ) {
     this.container = scene.add.container((gridX + 0.5) * TILE_SIZE, (gridY + 0.5) * TILE_SIZE).setDepth(10);
     const feet = 0.38 * TILE_SIZE;
-    this.ring = scene.add
-      .ellipse(0, feet, 0.94 * TILE_SIZE, 0.37 * TILE_SIZE, 0x061222, 0.55)
-      .setStrokeStyle(Math.max(1.4, 0.022 * TILE_SIZE), 0x9ffff3, 0.88);
+    // Ink under the cyan keeps the locator legible on sunlit floors.
+    // Both strokes follow the same ellipse, even when the actor leans.
+    const w = 0.94 * TILE_SIZE, h = 0.37 * TILE_SIZE;
+    const line = Math.max(1.6, 0.025 * TILE_SIZE);
+    this.rings = [
+      scene.add.ellipse(0, feet, w, h).setStrokeStyle(line + 3, 0x10162e, 0.9),
+      scene.add.ellipse(0, feet, w, h, 0x061222, 0.55).setStrokeStyle(line, 0x9ffff3, 0.96),
+    ];
     this.figure = scene.add.container(0, 0);
     this.container.add(this.figure);
-    this.figure.add(this.ring);
     this.bearer = new Bearer(this.figure, feet, TILE_SIZE * 1.26);
+    // Keep the cyan stroke above the shadows even at the smallest pose.
+    this.figure.addAt(this.rings, this.figure.getIndex(this.bearer.sprite));
   }
   getGridPosition(): Position {
     return { x: this.gridX, y: this.gridY };
@@ -61,8 +67,6 @@ export class Player implements IControllablePlayer {
     this.petting = petGesture(
       this.getPixelPosition(), this.getGridPosition(), target, height, verticalSide, this.bearer.feet, this.bearer.size,
     );
-    // The glove crosses both ears, including when a desk has its face raised.
-    this.container.setDepth(10.75);
     return true;
   }
   private endPet() {
@@ -70,7 +74,11 @@ export class Player implements IControllablePlayer {
     this.petting = undefined;
     this.contact = null;
     this.figure.setPosition(0, 0);
-    this.ring.setScale(1).setAlpha(1);
+    this.bearer.plantFeet(0);
+    for (const ring of this.rings) {
+      ring.x = 0;
+      ring.setScale(1).setAlpha(1);
+    }
     this.container.setDepth(10);
   }
   celebrate(kind: Victory, target?: Position) {
@@ -125,9 +133,14 @@ export class Player implements IControllablePlayer {
         this.contact = pet;
         this.facing = pet.side === 1 ? 'right' : 'left';
         this.figure.setPosition(pet.x, pet.y);
-        // Keep a cyan locator around the boots without painting across
-        // Haven’s paws when the glove is in the foreground.
-        this.ring.setScale(1 - 0.45 * pet.reach, 1 - 0.3 * pet.reach).setAlpha(1 - 0.32 * pet.reach);
+        // Step out from behind the perch before reaching over the near ear.
+        const depth = pet.behind ? 10 : 10.75;
+        if (this.container.depth !== depth) this.container.setDepth(depth);
+        this.bearer.plantFeet(pet.bootX);
+        for (const ring of this.rings) {
+          ring.x = pet.bootX;
+          ring.setScale(pet.ringScale, 1 - 0.3 * pet.reach).setAlpha(1 - 0.12 * pet.reach);
+        }
         this.bearer.pose(this.facing, delta, null, reduced, pet.frame);
         return null;
       }

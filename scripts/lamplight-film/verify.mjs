@@ -1,5 +1,5 @@
 // Offline validation for the files actually requested by the launch panel.
-// edit.py also decodes each finished export and checks duration and cadence.
+// uhd/web.py also decodes each finished export and checks duration and cadence.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -90,6 +90,18 @@ const sources = [
   'scripts/lamplight-film/edit.py',
   'scripts/lamplight-film/interlude.py',
   'scripts/lamplight-film/radio.py',
+  'scripts/lamplight-film/uhd/archive.mjs',
+  'scripts/lamplight-film/uhd/blender.py',
+  'scripts/lamplight-film/uhd/camera.mjs',
+  'scripts/lamplight-film/uhd/cast.mjs',
+  'scripts/lamplight-film/uhd/chest.mjs',
+  'scripts/lamplight-film/uhd/haven.mjs',
+  'scripts/lamplight-film/uhd/library.mjs',
+  'scripts/lamplight-film/uhd/master.py',
+  'scripts/lamplight-film/uhd/reader.mjs',
+  'scripts/lamplight-film/uhd/recovery.mjs',
+  'scripts/lamplight-film/uhd/web.py',
+  'scripts/lamplight-film/uhd/welcome.mjs',
   'scripts/lamplight-orbit/ship.h',
   'scripts/lamplight-orbit/cinema.mm',
   'scripts/lamplight-orbit/vault.metal',

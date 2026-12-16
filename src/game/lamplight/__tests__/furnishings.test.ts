@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TILE } from '@/data/tilesets';
 import { EXPEDITION_THEME_IDS, expeditionToTilemap, generateExpedition } from '../../expeditions';
 import { resolveDirectionalMove } from '../../player/playerContract';
 import { coord, neighbors, routesFrom } from '../../player/routes';
 import { lanternOffsets } from '../cast';
-import { buildScenery } from '../ruins';
-import { STEP, center } from '../scenery';
+import { buildScenery, createRuins } from '../ruins';
+import { STEP, center, furnitureDepth } from '../scenery';
+
+vi.mock('../skylight', () => ({ skylight: () => ({ images: [], shafts: [], releaseTexture() {} }) }));
+vi.mock('../journeyWeather', () => ({ journeyWeather: () => ({ destroy() {} }) }));
 
 const frames: Record<string, { w: number; h: number; ox: number; oy: number }> = Object.assign(
   {},
@@ -139,6 +142,81 @@ describe('surface furniture', () => {
     for (const anchor of anchors) {
       expect(neighbors(anchor.position).some((p) => bases.has(coord(p)))).toBe(false);
     }
+  });
+
+  it('keeps fixture light above the furniture, loose props and walls after sorting', () => {
+    const world = generateExpedition({ themeId: 'library', seed: 'theme-library', collectedFragmentIds: [] });
+    const art = buildScenery(world);
+    const scene = {
+      game: { renderer: { gl: {} } },
+      textures: { exists: () => true, get: () => ({ has: () => true }) },
+      add: {
+        image: (x: number, y: number, key: string, name: string) => ({
+          x, y, name, depth: 0,
+          setDepth(depth: number) { this.depth = depth; return this; },
+          setOrigin() { return this; }, setScale() { return this; }, setDisplaySize() { return this; },
+          setAlpha() { return this; }, setTint() { return this; }, setRotation() { return this; },
+          setBlendMode() { return this; }, setLighting() { return this; }, destroy() {},
+        }),
+      },
+    } as unknown as Phaser.Scene;
+    const layer = createRuins(scene, world, STEP);
+    const terminal = layer.furniture.find(image => image.name === 'terminal')!;
+    const wall = layer.images.find(image => image.name === art.walls[0].name)!;
+    const light = layer.images.find(image => image.name === 'glow')!;
+    const loose = layer.images.find(image => image.name === 'havenMouse')!;
+    expect(terminal.depth).toBe(furnitureDepth(terminal, terminal.x, terminal.y + STEP, STEP));
+    expect(loose.depth).toBeGreaterThan(0);
+    expect(Math.sign(loose.depth - terminal.depth)).toBe(Math.sign(loose.y - terminal.y));
+    expect(wall.depth).toBeGreaterThan(terminal.depth);
+    expect(light.depth).toBeGreaterThan(wall.depth);
+    expect(light.depth).toBeLessThan(0.1);
+    layer.destroy();
+  });
+
+  it('rests furniture above its floor glow and occludes only feet passing behind it', () => {
+    const { oy } = frames.returnCart;
+    for (const density of [1, 3]) {
+      const item = {
+        x: center(23), y: center(6) + 8, displayOriginY: oy * density, scaleY: 0.9 / density,
+      };
+      const layer = (x: number, y: number) => furnitureDepth(item, center(x), center(y), STEP);
+      const rest = layer(22, 5);
+      expect(rest).toBeGreaterThan(0);
+      expect(rest).toBeLessThan(0.1);
+      expect(layer(23, 5)).toBeGreaterThan(10);
+      expect(layer(23, 5)).toBeLessThan(10.75);
+      expect(layer(24, 5)).toBe(rest);
+      expect(layer(23, 4)).toBe(rest);
+      expect(layer(23, 6)).toBe(rest);
+      expect(layer(23, 7)).toBe(rest);
+    }
+  });
+
+  it.each([
+    ['scriptorium', 'polish-1', 'desk', 'cabinet'],
+    ['scriptorium', 'polish-48', 'desk', 'desk'],
+    ['university', 'polish-31', 'desk', 'telescope'],
+    ['university', 'polish-52', 'lab', 'desk'],
+  ] as const)('keeps adjacent %s fittings separate under %s', (themeId, seed, left, right) => {
+    const world = generateExpedition({ themeId, seed, collectedFragmentIds: [] });
+    const { details, glow } = buildScenery(world);
+    const solids = details.filter((s) => s.solid);
+    let pairs = 0;
+    for (const a of solids.filter((item) => item.name === left)) {
+      const b = solids.find((item) => item.name === right && item.x === a.x + STEP &&
+        Math.floor(item.y / STEP) === Math.floor(a.y / STEP));
+      if (!b) continue;
+      pairs++;
+      const edge = a.x + (frames[left].w - frames[left].ox) * a.scale;
+      expect(b.x - frames[right].ox * b.scale - edge).toBeGreaterThanOrEqual(4);
+      const desk = a.name === 'desk' ? a : b;
+      expect(glow).toContainEqual(expect.objectContaining({
+        x: desk.x - 70 * desk.scale, y: desk.y - 91 * desk.scale,
+      }));
+      expect(desk.contact?.w).toBeCloseTo(210 * desk.scale);
+    }
+    expect(pairs).toBeGreaterThan(0);
   });
 
   it('keeps Haven’s receipt printer at the circulation desk and off the lab computers', () => {

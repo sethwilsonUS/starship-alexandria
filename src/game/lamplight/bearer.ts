@@ -2,7 +2,7 @@ import { BlendModes, type Scene } from 'phaser';
 import { ARCHIVIST_KEY, archivistFrame, lanternOffsets } from './cast';
 import type { Direction, Position } from '@/types/game';
 import type { RuinLight } from './scenery';
-import { characterLight, paintLight, type Ground, type Sky } from './characterLight';
+import { celTints, characterLight, paintLight, type Ground, type Sky } from './characterLight';
 
 /** One reusable radial falloff, stretched for contact shadows or used additively as light. */
 export function softSpot(
@@ -51,6 +51,7 @@ export function falloffTexture(scene: Scene, color: number) {
  * contact dark and fixed at the soles while the wider shadow turns away. */
 export class LitCharacter {
   readonly sprite: Phaser.GameObjects.Sprite;
+  private readonly contact: Phaser.GameObjects.Image;
   private readonly shadow: Phaser.GameObjects.Image;
   protected readonly rim: Phaser.GameObjects.Image;
   private readonly mask: Phaser.Textures.CanvasTexture;
@@ -64,7 +65,7 @@ export class LitCharacter {
     key: string,
   ) {
     const scene = parent.scene;
-    const contact = softSpot(scene, 0, feet + size * 0.018, size * 0.59, size * 0.14, 0x020510, 1);
+    this.contact = softSpot(scene, 0, feet + size * 0.018, size * 0.59, size * 0.14, 0x020510, 1);
     this.shadow = softSpot(scene, 0, feet, size * 1.02, size * 0.32, 0x05071b, 0.7);
     this.sprite = scene.add.sprite(0, feet, key, 0).setOrigin(0.5, 86 / 96).setDisplaySize(size, size);
     const { width, height } = this.sprite.frame;
@@ -72,7 +73,14 @@ export class LitCharacter {
     this.mask = mask;
     this.rim = scene.add.image(0, feet, mask).setOrigin(0.5, 86 / 96).setDisplaySize(size, size);
     this.rim.once('destroy', () => scene.textures.remove(mask.key));
-    parent.add([this.shadow, contact, this.sprite, this.rim]);
+    parent.add([this.shadow, this.contact, this.sprite, this.rim]);
+  }
+
+  // The ankle pivot moves under a forward lean. Keep the boot contact
+  // and wider shadow together, preserving the latter's lighting offset.
+  plantFeet(x: number) {
+    this.shadow.x += x - this.contact.x;
+    this.contact.x = x;
   }
 
   // The Earth archivist can step out of the grid anchor to pet Haven.
@@ -83,7 +91,11 @@ export class LitCharacter {
   }
 
   illuminate(sky: Sky, surface: Ground, fixtures: readonly RuinLight[], lantern?: Position) {
-    const light = characterLight(sky, surface, this.worldPosition, fixtures, lantern);
+    // The deck sprites are anchored at the soles. Sample the light at
+    // coat height, as we do for the grid-centred expedition characters.
+    const p = this.worldPosition;
+    const point = this.feet === 0 ? { x: p.x, y: p.y - this.size * 0.38 } : p;
+    const light = characterLight(sky, surface, point, fixtures, lantern);
     const { frame } = this.sprite;
     const prev = this.previous;
     if (
@@ -91,14 +103,16 @@ export class LitCharacter {
       prev?.dx === light.dx &&
       prev.dy === light.dy &&
       prev.tint === light.tint &&
+      prev.exposure === light.exposure &&
       prev.bounce === light.bounce
     )
       return;
     const sheet = this.sprite.texture.getSourceImage();
     if (!(sheet instanceof HTMLImageElement || sheet instanceof HTMLCanvasElement)) return;
+    this.sprite.setTint(...celTints(light));
     this.previous = light;
     this.lastPose = frame;
-    this.shadow.setPosition(-light.dx * this.size * 0.012, this.feet - light.dy * this.size * 0.005);
+    this.shadow.setPosition(this.contact.x - light.dx * this.size * 0.012, this.feet - light.dy * this.size * 0.005);
     paintLight(this.mask.getContext(), sheet, frame, light);
     this.mask.refresh();
   }

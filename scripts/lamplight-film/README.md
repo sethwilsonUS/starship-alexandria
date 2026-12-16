@@ -1,10 +1,32 @@
 # Keep That Light On · The late watch
 
-The game opens with 24.2 seconds from the December 15, 2026 accessible East Branch trailer. The ship answers a call from a flooded city. Daniel describes the beam cutting through the clouds and the Archivist appearing in the ruined library. The [descriptive transcript](Transcript.md) includes the dialogue, action and sounds.
+The game opens with 24.2 seconds from the East Branch trailer. The ship answers a call from a flooded city. Daniel describes the beam cutting through the clouds and the Archivist appearing in the ruined library. The [descriptive transcript](Transcript.md) includes the dialogue, action and sounds.
 
 The first mission and opening replay use the same short 720p cut. The phone preview and the title screen also offer the complete 2:04 trailer on request. Each playback requests one video and a separate English WebVTT track. Reduced motion keeps the soundtrack and captions over a still illustration. Skip or Escape takes the player to the deck on their first mission. During a replay or preview, it returns them to the screen where they started.
 
-## Rebuild the game opening
+## Refresh the game films from the 4K edit
+
+First prepare the [full-frame described master](uhd/README.md#conform-and-check) and its WebVTT file in `artifacts/4k/`. The web editor copies each existing game file’s audio packets so the narration, music, final chime and separate opening fade stay in sync. The December 15 source recipes below can recreate those soundtracks if needed.
+
+Both web cuts move closer for the landing. Frames 595–666 use a 1920 × 1080 window just left of center, keeping the Archivist large on small screens and Martha outside the frame until her entrance. The full trailer also moves closer to Martha and Dr. Park so their dialogue spans about 82% of the screen. The camera eases back to full width for the map and for Haven’s chase. All web captions remain separate from the picture.
+
+From the checkout root, use Python 3.11 or later, FFprobe and FFmpeg with libx264 and libvpx. A rebuild requires the same edit and captions. The script checks the picture size, cadence of every frame, color space, duration and audio packet hashes and times. It decodes both streams before saving each result in `.scratch/web/`.
+
+```sh
+node scripts/lamplight-film/verify.mjs
+python3 scripts/lamplight-film/uhd/web.py
+```
+
+Inspect the frame 666 landing hold and fade, the camera moves with Haven at 0:55 and 1:14, and the final title. To redo one file, pass its filename to `web.py`. After review, install the five files in the checkout. The text tracks and fallback transcripts stay in place.
+
+```sh
+cp .scratch/web/opening.{mp4,webm} .scratch/web/trailer.{mp4,webm} .scratch/web/trailer-1080.webm public/lamplight/film/
+node scripts/lamplight-film/verify.mjs --write
+node scripts/lamplight-film/verify.mjs
+PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test e2e/first-visit.spec.ts e2e/opening.spec.ts
+```
+
+## December 15 game opening
 
 Use Python 3.11 or later with NumPy, FFmpeg and FFprobe. Set `movie` to the approved 2:04 **Starship-Alexandria-Accessible.mp4** and `captions` to its **Accessible-trailer.srt**. Keep both originals outside the site. The editor checks their SHA-256 digests before encoding.
 
@@ -23,7 +45,7 @@ node scripts/lamplight-film/verify.mjs
 PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test e2e/opening.spec.ts
 ```
 
-## Full in-game trailer
+## December 15 in-game trailer
 
 Use the same verified master and subtitle file as the opening. Retain all 3,720 frames, the full stereo mix with audio description and the final chime. Crop only the caption strip. Reflow its 50 cues below the picture using [trailer.vtt](../../public/lamplight/film/trailer.vtt). The [fallback transcript](../../src/content/trailerTranscript.json) groups the same text into paragraphs and spells out the audio description label.
 

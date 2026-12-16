@@ -46,7 +46,7 @@ The first six extra Earth rows carry three victory gestures. Each uses eight pos
 | 14–15 | 224–255 | Bend to stroke Haven on the floor, facing right or left |
 | 16–17 | 256–287 | Reach up to Haven on a chair, cart or terminal, facing right or left |
 
-During a pet the archivist carries the lantern behind the satchel. Six drawings lead into two slow strokes and an answering blink. Reduced motion holds pose 11. The [glove and lantern positions](../../src/game/lamplight/petDrawing.mjs) drive both the vector drawings and the [contact points](../../src/game/lamplight/petting.ts). The archivist steps closer to a perch so Haven can keep all four paws on its surface.
+During a pet the archivist carries the lantern behind the satchel. Six drawings lead into two slow strokes and an answering blink. Reduced motion holds pose 11. The [glove and lantern positions](../../src/game/lamplight/petDrawing.mjs) drive both the vector drawings and the [contact points](../../src/game/lamplight/petting.ts). For a raised perch the boots brace up to 15 drawing pixels behind the shoulders. The [player](../../src/game/entities/Player.ts) keeps the two shadows and the cyan locator anchored to those soles while the hand reaches behind the near ear. When approaching from above or below, the archivist steps into the side aisle first. This keeps the boots outside the furniture and all four paws on the same surface.
 
 [Kit Finch](bookbinder.mjs) looks over her half-moon glasses and tips a newly bound book toward the light. Her hands follow the boards, the ribbon swings from its stitch and the soles stay planted.
 

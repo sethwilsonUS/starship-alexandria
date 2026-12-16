@@ -50,6 +50,54 @@
       "sha256": "a1db2c40cd19f242215ee220f7626e563fb12c2faaa85212698cefd3364d2c07"
     },
     {
+      "file": "scripts/lamplight-film/uhd/archive.mjs",
+      "sha256": "1ef5ea07a984f02241e00cbc1556bd2e7a536c3d49beae16c925a5b6feefb025"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/blender.py",
+      "sha256": "3ba34e98818dd42613f22cfbd071ee34a7e91dfac14b57472e88d636879d3e46"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/camera.mjs",
+      "sha256": "5d100392ecb8b6e81fb55bddcedc5624b68517e677c110cbd25f552c28c04ecd"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/cast.mjs",
+      "sha256": "b6c402b6459206d112c083300d178e837eb3cf6aa6054d3f40072eac9da0f77b"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/chest.mjs",
+      "sha256": "ca219fd07c1ec5b535c35832e6c5ce5877e710a49e02b0b1d5469ef6a4fa296c"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/haven.mjs",
+      "sha256": "945fc64e79b06bdec7f9bb440b53a09407153d9017f1855a92302a10ce6c6573"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/library.mjs",
+      "sha256": "6a4d09325ea0826209c05c8a14fe6e012a61175e8b7de24e53cdf73c0e761b24"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/master.py",
+      "sha256": "b2462a5d04471f1197e8e2e5b17e644f0b07852cf4ce519df96d44e31a83908e"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/reader.mjs",
+      "sha256": "f93d791a58da04d5b8c8bbaf92697c56b12fef75132b9f86622e12a0f374872a"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/recovery.mjs",
+      "sha256": "c0a0e7a5f48c3d371b032d37d86f23f11fc43f7e28a8f68cacff9e261ce43c5a"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/web.py",
+      "sha256": "1d61eece4156a0bd366981148d48740247fa839545ae4bc21d6b75ee51d995a9"
+    },
+    {
+      "file": "scripts/lamplight-film/uhd/welcome.mjs",
+      "sha256": "8983d1e6e12e62f106fb9f8ae064e34914343aa7c00b42ee50e38d627bc6a165"
+    },
+    {
       "file": "scripts/lamplight-orbit/ship.h",
       "sha256": "152977df2c707f900a0c9bb3df0f63b65e5087a22d5bac9076d66162524457d9"
     },
@@ -70,13 +118,13 @@
     },
     {
       "file": "opening.mp4",
-      "bytes": 5298952,
-      "sha256": "dc84ea57ad43b517cd7d84c6193cce2f8c5e613e03ff2ee0b9182a503a8b4201"
+      "bytes": 5339062,
+      "sha256": "addbe2ea3536384ba5e7ac5867032042b88b006a5e1274dcc7d95ee43bef047e"
     },
     {
       "file": "opening.webm",
-      "bytes": 4958397,
-      "sha256": "ae1a9c7a04d4da482f15e02e863773a95ad7bf44afc53fb132b38c92dd03b7a4"
+      "bytes": 4958901,
+      "sha256": "660d05547fe840021f02f9b5400515ae2393fb609157652ce6b434985a4512ed"
     }
   ],
   "trailer": {
@@ -90,18 +138,18 @@
       },
       {
         "file": "trailer.mp4",
-        "bytes": 20090097,
-        "sha256": "fca64667c33b252e44368b50fae2515e1110cd022de6f1eab4528b82796b0f0c"
+        "bytes": 20544458,
+        "sha256": "2484d436945a0c4bf8ede727c7caf0e2e031d6fbae799d57b63824aabe54db65"
       },
       {
         "file": "trailer.webm",
-        "bytes": 17216876,
-        "sha256": "8cc2660ada911fcd81489431eb699219d8939bb69b966b1f71cbfbeccdf40b1c"
+        "bytes": 17186649,
+        "sha256": "dc08f68344cbd3aae016dc2497896b9f3d12d7bc64ee35423fee37514a78c505"
       },
       {
         "file": "trailer-1080.webm",
-        "bytes": 27233793,
-        "sha256": "7185165184b65b04e6fe9a0421ec64b2cf520d80e2b94f555ac0a5116d0fd701"
+        "bytes": 27288256,
+        "sha256": "28acb880404195fe7c79a7dcffbf555fc2b184e384831a0a53c61d47e607aca6"
       }
     ]
   }

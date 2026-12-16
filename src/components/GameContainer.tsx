@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { GraphicsControl } from '@/game/viewport';
 import { PhaserGame } from './PhaserGame';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { visit } from '@/analytics/browser';
@@ -73,6 +74,7 @@ function handleHudSummaryAction(): void {
  * Subscribes to EventBridge; wires interaction-triggered → collectFragment (books) or dialogue (npc/journal/transporter).
  */
 export default function GameContainer() {
+  const [graphics, setGraphics] = useState<GraphicsControl>();
   const launchGateOpen = useGameStore((state) => state.session.launchGateOpen);
   const motionPreference = useGameStore((state) => state.settings.motionPreference);
   const gamePhase = useGameStore((state) => state.session.gamePhase);
@@ -377,7 +379,7 @@ export default function GameContainer() {
           inert={modalOpen || transporting}
           aria-hidden={modalOpen || undefined}
         >
-          <PhaserGame />
+          <PhaserGame onGraphics={setGraphics} />
           <HUD />
           <AccessibleLog />
           <LibraryShelf transporting={transporting} />
@@ -396,9 +398,9 @@ export default function GameContainer() {
         <DialogueBox />
         <BookDetail />
         <HowToPlayModal />
-        <SettingsModal />
+        <SettingsModal graphics={graphics} />
       </div>
-      <LaunchGate />
+      <LaunchGate graphics={graphics} />
       <SaveNotice />
     </div>
   );

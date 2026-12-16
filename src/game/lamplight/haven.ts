@@ -7,6 +7,8 @@ import type { Player } from '../entities/Player';
 import type { GeneratedExpedition, Point } from '../expeditions';
 import { PET_DURATION_MS } from './cast';
 import { createHavenRoute, type HavenPose } from './havenRoutes';
+import { characterLight, celTints, paintLight } from './characterLight';
+import type { RuinLight } from './scenery';
 import { createHavenPurr } from './havenPurr';
 
 const key = 'lamplight-haven';
@@ -42,18 +44,49 @@ function frame({ running, blink, facing, phase, jump, tag }: HavenPose) {
   return 8 * (jump === null ? row : row + 3) + Math.floor(phase * 8);
 }
 
+/** Canvas ignores sprite tints. Reuse one pose-sized mask, shaded in the
+ * original sheet orientation and flipped together with the sprite. */
+function canvasLight(scene: Scene, cat: Phaser.GameObjects.Sprite) {
+  const sheet = cat.texture.getSourceImage();
+  if (!(sheet instanceof HTMLImageElement || sheet instanceof HTMLCanvasElement)) return;
+  const mask = scene.textures.createCanvas(key + '-light', cat.frame.width, cat.frame.height);
+  if (!mask) return;
+  // Hidden sprites can already have been sorted before Haven comes into sight.
+  const wash = scene.add.image(0, 0, mask).setVisible(false).setDepth(cat.depth + 0.01)
+    .setDisplaySize(cat.displayWidth, cat.displayHeight).setOrigin(cat.originX, cat.originY);
+  wash.once('destroy', () => scene.textures.remove(mask.key));
+  let lastFrame: Phaser.Textures.Frame | undefined;
+  let lastLight: ReturnType<typeof characterLight> | undefined;
+  return {
+    wash,
+    update(light: ReturnType<typeof characterLight>) {
+      wash.setVisible(true).setPosition(cat.x, cat.y).setFlipX(cat.flipX);
+      const depth = cat.depth + 0.01;
+      if (wash.depth !== depth) wash.setDepth(depth);
+      const dx = cat.flipX ? -light.dx : light.dx;
+      if (cat.frame === lastFrame && lastLight?.dx === dx && lastLight.dy === light.dy &&
+        lastLight.tint === light.tint && lastLight.exposure === light.exposure) return;
+      lastFrame = cat.frame;
+      lastLight = { ...light, dx };
+      paintLight(mask.getContext(), sheet, cat.frame, lastLight);
+    },
+  };
+}
+
 /** A local inhabitant, independent of mission placement, collision and focus. */
 export function createHaven(
   scene: Scene,
   world: GeneratedExpedition,
   furniture: readonly Pick<Phaser.GameObjects.Image, 'x' | 'y' | 'depth'>[],
-  archivist?: Pick<Player, 'petHaven' | 'petPose'>,
+  archivist?: Pick<Player, 'petHaven' | 'petPose'> & Partial<Pick<Player, 'bearer'>>,
+  lights?: readonly RuinLight[],
 ) {
   if (!scene.textures.exists(key)) return;
   const route = createHavenRoute(world);
   const purr = createHavenPurr(scene);
   const shadow = scene.add.ellipse(0, 0, 44, 13, 0x100d1b, 0.52).setDepth(3.1).setVisible(false);
   const cat = scene.add.sprite(0, 0, key).setDisplaySize(69, 69).setOrigin(0.5, 0.88).setDepth(3.2).setVisible(false);
+  const fallback = lights && !('gl' in scene.game.renderer) ? canvasLight(scene, cat) : undefined;
   let sight: ReadonlySet<string> = new Set();
   let pose = route.update(0, world.spawn);
   let lastStep = world.spawn;
@@ -132,7 +165,10 @@ export function createHaven(
       purr.update(x - player.x, y - player.y, visible && active, Math.min(1, affection / 650));
       shadow.setVisible(visible);
       cat.setVisible(visible);
-      if (!visible) return;
+      if (!visible) {
+        fallback?.wash.setVisible(false);
+        return;
+      }
       // The archivist can walk behind the cart and raise its painted face.
       // Only follow that exact prop while perched or jumping on or off it.
       const seat = support && furniture.find((item) =>
@@ -145,10 +181,11 @@ export function createHaven(
       const comingDown = direction.y === 1;
       const depth = pose.tag !== undefined && (!comingDown || spring > 0.88)
         ? 10.5 : Math.max(3, seat?.depth ?? 0);
-      if (cat.depth !== depth + 0.2) {
-        shadow.setDepth(depth + 0.1);
-        cat.setDepth(depth + 0.2);
-      }
+      // Scratch behind the ear. Let the tilted head occlude the fingers,
+      // while the paw shadow stays anchored to its actual support.
+      const catDepth = contact ? 11 : depth + 0.2;
+      if (shadow.depth !== depth + 0.1) shadow.setDepth(depth + 0.1);
+      if (cat.depth !== catDepth) cat.setDepth(catDepth);
       // Leave room at the archivist's feet when they share a tile.
       const atFeet = x === player.x && y === player.y && !pose.running;
       const lane = direction.y ? -(28 + (comingDown ? 76 * (1 - spring) : 0)) : direction.x * 49;
@@ -175,10 +212,16 @@ export function createHaven(
       cat.setPosition(u, v - 42 * air)
         .setFrame(affection > 0 ? 56 + nuzzle : !pose.running && (reduced || stay) ? idle : frame(pose))
         .setFlipX(affection > 0 ? leanLeft : pose.facing === 'left');
+      if (lights) {
+        const glow = characterLight('library', 'wood', { x: u, y: cat.y - 26 }, lights, archivist?.bearer?.lamp);
+        if (fallback) fallback.update(glow);
+        else cat.setTint(...celTints(glow, cat.flipX));
+      }
       return !inTag && pose.tag !== undefined;
     },
     destroy() {
       purr.destroy();
+      fallback?.wash.destroy();
       cat.destroy();
       shadow.destroy();
     },

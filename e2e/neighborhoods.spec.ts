@@ -168,6 +168,44 @@ test('petting Haven frames both faces and releases the camera without moving the
   await expectInteractionPrompt(page, /transporter pad/i);
 });
 
+test('clicking Haven then walking away releases the close-up during the step @motion', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T06:00:00Z') });
+  await launchToShip(page, { seed: 'theme-library' });
+  const arrival = await chooseTheme(page, await openMissionPicker(page), 'library');
+  const spot = { x: arrival.player.x - 4, y: arrival.player.y - 1 };
+  await moveToPoint(page, spot);
+  await page.waitForFunction(() => window.__STARSHIP_E2E__?.havenPerch === 'returnCart');
+  await expectInteractionPrompt(page, /Pet Haven/);
+  await page.clock.pauseAt(new Date('2026-01-01T07:00:00Z'));
+  await page.clock.runFor(450);
+  // The cart is one tile east. Aim at the cat, above the handles.
+  const point = await page.locator('#game-container canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const rect = canvas.getBoundingClientRect();
+    const { cameraZoom, playerScreenY } = window.__STARSHIP_E2E__!;
+    return {
+      x: rect.left + rect.width * (0.5 + 80 * cameraZoom / canvas.width),
+      y: rect.top + rect.height * (playerScreenY - 44 * cameraZoom) / canvas.height,
+    };
+  });
+  const world = () => page.evaluate(() => window.__STARSHIP_E2E__!);
+  await page.mouse.click(point.x, point.y);
+  await page.clock.runFor(1000);
+  const stroke = await world();
+  expect(stroke.player).toEqual(spot);
+  expect(stroke.cameraZoom).toBeGreaterThan(1.7);
+  await page.keyboard.press('a');
+  await page.clock.runFor(80);
+  const step = await world();
+  expect(step.playerMidStep).toBe(true);
+  expect(step.cameraZoom).toBeGreaterThan(1);
+  expect(step.cameraZoom).toBeLessThan(stroke.cameraZoom);
+  await page.clock.runFor(360);
+  expect(await world()).toMatchObject({
+    player: { x: spot.x - 1, y: spot.y }, playerMidStep: false, cameraZoom: 1,
+  });
+  expect(await petEvents(page)).toEqual([{ name: 'haven_petted' }]);
+});
+
 test('Haven settles on the returns cart and leaves navigation alone @motion', async ({ page }) => {
   await launchToShip(page, { seed: 'theme-library' });
   const arrival = await chooseTheme(page, await openMissionPicker(page), 'library');

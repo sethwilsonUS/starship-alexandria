@@ -13,6 +13,19 @@ import {
 
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
+test('Canvas keeps the standard frame without offering unsupported graphics modes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  const begin = page.getByRole('button', { name: /Begin recovery/ });
+  await expect(begin).toBeEnabled();
+  await expect(page.getByRole('combobox', { name: 'Graphics' })).toHaveCount(0);
+  await begin.press('Enter');
+  await page.getByRole('button', { name: /Skip film/ }).press('Escape');
+  const canvas = page.locator('#game-container canvas');
+  await expect(canvas).toHaveAttribute('width', '1536');
+  await expect(canvas).toHaveAttribute('height', '864');
+});
+
 test('the first empty-handed return gets a welcome and the crew shortcuts stay usable', async ({ page }) => {
   await launchToShip(page, { seed: 'archive-17' });
   const deck = page.getByRole('tab', { name: 'Deck' });

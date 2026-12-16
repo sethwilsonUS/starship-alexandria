@@ -8,6 +8,9 @@ export function petDrawing(i, raised) {
   const lift = (1 - Math.cos(angle)) / 2;
   return {
     bend, brush, lift,
+    // Lean from the ankles when reaching over a high lip. The wrist
+    // keeps the same arc, with both heels braced farther from the perch.
+    brace: raised ? 15 * bend : 0,
     // As the wrist turns, close the fingers lightly and stroke back behind
     // the ear. The pause over the crown is shared by both poses.
     x: 49 + 32 * bend + 3 * brush,

@@ -7,6 +7,8 @@ import { AUDIO_ASSETS } from '../../assets/assetManifest';
 import { generateExpedition } from '../../expeditions';
 import { coord } from '../../player/routes';
 import { createHaven, preloadHaven } from '../haven';
+import * as light from '../characterLight';
+import { petGesture } from '../petting';
 
 vi.mock('../havenPurr', () => ({ createHavenPurr: () => ({ update() {}, destroy() {} }) }));
 
@@ -119,28 +121,50 @@ describe('Haven’s meow', () => {
   });
 });
 
-it('draws Haven above his own raised perch, below pickups elsewhere and only in sight', () => {
+it('keeps Haven and his Canvas light over his own perch and only in sight', ({ onTestFinished }) => {
   const world = generateExpedition({ seed: 'returns', themeId: 'library', collectedFragmentIds: [] });
   const { position } = world.entities.find((e) => e.kind === 'prop' && e.propId === 'returnCart')!;
   const cart = { x: (position.x + 0.5) * TILE_SIZE, y: (position.y + 0.5) * TILE_SIZE, depth: 0 };
+  class Sheet {}
+  vi.stubGlobal('HTMLImageElement', Sheet);
+  const paint = vi.spyOn(light, 'paintLight').mockImplementation(() => {});
+  onTestFinished(() => {
+    paint.mockRestore();
+    vi.unstubAllGlobals();
+  });
+  const cat = { ...sprite(), texture: { getSourceImage: () => new Sheet() } };
+  const wash = { ...sprite(), once() {} };
+  const shadow = sprite();
   const other = { ...cart, x: cart.x + TILE_SIZE, depth: 10.25 };
-  const cat = sprite(), shadow = sprite();
   const scene = {
-    textures: { exists: () => true },
-    add: { ellipse: () => shadow, sprite: () => cat },
+    game: { renderer: {} },
+    textures: { exists: () => true, createCanvas: () => ({ getContext() {} }) },
+    add: { ellipse: () => shadow, sprite: () => cat, image: () => wash },
   } as unknown as Phaser.Scene;
-  const haven = createHaven(scene, world, [other, cart])!;
+  const player = { x: position.x - 1, y: position.y };
+  const gesture = petGesture(
+    { x: cart.x - TILE_SIZE, y: cart.y }, player, position, 38, 1, 0.38 * TILE_SIZE, 1.26 * TILE_SIZE,
+  );
+  const actor = { petHaven: () => true, petPose: null as ReturnType<typeof gesture> | null };
+  const haven = createHaven(scene, world, [other, cart], actor, [])!;
+  haven.update(0, world.spawn, true, true);
+  expect(wash.visible).toBe(false);
+  expect(wash.depth).toBeGreaterThan(cat.depth);
   const sight = new Set([coord(position)]);
   haven.setSight(sight);
   for (let i = 0; i < 90 && !haven.restingOn; i++) haven.update(100, world.spawn, false, true);
   expect(haven.restingOn).toBe('returnCart');
   expect(cat.depth).toBeLessThan(3.5);
+  expect(wash.visible).toBe(true);
+  expect(wash.depth).toBeGreaterThan(cat.depth);
+  expect(wash.depth).toBeLessThan(3.5);
 
   cart.depth = 10.25;
   haven.update(100, world.spawn, true, true);
   expect(haven.restingOn).toBe('returnCart');
   expect(shadow.depth).toBeGreaterThan(cart.depth);
   expect(cat.depth).toBeGreaterThan(shadow.depth);
+  expect(wash.depth).toBeGreaterThan(cat.depth);
   haven.setSight(new Set());
   haven.update(0, world.spawn, false, true);
   expect([cat.visible, shadow.visible]).toEqual([false, false]);
@@ -149,6 +173,22 @@ it('draws Haven above his own raised perch, below pickups elsewhere and only in 
   haven.setSight(sight);
   haven.update(0, world.spawn, false, true);
   expect([cat.visible, shadow.visible]).toEqual([true, true]);
+  expect([cat.depth, shadow.depth]).toEqual([3.2, 3.1]);
+
+  // The near ear covers the stroking hand, but the shadow belongs
+  // to the perch. Cancelling or leaving sight releases both at once.
+  expect(haven.pet(player)).toBe(true);
+  actor.petPose = gesture(1000, false);
+  haven.update(0, player, false, true);
+  expect(cat.depth).toBeGreaterThan(10.75);
+  expect(wash.depth).toBeGreaterThan(cat.depth);
+  expect(shadow.depth).toBe(3.1);
+  haven.setSight(new Set());
+  haven.update(0, player, false, true);
+  expect([cat.visible, shadow.visible, wash.visible]).toEqual([false, false, false]);
+  actor.petPose = null;
+  haven.setSight(sight);
+  haven.update(0, player, false, true);
   expect([cat.depth, shadow.depth]).toEqual([3.2, 3.1]);
   haven.destroy();
 });

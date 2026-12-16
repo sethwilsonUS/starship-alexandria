@@ -67,6 +67,32 @@ sh scripts/lamplight-ship/build.sh /path/to/Rooms /path/to/Weather
 
 The render root holds one directory per plan plus `wren` and `gleam`. Keep the generated JSON and the PNGs beside each other. The first three plans render at 275% (6424 × 3608, up to 320 samples), the rose at 350% (8176 × 4592, up to 384). Each gets sunrise, day, sunset and night. The hearth also supplies five cropped passes, `full`, `wings`, `bridge`, `crown` and `case`.
 
+### Optional high-resolution decks
+
+The **Graphics** selector appears on the launch screen when loading finishes on compatible WebGL desktops. Standard is always selected initially. Reload to recover Standard. This choice never enters the save file. Touch-only and Canvas play keep their existing sizing.
+
+| Setting | Drawing buffer at 16∶9 | Relative pixel count |
+| --- | ---: | ---: |
+| Standard | 1536 × 864 | 1.00 |
+| Enhanced, experimental | 1920 × 1080 | 1.56 |
+| Ultra, experimental | 2560 × 1440 | 2.78 |
+
+Other aspect ratios retain the same framing as Standard. The game keeps its 60 fps target. Device capabilities only determine whether to show the choices. They cannot predict frame rate. Standard loads no optional decks. Choosing a higher setting requests just the current room and time of day on boarding. The regular painting stays visible during download and on failure. Leaving the deck releases the extra texture.
+
+For a local comparison on a Mac with Chrome and Metal, run the [film build](../lamplight-film/uhd/README.md) and use `FILM_URL=http://127.0.0.1:33604 ROUNDS=2 node scripts/measure-graphics.mjs`. To include the offline 4K camera, first pack the filming deck and add `WITH_FILM=1`. The script records timestamps of animation ticks with actual WebGL draws, including the full beam-down and site load. It checks that the expected drawing buffer and deck appeared. The result measures frame submission. Actual display refresh also depends on the monitor and compositor.
+
+[Deck detail](deck-detail.mjs) packs the sixteen Blender room exposures directly from the original PNGs. Each 3,942 × 2,214 WebP in `public/graphics/deck` uses the same view as the standard 2,336 × 1,312 plate. Both axes scale by 27/16, which keeps the shelf sockets in place and fits a 4,096-pixel texture limit. The standard artwork stays intact.
+
+The first two commands accept either a `Rooms` directory or a studio ZIP containing `Rooms/` (requires `unzip`). The first rebuilds the experimental deck files. The second writes a 5,840 × 3,280 sunrise plate for a 4K camera to `.scratch/deck/4k.webp`. Run the last command on its own to verify the game files without the masters.
+
+```sh
+node --experimental-strip-types scripts/lamplight-ship/deck-detail.mjs /path/to/Meridian-Studio.zip
+node --experimental-strip-types scripts/lamplight-ship/deck-detail.mjs /path/to/Meridian-Studio.zip --trailer
+node --experimental-strip-types scripts/lamplight-ship/deck-detail.mjs --check
+```
+
+The packer checks the original dimensions, camera rectangle and all 21 shelf positions before encoding. The verifier decodes each WebP and compares its opacity and visible colours with the matching standard room and time of day.
+
 ### Colab production
 
 These examples spend Colab units. Check the live balance, assignments and the approved budget first. Start with an unused output directory. The following Bash function batches jobs on one warm L4. It releases the session on exit. For a split run use separate session names and output folders. Keep all passes for the same plan together, or combine the per-pass entries in `meridian.json` after checking the plan, scale, settings, anchors and file hashes.
