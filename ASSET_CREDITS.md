@@ -101,6 +101,8 @@ The [voice manifest](public/audio/voices/manifest.json) records the model, voice
 
 The [ambience generator](scripts/lamplight-ambience/bake.py) synthesizes eight original 24-second loops. Listen for a buoy bell, a resonating string in the orchestra pit, mountain wind and brass chimes in the guest hall. The school bell carries down the hall, pages turn at the branch, a basketball bounces in the gym and a train whistle sounds in the rain. [Haven’s purr](src/game/lamplight/havenPurr.ts) is synthesized separately. On Web Audio it pans across the library, fades with distance and ducks under speech. To rebuild the [OGG and MP3 pairs](public/lamplight/ambience/), run `python3 scripts/lamplight-ambience/bake.py` with NumPy and FFmpeg on the path. The reference build used NumPy 2.5.5 and FFmpeg 9.0.2 with `libvorbis` and `libmp3lame`.
 
+Haven’s [little trill](public/lamplight/haven/meow.ogg) during the second stroke comes from Joseph Sardin’s [Meow Cat #10](https://bigsoundbank.com/meow-cat-10-s1898.html) on BigSoundBank, released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game and trailer share a shortened, pitch-adjusted take with the low rumble filtered out.
+
 Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [Sci-fi Sounds](https://www.kenney.nl/assets/sci-fi-sounds), and
 [RPG Audio](https://www.kenney.nl/assets/rpg-audio) provide interface,

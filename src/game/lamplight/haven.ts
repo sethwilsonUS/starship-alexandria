@@ -1,6 +1,8 @@
 import type { Scene } from 'phaser';
 import { STEP_DELTAS } from '../player/playerContract';
 import { TILE_SIZE } from '@/config/gameConfig';
+import { isNarrationBusy } from '@/utils/speech';
+import { playCue } from '../audio/AudioDirector';
 import type { Player } from '../entities/Player';
 import type { GeneratedExpedition, Point } from '../expeditions';
 import { PET_DURATION_MS } from './cast';
@@ -8,12 +10,28 @@ import { createHavenRoute, type HavenPose } from './havenRoutes';
 import { createHavenPurr } from './havenPurr';
 
 const key = 'lamplight-haven';
+const meow = 'lamplight-haven-meow';
+// On the second stroke, the trill swells as the spoken “purrs” trails off.
+const meowAtRemainingMs = PET_DURATION_MS - 1600;
 const height = { returnCart: 38, armchair: 21, terminal: 27 };
 
 export function preloadHaven(scene: Scene) {
   if (!scene.textures.exists(key)) {
     scene.load.spritesheet(key, '/lamplight/objects/haven.png',
       { frameWidth: 128, frameHeight: 128 }, { responseType: 'blob', timeout: 2500 });
+  }
+  if (!scene.cache.audio.exists(meow)) {
+    scene.load.audio(meow, ['/lamplight/haven/meow.ogg', '/lamplight/haven/meow.mp3'], undefined,
+      { responseType: 'arraybuffer', timeout: 2500 });
+  }
+}
+
+function playMeow(scene: Scene) {
+  if (globalThis.document && (document.hidden || !document.hasFocus())) return;
+  try {
+    if (scene.cache.audio.exists(meow)) playCue(scene, meow, isNarrationBusy() ? 0.3 : 0.44);
+  } catch {
+    // A lost sound device must never interrupt the gesture.
   }
 }
 
@@ -94,7 +112,11 @@ export function createHaven(
     update(delta: number, player: Point, reduced: boolean, active: boolean, canPlayTag = false) {
       const tick = active ? Math.min(delta, 100) : 0;
       const contact = archivist?.petPose;
+      const previous = affection;
       affection = archivist ? (contact ? PET_DURATION_MS - contact.elapsed : 0) : Math.max(0, affection - tick);
+      // Follow the pose clock. Walking away or opening a menu cancels the gesture.
+      const secondStroke = previous > meowAtRemainingMs && affection <= meowAtRemainingMs && affection > 0;
+      if (secondStroke && active && inReach(player)) playMeow(scene);
       // Allow time to hear the invitation. Never halt a running cat to
       // create a prompt, even if he crosses the archivist's own tile.
       if (inReach(player)) waiting += tick;
