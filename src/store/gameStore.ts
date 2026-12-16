@@ -1,7 +1,7 @@
 /** Runtime game state plus the deliberately small, versioned local save. */
 
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
 import type {
   GameState,
@@ -358,9 +358,8 @@ const createActions = (
   resetGame: () => {
     const settings = get().settings;
     // Reset progress and onboarding while preserving accessibility preferences.
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(STORAGE_KEY);
-    }
+    // Use the same browser-only storage as the save middleware.
+    useGameStore.persist?.clearStorage();
     set(() => ({
       player: createInitialPlayer(),
       library: [],
@@ -614,7 +613,6 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: STORAGE_KEY,
-      storage: createJSONStorage(() => localStorage),
       partialize: (state): PersistedState => ({
         schemaVersion: 7,
         player: {

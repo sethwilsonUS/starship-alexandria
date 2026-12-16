@@ -41,9 +41,15 @@ jobs:
       - name: Production build
         run: npm run build
 
-  browser:
-    name: Playwright browser journeys
+  journeys:
+    name: Browser shard ${{ matrix.shard }}
     needs: quality
+    # Each runner renders one scene at a time. Competing software WebGL
+    # contexts can stall both browsers before they can take a screenshot.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -60,14 +66,27 @@ jobs:
       - name: Build with the read-only E2E bridge
         run: npm run build:e2e
       - name: Run browser journeys
-        run: npm run test:e2e
+        run: npm run test:e2e -- --workers=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload failure screenshots and traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-failures-${{ github.run_attempt }}
+          name: playwright-failures-${{ github.run_attempt }}-${{ matrix.shard }}
           path: |
             test-results/
             playwright-report/
           if-no-files-found: ignore
           retention-days: 14
+
+  browser:
+    name: Playwright browser journeys
+    needs: [quality, journeys]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every browser shard
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          JOURNEYS: ${{ needs.journeys.result }}
+        run: test "$QUALITY" = success && test "$JOURNEYS" = success

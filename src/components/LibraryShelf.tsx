@@ -223,9 +223,9 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
           type="button"
           className={styles.depart}
           onClick={actions.openMissionPicker}
-          aria-label={complete ? 'Begin another expedition to Earth' : 'Begin new expedition to Earth'}
+          aria-label={complete ? 'New expedition. Enter to revisit Earth.' : 'New expedition. Enter to choose a site on Earth.'}
         >
-          <Icon name="flight" /> New expedition <kbd aria-hidden="true">Enter</kbd>
+          <Icon name="flight" /> New expedition <kbd>Enter</kbd>
         </button>
         <button
           type="button"
