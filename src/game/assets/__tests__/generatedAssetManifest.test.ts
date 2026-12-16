@@ -4,11 +4,25 @@ import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 
 import { TILE } from '@/data/tilesets';
-import { ASSET_KEYS, AUDIO_ASSETS, FONT_ASSETS, IMAGE_ASSETS } from '../assetManifest';
+import { ASSET_KEYS, AUDIO_ASSETS, FONT_ASSETS, IMAGE_ASSETS, preloadGameAssets, preloadSiteAmbience } from '../assetManifest';
 
 const PUBLIC_ROOT = path.join(process.cwd(), 'public');
 const TILE_SIZE = 32;
 const TILE_PIXELS = TILE_SIZE * TILE_SIZE;
+
+test('only the ship and East Branch soundscapes load at startup and three ruins share a single clip', () => {
+  const fetched: string[] = [];
+  const scene = {
+    load: { image: () => {}, audio: (key: string) => fetched.push(key) },
+    cache: { audio: { exists: (key: string) => fetched.includes(key) } },
+  } as unknown as Phaser.Scene;
+  preloadGameAssets(scene);
+  const { ship, byTheme } = ASSET_KEYS.audio.ambience;
+  const soundscapes = new Set<string>([ship, ...Object.values(byTheme)]);
+  expect(fetched.filter((key) => soundscapes.has(key))).toEqual([ship, byTheme.library]);
+  for (const theme of Object.keys(byTheme) as (keyof typeof byTheme)[]) preloadSiteAmbience(scene, theme);
+  for (const key of soundscapes) expect(fetched.filter((item) => item === key)).toHaveLength(1);
+});
 
 async function countFullyOpaqueTilePixels(tilesetPath: string, tileIndex: number): Promise<number> {
   const { data } = await sharp(tilesetPath)

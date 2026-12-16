@@ -177,6 +177,48 @@
       "file": "public/lamplight/ruins/traces.json",
       "sha256": "cd03e3477329c086fa3ba1806ac297904f95add1f700409c1e5da895bd8b65a2",
       "frames": 24
+    },
+    {
+      "file": "public/lamplight/ruins/archive.webp",
+      "sha256": "da17608da33a2642a90228efce0b56253b77c65f0ba7f18fafb9dc303de8e4dc",
+      "width": 2048,
+      "height": 1600
+    },
+    {
+      "file": "public/lamplight/ruins/archive-normal.webp",
+      "sha256": "7ac60ec1ef697f2ea9df38c21a01803b1d82b7b2098cfb65d8ffeb5506c7838b",
+      "width": 2048,
+      "height": 1600
+    },
+    {
+      "file": "public/lamplight/ruins/aftermath.webp",
+      "sha256": "c6f9ae3a445fac50138731d92908fee316dd5da8953c06473e2f02b93047e084",
+      "width": 2048,
+      "height": 960
+    },
+    {
+      "file": "public/lamplight/ruins/aftermath-normal.webp",
+      "sha256": "fdb11fa32519d053b3f5eee69d11eef224f0f676ae99bb18384284b5a09fed4e",
+      "width": 2048,
+      "height": 960
+    },
+    {
+      "file": "public/lamplight/ruins/neighborhoods.webp",
+      "sha256": "3c7b343a1211a5c224de2375c68b0f39836a5a87d7e87bb992f743fcd8e8760b",
+      "width": 2048,
+      "height": 1216
+    },
+    {
+      "file": "public/lamplight/ruins/neighborhoods-normal.webp",
+      "sha256": "dfe69fc5489afb26895aa376fe407df85ec6cd56bea4b54196fde6bfbc13336c",
+      "width": 2048,
+      "height": 1216
+    },
+    {
+      "file": "public/lamplight/ruins/traces-normal.webp",
+      "sha256": "0e4c3db94bb9d5f3a648664eb98890dbff1cc138b3de2ed61194f0c1b7523617",
+      "width": 1664,
+      "height": 480
     }
   ]
 }

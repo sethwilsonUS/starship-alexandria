@@ -9,6 +9,7 @@ import type { FootstepSurface } from './expeditions';
  * Add new events here as the game grows.
  */
 export type EventBridgeEvents = {
+  'loading-files': { done: number; total: number };
   'ship-bay': {index: number};
   'deck-view': { description: string };
   'deck-station': {

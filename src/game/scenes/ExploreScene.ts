@@ -20,7 +20,7 @@ import { roomAnnouncement } from '@/game/audio/navigationNarration';
 import { FxController } from '../systems/FxController';
 import { FogRenderer } from '../systems/FogRenderer';
 import { summarizeRoomContent, type RoomContentSummary } from '../systems/PlacementSystem';
-import { ASSET_KEYS } from '@/game/assets/assetManifest';
+import { ASSET_KEYS, preloadSiteAmbience } from '@/game/assets/assetManifest';
 import { createRuins, type RuinLayer } from '../lamplight/ruins';
 import { transport } from '../lamplight/transport';
 import { preloadRoom } from '../lamplight/ship';
@@ -46,6 +46,7 @@ import {
   playFootstep,
   playVaultLatch,
   startAmbience,
+  stopAmbience,
   stopMusic,
 } from '@/game/audio/AudioDirector';
 import { shouldUseMotion } from '@/game/motionPolicy';
@@ -104,7 +105,7 @@ export default class ExploreScene extends Scene {
 
   preload() {
     const theme = useGameStore.getState().session.activeThemeId;
-    // A stalled optional painting must not hold the landing hostage. Phaser
+    // Bound the wait for optional paintings and ambience. Phaser
     // copies maxRetries when queuing each file. Leave later room loads alone.
     const retries = this.load.maxRetries;
     const picture = (key: string, url: string) => {
@@ -112,6 +113,7 @@ export default class ExploreScene extends Scene {
     };
     try {
       this.load.maxRetries = 0;
+      preloadSiteAmbience(this, theme ?? 'scriptorium');
       if (theme === 'cathedral') preloadChoir(picture);
       if (theme === 'library') preloadHaven(this);
       if (theme === 'theatre') {
@@ -137,7 +139,9 @@ export default class ExploreScene extends Scene {
     // Short, dark fade — the materialize beam carries the arrival moment.
     if (this.shouldAnimate()) this.cameras.main.fadeIn(415, 9, 39, 63);
     this.fx = new FxController(this);
-    startAmbience(this, ASSET_KEYS.audio.ambience.byTheme[themeId]);
+    const ambience = ASSET_KEYS.audio.ambience.byTheme[themeId];
+    if (this.cache.audio.exists(ambience)) startAmbience(this, ambience);
+    else stopAmbience(this);
     // The ship pad stays home; surface soundscapes carry their own musicality.
     stopMusic(this);
     this.createTilemap();

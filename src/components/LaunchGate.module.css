@@ -443,3 +443,61 @@
 @media (max-width: 52rem), (max-height: 36rem) {
   .guide h1 { scroll-margin-block-start: min(20rem, 82svh); }
 }
+
+.loading {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto 1rem;
+  padding: 0.22rem 0.75rem 0.45rem;
+  border-radius: 0.65rem;
+  background: #051022f5;
+  gap: 0.1rem 0.75rem;
+}
+.loading .status {
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+.loading .status::before { display: none; }
+.hum {
+  grid-area: 1 / 2;
+  color: #ffe4a8;
+  font: 700 1rem/1.35 var(--font-ui);
+  cursor: pointer;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  padding: 0.3rem 0;
+}
+.meter {
+  grid-area: 2 / 1;
+  min-height: 0.55rem;
+  border: 1px solid #75b6bd;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #152d43;
+}
+.meter span {
+  display: block;
+  min-height: 0.55rem;
+  background: #94efde;
+}
+.count {
+  grid-area: 2 / 2;
+  font: 700 1rem/1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+@media (forced-colors: active) {
+  .meter span { background: Highlight; forced-color-adjust: none; }
+}
+@media (max-width: 52rem), (max-height: 36rem) {
+  .panel:has(.loading) .poster { padding-bottom: 0.75rem; }
+  .panel:has(.loading) .guide { padding-top: 0.8rem; }
+  .panel:has(.loading) .guide :global(.how-to-guide__eyebrow) { margin-bottom: 0.3rem; }
+  .panel:has(.loading) .guide h1 { scroll-margin-block-start: min(23rem, 86svh); }
+  .panel:has(.loading) .watch { margin-top: 0.65rem; }
+  .panel:has(.loading) .audio { margin-top: 0.35rem; line-height: 1.3; }
+}

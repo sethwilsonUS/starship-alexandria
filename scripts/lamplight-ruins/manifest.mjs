@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import sharp from 'sharp';
 
 const root = new URL('../../', import.meta.url);
 const directory = 'public/lamplight/ruins/';
 const manifest = new URL(directory + 'manifest.json', root);
+const write = process.argv.includes('--write');
 const read = (file) => readFileSync(new URL(file, root));
 const hash = (file) => ({ file, sha256: createHash('sha256').update(read(file)).digest('hex') });
 const keys = new Set();
@@ -105,6 +108,33 @@ for (const [name, w, h] of [
 }
 additions.push({ ...hash(directory + 'traces.json'), frames: Object.keys(traces).length });
 
+// Keep the PNGs as the source of truth. Normal maps encode directions in
+// RGB, and even the colors under transparent pixels must survive packing.
+const startup = [];
+for (const name of [
+  'archive', 'archive-normal', 'aftermath', 'aftermath-normal',
+  'neighborhoods', 'neighborhoods-normal', 'traces-normal',
+]) {
+  const source = directory + name + '.png';
+  const file = directory + name + '.webp';
+  const png = read(source);
+  const webp = write
+    ? execFileSync('cwebp', [
+        '-quiet', '-lossless', '-exact', '-m', '6', fileURLToPath(new URL(source, root)), '-o', '-',
+      ], { maxBuffer: 16 * 1024 * 1024 })
+    : read(file);
+  assert.equal(webp.toString('ascii', 8, 16), 'WEBPVP8L', file + ' must use lossless WebP');
+  assert(webp.length < png.length, file + ' must be smaller than ' + source);
+  const decode = (bytes) => sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const original = await decode(png);
+  const packed = await decode(webp);
+  const { width, height } = original.info;
+  assert.deepEqual([packed.info.width, packed.info.height], [width, height], file);
+  assert(packed.data.equals(original.data), file + ' differs from ' + source + '. Rebuild with manifest.mjs --write.');
+  if (write) writeFileSync(new URL(file, root), webp);
+  startup.push({ ...hash(file), width, height });
+}
+
 const image = directory + 'orangery.webp';
 const { width, height, hasAlpha } = await sharp(read(image)).metadata();
 assert.deepEqual([width, height, hasAlpha], [672, 378, true]);
@@ -140,8 +170,9 @@ const record = {
     ...neighborhoods,
     { ...hash(image), width, height },
     ...additions,
+    ...startup,
   ],
 };
-if (process.argv.includes('--write')) writeFileSync(manifest, JSON.stringify(record, null, 2) + '\n');
+if (write) writeFileSync(manifest, JSON.stringify(record, null, 2) + '\n');
 else assert.deepEqual(record, JSON.parse(readFileSync(manifest)));
 console.log('Verified', keys.size, 'ruins frames and source hashes.');

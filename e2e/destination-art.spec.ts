@@ -82,3 +82,14 @@ test('Escape cancels a waiting departure and leaves East Branch available', asyn
     release();
   }
 });
+
+test('a stalled destination soundscape cannot hold up the deck or prevent landing', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/lamplight/ambience/theatre.{ogg,mp3}', () => { attempts++; });
+  await launchToShip(page);
+  expect(attempts).toBe(0);
+  const site = await chooseTheme(page, await openMissionPicker(page), 'theatre');
+  expect(attempts).toBe(1);
+  expect(site.themeId).toBe('theatre');
+  await expect(page.locator('#game-controls')).toBeFocused();
+});

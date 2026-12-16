@@ -4,6 +4,7 @@ import { preloadShip } from '../lamplight/ship';
 import { preloadCast } from '../lamplight/cast';
 import { EXPEDITION_THEMES } from '../expeditions/themes';
 import { Scene } from 'phaser';
+import { EventBridge } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { preloadAllContent, loadArtifacts, loadGameloop } from '@/utils/contentLoader';
 import { AUDIO_ASSETS, IMAGE_ASSETS, preloadGameAssets } from '@/game/assets/assetManifest';
@@ -45,7 +46,15 @@ export default class BootScene extends Scene {
     preloadRuins(this);
     preloadObjects(this);
     this.load.off('addfile', trackImage);
+    // Phaser reports the fraction of file requests finished, including
+    // failures. Decoding, catalog validation and deck setup can still follow.
+    const progress = (fraction: number) => {
+      const total = this.load.totalToLoad;
+      if (total) EventBridge.emit('loading-files', { done: Math.round(fraction * total), total });
+    };
+    this.load.on('progress', progress);
     this.load.once('complete', () => {
+      this.load.off('progress', progress);
       ensureProceduralFallbackTextures(this);
       for (const key of expected) {
         if (!this.textures.exists(key)) {

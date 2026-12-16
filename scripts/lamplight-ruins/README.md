@@ -13,6 +13,12 @@ blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/lamplight-ruin
 
 Each pair contains a material pass at 32 samples and an emission pass at eight samples encoding world normals with east, north and up in RGB. A level floor reads (128, 128, 255).
 
+## Startup textures
+
+The ship loads lossless WebP copies of the archive, aftermath and neighborhoods sheets and their normal maps, plus the traces normal map. The checked-in PNGs remain the reference. To regenerate all seven copies and refresh the manifest, put `cwebp` from libwebp 1.6.0 on your path and run `node scripts/lamplight-ruins/manifest.mjs --write` from the repository root. The encoder uses `-lossless -exact -m 6` to preserve the RGB channels even under fully transparent pixels.
+
+Normal builds and validation need no encoder. Run `node scripts/lamplight-ruins/manifest.mjs` to verify the stored hashes, dimensions, lossless encoding, size savings and every decoded RGBA byte against each PNG.
+
 ## Around the neighborhood
 
 The last four destinations share [one set of miniatures](neighborhoods.py). A pirate map in chalk and a model solar system made of painted beads hang below the clock at Maple Street. The library has a sunburst window between two green lamps. At Riverside the home team is up by one. A locomotive stands at Union Station. Across the concourse, a neon sign still glows over the two remaining paperbacks at Booked Solid.

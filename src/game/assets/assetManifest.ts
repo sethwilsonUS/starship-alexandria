@@ -156,7 +156,21 @@ export const FONT_ASSETS: FontAsset[] = [
   },
 ];
 
+// East Branch is the first suggested trip. Keep its ambience ready with the
+// ship, and fetch the other soundscapes only on their first actual visit.
+const laterAmbience = new Set<string>(Object.values(ASSET_KEYS.audio.ambience.byTheme));
+laterAmbience.delete(ASSET_KEYS.audio.ambience.byTheme.library);
+
+export function preloadSiteAmbience(scene: Phaser.Scene, theme: keyof typeof ASSET_KEYS.audio.ambience.byTheme): void {
+  const key = ASSET_KEYS.audio.ambience.byTheme[theme];
+  if (scene.cache.audio.exists(key)) return;
+  const clip = AUDIO_ASSETS.find((asset) => asset.key === key);
+  if (clip) scene.load.audio(key, [...clip.paths], undefined, { responseType: 'arraybuffer', timeout: 2500 });
+}
+
 export function preloadGameAssets(scene: Phaser.Scene): void {
   for (const asset of IMAGE_ASSETS) scene.load.image(asset.key, asset.path);
-  for (const asset of AUDIO_ASSETS) scene.load.audio(asset.key, [...asset.paths]);
+  for (const asset of AUDIO_ASSETS) {
+    if (!laterAmbience.has(asset.key)) scene.load.audio(asset.key, [...asset.paths]);
+  }
 }
