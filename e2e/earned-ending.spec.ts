@@ -66,6 +66,13 @@ test('@motion bringing home the last page earns Red silk and preserves the compl
   await recoverLastPage(page);
   const ending = page.getByRole('dialog', { name: 'Dialogue' });
   await expect(ending).toContainText('The final fragment is aboard');
+  // The final return is productive, even though this shelf was already nearly full.
+  expect(await page.evaluate(() => window.__launchEvents!.filter(({ name }) =>
+    ['first_landing', 'first_recovery', 'productive_return'].includes(name),
+  ))).toEqual([
+    { name: 'first_landing', properties: { entry: 'resume', site: 'scriptorium' } },
+    { name: 'productive_return', properties: { entry: 'resume' } },
+  ]);
   await continueTo(page, page.getByRole('button', { name: /Skip film/ }));
 
   const film = page.getByLabel('Red silk, a fifteen-second film');

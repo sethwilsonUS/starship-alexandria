@@ -45,15 +45,14 @@ stand above the stone. Four units remain clear before the navigation outline.
 If the screen is unavailable or a future layout introduces a walkable cell, the
 ordinary wall bays take its place. No mesh loads in the browser.
 
-## Inspection and cost
+## Inspection and timing
 
 On 15 December 2026 UTC the nine-sample Metal study took 2.397 seconds.
 The low sill left the avenue unframed at laptop size. The selected pointed
-arch has a second order behind the gold moulding. Job `1691141eca` rendered
+arch has a second order behind the gold moulding. We rendered
 the 2640 × 960 master at up to 192 samples on L4 OptiX. All four hashes
-matched the receipt. The outer interval from 04:33:21 through 04:34:44 was
-83 seconds at 2.73 CU/hour, or approximately 0.062942 CU, including setup,
-transfer and release. The assignment and session lists were empty at close.
+matched the receipt. Including setup, transfer and release, the session
+lasted 83 seconds.
 
 The complete set has 206,102 triangles. The screen alone sits at Z = 0.
 The town extends to −2 m under the water at −0.78 m, accounting for the

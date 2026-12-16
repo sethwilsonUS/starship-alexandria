@@ -1,0 +1,66 @@
+.preview {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  text-align: center;
+  color: #edf6fa;
+  background: radial-gradient(ellipse at top, #193752, #040b1a 68%);
+}
+.intro, .link {
+  container-type: inline-size;
+  padding: 1.3rem 1rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  font-size: 1.15rem;
+  line-height: 1.42;
+}
+.intro {
+  background:
+    radial-gradient(1px 1px at 29% 31%, #ffe2a7, transparent) 0 0 / 137px 153px,
+    radial-gradient(1.5px 1.5px at 73% 15%, #c5ebff, transparent) 0 0 / 201px 177px;
+}
+.link {
+  border-top: 1px solid #b69c65;
+}
+.preview h1, .preview h2 {
+  margin: 0;
+  font: 500 1.55rem/1.18 var(--font-reading);
+  color: #ffe9b7;
+}
+.preview p {
+  margin: 0.75rem auto 1.2rem;
+  max-width: 31ch;
+  text-wrap: balance;
+}
+.preview .note {
+  font-size: 1rem;
+  color: #c2d9e4;
+  margin-bottom: 0;
+}
+.preview button {
+  min-height: 3rem;
+  max-width: 100%;
+}
+.preview [role='status']:not(:empty) {
+  margin-top: 1rem;
+  color: #a7eee9;
+}
+.preview input {
+  box-sizing: border-box;
+  margin-top: 0.5rem;
+  width: 100%;
+  font-size: 1rem;
+  padding: 0.65rem;
+}
+@media (min-width: 43rem) and (orientation: landscape) {
+  .preview {
+    grid-template-columns: repeat(2, minmax(0, 30rem));
+    justify-content: center;
+    align-items: center;
+  }
+  .link {
+    border-top: none;
+    border-left: 1px solid #b69c65;
+  }
+}

@@ -19,6 +19,21 @@
   gap: var(--gap);
   color: #f7f0e4;
 }
+.preparing {
+  justify-self: center;
+  width: min(100%, 42rem);
+  box-sizing: border-box;
+  padding: clamp(1rem, 4vw, 2.25rem);
+  border: 1px solid #88bfcd;
+  border-radius: 0.85rem;
+  background: #0f2034;
+  font: 400 1.14rem/1.5 var(--font-ui);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
 .header {
   display: flex;
   align-items: center;

@@ -41,7 +41,23 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
   const sites = TRANSPORTER_ORDER.slice(start, start + pageSize);
   const previousThemeId = useGameStore((state) => state.previousThemeId);
   const actions = useGameStore((state) => state.actions);
-  const close = useCallback(() => actions.closeMissionPicker(), [actions]);
+  const [trip, setTrip] = useState<{ theme: ThemeId; failed: boolean } | null>(null);
+  const attempt = useRef<number | null>(null);
+  const cancel = useCallback(() => {
+    if (attempt.current !== null) window.clearTimeout(attempt.current);
+    attempt.current = null;
+  }, []);
+  const close = useCallback(() => {
+    cancel();
+    actions.closeMissionPicker();
+  }, [actions, cancel]);
+  useEffect(() => cancel, [cancel]);
+  useEffect(() => {
+    if (!trip) return;
+    const panel = dialogRef.current;
+    if (trip.failed) panel?.querySelector<HTMLButtonElement>('[data-retry]')?.focus();
+    else panel?.focus();
+  }, [trip]);
 
   useModalFocus(true, dialogRef, close);
   useEffect(() => {
@@ -63,9 +79,24 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
   };
 
   const depart = (themeId: ThemeId) => {
+    if (attempt.current !== null || useGameStore.getState().session.gamePhase !== 'mission-select') return;
     playUiCue('confirm');
-    actions.selectExpeditionTheme(themeId);
-    EventBridge.emit('beam-down-requested', { themeId, expeditionId });
+    // On Retry, remove the old alert right away so a second fast failure
+    // gets its own announcement. Keep fast first departures quiet.
+    if (trip?.failed) setTrip({ theme: themeId, failed: false });
+    const timer = window.setTimeout(() => setTrip({ theme: themeId, failed: false }), 150);
+    attempt.current = timer;
+    const complete = (ready: boolean) => {
+      if (attempt.current !== timer || useGameStore.getState().session.gamePhase !== 'mission-select') return;
+      cancel();
+      if (!ready) {
+        setTrip({ theme: themeId, failed: true });
+        return;
+      }
+      actions.selectExpeditionTheme(themeId);
+      EventBridge.emit('beam-down-requested', { themeId, expeditionId });
+    };
+    if (!EventBridge.emit('prepare-destination', { themeId, complete })) complete(false);
   };
 
   /**
@@ -94,9 +125,52 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
   };
 
   const surprise = () => {
-    const seed = `${Date.now()}-${useGameStore.getState().exploration.visitedMaps.length}`;
+    const seed = `${expeditionId}-${useGameStore.getState().exploration.visitedMaps.length}`;
     depart(chooseSurpriseTheme(seed, previousThemeId));
   };
+
+  if (trip) {
+    const count = countAt(trip.theme);
+    return (
+      <div className={styles.overlay}>
+        <div
+          ref={dialogRef}
+          className={styles.panel}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mission-picker-title"
+          aria-describedby="mission-picker-description"
+          tabIndex={-1}
+          onKeyDown={(event) => {
+            if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+          }}
+        >
+          <div className={styles.preparing}>
+            <header className={styles.header}>
+              <div className={styles.crest} aria-hidden="true" />
+              <div>
+                <p>Transporter · {count} {count === 1 ? 'fragment' : 'fragments'}</p>
+                <h2 id="mission-picker-title">{EXPEDITION_THEMES[trip.theme].title}</h2>
+              </div>
+            </header>
+            <p id="mission-picker-description" role={trip.failed ? 'alert' : 'status'}>
+              {trip.failed
+                ? 'The scenery could not load. You’re still aboard. Retry this trip or return to the deck.'
+                : 'Loading scenery before departure. Press Escape to return to the deck.'}
+            </p>
+            <div className={styles.choices}>
+              {trip.failed && (
+                <button type="button" className={styles.surprise} data-retry onClick={() => depart(trip.theme)}>
+                  Retry
+                </button>
+              )}
+              <button type="button" className={styles.close} onClick={close}>Back to deck</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.overlay}>

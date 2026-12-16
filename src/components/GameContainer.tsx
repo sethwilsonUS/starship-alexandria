@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { PhaserGame } from './PhaserGame';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
-import { handleKeyboardInput } from '@/game/input/gameInput';
+import { visit } from '@/analytics/browser';
+import { handleKeyboardInput, transitionGuard } from '@/game/input/gameInput';
 import type { GameInputAction } from '@/game/input/InputActionRouter';
 import { useGameStore } from '@/store/gameStore';
 import { getFragmentById, getBookCatalogSync } from '@/data/books';
@@ -37,6 +38,7 @@ import BookDetail from './BookDetail';
 import InteractionPrompt from './InteractionPrompt';
 import HintBar from './HintBar';
 import DebugPanel from './DebugPanel';
+import SaveNotice from './SaveNotice';
 import LaunchGate from './LaunchGate';
 import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
@@ -84,6 +86,44 @@ export default function GameContainer() {
     gamePhase === 'dialogue' ||
     gamePhase === 'reading' ||
     gamePhase === 'viewing-map';
+
+  useEffect(() => {
+    const off = [
+      EventBridge.subscribe('location-card', () => visit.landed(useGameStore.getState().session.activeThemeId)),
+      EventBridge.subscribe('book-found', () => {
+        // book-found only follows a successful new pickup, including a claimed vault excerpt.
+        const { library, session } = useGameStore.getState();
+        if (library.length === 1) visit.recovered(session.activeThemeId);
+      }),
+      EventBridge.subscribe('productive-return', visit.returned),
+      EventBridge.subscribe('haven-petted', visit.petted),
+    ];
+    return () => off.forEach((unsubscribe) => unsubscribe());
+  }, []);
+
+  useEffect(() => {
+    if (launchGateOpen || modalOpen || transporting || gamePhase !== 'ship') return;
+    const controls = document.getElementById('game-controls');
+    let frame: number | undefined;
+    const check = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      const { session } = useGameStore.getState();
+      if (session.launchGateOpen || session.gamePhase !== 'ship' || session.activeUtility) return;
+      if (!session.contentReady || !transitionGuard.canAcceptAction()) {
+        frame = requestAnimationFrame(check);
+      } else if (controls && !controls.inert && document.activeElement === controls) {
+        visit.playable();
+      }
+    };
+    controls?.addEventListener('focus', check);
+    // Modal cleanup may already have focused the deck. An immediate Enter
+    // can open the picker before the next frame, hiding this first handoff.
+    check();
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      controls?.removeEventListener('focus', check);
+    };
+  }, [launchGateOpen, gamePhase, modalOpen, transporting]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyboardInput);
@@ -328,7 +368,7 @@ export default function GameContainer() {
         id="game-controls"
         className="game-shell"
         tabIndex={launchGateOpen ? -1 : 0}
-        aria-label="Game controls. Use arrow keys or W A S D to move, E to interact, L for the ship library, K for Kit, F for Felix, M for the map, I for status, O for Options, and question mark for How to Play."
+        aria-label={`Game controls. ${gamePhase === 'ship' ? 'Press Enter for a new expedition. ' : ''}Use arrow keys or W A S D to move, E to interact, L for the ship library, K for Kit, F for Felix, M for the map, I for status, O for Options, and question mark for How to Play.`}
         inert={launchGateOpen}
       >
         <div
@@ -345,7 +385,7 @@ export default function GameContainer() {
             <InteractionPrompt />
             <HintBar />
           </div>
-          <DebugPanel />
+          {process.env.NODE_ENV === 'development' && <DebugPanel />}
         </div>
         <div role="status" className="transport-status">
           {waitingForDeck && 'Returning to the Archive…'}
@@ -359,6 +399,7 @@ export default function GameContainer() {
         <SettingsModal />
       </div>
       <LaunchGate />
+      <SaveNotice />
     </div>
   );
 }

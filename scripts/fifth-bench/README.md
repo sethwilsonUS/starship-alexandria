@@ -54,12 +54,12 @@ Inspection makes temporary duplicates without the lamp and desk. Review each `in
 
 ## Render record
 
-On 15 December 2026 UTC, the 128-sample stills were rendered at 1760 × 1100, the 26-sample clips at 960 × 600. Both L4 sessions used OptiX and were released. One simultaneous allocation request was refused and produced no assignment. After each successful run the session check found no active assignment or tracked runtime. The estimates below include setup and downloads at 2.73 CU per hour. They are conservative wall-clock estimates. Platform billing can lag.
+On 15 December 2026 UTC, the 128-sample stills were rendered at 1760 × 1100, the 26-sample clips at 960 × 600. Both L4 renders used OptiX. Wall time includes setup and downloads.
 
-| Job | Device | Verified files | Render time | Wall time | Estimated CU |
-| --- | --- | ---: | ---: | ---: | ---: |
-| pair, e05cfd5cce | L4 | 96 | 211.627 s | 391 s | 0.296508 |
-| collection2, 30c6482b87 | L4 | 25 | 104.359 s | 283 s | 0.214608 |
-| lid, c9c30a7046 | M2 Max | 22 | 37.848 s | local | 0 |
+| Pass | Device | Verified files | Render time | Wall time |
+| --- | --- | ---: | ---: | ---: |
+| pair | L4 | 96 | 211.627 s | 391 s |
+| collection2 | L4 | 25 | 104.359 s | 283 s |
+| lid | M2 Max | 22 | 37.848 s | local |
 
 The 17 isolated studies passed the grounding, scale, geometry and size checks. Their largest mesh assembly was the music box at 69,728 triangles. The packaged gameplay images are 1280 × 800.

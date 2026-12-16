@@ -24,6 +24,7 @@ export type EventBridgeEvents = {
   'movement-blocked': { reason: string };
   'interaction-available': { type: string; label?: string; id?: string };
   'haven-petted': void;
+  'productive-return': void;
   'haven-tag': void;
   'interaction-triggered': { type: string; id?: string };
   /** Emitted by GameContainer after successfully handling an interaction. ExploreScene uses this to destroy/remove. */
@@ -39,6 +40,7 @@ export type EventBridgeEvents = {
   'open-inventory': void;
   /** Ship scene events */
   'beam-up-confirmed': void;
+  'prepare-destination': { themeId: SavedThemeId; complete: (ready: boolean) => void };
   'beam-down-requested': { themeId: SavedThemeId; expeditionId: string };
   /** Fresh user gesture accepted; audio and onboarding may begin. */
   'launch-accepted': void;
@@ -68,6 +70,7 @@ export type GameCommand = MessageUnion<
   | 'walk-to'
   | 'cancel-walk'
   | 'input-action'
+  | 'prepare-destination'
   | 'beam-down-requested'
   | 'beam-up-confirmed'
   | 'dialogue-choice'

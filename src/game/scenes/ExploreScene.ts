@@ -525,19 +525,21 @@ export default class ExploreScene extends Scene {
     EventBridge.on('vault-opened', onVaultOpened);
     this.events.once('shutdown', () => EventBridge.off('vault-opened', onVaultOpened));
 
-    const onDebugDespawnAllBooks = () => {
-      this.bookContainers.forEach((container, id) => {
-        container.destroy();
-        this.unregisterPickup(id);
-      });
-      this.bookContainers.clear();
-      this.bookToRoomMap.clear();
-      const actions = useGameStore.getState().actions;
-      actions.setBooksRemainingOnThisMap(0);
-      actions.setRoomsWithBooksOnMap([]);
-    };
-    EventBridge.on('debug-despawn-all-books', onDebugDespawnAllBooks);
-    this.events.once('shutdown', () => EventBridge.off('debug-despawn-all-books', onDebugDespawnAllBooks));
+    if (process.env.NODE_ENV === 'development') {
+      const onDebugDespawnAllBooks = () => {
+        this.bookContainers.forEach((container, id) => {
+          container.destroy();
+          this.unregisterPickup(id);
+        });
+        this.bookContainers.clear();
+        this.bookToRoomMap.clear();
+        const actions = useGameStore.getState().actions;
+        actions.setBooksRemainingOnThisMap(0);
+        actions.setRoomsWithBooksOnMap([]);
+      };
+      EventBridge.on('debug-despawn-all-books', onDebugDespawnAllBooks);
+      this.events.once('shutdown', () => EventBridge.off('debug-despawn-all-books', onDebugDespawnAllBooks));
+    }
 
     const onInteractionAvailable = ({ id }: { type: string; label?: string; id?: string }) => {
       this.setInteractiveHighlight(id);

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import '@/styles/globals.css';
+import VisitAnalytics from '@/components/VisitAnalytics';
 
 const atkinson = localFont({
   variable: '--font-atkinson',
@@ -67,7 +68,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${atkinson.variable} ${literata.variable}`}>
-      <body>{children}</body>
+      <body>
+        <VisitAnalytics />
+        {children}
+      </body>
     </html>
   );
 }

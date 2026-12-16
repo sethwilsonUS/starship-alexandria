@@ -72,6 +72,11 @@ export async function launchToShip(page: Page, options: { seed?: string; returni
   await begin.focus();
   await page.keyboard.press('Enter');
   await expect(gate).toBeHidden();
+  if (!options.returning) {
+    const skip = page.getByRole('button', { name: /Skip film/ });
+    await expect(skip.or(page.locator('#game-controls:not([inert])'))).toBeVisible();
+    if (await skip.isVisible()) await skip.press('Escape');
+  }
 
   await expect(page.getByRole('region', { name: 'Library Collection' })).toBeVisible();
   await expect(page.locator('#game-controls')).toBeFocused();

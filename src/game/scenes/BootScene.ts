@@ -2,6 +2,7 @@ import { preloadRuins } from '../lamplight/ruins';
 import { preloadObjects } from '../lamplight/objects';
 import { preloadShip } from '../lamplight/ship';
 import { preloadCast } from '../lamplight/cast';
+import { EXPEDITION_THEMES } from '../expeditions/themes';
 import { Scene } from 'phaser';
 import { useGameStore } from '@/store/gameStore';
 import { preloadAllContent, loadArtifacts, loadGameloop } from '@/utils/contentLoader';
@@ -11,7 +12,6 @@ import { loadNPCCatalog, setCachedNPCCatalog } from '@/data/npcs';
 import { loadBookCatalog, setCachedBookCatalog } from '@/data/books';
 import { loadJournalCatalog } from '@/data/journalEntries';
 import { setJournalCache, setArtifactCache, setGameloopCache } from '@/utils/contentLoaderSync';
-import type { Artifact } from '@/data/artifacts';
 
 /**
  * BootScene: Preload game assets and content before starting the playable scenes.
@@ -19,6 +19,7 @@ import type { Artifact } from '@/data/artifacts';
  */
 export default class BootScene extends Scene {
   private assetFailures: string[] = [];
+  private content!: Promise<string | null>;
 
   constructor() {
     super({ key: 'BootScene' });
@@ -26,15 +27,20 @@ export default class BootScene extends Scene {
 
   preload() {
     this.assetFailures = [];
+    // Start the catalogs alongside Phaser. Capture errors immediately, but
+    // publish only one outcome after we know which artwork actually decoded.
+    this.content = this.loadContent();
     // An HTTP 200 with invalid bytes can fail decoding without a network
     // error. Check the registered textures after procedural fallbacks run.
     const expected = new Set<string>();
+    const paired = new Set<string>();
     const trackImage = (key: string, type: string) => {
+      if (type === 'normalMap') paired.add(key);
       if (type === 'image' || type === 'spritesheet' || type === 'normalMap') expected.add(key);
     };
     this.load.on('addfile', trackImage);
     preloadGameAssets(this);
-    preloadCast(this);
+    preloadCast(this, EXPEDITION_THEMES.library.npcIds);
     preloadShip(this, useGameStore.getState().savedFragmentIds.length);
     preloadRuins(this);
     preloadObjects(this);
@@ -42,7 +48,15 @@ export default class BootScene extends Scene {
     this.load.once('complete', () => {
       ensureProceduralFallbackTextures(this);
       for (const key of expected) {
-        if (!this.textures.exists(key)) this.assetFailures.push(key);
+        if (!this.textures.exists(key)) {
+          this.assetFailures.push(key);
+        } else if (paired.has(key)) {
+          const { source, dataSource } = this.textures.get(key);
+          const normal = dataSource[0];
+          if (!normal || normal.width !== source[0].width || normal.height !== source[0].height) {
+            this.assetFailures.push(key);
+          }
+        }
       }
     });
     this.load.on('loaderror', (file: { key: string; src?: string }) => {
@@ -52,22 +66,19 @@ export default class BootScene extends Scene {
   }
 
   async create() {
-    const unresolvedFailures = this.getUnresolvedAssetFailures();
-    if (unresolvedFailures.length > 0) {
-      const failedKeys = unresolvedFailures.join(', ');
-      useGameStore.getState().actions.setContentError(`Required game assets did not load: ${failedKeys}`);
+    const request = this.content;
+    const contentError = await request;
+    if (request !== this.content || !this.scene?.manager) return;
+
+    const failures = this.getUnresolvedAssetFailures();
+    if (failures.length || contentError) {
+      const message = failures.length
+        ? `Required game assets did not load: ${failures.join(', ')}`
+        : contentError;
+      useGameStore.getState().actions.setContentError(message);
       return;
     }
-    // Load all content from YAML files before starting game
-    const contentLoaded = await this.loadContent();
-    if (!contentLoaded) return;
-    
-    // Ensure scene is still active after async operation
-    if (!this.scene || !this.scene.manager) {
-      console.warn('BootScene: Scene manager no longer available after content load');
-      return;
-    }
-    
+
     // Check saved state to determine starting scene
     const state = useGameStore.getState();
     const currentMapId = state.player.currentMapId;
@@ -97,39 +108,21 @@ export default class BootScene extends Scene {
     });
   }
 
-  private async loadContent(): Promise<boolean> {
+  private async loadContent(): Promise<string | null> {
     try {
-      // Preload all YAML content
       await preloadAllContent();
-      
-      // Cache NPCs for sync access
-      setCachedNPCCatalog(await loadNPCCatalog());
-      
-      // Cache books for sync access
-      setCachedBookCatalog(await loadBookCatalog());
-      
-      // Cache journals for sync access
-      setJournalCache(await loadJournalCatalog());
-      
-      // Cache artifacts for sync access
-      const artifacts = await loadArtifacts();
-      const artifactsCasted: Artifact[] = artifacts.map((a) => ({
-        id: a.id,
-        name: a.name,
-        description: a.description,
-      }));
-      setArtifactCache(artifactsCasted);
-      
-      // Cache gameloop dialogue for sync access
-      const gameloop = await loadGameloop();
+      const [npcs, books, journals, artifacts, gameloop] = await Promise.all([
+        loadNPCCatalog(), loadBookCatalog(), loadJournalCatalog(), loadArtifacts(), loadGameloop(),
+      ]);
+      setCachedNPCCatalog(npcs);
+      setCachedBookCatalog(books);
+      setJournalCache(journals);
+      setArtifactCache(artifacts);
       setGameloopCache(gameloop);
-
-      return true;
+      return null;
     } catch (error) {
       console.error('Failed to load content:', error);
-      const message = error instanceof Error ? error.message : 'Unknown content error';
-      useGameStore.getState().actions.setContentError(message);
-      return false;
+      return error instanceof Error ? error.message : 'Unknown content error';
     }
   }
 }

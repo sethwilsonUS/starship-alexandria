@@ -50,7 +50,7 @@
 }
 .masthead {
   margin-top: auto;
-  margin-bottom: min(42svh, 32rem);
+  margin-bottom: min(34svh, 27rem);
   text-shadow:
     0 3px 18px #030918,
     0 0 46px #061225;
@@ -99,6 +99,7 @@
 }
 .launch {
   margin: 0 1rem auto;
+  padding-bottom: 0.65rem;
   color: #e3eef9;
   font-size: 1rem;
 }
@@ -153,7 +154,7 @@
   background: #d9d9c7;
 }
 .audio {
-  margin: 0.75rem 0 0;
+  margin: 0.65rem 0 0;
   color: #bfd0e4;
 }
 .guide,
@@ -293,7 +294,7 @@
   /* The heading takes initial focus. Leave both launch choices in view
      when the instructions stack below the poster. */
   .guide h1 {
-    scroll-margin-block-start: min(15rem, 74svh);
+    scroll-margin-block-start: min(17rem, 76svh);
   }
   .guide,
   .welcome {
@@ -398,7 +399,7 @@
 }
 @media (min-width: 52rem) and (min-height: 36rem) and (max-height: 43rem) {
   .masthead {
-    margin-bottom: 36svh;
+    margin-bottom: 23svh;
   }
   .watch {
     margin-top: 0.85rem;
@@ -419,4 +420,26 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+.status {
+  width: fit-content;
+  background: #051022ee;
+  border-radius: 0.45rem;
+  padding: 0.18rem 0.6rem;
+}
+@media (min-width: 52.01rem) and (min-height: 36.01rem) {
+  .masthead {
+    margin-bottom: clamp(7rem, calc(78svh - 24rem), 27rem);
+  }
+  .launch {
+    max-width: 96%;
+    margin-inline: 0;
+  }
+  .ship {
+    transform: translateY(-59%);
+  }
+}
+@media (max-width: 52rem), (max-height: 36rem) {
+  .guide h1 { scroll-margin-block-start: min(20rem, 82svh); }
 }

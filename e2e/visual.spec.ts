@@ -31,6 +31,7 @@ test('@visual launch, ship, and destination registry remain visually stable', as
   await page.setViewportSize(desktopViewport);
 
   await beginMission.click();
+  await page.getByRole('button', { name: /Skip film/ }).click();
   // Phaser fits the canvas on its next scale update after restoring the desktop viewport.
   await expect
     .poll(() =>

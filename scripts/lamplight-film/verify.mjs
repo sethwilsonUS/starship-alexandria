@@ -16,6 +16,8 @@ const captions = read(film + 'opening.vtt')
 const [header, ...cues] = captions.trim().split('\n\n');
 assert.equal(header, 'WEBVTT');
 let end = 0;
+const frames = 726;
+const descriptions = [];
 function millis(stamp) {
   assert.match(stamp, /^00:00:\d\d\.\d\d\d$/);
   return Math.round(Number(stamp.slice(6)) * 1000);
@@ -25,16 +27,29 @@ const lines = cues.map((cue) => {
   const [start, stop] = timing.split(' --> ').map(millis);
   assert(start >= end && stop > start && text.length > 0, 'Invalid caption at ' + timing);
   end = stop;
-  return text
-    .join(' ')
-    .replace(/\[[^\]]*\]/g, '')
-    .trim();
+  const words = text.join(' ').replace(/\[[^\]]*\]/g, '').trim();
+  if (cue.includes('[AD]')) {
+    descriptions.push({ start, stop, words });
+    return '';
+  }
+  return words;
 });
-assert.equal(end, 22000);
+assert.equal(cues.length, 10);
+assert.equal(end, 23840);
 const { prologue } = parse(read('public/content/gameloop.yaml').toString());
-// A tiny copy ships in the launch bundle so even a simultaneous failure
-// of the archive and caption requests leaves the radio call available.
-assert.deepEqual(JSON.parse(read('src/content/openingTranscript.json')), prologue);
+// The launch bundle must retain the entire spoken opening even when the
+// catalog and timed captions are both unavailable.
+const { visuals, descent, arrival, ...dialogue } = JSON.parse(read('src/content/openingTranscript.json'));
+assert.deepEqual(dialogue, prologue);
+assert(visuals.trim(), 'Missing visual description');
+assert.deepEqual(descriptions, [
+  { start: 17133, stop: 19230, words: descent },
+  { start: 20550, stop: 23840, words: arrival },
+]);
+const transcript = read('scripts/lamplight-film/Transcript.md').toString();
+for (const { words } of descriptions) {
+  assert(words && transcript.includes(`**Audio description** “${words}”`), 'Audio description differs');
+}
 const call = [prologue.narrator, prologue.readingRoom, prologue.alexandria].join(' ');
 assert.equal(lines.filter(Boolean).join(' '), call.replace(/[“”]/g, ''), 'Opening call and captions differ');
 
@@ -54,6 +69,8 @@ const assets = ['opening.vtt', 'opening.mp4', 'opening.webm'].map((file) => {
   return { file, bytes: bytes.length, sha256: digest(bytes) };
 });
 const sources = [
+  'src/content/openingTranscript.json',
+  'scripts/lamplight-film/Transcript.md',
   'scripts/lamplight-film/reel.py',
   'scripts/lamplight-film/nocturne.py',
   'scripts/lamplight-film/stage.sh',
@@ -70,9 +87,9 @@ const sources = [
 const record = {
   title: 'Keep That Light On',
   recipe: 'scripts/lamplight-film/README.md',
-  voices: 'ElevenLabs synthetic voices · George, Laura and Chris',
-  durationSeconds: 22,
-  frames: 660,
+  voices: 'ElevenLabs synthetic voices · George, Laura, Chris and Daniel',
+  durationSeconds: frames / 30,
+  frames,
   sources,
   assets,
 };

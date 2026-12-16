@@ -44,10 +44,9 @@ jobs:
             PR: ${pr.html_url}
             Failed run: ${run.html_url}
 
-            Local checkout:
+            Run these commands from the root of your local checkout.
 
             \`\`\`sh
-            cd /Users/sethwilson/dev/starship-alexandria
             gh pr checkout ${pr.number}
             nvm install
             nvm use
@@ -60,7 +59,7 @@ jobs:
 
             Suggested Codex prompt:
 
-            > Help me fix this failed Dependabot PR in /Users/sethwilson/dev/starship-alexandria. Start by inspecting the failing GitHub Actions run and local diff, then make the smallest compatibility fix needed. Run the commands above before summarizing what changed.
+            > Help me fix this failed Dependabot PR in the current checkout. Start by inspecting the failing GitHub Actions run and local diff, then make the smallest compatibility fix needed. Run the commands above before summarizing what changed.
             `;
 
             const comments = await github.paginate(github.rest.issues.listComments, {

@@ -36,7 +36,8 @@ TRACKS = [
 ]
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "public/lamplight/film"
-OPENING = 660
+STANDALONE = 660  # Original standalone export in the offline archive.
+GAME_FRAMES = 726  # Described game cut, including the held arrival and fade.
 TRAILER = 1620 + SPAN * 30
 TITLE_AT = TRAILER - 123
 TITLE_FADE = 34
@@ -277,8 +278,8 @@ def mix_sound(project, work, dest, opening):
         return np.frombuffer(pcm, "<f4").reshape(-1, 2)
 
     score = stereo(project / "pages/Final-mix.wav")
-    length = OPENING if opening else TRAILER
-    mix = score[: OPENING * 1600].copy() if opening else extend(project, score)
+    length = STANDALONE if opening else TRAILER
+    mix = score[: STANDALONE * 1600].copy() if opening else extend(project, score)
     if len(mix) != length * 1600:
         raise ValueError("The score and picture have different durations")
 
@@ -379,8 +380,9 @@ def sidecars(dest, name, blocks):
 
 
 def captions(dest, opening_only=False, trailer_only=False):
-    # Keep the app and both downloadable versions on exactly the same call.
-    blocks = (APP / "opening.vtt").read_text().strip().split("\n\n")[1:]
+    # The original downloads have no audio description. Keep the game cues
+    # separate so the final description cannot overlap the trailer's next shot.
+    blocks = Path(__file__).with_name("original.vtt").read_text().strip().split("\n\n")[1:]
     if not trailer_only:
         sidecars(dest, "Opening", blocks)
     if opening_only:
@@ -463,7 +465,7 @@ def master(project, base, audio, dest, opening):
         sources += ["-i", project / "cut" / f"{n + 1}.png"]
         filters.append(f"[{last}][{n + 2}:v]overlay=(W-w)/2:H-h-54:enable='between(n,{a},{b - 1})'[c{n}]")
         last = f"c{n}"
-    length = (OPENING if opening else TRAILER) // 30
+    length = (STANDALONE if opening else TRAILER) // 30
     if opening:
         filters.append(f"[{last}]fade=t=out:s=645:n=15[v]")
     else:
@@ -528,59 +530,53 @@ def master(project, base, audio, dest, opening):
         )
 
 
-def application(base, audio, dest):
+def application(trailer, subtitles, dest):
+    """Make the in-game opening from the December 15 accessible edition."""
+    for path, expected in (
+        (trailer, "0372a71fd98c161b7978398ca56ed95e974eea8a047e16c8325ed35f88be37a8"),
+        (subtitles, "cd6aeb2155cf37ff8ea42d5de5bff76b6ae3794f4731d1f38fed19703371c022"),
+    ):
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                raise ValueError(f"Expected the December 15 accessible edition of {path.name}")
+
+    # The final description ends at 23.840. Martha's first line is at 24.367.
+    cues = []
+    for block in subtitles.read_text().strip().split("\n\n")[:10]:
+        _, timing, text = block.split("\n", 2)
+        cues.append(timing.replace(",", ".") + "\n" + text)
+    (dest / "opening.vtt").write_text("WEBVTT\n\n" + "\n\n".join(cues) + "\n")
+
+    # Only the bottom 200 rows of the social file carry open captions.
+    # Hold the last close-up before the next shot at frame 667. The score
+    # fades separately so Daniel finishes the word “library” at full level.
     common = [
-        "-i",
-        base,
-        "-i",
-        audio,
-        "-map",
-        "0:v",
-        "-map",
-        "1:a",
-        "-t",
-        "22",
-        "-vf",
-        "scale=1280:720:flags=lanczos,fade=t=out:s=645:n=15",
-        "-af",
-        "afade=t=out:st=21.2:d=0.8",
-        "-threads",
-        "4",
-        *COLOR,
+        "-i", trailer, "-map", "0:v:0", "-map_metadata", "-1", "-map_chapters", "-1",
+        "-t", str(GAME_FRAMES / 30),
+        "-vf", "trim=end_frame=667,crop=1920:1080:0:0,scale=1280:720:flags=lanczos,setsar=1,"
+               f"tpad=stop_mode=clone:stop={GAME_FRAMES - 667},fade=t=out:s=705:n=20",
+        *COLOR, "-threads", "4",
     ]
+    audio = ["-map", "0:a:0", "-af", "afade=t=out:st=23.86:d=0.34:curve=hsin"]
     ffmpeg(
-        *common,
-        *H264,
-        "-level:v",
-        "3.1",
-        "-crf",
-        "21",
-        "-preset",
-        "medium",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "128k",
-        dest / "opening.mp4",
+        *common, *audio, *H264, "-level:v", "3.1", "-crf", "25", "-preset", "slow",
+        "-c:a", "aac", "-b:a", "128k", dest / "opening.mp4",
     )
+    vp9 = [
+        *common, "-c:v", "libvpx-vp9", "-b:v", "1550k", "-row-mt", "1",
+        "-passlogfile", dest / "vp9",
+    ]
+    ffmpeg(*vp9, "-cpu-used", "4", "-pass", "1", "-an", "-f", "null", "-")
     ffmpeg(
-        *common,
-        "-c:v",
-        "libvpx-vp9",
-        "-crf",
-        "29",
-        "-b:v",
-        "0",
-        "-cpu-used",
-        "4",
-        "-row-mt",
-        "1",
-        "-c:a",
-        "libopus",
-        "-b:a",
-        "112k",
+        *vp9, "-cpu-used", "1", "-pass", "2", *audio, "-c:a", "libopus", "-b:a", "112k",
         dest / "opening.webm",
     )
+    for name in ("opening.mp4", "opening.webm"):
+        path = dest / name
+        verify(path, GAME_FRAMES)
+        video, sound = info(path)["streams"]
+        if (video["width"], video["height"], sound["channels"]) != (1280, 720, 2):
+            raise ValueError(f"Expected 720p and stereo in {path}")
 
 
 def optional_captions(path):
@@ -624,7 +620,13 @@ def verify(path, length, subtitles=None):
         raise ValueError(f"Unexpected stream properties in {path}")
     if abs(float(data["format"]["duration"]) - length / 30) > 1 / 30:
         raise ValueError(f"Unexpected duration for {path}")
-    if "nb_frames" in streams["video"] and int(streams["video"]["nb_frames"]) != length:
+    frames = streams["video"].get("nb_frames")
+    if frames is None:  # WebM does not store a frame count.
+        frames = subprocess.check_output([
+            "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+            "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", path,
+        ])
+    if int(frames) != length:
         raise ValueError(f"Unexpected frame count for {path}")
     if subtitles:
         track = streams["subtitle"]
@@ -643,7 +645,10 @@ def verify(path, length, subtitles=None):
 
 def edit():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--project", required=True, type=Path)
+    source = ap.add_mutually_exclusive_group(required=True)
+    source.add_argument("--project", type=Path, help="Original standalone project")
+    source.add_argument("--accessible-trailer", nargs=2, type=Path, metavar=("MP4", "SRT"),
+                        help="December 15 described trailer and timed captions for the game")
     ap.add_argument("--work", type=Path, default=ROOT / ".asset-cache/nocturne/film/work")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--install", action="store_true")
@@ -651,18 +656,24 @@ def edit():
     cuts.add_argument("--opening-only", action="store_true")
     cuts.add_argument("--trailer-only", action="store_true")
     args = ap.parse_args()
-    if args.trailer_only and args.install:
-        ap.error("A standalone trailer export cannot build or install the game opening")
-    if args.install and args.preview:
-        ap.error("A rehearsal cannot be installed in the game")
+    if args.accessible_trailer and (args.preview or args.opening_only or args.trailer_only):
+        ap.error("The accessible trailer produces only the finished game opening")
+    if args.install and not args.accessible_trailer:
+        ap.error("Install the game opening from --accessible-trailer MP4 SRT")
     work, project = args.work, args.project
     dest = work / ("proxy" if args.preview else "release")
     dest.mkdir(parents=True, exist_ok=True)
+    if args.accessible_trailer:
+        application(*args.accessible_trailer, dest)
+        if args.install:
+            for name in ("opening.mp4", "opening.webm", "opening.vtt"):
+                shutil.copyfile(dest / name, APP / name)
+        return
     base = dest / "picture.mp4"
     audio = dest / "soundtrack.wav"
     if args.preview:
         mix_sound(project, work, audio, args.opening_only)
-        picture(work, base, OPENING if args.opening_only else TRAILER, True)
+        picture(work, base, STANDALONE if args.opening_only else TRAILER, True)
         master(project, base, audio, dest / "rehearsal.mp4", args.opening_only)
         return
     if not args.trailer_only:
@@ -670,17 +681,11 @@ def edit():
         intro = dest / "opening-picture.mp4"
         call = dest / "opening-soundtrack.wav"
         mix_sound(project, work, call, True)
-        picture(work, intro, OPENING, False)
+        picture(work, intro, STANDALONE, False)
         opening = dest / "Alexandria-Opening.mp4"
         master(project, intro, call, opening, True)
-        verify(opening, OPENING)
-        application(intro, call, dest)
-        for name in ("opening.mp4", "opening.webm"):
-            verify(dest / name, OPENING)
+        verify(opening, STANDALONE)
     captions(dest, args.opening_only, args.trailer_only)
-    if args.install:
-        for name in ("opening.mp4", "opening.webm"):
-            shutil.copyfile(dest / name, APP / name)
     if args.opening_only:
         return
     mix_sound(project, work, audio, False)

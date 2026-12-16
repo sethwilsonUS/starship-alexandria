@@ -1,7 +1,7 @@
 /** Runtime game state plus the deliberately small, versioned local save. */
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { loadBrowserSave, useSaveProblem, writeBrowserSave } from './browserStorage';
 import { v4 as uuidv4 } from 'uuid';
 import type {
   GameState,
@@ -26,13 +26,10 @@ import {
 import { getBookCatalogSync } from '@/data/books';
 import {
   DEFAULT_SAVED_SETTINGS,
-  migratePersistedSave,
   resolveSavedFragments,
   type MotionPreference,
   type SavedThemeId,
 } from './saveMigration';
-
-const STORAGE_KEY = 'starship-alexandria-save';
 
 const createInitialPlayer = (): PlayerState => ({
   id: uuidv4(),
@@ -278,8 +275,7 @@ const createActions = (
     })),
 
   saveToLocalStorage: () => {
-    // Persist already saves every mutation. This named checkpoint keeps scene
-    // transitions explicit without serializing the active expedition.
+    // Store changes are saved synchronously, including pickups before beam-up.
   },
 
   addExploredTiles: (coords: string[]) =>
@@ -356,26 +352,18 @@ const createActions = (
     }),
 
   resetGame: () => {
-    const settings = get().settings;
-    // Reset progress and onboarding while preserving accessibility preferences.
-    // Use the same browser-only storage as the save middleware.
-    useGameStore.persist?.clearStorage();
-    set(() => ({
-      player: createInitialPlayer(),
-      library: [],
-      savedFragmentIds: [],
-      exploration: initialExploration,
-      hasSeenHowToPlay: false,
-      hasSeenSurfaceHints: false,
-      previousThemeId: null,
-      settings,
-      session: createInitialSession(),
-    }));
+    const fresh = initialState();
+    fresh.settings = get().settings;
+    if (!writeBrowserSave(toSave(fresh), true)) return false;
+    set(() => fresh);
+    return true;
   },
 
   loadFromLocalStorage: () => {
-    // Persist auto-hydrates on app init; this action allows an explicit retry.
-    useGameStore.persist?.rehydrate();
+    // A retry must never discard an in-memory trip after a storage failure.
+    if (useSaveProblem.getState()) return;
+    const restored = restoreState();
+    if (!useSaveProblem.getState()) set(() => restored);
   },
 
   setMapLayoutData: (rooms: MapRoom[], walls: number[][], spawn: Position, landmarks: Interactive[] = []) =>
@@ -597,70 +585,64 @@ const createActions = (
     })),
 });
 
-export const useGameStore = create<GameStore>()(
-  persist(
-    (set, get) => ({
-      player: createInitialPlayer(),
-      library: [],
-      savedFragmentIds: [],
-      exploration: initialExploration,
-      hasSeenHowToPlay: false,
-      hasSeenSurfaceHints: false,
-      previousThemeId: null,
-      settings: initialSettings,
-      session: createInitialSession(),
-      actions: createActions(set as (fn: (s: GameStore) => Partial<GameStore>) => void, get),
-    }),
-    {
-      name: STORAGE_KEY,
-      partialize: (state): PersistedState => ({
-        schemaVersion: 7,
-        player: {
-          id: state.player.id,
-          name: state.player.name,
-        },
-        collectedFragmentIds: state.savedFragmentIds,
-        exploration: state.exploration,
-        hasSeenHowToPlay: state.hasSeenHowToPlay,
-        hasSeenSurfaceHints: state.hasSeenSurfaceHints,
-        settings: state.settings,
-        previousThemeId: state.previousThemeId,
-      }),
-      version: 7,
-      onRehydrateStorage: () => (state) => {
-        if (state?.settings?.narrationEnabled !== undefined) {
-          setTTSEnabledGlobal(state.settings.narrationEnabled);
-        }
-        if (state?.settings?.sfxEnabled !== undefined) {
-          setSfxEnabledGlobal(state.settings.sfxEnabled);
-        }
-        if (state?.settings?.masterVolume !== undefined) {
-          setMasterVolumeGlobal(state.settings.masterVolume);
-        }
-        // A persisted save never counts as a fresh browser audio gesture.
-        setAudioUnlockedGlobal(false);
-      },
-      migrate: (persisted: unknown, version: number) => migratePersistedSave(persisted, version),
-      merge: (persisted, current) => {
-        const save = migratePersistedSave(persisted, 7);
-        return {
-          ...current,
-          player: {
-            ...current.player,
-            ...save.player,
-            position: { x: 0, y: 0 },
-            currentMapId: 'ship',
-          },
-          library: [],
-          savedFragmentIds: save.collectedFragmentIds,
-          exploration: save.exploration,
-          hasSeenHowToPlay: save.hasSeenHowToPlay,
-          hasSeenSurfaceHints: save.hasSeenSurfaceHints,
-          previousThemeId: save.previousThemeId,
-          settings: save.settings,
-          session: createInitialSession(),
-        };
-      },
+type GameData = Omit<GameStore, 'actions'>;
+
+function initialState(): GameData {
+  return {
+    player: createInitialPlayer(),
+    library: [],
+    savedFragmentIds: [],
+    exploration: initialExploration,
+    hasSeenHowToPlay: false,
+    hasSeenSurfaceHints: false,
+    previousThemeId: null,
+    settings: initialSettings,
+    session: createInitialSession(),
+  };
+}
+
+function restoreState(): GameData {
+  const state = initialState();
+  const save = loadBrowserSave();
+  if (save) {
+    state.settings = save.settings;
+    if ('collectedFragmentIds' in save) {
+      // Restore identity and progress. Every trip starts back aboard the ship.
+      state.player = { ...state.player, ...save.player };
+      state.savedFragmentIds = save.collectedFragmentIds;
+      state.exploration = save.exploration;
+      state.hasSeenHowToPlay = save.hasSeenHowToPlay;
+      state.hasSeenSurfaceHints = save.hasSeenSurfaceHints;
+      state.previousThemeId = save.previousThemeId;
     }
-  )
-);
+  }
+  setTTSEnabledGlobal(state.settings.narrationEnabled);
+  setSfxEnabledGlobal(state.settings.sfxEnabled);
+  setMasterVolumeGlobal(state.settings.masterVolume);
+  setAudioUnlockedGlobal(false);
+  return state;
+}
+
+function toSave(state: GameData): PersistedState {
+  return {
+    schemaVersion: 7,
+    player: { id: state.player.id, name: state.player.name },
+    collectedFragmentIds: state.savedFragmentIds,
+    exploration: state.exploration,
+    hasSeenHowToPlay: state.hasSeenHowToPlay,
+    hasSeenSurfaceHints: state.hasSeenSurfaceHints,
+    settings: state.settings,
+    previousThemeId: state.previousThemeId,
+  };
+}
+
+export const useGameStore = create<GameStore>()((set, get) => ({
+  ...restoreState(),
+  actions: createActions(set, get),
+}));
+
+// Hydration finishes before autosaving starts. The first content-ready update
+// tests a real write even for a new or empty shelf. Movement changes no save data.
+useGameStore.subscribe((state) => {
+  if (!useSaveProblem.getState()) writeBrowserSave(toSave(state));
+});

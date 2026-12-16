@@ -374,6 +374,8 @@ async function capture(browser, site) {
   try {
     const start = new Date('2026-01-01T03:00:00Z');
     await p.clock.install({ time: start });
+    // Record the source gameplay without playing the finished opening over it.
+    await p.addInitScript(() => localStorage.setItem('starship-alexandria-opening', 'seen'));
     if (site === 'gardens') await seedHope(p);
     await p.goto(values.url + '/?seed=alexandria-' + seed[site]);
     await p.getByText('Archive synchronized').waitFor();

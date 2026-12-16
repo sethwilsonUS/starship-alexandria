@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { expectAxeClean, launchToShip } from './support/game';
 
-test('@cross-browser opening is opt-in, captioned, still in reduced motion and keyboard skippable', async ({
+test('@cross-browser optional replay is captioned, still in reduced motion and keyboard skippable', async ({
   page,
 }) => {
   const requests: string[] = [];
@@ -23,6 +23,13 @@ test('@cross-browser opening is opt-in, captioned, still in reduced motion and k
   const still = await video.screenshot();
   await film.getByRole('button', { name: 'Pause film' }).press('Space');
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  const resumeFilm = film.getByRole('button', { name: 'Resume film' });
+  await expect(resumeFilm).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => !el.paused)).toBe(true);
+  await expect(film.getByRole('button', { name: 'Pause film' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(resumeFilm).toBeFocused();
   await video.evaluate((el: HTMLVideoElement) => {
     el.currentTime = 9.2;
   });

@@ -2,14 +2,17 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useGameStore } from '@/store/gameStore';
+import { useSaveProblem } from '@/store/browserStorage';
 import { resolveExpeditionSeed } from '@/utils/expeditionSeed';
 import { playUiCue } from '@/utils/speech';
 import { useModalFocus } from './useModalFocus';
+import SaveNotice from './SaveNotice';
 
 export default function SettingsModal() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const open = useGameStore((state) => state.session.activeUtility === 'settings');
   const settings = useGameStore((state) => state.settings);
+  const temporary = useSaveProblem();
   const actions = useGameStore((state) => state.actions);
   const close = useCallback(() => {
     playUiCue('close');
@@ -42,7 +45,9 @@ export default function SettingsModal() {
             <p className="how-to-guide__eyebrow">Personal console</p>
             <h2 id="settings-title" tabIndex={-1} data-autofocus>Options</h2>
             <p id="settings-description">
-              Changes apply immediately and stay with this browser, including after New Game.
+              {temporary
+                ? 'Changes apply for this visit only.'
+                : 'Progress stays in this browser on this device. Clearing site data removes your save.'}
             </p>
           </div>
           <button type="button" className="modal-close" onClick={close} aria-label="Close Options">
@@ -146,7 +151,7 @@ export default function SettingsModal() {
               Expedition seed: <code>{expeditionSeed}</code>
             </p>
           )}
-          <p role="status">Options save automatically.</p>
+          <SaveNotice place="options" />
           <button type="button" className="archive-button archive-button--primary" onClick={close}>
             Done
           </button>

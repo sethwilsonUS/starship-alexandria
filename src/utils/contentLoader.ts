@@ -152,7 +152,21 @@ async function fetchYaml<T>(path: string): Promise<T> {
     throw new Error(`Failed to load ${path}: ${response.status}`);
   }
   const text = await response.text();
-  return parseYaml(text) as T;
+  try {
+    return parseYaml(text) as T;
+  } catch {
+    throw new Error(`Invalid content in ${path}`);
+  }
+}
+
+async function fetchCatalog<T extends { id: string }>(name: string): Promise<T[]> {
+  const path = `/content/${name}.yaml`;
+  const data = await fetchYaml<Record<string, T[]>>(path);
+  const items = data?.[name];
+  if (!Array.isArray(items) || !items.length || items.some((item) => !item?.id)) {
+    throw new Error(`Invalid catalog in ${path}`);
+  }
+  return items;
 }
 
 async function fetchText(path: string): Promise<string> {
@@ -169,8 +183,7 @@ async function fetchText(path: string): Promise<string> {
 
 export async function loadNPCs(): Promise<NPCYaml[]> {
   if (npcsCache) return npcsCache;
-  const data = await fetchYaml<{ npcs: NPCYaml[] }>('/content/npcs.yaml');
-  npcsCache = data.npcs;
+  npcsCache = await fetchCatalog<NPCYaml>('npcs');
   return npcsCache;
 }
 
@@ -194,8 +207,7 @@ export async function getNPCsForTheme(themeId: ContentThemeId): Promise<NPCYaml[
 
 export async function loadJournals(): Promise<JournalYaml[]> {
   if (journalsCache) return journalsCache;
-  const data = await fetchYaml<{ journals: JournalYaml[] }>('/content/journals.yaml');
-  journalsCache = data.journals;
+  journalsCache = await fetchCatalog<JournalYaml>('journals');
   return journalsCache;
 }
 
@@ -221,8 +233,12 @@ export async function getJournalsForTheme(themeId: ContentThemeId): Promise<Jour
 
 export async function loadBooks(): Promise<BookYaml[]> {
   if (booksCache) return booksCache;
-  const data = await fetchYaml<{ books: StoredBookYaml[] }>('/content/books.yaml');
-  booksCache = data.books.map((book) => ({
+  const books = await fetchCatalog<StoredBookYaml>('books');
+  if (books.some(({ fragments }) => !Array.isArray(fragments) || !fragments.length ||
+    fragments.some((page) => !page?.id || !page.textFile || !Array.isArray(page.themeAffinities)))) {
+    throw new Error('Invalid fragments in /content/books.yaml');
+  }
+  booksCache = books.map((book) => ({
     ...book,
     includedFragmentCount: book.fragments.length,
   }));
@@ -243,6 +259,7 @@ export async function loadFragmentText(textFile: string): Promise<string> {
     return textFileCache.get(textFile)!;
   }
   const text = await fetchText(`/content/texts/${textFile}`);
+  if (!text.trim()) throw new Error(`Missing fragment text in ${textFile}`);
   textFileCache.set(textFile, text);
   return text;
 }
@@ -283,26 +300,33 @@ export async function getFragmentById(id: string): Promise<FragmentWithText | un
 
 // Bundling cuts a full catalog sync from one round trip per leaf to one
 // request. An older deployment or a custom catalog can still serve loose pages.
-async function warmFragmentCache(books: BookYaml[]) {
-  const files = books.flatMap((book) => book.fragments.map((page) => page.textFile));
-  if (files.every((file) => textFileCache.has(file))) return;
+async function fetchFragmentBundle(): Promise<Record<string, unknown> | null> {
   try {
     const response = await fetch('/content/fragment-texts');
-    if (!response.ok) return;
-    const bundle = await response.json();
-    for (const file of files) {
-      if (typeof bundle?.[file] === 'string' && bundle[file].trim()) {
-        textFileCache.set(file, bundle[file]);
-      }
-    }
+    return response.ok ? await response.json() : null;
   } catch {
     // loadFragmentText will surface failures for any missing individual file.
+    return null;
   }
 }
 
+async function warmFragmentCache() {
+  if (booksCache?.every((book) => book.fragments.every((page) => textFileCache.has(page.textFile)))) {
+    return booksCache;
+  }
+  const [books, bundle] = await Promise.all([loadBooks(), fetchFragmentBundle()]);
+  for (const book of books) {
+    for (const { textFile } of book.fragments) {
+      const text = bundle?.[textFile];
+      if (typeof text === 'string' && text.trim()) textFileCache.set(textFile, text);
+      else await loadFragmentText(textFile);
+    }
+  }
+  return books;
+}
+
 export async function getAllFragments(): Promise<FragmentWithText[]> {
-  const books = await loadBooks();
-  await warmFragmentCache(books);
+  const books = await warmFragmentCache();
   const fragments: FragmentWithText[] = [];
   for (const book of books) {
     for (const fragment of book.fragments) {
@@ -352,7 +376,12 @@ export async function getRandomFragmentsForMap(count: number): Promise<FragmentW
 
 export async function loadDialogue(): Promise<DialogueContentYaml> {
   if (dialogueCache) return dialogueCache;
-  dialogueCache = await fetchYaml<DialogueContentYaml>('/content/dialogue.yaml');
+  const data = await fetchYaml<DialogueContentYaml>('/content/dialogue.yaml');
+  if (!data?.transporter?.noFragments?.text || !data.transporter.fragmentsRemaining?.text ||
+    !data.transporter.allCollected?.text || !data.marthaHint?.template) {
+    throw new Error('Invalid dialogue in /content/dialogue.yaml');
+  }
+  dialogueCache = data;
   return dialogueCache;
 }
 
@@ -370,8 +399,7 @@ export async function getTransporterDialogue(
 
 export async function loadArtifacts(): Promise<ArtifactYaml[]> {
   if (artifactsCache) return artifactsCache;
-  const data = await fetchYaml<{ artifacts: ArtifactYaml[] }>('/content/artifacts.yaml');
-  artifactsCache = data.artifacts;
+  artifactsCache = await fetchCatalog<ArtifactYaml>('artifacts');
   return artifactsCache;
 }
 
@@ -390,7 +418,11 @@ export async function getAllArtifacts(): Promise<ArtifactYaml[]> {
 
 export async function loadGameloop(): Promise<GameloopYaml> {
   if (gameloopCache) return gameloopCache;
-  gameloopCache = await fetchYaml<GameloopYaml>('/content/gameloop.yaml');
+  const data = await fetchYaml<GameloopYaml>('/content/gameloop.yaml');
+  if (!data?.archive?.emptyCuriosities || !data.victory?.lines?.length) {
+    throw new Error('Invalid content in /content/gameloop.yaml');
+  }
+  gameloopCache = data;
   return gameloopCache;
 }
 
@@ -400,8 +432,7 @@ export async function loadGameloop(): Promise<GameloopYaml> {
 
 export async function loadVaults(): Promise<VaultYaml[]> {
   if (vaultsCache) return vaultsCache;
-  const data = await fetchYaml<{ vaults: VaultYaml[] }>('/content/vaults.yaml');
-  vaultsCache = data.vaults;
+  vaultsCache = await fetchCatalog<VaultYaml>('vaults');
   return vaultsCache;
 }
 
@@ -422,16 +453,25 @@ export function getVaultByThemeSync(themeId: ContentThemeId): VaultYaml | undefi
 // Preload all content (call at game start for better UX)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export async function preloadAllContent(): Promise<void> {
-  await Promise.all([
+let pendingCatalogs: Promise<void> | undefined;
+
+export function preloadAllContent(): Promise<void> {
+  // A remount can join a live boot. Let every cache writer finish before
+  // allowing another attempt, even if one of the required catalogs fails.
+  return pendingCatalogs ??= Promise.allSettled([
     loadNPCs(),
     loadJournals(),
-    loadBooks(),
+    warmFragmentCache(),
     loadDialogue(),
     loadArtifacts(),
     loadGameloop(),
     loadVaults(),
-  ]);
+  ]).then((results) => {
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed) throw failed.reason;
+  }).finally(() => {
+    pendingCatalogs = undefined;
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

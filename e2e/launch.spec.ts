@@ -61,6 +61,8 @@ test('@cross-browser @smoke onboarding and persistent utilities remain accessibl
   await page.keyboard.press('Enter');
 
   await expect(guide).toBeHidden();
+  await expect(page.getByRole('button', { name: /Skip film/ })).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Dialogue' })).toHaveCount(0);
   await expect(page.locator('#game-controls')).toBeFocused();
   await expect(page.getByRole('region', { name: 'Library Collection' })).toBeVisible();
@@ -346,6 +348,8 @@ test('content load failure presents a keyboard-operable retry and recovers', asy
   await page.goto('/?seed=content-retry');
   const gate = page.getByRole('dialog', { name: 'How to Play' });
   await expect(gate.getByRole('alert')).toContainText('Archive loading failed');
+  expect(await page.evaluate(() => window.__launchEvents?.map(({ name }) => name)))
+    .toEqual(['game_load_started', 'game_load_failed']);
   const retry = gate.getByRole('button', { name: 'Retry synchronization' });
   await retry.focus();
   await page.keyboard.press('Enter');

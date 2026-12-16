@@ -35,16 +35,22 @@ export function npcPortrait(id: string): string {
   return ROOT + id + '.png';
 }
 
+export function castSheet(id: string) {
+  return {
+    key: npcKey(id),
+    url: ROOT + id + '-sheet.webp',
+    frame: { frameWidth: 192, frameHeight: 192 },
+  };
+}
+
 /** All 192px squares share a foot pivot at (96, 172). */
-export function preloadCast(scene: Scene): void {
+export function preloadCast(scene: Scene, survivors: readonly string[] = SURVIVORS): void {
   if (!scene.textures.exists(DECK_ARCHIVIST_KEY)) {
     scene.load.spritesheet(DECK_ARCHIVIST_KEY, ROOT + 'deck-archivist.webp', { frameWidth: 192, frameHeight: 192 });
   }
-  for (const id of ['archivist', ...SURVIVORS, BOOKBINDER_ID, FELIX_ID]) {
-    const key = npcKey(id);
-    if (!scene.textures.exists(key)) {
-      scene.load.spritesheet(key, ROOT + id + '-sheet.webp', { frameWidth: 192, frameHeight: 192 });
-    }
+  for (const id of ['archivist', ...survivors, BOOKBINDER_ID, FELIX_ID]) {
+    const { key, url, frame } = castSheet(id);
+    if (!scene.textures.exists(key)) scene.load.spritesheet(key, url, frame);
   }
 }
 

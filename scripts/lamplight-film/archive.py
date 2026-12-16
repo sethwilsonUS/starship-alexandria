@@ -17,7 +17,6 @@ def archive(work, project):
         repo: [
             "ASSET_CREDITS.md",
             "LICENSE",
-            "public/lamplight/film/opening.vtt",
             "public/lamplight/plates/dickinson.svg",
             "public/content/gameloop.yaml",
             "public/content/books.yaml",
@@ -51,6 +50,7 @@ def archive(work, project):
                     "lift.mjs",
                     "review.py",
                     "edit.py",
+                    "original.vtt",
                     "interlude.py",
                     "radio.py",
                     "verify.mjs",

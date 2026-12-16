@@ -1,9 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { visit } from '@/analytics/browser';
+import { hasSeenOpening } from './openingHistory';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
 import { cancelSpeech, unlockAudioSystem } from '@/utils/speech';
+import SaveNotice from './SaveNotice';
 import OpeningFilm from './OpeningFilm';
 import { useReducedMotion } from './useReducedMotion';
 import HowToPlayContent from './HowToPlayContent';
@@ -20,15 +23,34 @@ export default function LaunchGate() {
   const actions = useGameStore((state) => state.actions);
 
   const still = useReducedMotion();
-  const [watching, setWatching] = useState(false);
+  const volume = useGameStore((state) => state.settings.masterVolume);
+  const [watching, setWatching] = useState<'begin' | 'title' | null>(null);
+  useEffect(() => {
+    if (open && !performance.getEntriesByName('guide-visible').length) performance.mark('guide-visible');
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    if (error) visit.loadFailed();
+    else if (ready) visit.ready();
+  }, [open, ready, error]);
+
+  const board = useCallback(() => {
+    if (!useGameStore.getState().session.launchGateOpen) return;
+    actions.acceptLaunchGate();
+    EventBridge.emit('launch-accepted');
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) document.getElementById('game-controls')?.focus();
+    });
+  }, [actions]);
   const watch = useRef<HTMLButtonElement>(null);
   const restoreWatch = useRef(false);
   const closeFilm = useCallback(() => {
-    restoreWatch.current = true;
-    setWatching(false);
-  }, []);
+    restoreWatch.current = watching === 'title';
+    setWatching(null);
+    if (watching === 'begin') board();
+  }, [board, watching]);
 
-  useModalFocus(open, dialogRef, watching ? closeFilm : undefined);
+  useModalFocus(open && !watching, dialogRef);
   useEffect(() => {
     if (watching || !restoreWatch.current) return;
     restoreWatch.current = false;
@@ -49,30 +71,18 @@ export default function LaunchGate() {
   if (watching) {
     return (
       <div className={styles.gate}>
-        <div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="opening-title"
-          aria-describedby="opening-description"
-          tabIndex={-1}
-        >
-          <OpeningFilm still={still} onClose={closeFilm} />
-        </div>
+        <OpeningFilm still={still} volume={volume} source={watching} onClose={closeFilm} />
       </div>
     );
   }
 
   const begin = () => {
+    const film = !returning && !hasSeenOpening();
+    visit.start(returning ? 'resume' : 'begin', film);
     cancelSpeech();
     unlockAudioSystem();
-    actions.acceptLaunchGate();
-    EventBridge.emit('launch-accepted');
-    requestAnimationFrame(() => {
-      // Modal cleanup can already have returned focus. A fast reader may
-      // even have opened the archive and selected a tab by the next frame.
-      if (document.activeElement === document.body) document.getElementById('game-controls')?.focus();
-    });
+    if (film) setWatching('begin');
+    else board();
   };
 
   return (
@@ -105,6 +115,7 @@ export default function LaunchGate() {
                   ? 'Archive synchronized'
                   : 'Synchronizing archive…'}
             </div>
+            <SaveNotice place="launch" />
             <button
               type="button"
               className={styles.begin}
@@ -128,13 +139,14 @@ export default function LaunchGate() {
               className={styles.watch}
               onClick={() => {
                 cancelSpeech();
-                setWatching(true);
+                setWatching('title');
               }}
             >
-              {still ? 'Play opening with still image' : 'Watch opening film'} · 22 s
+              {still ? 'Play opening with still image' : 'Watch opening film'} · 24 s
             </button>
             <p id="film-audio" className={styles.audio}>
-              Film with AI voices. Audio starts on play or {returning ? 'resume' : 'launch'}.
+              {returning ? 'Audio starts on play or resume.' : 'Begin includes a skippable film with AI voices.'}
+              <br />We count anonymous visits and game milestones.
             </p>
           </div>
         </div>

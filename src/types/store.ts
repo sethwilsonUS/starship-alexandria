@@ -182,8 +182,8 @@ export interface GameActions {
   startExpedition: () => void;
   /** Mark YAML content as loaded (called by BootScene) */
   setContentReady: () => void;
-  /** Reset all game state for "New Game" */
-  resetGame: () => void;
+  /** Replace the save for a confirmed New Game. Failure leaves the current game open. */
+  resetGame: () => boolean;
   /** Store the map layout data when scene is created (before map is found) */
   setMapLayoutData: (rooms: MapRoom[], walls: number[][], spawn: Position, landmarks?: Interactive[]) => void;
   setCurrentZone: (zoneId: string | null) => void;

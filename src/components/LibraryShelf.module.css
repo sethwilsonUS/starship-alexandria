@@ -947,3 +947,41 @@
   min-height: 44px;
   border-color: #608392;
 }
+
+.tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.65rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem 0.5rem 1rem;
+  border: 1px solid #b79a62;
+  border-radius: 0.7rem;
+  background: #091c31f7;
+  box-shadow: 0 0.3rem 1rem #03081199;
+  width: min(100%, 34rem);
+  max-height: 55svh;
+  overflow: auto;
+  font-size: 1rem;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.tip strong {
+  color: var(--gold);
+}
+.dock .tip button {
+  color: var(--ice);
+  border: 1px solid #8cd9da;
+}
+@media (max-width: 800px), (max-height: 620px) {
+  /* Keep the player and transporter visible under magnification. */
+  .tip {
+    width: min(94vw, 32rem);
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: auto;
+    top: calc(100% + 0.5rem - 100svh + 4.2rem);
+    max-height: 35svh;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ReaderCover from './ReaderCover';
+import SaveNotice from './SaveNotice';
 import styles from './BookDetail.module.css';
 import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
@@ -153,6 +154,7 @@ export default function BookDetail() {
           >
             <span aria-hidden="true">×</span>
           </button>
+          <SaveNotice place="reader" />
         </div>
         <div
           className={styles.pages}
