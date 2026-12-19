@@ -138,6 +138,7 @@ function Directory({ here }: { here: ShipHere }) {
   return (
     <>
       <div className={styles.tabs} role="tablist" aria-label="Ship directory" onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
         const next = event.key === 'Home' ? false : event.key === 'End' ? true : document.activeElement?.id === 'here-tab';

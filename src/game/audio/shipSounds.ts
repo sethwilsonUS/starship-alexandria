@@ -1,6 +1,6 @@
 import { useGameStore } from '@/store/gameStore';
 import { isNarrationBusy } from '@/utils/speech';
-import { ambienceInput } from './AudioDirector';
+import { ambienceInput, onAmbienceStop } from './AudioDirector';
 
 const rooms = {
   archive: 'wren', passage: 'frame', lending: 'paper', pantry: 'plates',
@@ -20,12 +20,21 @@ function onDeck() {
     && settings.ambienceEnabled && settings.masterVolume > 0;
 }
 
+function disconnect(source?: AudioBufferSourceNode) {
+  try { source?.disconnect(); } catch { /* The context is already gone. */ }
+}
+
+const prefersMp3 = new WeakSet<BaseAudioContext>();
+
 async function load(cue: Cue, context: BaseAudioContext, signal: AbortSignal) {
-  for (const extension of ['ogg', 'mp3']) {
+  for (const extension of prefersMp3.has(context) ? ['mp3', 'ogg'] : ['ogg', 'mp3']) {
     if (signal.aborted) break;
     try {
       const response = await fetch(`/lamplight/ship-sounds/${cue}.${extension}`, { signal });
-      if (response.ok) return await context.decodeAudioData(await response.arrayBuffer());
+      if (!response.ok) continue;
+      const data = await response.arrayBuffer();
+      try { return await context.decodeAudioData(data); }
+      catch { if (extension === 'ogg' && !signal.aborted) prefersMp3.add(context); }
     } catch {
       // Some browsers can play Vorbis in a media element but cannot decode it here.
     }
@@ -49,8 +58,8 @@ export function createShipSounds(scene: Phaser.Scene, initialRoom: Room) {
     pending = undefined;
     if (active) {
       active.onended = null;
-      active.stop();
-      active.disconnect();
+      try { active.stop(); } catch { /* Already stopped during teardown. */ }
+      disconnect(active);
     }
     active = undefined;
   }
@@ -91,14 +100,14 @@ export function createShipSounds(scene: Phaser.Scene, initialRoom: Room) {
         source.playbackRate.value = 0.98 + Math.random() * 0.04;
         source.connect(input);
         source.onended = () => {
-          source?.disconnect();
+          disconnect(source);
           if (active === source) active = undefined;
         };
         source.start();
         active = source;
       } catch {
         // A backend going away under us must never interrupt the tour.
-        source?.disconnect();
+        disconnect(source);
       }
     }
     // Give Kit the quiet stretch between the wren's turns.
@@ -123,6 +132,7 @@ export function createShipSounds(scene: Phaser.Scene, initialRoom: Room) {
     stop();
   }
 
+  const offAmbience = onAmbienceStop(scene, interrupt);
   const unsubscribe = useGameStore.subscribe((state, previous) => {
     if (room === 'archive' && stitching(state) !== stitching(previous)) begin();
     else if ((pending || active) && !onDeck()) interrupt();
@@ -140,6 +150,7 @@ export function createShipSounds(scene: Phaser.Scene, initialRoom: Room) {
     stop();
     buffers.clear();
     unsubscribe();
+    offAmbience();
     scene.events.off('shutdown', destroy);
     scene.events.off('destroy', destroy);
     globalThis.document?.removeEventListener('visibilitychange', interrupt);

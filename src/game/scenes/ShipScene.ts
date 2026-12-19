@@ -174,7 +174,7 @@ export default class ShipScene extends Scene {
         complete(shipHere({ x: this.actor.x, y: this.walkY }, this.roomId, useGameStore.getState().inventory.thimble));
       }),
       EventBridge.subscribe('go-to-ship-stop', ({ station }) => {
-        if (this.canWalk() && shipStop(station)) this.arriveAt(station);
+        if (this.canWalk() && Object.hasOwn(directory.stops, station)) this.arriveAt(station);
       }),
       EventBridge.subscribe('walk-ship-stop', ({ station }) => {
         if (!this.canWalk()) return;

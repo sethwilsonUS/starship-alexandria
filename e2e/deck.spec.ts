@@ -109,6 +109,8 @@ test('the crew are optional, stay on deck and can be reached by keyboard and poi
     await page.keyboard.press('d');
   }
   await expect(deck).toContainText('Talk to Felix');
+  expect(await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('starship-alexandria-save')!).state.lastShipStop)).toBe('felix');
   await page.keyboard.press('e');
   await expect(dialog).toContainText('Felix Moss');
   await expect(dialog).toContainText('shipboard we');
