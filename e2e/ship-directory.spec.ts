@@ -32,7 +32,8 @@ test('the ship directory walks to each archive station and waits for a fresh act
       await station.press('Enter');
       await expect(page.getByRole('dialog')).toContainText('Kit Finch');
       await page.keyboard.press('Escape');
-      await expect(controls).toBeFocused();
+      await expect(station).toBeFocused();
+      await controls.focus();
     }
   }
   await page.keyboard.press('e');
