@@ -515,6 +515,10 @@ test('a failed meal save warns once and a later board choice lasts only this ses
   await select(page, 'Save this finish');
   await read(page, 'The finish is selected for this session.');
   await expect(warning).toHaveCount(0);
+  await choose(page, 'Preview the request board');
+  await expect(panel(page)).toContainText('This session’s finish');
+  await expect(panel(page)).not.toContainText('Saved finish');
+  await dismiss(page);
   expect(await saved(page)).toEqual(before);
   await resume(page, 'Pantry counter');
   expect(await saved(page)).toMatchObject({ inventory: emptyInventory(), boardFinish: null });

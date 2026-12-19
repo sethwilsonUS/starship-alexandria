@@ -4,11 +4,11 @@ import { useState, useMemo } from 'react';
 import type { EventBridgeEvents } from '@/game/EventBridge';
 import type { DialogueLine } from '@/types/store';
 import type { StationChange, BoardFinish } from '@/game/shipProgress';
-import { captainLog, crewLine, guide, itemLine } from '@/game/lamplight/shipCrew';
+import { captainLog, crewLine, guide, itemLine, namedLine } from '@/game/lamplight/shipCrew';
 import { useGameStore } from '@/store/gameStore';
 import { useSaveProblem } from '@/store/browserStorage';
 import items from '../../public/content/inventory.json';
-import { controls } from '../../public/content/ship-directory.json';
+import { controls, names } from '../../public/content/ship-directory.json';
 import LineNarration from './LineNarration';
 import styles from './ShipUtilities.module.css';
 
@@ -16,7 +16,7 @@ type Activity = EventBridgeEvents['open-station-panel'];
 type ReplayLine = Required<Pick<DialogueLine, 'text' | 'voiceLineId'>>;
 
 function control(id: keyof typeof controls): ReplayLine {
-  return { text: controls[id], voiceLineId: 'nav.ship.controls.' + id };
+  return { text: controls[id], voiceLineId: 'nav.ship.controls.' + id.toLowerCase() };
 }
 
 function Read({ lines }: { lines: DialogueLine[] }) {
@@ -37,22 +37,21 @@ function confirm(change: StationChange, response: DialogueLine) {
   actions.closeUtility();
 }
 
-const finishes = { oak: 'Carved oak', orbits: 'Brass orbits' };
-
 function Board() {
   const favorite = useGameStore((s) => s.boardFinish);
+  const temporary = useSaveProblem() !== null;
   const [finish, setFinish] = useState<BoardFinish>(favorite ?? 'oak');
   const board = guide('board'), part = guide('part'), sample = guide('sample'), preview = guide(finish);
   return (
     <>
       <h3>Request board preview</h3>
-      <p>{board.text.slice(board.text.indexOf('. ') + 2)} {part.text}</p>
-      {favorite && <p>Saved finish · {finishes[favorite]}</p>}
-      <Read lines={[board, part, ...(favorite ? [control('favorite'), guide(favorite)] : []), preview, sample, control('finish')]} />
+      <p>{board.text.replace(/^Request board preview\. /, '')} {part.text}</p>
+      {favorite && <p>{temporary ? 'This session’s finish' : 'Saved finish'} · {names[favorite]}</p>}
+      <Read lines={[board, part, ...(favorite ? [control(temporary ? 'temporary' : 'favorite'), namedLine(favorite)] : []), preview, sample, control('finish')]} />
       <div className={styles.options} role="group" aria-label="Preview a finish">
         {(['oak', 'orbits'] as const).map((id) =>
-          <button type="button" key={id} aria-label={finishes[id]} aria-pressed={finish === id} onClick={() => setFinish(id)}>
-            {finish === id && <b aria-hidden="true">✓ </b>}{finishes[id]}
+          <button type="button" key={id} aria-label={names[id]} aria-pressed={finish === id} onClick={() => setFinish(id)}>
+            {finish === id && <b aria-hidden="true">✓ </b>}{names[id]}
           </button>)}
       </div>
       <div className={styles.preview} aria-hidden="true" data-finish={finish} />
@@ -76,7 +75,8 @@ function Supplies({ food }: { food: boolean }) {
   const full = food && !slot && !inventory.pack.includes(null);
   const choices = food ? meals : charms;
   const catalog = { ...items.supplies, ...items.charms };
-  const [selected, setSelected] = useState<Selection>(current ?? choices[0]);
+  const [choice, setSelected] = useState<Selection>();
+  const selected = choice ?? current ?? choices[0];
   const intro = guide(food ? 'meal' : 'charm');
   const submit = control(food ? 'pack' : 'equip');
   function choose() {
@@ -91,8 +91,10 @@ function Supplies({ food }: { food: boolean }) {
       <h3>{food ? 'Pack a meal' : 'Choose a charm'}</h3>
       <p>{intro.text}</p>
       <p>Current choice · <strong>{current ? catalog[current].name : controls.none}</strong></p>
-      <Read lines={[intro, control('current'), current ? itemLine(current) : control('none'),
-        ...choices.filter((id) => id !== current).map(itemLine), ...(full ? [control('full')] : [submit])]} />
+      <Read lines={choice && !full
+        ? [control('selected'), itemLine(choice), submit]
+        : [intro, control('current'), current ? itemLine(current) : control('none'),
+          ...choices.filter((id) => id !== current).map(itemLine), ...(full ? [control('full')] : [submit])]} />
       <div className={styles.options} role="group" aria-label={food ? 'Meals' : 'Charms'}>
         {choices.map((id) => (
           <div className={styles.item} key={id}>
@@ -127,7 +129,7 @@ function Log() {
         <p><strong>{entry.title}</strong> · {index === 0 ? 'Current briefing' : 'Earlier briefing'}</p>
         <p>{line.text}</p>
       </div>
-      <Read lines={[line, control('log')]} />
+      <Read lines={[control(index === 0 ? 'latest' : 'earlier'), namedLine(entry.key), line, control('log')]} />
       <div className={styles.options} role="group" aria-label="Briefings">
         {entries.map(({ title, key }, i) =>
           <button key={key} type="button" aria-label={title} aria-pressed={i === index} onClick={() => setIndex(i)}>
@@ -168,9 +170,9 @@ function Fleet() {
       <div className={styles.fleet} aria-hidden="true"><i /><i /><i /></div>
       <p>{view.text}</p>
       <p aria-live="polite"><strong>Captain Venn</strong> · {line.text}</p>
-      <Read lines={[view, line]} />
+      <Read lines={[view, line, control(second ? 'watchSchool' : 'watchTug')]} />
       <button type="button" className="archive-button" onClick={() => setSecond(!second)}>
-        {second ? 'Watch the school ship' : 'Watch the tug'}
+        {second ? controls.watchSchool : controls.watchTug}
       </button>
     </>
   );

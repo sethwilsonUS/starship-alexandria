@@ -39,7 +39,7 @@ import {
 import { aroundTable, skirtTable } from '../lamplight/tableRoute';
 import { availableStop, otherSide } from '../lamplight/shipStops';
 import { cabinCrew, createCabin, roomLights, type Cabin } from '../lamplight/rooms';
-import { crewLine, guide, itemLine, talk } from '../lamplight/shipCrew';
+import { crewLine, guide, itemLine, roomDetail, talk } from '../lamplight/shipCrew';
 import { createPassage, type PassageView, PASSAGE_LIGHTS } from '../lamplight/passage';
 import directory from '../../../public/content/ship-directory.json';
 import { transport } from '../lamplight/transport';
@@ -211,7 +211,7 @@ export default class ShipScene extends Scene {
         if (action === 'visitFelix') this.visitCrew('felix');
       }),
       useGameStore.subscribe(({ session, inventory }, previous) => {
-        if (inventory.thimble !== previous.inventory.thimble) this.describeRoom();
+        if (inventory.thimble !== previous.inventory.thimble) this.describeRoom(false);
         if (session.activeUtility || session.gamePhase !== 'ship') this.stop();
       }),
     ];
@@ -253,7 +253,7 @@ export default class ShipScene extends Scene {
     } else ready();
   }
 
-  private describeRoom() {
+  private describeRoom(entered = true) {
     const roomId = this.roomId;
     const crewView = this.welcome
       ? 'Kit marks her place with a finger, looks up and lifts a chipped cup to you. Felix lets go of his radio earpiece and breathes out. Porcelain taps the saucer.'
@@ -261,11 +261,10 @@ export default class ShipScene extends Scene {
     let description = roomId === 'archive'
       ? this.deck.description + ' ' + crewView
       : directory.descriptions[roomId];
-    const find = useGameStore.getState().inventory.thimble;
-    if (roomId === 'passage' && find === 'unseen') description += ' ' + guide('tick').text;
-    if (roomId === 'archive' && find === 'returned') description += ' ' + guide('stitch').text;
+    const detail = roomDetail(roomId, useGameStore.getState().inventory.thimble);
+    if (detail) description += ' ' + detail.text;
     EventBridge.emit('deck-view', { roomId, description });
-    EventBridge.emit('area-entered', { areaName: directory.rooms[roomId] });
+    if (entered) EventBridge.emit('area-entered', { areaName: directory.rooms[roomId] });
   }
 
   // One scene per stay aboard. Crew visits, the ending and audio keep their

@@ -6,7 +6,7 @@ import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { SHIP_INTERIORS, shipStop, type ShipHere, type ShipStopId } from '@/game/lamplight/shipStops';
 import { useGameStore } from '@/store/gameStore';
 import StationActivity from './StationActivity';
-import { guide } from '@/game/lamplight/shipCrew';
+import { roomDetail } from '@/game/lamplight/shipCrew';
 import LineNarration from './LineNarration';
 import { useModalFocus } from './useModalFocus';
 import directory from '../../public/content/ship-directory.json';
@@ -16,15 +16,10 @@ type Choice = EventBridgeEvents['choose-ship-action'];
 type Activity = EventBridgeEvents['open-station-panel'];
 type Panel = { kind: 'directory'; here: ShipHere } | { kind: 'station'; choice: Choice | Activity };
 
-function localDetail({ roomId, find }: ShipHere) {
-  if (roomId === 'passage' && find === 'unseen') return guide('tick');
-  if (roomId === 'archive' && find === 'returned') return guide('stitch');
-}
-
 export function directoryRecording(here: ShipHere) {
   const ids = ['nav.ship.rooms.' + here.roomId, 'nav.ship.descriptions.' + here.roomId, 'nav.ship.controls.here'];
   const text = [here.room, directory.descriptions[here.roomId], directory.controls.here];
-  const cue = localDetail(here);
+  const cue = roomDetail(here.roomId, here.find);
   if (cue) {
     ids.splice(2, 0, cue.voiceLineId);
     text.splice(2, 0, cue.text);
@@ -61,7 +56,7 @@ function Here({ here }: { here: ShipHere }) {
           <LineNarration text={recording.text} voiceLineId={recording.ids} automatic={enabled} />
         </div>
       </div>
-      <p id="ship-overview">{directory.descriptions[here.roomId]} {localDetail(here)?.text} {directory.controls.here}</p>
+      <p id="ship-overview">{directory.descriptions[here.roomId]} {roomDetail(here.roomId, here.find)?.text} {directory.controls.here}</p>
       <ul aria-label="Nearby stops" className={styles.stops}>
         {here.stops.map((stop) => (
           <li key={stop.id} data-here={stop.direction === 'here'}>

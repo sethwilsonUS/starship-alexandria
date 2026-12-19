@@ -109,7 +109,12 @@
     "full": "All six slots are full.",
     "session": "The finish is selected for this session.",
     "selected": "Selected.",
-    "favorite": "Saved finish."
+    "favorite": "Saved finish.",
+    "watchTug": "Watch the tug",
+    "watchSchool": "Watch the school ship",
+    "temporary": "This session’s finish.",
+    "earlier": "Earlier briefing.",
+    "latest": "Current briefing."
   },
   "save": {
     "center": "Archive dome, central floor.",
@@ -123,5 +128,14 @@
     "right": "Go round the right end of the table.",
     "up": "Use the aisle behind the table.",
     "down": "Use the aisle in front of the table."
+  },
+  "names": {
+    "oak": "Carved oak",
+    "orbits": "Brass orbits",
+    "log-empty": "The cargo register",
+    "log-first": "The first page",
+    "log-shelf": "A full shelf",
+    "log-rose": "The rose window",
+    "log-full": "First Lines"
   }
 }
