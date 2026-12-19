@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { SHIP_PAD, SHIP_WALK } from '../ship';
+import { stops } from '../../../../public/content/ship-directory.json';
+import { SHIP_PAD, SHIP_WALK, SHIP_CENTER } from '../ship';
 import {
-  ARCHIVE_STOPS, clickedShipStop, guideToShipStop, resolveShipAction, shipHere, shipStop, shipStopAt, shipWalkResult,
+  ARCHIVE_STOPS, clickedShipStop, inReach, guideToShipStop, resolveShipAction, shipHere, shipStop, shipStopAt, shipWalkResult,
 } from '../shipStops';
+
+it('every place recognized by save migration resolves to a station with the same ID', () => {
+  for (const id of Object.keys(stops) as (keyof typeof stops)[]) expect(shipStop(id)?.id).toBe(id);
+});
 
 describe('named stops in the archive dome', () => {
   it('describes the way from the starting position and updates it at the pad', () => {
-    const start = shipHere({ x: 720, y: 631 });
+    const start = shipHere(SHIP_CENTER);
     expect(start.room).toBe('Archive dome');
     expect(start.stops.map(({ name, direction }) => [name, direction])).toEqual([
+      ['Glass passage door', 'down-left'],
       ['Reading desk', 'left'],
       ['Kit’s bench', 'left'],
       ['Central shelves', 'up'],
@@ -16,16 +22,17 @@ describe('named stops in the archive dome', () => {
       ['Transporter', 'right'],
     ]);
     expect(shipHere(SHIP_PAD).stops.map(({ direction }) => direction)).toEqual([
-      'left', 'left', 'left', 'left', 'here',
+      'down-left', 'left', 'left', 'left', 'left', 'here',
     ]);
   });
 
   it.each([
+    [134, 600, 'passage-door', 'enterPassage'],
     [360, 404, 'desk', 'openArchive'],
-    [563, 460, 'kit', 'talkKit'],
+    [550, 460, 'kit', 'talkKit'],
     [720, 320, 'shelves', 'openArchive'],
-    [944, 460, 'felix', 'talkFelix'],
-    [1090, 605, 'pad', 'openPicker'],
+    [890, 460, 'felix', 'talkFelix'],
+    [1200, 610, 'pad', 'openPicker'],
   ] as const)('a click at %i, %i leads to the same %s stop and action as a walk', (x, y, id, action) => {
     const stop = shipStop(id);
     expect(clickedShipStop({ x, y })).toBe(stop);
@@ -37,14 +44,22 @@ describe('named stops in the archive dome', () => {
 
   it('keeps the crew clickable in front of furniture and leaves bare floor clear', () => {
     expect(clickedShipStop({ x: 510, y: 500 })?.id).toBe('kit');
-    expect(clickedShipStop({ x: 945, y: 510 })?.id).toBe('felix');
-    expect(clickedShipStop({ x: 720, y: 631 })).toBeUndefined();
+    expect(clickedShipStop({ x: 890, y: 510 })?.id).toBe('felix');
+    expect(clickedShipStop(SHIP_CENTER)).toBeUndefined();
   });
 
-  it('resolves overlapping reach to one available prompt and still points to the nearby crewmate', () => {
-    expect(shipStopAt({ x: 500, y: 601 })).toBe('desk');
-    expect(shipStopAt({ x: 970, y: 605 })).toBe('pad');
-    expect(shipHere({ x: 970, y: 605 }).stops.find((stop) => stop.id === 'felix')?.direction).toBe('left');
+  it('separates every pair of approach areas and leaves the foreground clear for the passage', () => {
+    expect(shipStopAt(SHIP_CENTER)).toBeNull();
+    for (const a of ARCHIVE_STOPS) {
+      for (const b of ARCHIVE_STOPS) {
+        if (a === b) continue;
+        const distance = Math.hypot(a.reach.x - b.reach.x, 1.5 * (a.reach.y - b.reach.y));
+        expect(distance).toBeGreaterThan(a.reach.radius + b.reach.radius);
+      }
+      expect(inReach({ x: a.reach.x, y: 775 }, a)).toBe(a.id === 'passage-door');
+    }
+    const area = (SHIP_WALK.bottom - SHIP_WALK.top) * (SHIP_WALK.right - SHIP_WALK.left);
+    expect(area).toBeGreaterThan(1.9 * 162 * 867);
   });
 
   it('offers a single-axis bearing only when walking that axis reaches the intended stop', () => {
@@ -93,7 +108,7 @@ describe('station actions', () => {
 
 describe('guided walks aboard', () => {
   it.each(ARCHIVE_STOPS)('takes the approach to $name and waits without interacting', (stop) => {
-    const from = { x: 720, y: 631 };
+    const from = SHIP_CENTER;
     const target = guideToShipStop(from, stop.id)!;
     expect(target).toMatchObject({ station: stop.id, ...stop.approach });
     const midway = { x: (from.x + target.x) / 2, y: (from.y + target.y) / 2 };

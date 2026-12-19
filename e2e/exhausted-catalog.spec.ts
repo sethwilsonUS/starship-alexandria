@@ -1,4 +1,4 @@
-import { deckCenterY, SHIP_BAY_SIZE, SHIP_WALK } from '../src/game/lamplight/ship';
+import { deckCenterY, interiorZoom, SHIP_BAY_SIZE, SHIP_WALK } from '../src/game/lamplight/ship';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import YAML from 'yaml';
@@ -112,12 +112,13 @@ test('the completed archive describes its galleries and keeps the walk clear at 
     await expect.poll(async () => {
       const canvas = await page.locator('#game-container canvas').evaluate((element: HTMLCanvasElement) => {
         const { y, width, height } = element.getBoundingClientRect();
-        return { y, width, height, buffer: element.height };
+        return { y, width, height, buffer: element.height, bufferWidth: element.width };
       });
       const dock = await deck.boundingBox();
       if (!dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
-      const center = deckCenterY(canvas.buffer, SHIP_WALK.bottom, canvas.height, true);
-      const feet = 0.5 + (SHIP_WALK.bottom - center) / canvas.buffer;
+      const cameraHeight = canvas.buffer / interiorZoom(canvas.bufferWidth, canvas.buffer, 1, canvas.height);
+      const center = deckCenterY(cameraHeight, SHIP_WALK.bottom, canvas.height, true);
+      const feet = 0.5 + (SHIP_WALK.bottom - center) / cameraHeight;
       return dock.y - (canvas.y + canvas.height * feet);
     }).toBeGreaterThan(0);
   }

@@ -3,9 +3,19 @@ import { createLightLoop, createOrbit, preloadOrbit } from './orbit.mjs';
 
 /** Logical pixels in the 1440 × 864 perspective painting, measured at the feet. */
 export const SHIP_ART = { left: -448, top: -224, width: 2336, height: 1312 } as const;
-export const SHIP_PAD = { x: 1090, y: 605 } as const;
-export const SHIP_TERMINAL = { x: 366, y: 591 } as const;
-export const SHIP_WALK = { left: 338, right: 1205, top: 554, bottom: 716 } as const;
+// Leave enough room for the wren above the shelves and the wider floor
+// below. Stop zooming out before reaching the edges of the painted frame.
+export function interiorZoom(width: number, height: number, density: number, displayHeight = 864) {
+  // At high page zoom, wrapped controls can take a third of the window.
+  // Leave painted floor below the feet even at the front of the room.
+  const limit = displayHeight < 400 ? 780 : displayHeight < 520 ? 1040 : SHIP_ART.height;
+  return Math.max(density * 0.9, width / SHIP_ART.width, height / limit);
+}
+
+export const SHIP_CENTER = { x: 720, y: 660 } as const;
+export const SHIP_PAD = { x: 1200, y: 610 } as const;
+export const SHIP_TERMINAL = { x: 228, y: 604 } as const;
+export const SHIP_WALK = { left: 218, right: 1270, top: 554, bottom: 818 } as const;
 
 /**
  * The back of the rug is only 36px in front of the crew. Walk in a
@@ -34,14 +44,18 @@ export function deckCenterY(
   feet: number = SHIP_WALK.bottom,
   displayHeight = 0,
   rose = false,
+  floorBottom: number = SHIP_WALK.bottom,
 ) {
   const preferred = Math.min(432, height / 2 + (rose ? -44 : 52));
   // On a narrow, magnified desktop the controls wrap onto a second row.
-  const dock = height * Math.min(height > 864 ? 0.32 : 0.15, 98 / Math.max(1, displayHeight));
+  const compact = displayHeight > 0 && displayHeight < 400;
+  const dock = height * Math.min(height > 864 || compact ? 0.32 : 0.16, 98 / Math.max(1, displayHeight));
   // Let the camera follow a fraction of the walk. If it travels faster
   // than the feet, walking towards the shelves looks like walking away.
-  const lookUp = Math.min(Math.max(0, 864 - height), (SHIP_WALK.bottom - feet) * 0.85);
-  const floor = SHIP_WALK.bottom - lookUp;
+  // Keep the familiar framing at the worktables. The new foreground
+  // aisle can extend below that frame, especially on a panoramic display.
+  const stillFloor = compact ? 0 : 716 - Math.max(0, 864 - height);
+  const floor = Math.max(stillFloor, feet + (floorBottom - feet) * 0.08);
   const bottomLimit = SHIP_ART.top + SHIP_ART.height - height / 2;
   return Math.min(bottomLimit, Math.max(preferred, floor + 16 + dock - height / 2));
 }
@@ -187,7 +201,7 @@ export function describeShip(collected: number, visible?: { room: Room; phase: P
   const lines = [
     sky[visible?.phase ?? view.phase],
     rooms[visible?.room ?? view.room],
-    'The reading desk is on the left and the transporter on the right. Kit Finch and Felix Moss stand to the left and right of the central shelves. Walk over and press E to talk.',
+    'There’s open floor between the reading desk in the left alcove and the transporter in the right bay. The glass passage opens to the left below the desk. Kit Finch works at the table left of the shelves. Felix Moss keeps the table on the right. Press E within reach to talk.',
   ];
   if (view.manuscript) lines.push('A restored manuscript glows in a glass case.');
   if (view.dome) lines.push('The Dome of the Index rises beside the port gallery beyond the left window.');
@@ -307,6 +321,7 @@ export interface ShipDeck {
   readonly description: string;
   readonly pad: { x: number; y: number };
   setDetail: (enabled: boolean) => void;
+  setVisible: (visible: boolean) => void;
   setCharge: (amount: number) => void;
   setBay: (index: number) => void;
   destroy: () => void;
@@ -332,6 +347,10 @@ export function createShip(
   const { phase, room, deckKey } = roomForVisit(scene, view);
   const sky = keep(scene.add.image(720, 148, SKY + phase).setDepth(-15));
   const orbit = createOrbit(scene, phase, keep);
+  // Keep the orbital sky and its clock on both sides of an interior door.
+  // A single layer hides the archive without disturbing individual bindings.
+  const interior = keep(scene.add.layer().setDepth(-1));
+  const firstInteriorObject = objects.length;
   if (view.bridge) keep(scene.add.image(720, 246, BRIDGE).setDepth(-13));
   if (view.dome) keep(scene.add.image(352, 222, CROWN).setDepth(-12));
   if (view.port) {
@@ -376,7 +395,7 @@ export function createShip(
     { sunrise: 0.077, day: 0.139, sunset: 0.147, night: 0.202 }[phase],
     -7.5,
   );
-  const tea = createLightLoop(scene, keep, { key: STEAM, count: 48, period: 5.4, y: 699 }, 0.232, -5, 1);
+  const tea = createLightLoop(scene, keep, { key: STEAM, count: 48, period: 5.4, y: 440 }, 0.232, -5, 1);
   if (view.manuscript) keep(scene.add.image(1080, 264, CASE).setDepth(-7));
   const fraction = total > 0 ? Math.max(0, Math.min(1, collected / total)) : 0;
   const glow = (x: number, y: number, w: number, h: number, c: number, a: number, depth = -6) =>
@@ -535,11 +554,12 @@ export function createShip(
   const lamps = [
     [115, 145, 0xffa535, 216, 202, 0.32],
     [1325, 145, 0xffa535, 216, 202, 0.32],
-    [137, 657, 0xffa13d, 222, 169, 0.23],
-    [1329, 663, 0xffa13d, 191, 152, 0.22],
-    [481, 394, 0xffaa51, 167, 148, 0.27],
-    [374, 425, 0xffb244, 304, 170, 0.145],
-    [1090, 608, 0x41dcd9, 424, 217, 0.17],
+    [5, 849, 0xffa13d, 222, 169, 0.23],
+    [1435, 849, 0xffa13d, 191, 152, 0.22],
+    [318, 386, 0xffaa51, 167, 148, 0.27],
+    [1032, 403, 0xffaa51, 167, 148, 0.24],
+    [214, 425, 0xffb244, 304, 170, 0.145],
+    [SHIP_PAD.x, SHIP_PAD.y + 3, 0x41dcd9, 424, 217, 0.17],
     ...galleryLamps[room].map(([x, y]) => [x, y, 0xffba6a, 114, 111, 0.16]),
   ].map(([x, y, c, w, h, a]) => ({ image: glow(x, y, w, h, c, a), alpha: a }));
   glow(720, 358, 290, 228, 0xffaa4e, 0.015 + 0.09 * fraction);
@@ -574,7 +594,7 @@ export function createShip(
     sky.setPosition(720 + shift, 148 + decay);
     orbit(t, shift, decay, active);
     reflectedSky(t, 320, 0);
-    tea(t, 117, 0);
+    tea(t, 595, 0);
     // Leave the little automaton at rest for most of its 26 second cycle.
     const pose = active ? Math.floor(((elapsedMs + 19_000) % 26_000) / 50) : 0;
     const frame = pose < 96 ? pose : 0;
@@ -629,6 +649,7 @@ export function createShip(
     objects.length = 0;
     setDetail(false);
   }
+  interior.add(objects.slice(firstInteriorObject));
   update(0, 0);
   scene.events.on('update', update);
   scene.events.once('shutdown', destroy);
@@ -641,6 +662,10 @@ export function createShip(
     description: describeShip(collected, { room, phase }),
     pad: { ...SHIP_PAD },
     setDetail,
+    setVisible(visible) {
+      interior.setVisible(visible);
+      if (!visible) settle();
+    },
     setBay(index) {
       if (disposed) return;
       const next = Math.min(bayCount - 1, count(index));

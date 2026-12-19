@@ -1,16 +1,22 @@
 {
   "rooms": {
-    "archive": "Archive dome"
+    "archive": "Archive dome",
+    "passage": "Glass passage"
   },
   "descriptions": {
-    "archive": "A clockwork wren keeps watch over the shelves. Kit binds the books, and Felix keeps the archive. Choose Walk to for a guided walk. Press Escape to stop, or E to use a station within reach."
+    "archive": "A clockwork wren keeps watch over the shelves. Kit binds the books on the left and Felix keeps the archive on the right. The glass passage opens below the reading desk, across from the transporter.",
+    "passage": "The window frame creaks as ships glide past the glass. The window is in the middle, between the lending dome on the left and the archive on the right."
   },
   "stops": {
     "desk": "Reading desk",
     "kit": "Kit’s bench",
     "shelves": "Central shelves",
     "felix": "Felix’s desk",
-    "pad": "Transporter"
+    "pad": "Transporter",
+    "passage-door": "Glass passage door",
+    "lending-door": "Lending dome door",
+    "passage-window": "Passage window",
+    "archive-door": "Archive dome door"
   },
   "directions": {
     "here": "Within reach",
@@ -27,6 +33,28 @@
     "openArchive": "Open archive",
     "talkKit": "Talk to Kit",
     "talkFelix": "Talk to Felix",
-    "openPicker": "New expedition"
+    "openPicker": "New expedition",
+    "enterPassage": "Enter glass passage",
+    "readSign": "Read the sign",
+    "lookOutside": "Watch the ships",
+    "enterArchive": "Enter archive dome"
+  },
+  "views": {
+    "passage": "A little tug slips past the parcel boat. For a moment the windows of the two ships line up, and you can see the stars right through them both. Somebody on the tug waves. You wave back, just in case.",
+    "sign": "A brass star hangs above an open book. The sign reads, “Lending dome. Please bring back the book. You can keep the bookmark.”"
+  },
+  "controls": {
+    "interact": "Press E.",
+    "whole": "Whole ship. Choose Go to for a direct trip. You’ll arrive within reach. Press E when you’re ready.",
+    "here": "Here. Choose Walk to for a guided walk. Press Escape to stop. Whole ship is one tab away.",
+    "loading": "Loading scenery before departure. Press Escape to return to the deck.",
+    "failed": "The scenery could not load. You’re still aboard. Retry this trip or return to the deck."
+  },
+  "save": {
+    "center": "Archive dome, central floor.",
+    "unreadable": "We couldn’t read your save. The original was left untouched.",
+    "unchanged": "Saving is unavailable. Your last save is unchanged.",
+    "unavailable": "Saving is unavailable.",
+    "temporary": "You can keep playing, but new progress will be lost on reload."
   }
 }

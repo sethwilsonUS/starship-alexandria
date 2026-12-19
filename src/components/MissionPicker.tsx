@@ -11,7 +11,8 @@ import { previewFragmentCounts } from '@/game/expeditions/runtime';
 import { siteArt } from '@/game/lamplight/objects';
 import { EventBridge } from '@/game/EventBridge';
 import { useGameStore } from '@/store/gameStore';
-import { playUiCue } from '@/utils/speech';
+import { controls } from '../../public/content/ship-directory.json';
+import { playUiCue, speak } from '@/utils/speech';
 import { resolveRovingTarget } from '@/utils/rovingFocus';
 import { useModalFocus } from './useModalFocus';
 import styles from './MissionPicker.module.css';
@@ -57,6 +58,8 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
     const panel = dialogRef.current;
     if (trip.failed) panel?.querySelector<HTMLButtonElement>('[data-retry]')?.focus();
     else panel?.focus();
+    const status = trip.failed ? 'failed' : 'loading';
+    return speak(controls[status], { voiceLineId: 'nav.ship.controls.' + status });
   }, [trip]);
 
   useModalFocus(true, dialogRef, close);
@@ -154,9 +157,7 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
               </div>
             </header>
             <p id="mission-picker-description" role={trip.failed ? 'alert' : 'status'}>
-              {trip.failed
-                ? 'The scenery could not load. You’re still aboard. Retry this trip or return to the deck.'
-                : 'Loading scenery before departure. Press Escape to return to the deck.'}
+              {trip.failed ? controls.failed : controls.loading}
             </p>
             <div className={styles.choices}>
               {trip.failed && (

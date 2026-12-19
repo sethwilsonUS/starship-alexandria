@@ -39,6 +39,60 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('resume speaks the saved stop once after the audio gate and never starts a conversation', async ({ page }) => {
+  await launchToShip(page);
+  await page.keyboard.press('k');
+  await expect(page.getByRole('dialog')).toContainText('Kit Finch');
+  await page.reload();
+  const resume = page.getByRole('button', { name: 'Resume aboard Alexandria' });
+  await expect(resume).toBeEnabled();
+  const played = () => page.evaluate(() => (window as VoiceWindow).playedVoices.map(({ id }) => id));
+  expect(await played()).toEqual([]);
+  await resume.press('Enter');
+  await expect.poll(played).toEqual([
+    'nav.ship.rooms.archive', 'nav.ship.stops.kit', 'nav.ship.actions.talkkit', 'nav.ship.controls.interact',
+  ]);
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('a failed stop write announces the same warning as the visible alert', async ({ page }) => {
+  await launchToShip(page);
+  const lastGood = await page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === 'starship-alexandria-save') throw new DOMException('Full', 'QuotaExceededError');
+      set.call(this, name, value);
+    };
+    return localStorage.getItem('starship-alexandria-save');
+  });
+  await page.keyboard.press('m');
+  await page.getByRole('button', { name: 'Walk to Reading desk' }).press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: 'Your last save is unchanged' })).toBeVisible();
+  const played = () => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .map(({ id }) => id).filter(id => id.startsWith('nav.ship.save.') && id !== 'nav.ship.save.center'));
+  await expect.poll(played, { timeout: 30_000 }).toEqual(['nav.ship.save.unchanged', 'nav.ship.save.temporary']);
+  expect(await page.evaluate(() => localStorage.getItem('starship-alexandria-save'))).toBe(lastGood);
+});
+
+test('a protected save stays silent at the gate, then warns after the floor directions', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('starship-alexandria-save', 'malformed');
+    localStorage.setItem('starship-alexandria-opening', 'seen');
+  });
+  await page.goto('/');
+  const start = page.getByRole('button', { name: 'Begin recovery mission' });
+  await expect(start).toBeEnabled();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('The original was left untouched');
+  const played = () => page.evaluate(() => (window as VoiceWindow).playedVoices.map(({ id }) => id));
+  expect(await played()).toEqual([]);
+  await start.press('Enter');
+  await expect.poll(played, { timeout: 30_000 }).toEqual([
+    'nav.ship.save.center', 'story.deck.walk', 'nav.ship.save.unreadable', 'nav.ship.save.temporary',
+  ]);
+  expect(await page.evaluate(() => localStorage.getItem('starship-alexandria-save'))).toBe('malformed');
+});
+
 test('the transporter reminder plays on consecutive landings at the same pad', async ({ page }) => {
   await launchToShip(page, { seed: 'archive-17' });
   for (const visit of [1, 2]) {
@@ -236,5 +290,39 @@ test('the directory yields to a guided arrival, which yields to conversation', a
   await page.keyboard.press('e');
   await expect(page.getByRole('dialog')).toContainText('Kit Finch');
   await expect.poll(() => arrival.evaluate((audio) => audio.paused)).toBe(true);
+  expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
+});
+
+test('passage directions cancel on arrival and the window description can be replayed', async ({ page }) => {
+  await launchToShip(page);
+  const room = 'nav.ship.rooms.passage';
+  const view = 'nav.ship.views.passage';
+  const walk = async (name: string) => {
+    await page.keyboard.press('m');
+    await page.getByRole('button', { name: 'Walk to ' + name }).press('Enter');
+    await expect(page.locator('#deck-panel').getByRole('button', { name: new RegExp(name) })).toBeVisible();
+  };
+  const timesPlayed = (line: string) => page.evaluate((cue) =>
+    (window as VoiceWindow).playedVoices.filter(({ id }) => id === cue).length, line);
+  await walk('Glass passage door');
+  await page.keyboard.press('e');
+  await expect.poll(() => timesPlayed(room)).toBe(1);
+  await page.keyboard.press('e');
+  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices.at(-1)?.id))
+    .toBe('nav.ship.rooms.archive');
+  await page.keyboard.press('e');
+  await expect.poll(() => timesPlayed(room)).toBe(2);
+  await walk('Passage window');
+  await expect.poll(() => timesPlayed('nav.ship.controls.interact')).toBeGreaterThan(0);
+  await page.keyboard.press('e');
+  await expect.poll(() => timesPlayed(view)).toBe(1);
+  const dialog = page.getByRole('dialog', { name: 'Dialogue' });
+  await dialog.getByRole('button', { name: 'Stop narration' }).press('Enter');
+  await dialog.getByRole('button', { name: 'Play narration' }).press('Enter');
+  await expect.poll(() => timesPlayed(view)).toBe(2);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .filter(({ audio }) => !audio.paused).map(({ id }) => id))).toEqual([]);
   expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
 });

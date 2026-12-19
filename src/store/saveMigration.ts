@@ -1,5 +1,7 @@
 import { CONTENT_THEME_IDS, type ContentThemeId } from '@/types/content';
 import type { BookFragment } from '@/types/books';
+import type { ShipStopId } from '@/game/lamplight/shipStops';
+import { stops } from '../../public/content/ship-directory.json';
 import { emptyInventory, isInventory, type Inventory } from '@/game/inventory';
 
 export type MotionPreference = 'system' | 'reduce' | 'full';
@@ -39,6 +41,8 @@ export const SAVE_VERSION = 8;
 export interface SaveV8 extends Omit<SaveV7, 'schemaVersion'> {
   schemaVersion: typeof SAVE_VERSION;
   inventory: Inventory;
+  /** Null starts the archivist on the central floor of the archive. */
+  lastShipStop: ShipStopId | null;
 }
 
 const DEFAULT_SETTINGS: SavedSettingsV7 = {
@@ -67,6 +71,10 @@ function isIdList(value: unknown): boolean {
   return Array.isArray(value) && value.every(isId);
 }
 
+function isShipStop(value: unknown): value is ShipStopId {
+  return typeof value === 'string' && Object.hasOwn(stops, value);
+}
+
 /** Verify the envelope and progression before the forgiving normalizer can drop data. */
 export function isSupportedSave(value: unknown): value is { version: number; state: Record<string, unknown> } {
   if (!isRecord(value)) return false;
@@ -81,6 +89,9 @@ export function isSupportedSave(value: unknown): value is { version: number; sta
     || 'collectedFragmentIds' in state) return false;
 
   if (version >= 8 && !isInventory(state.inventory)) return false;
+  // An early v8 save has an inventory but no stop. Protect saves from
+  // another build that knows about a room this one cannot yet restore.
+  if (version >= 8 && state.lastShipStop != null && !isShipStop(state.lastShipStop)) return false;
 
   const { player, exploration, settings } = state;
   if (player !== undefined && (!isRecord(player) || !isId(player.id) || !isId(player.name))) return false;
@@ -203,6 +214,7 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
       : strings(exploration.visitedMaps).length > 0,
     settings: readSavedSettings(source.settings),
     previousThemeId: isThemeId(source.previousThemeId) ? source.previousThemeId : null,
+    lastShipStop: version >= 8 && isShipStop(source.lastShipStop) ? source.lastShipStop : null,
   };
 }
 

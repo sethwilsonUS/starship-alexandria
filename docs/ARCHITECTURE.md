@@ -18,7 +18,7 @@ flowchart LR
   E <--> R["React overlays"]
   R <--> Z["Zustand store"]
   PH <--> Z
-  Z --> V7["localStorage save v7"]
+  Z --> V8["localStorage save v8"]
 ```
 
 The arrows describe data flow, not import permission. In particular, the generator does not import Phaser, React, or Zustand.
@@ -45,7 +45,8 @@ The desktop canvas fills its parent. [desktopViewport](../src/game/viewport.ts) 
 
 - `BootScene` preloads local assets and typed content catalogs.
 - [Ship stops](../src/game/lamplight/shipStops.ts) supply the name, painted target, approach and actions for each place on deck. The directory (`M`) asks the scene for the bearings from the archivist’s feet. A guided walk ends with an announcement and waits for input. Pressing `E` runs a sole action immediately or offers the available choices. The scene rechecks the stop before using a choice. The inventory (`I`) reads supplies, equipment and story finds without changing any of them. On Earth the same keys keep their map and status meanings.
-- `ShipScene` lets the archivist walk freely within the deck bounds. The reading desk and shelves open the archive. Walking up to Kit or Felix and pressing `E` starts a short conversation. The camera follows the archivist in narrow windows. During departure it follows a point on the deck, so changing the window size preserves the framing. The pad opens the mission picker. A click on a station walks to it and uses it. `L` opens the library directly and `Enter` or `Space` opens the picker.
+- `ShipScene` owns a stay aboard. One scene handles the archive and glass passage. Each room has a floor, an entrance and local stops. Doors and the directory’s Whole ship tab change the visible room, move to a named approach, announce it and wait. Here walks to local stops only. The window and both doors remain usable if the passage artwork fails to load. The [room sounds](../src/game/audio/shipSounds.ts) share the ambience channel and yield to speech.
+- Clicking a station walks to it and uses it. `K` and `F` visit Kit and Felix for a conversation. `L` opens the library in place. `Enter` or `Space` opens the mission picker anywhere aboard. The player stays put until the destination is ready. On success the archivist walks to the pad from the archive floor or takes the final few steps after a cut from another room. Reduced motion skips the walk and camera movement. A real return lands on the pad.
 - `ExploreScene` renders the expedition on an 80-pixel grid. It coordinates field of view, movement, interactions, footsteps and scene effects.
 
 `Archivist` uses the deck drawings aboard ship. On Earth, `Bearer` adds lantern light at the hand position recorded for each frame. Stride follows distance traveled. The pre-save recovery event chooses the regular or final-page gesture and chime together, including a page reserved in the vault. Reading pauses the page gesture. All three gestures play through before movement resumes. The final salute moves the camera to 1.84× magnification and back over 1.83 seconds. The camera restores its previous zoom before movement resumes. Reduced motion keeps the camera still and holds one drawing.
@@ -173,10 +174,19 @@ Zustand writes the following fields to `starship-alexandria-save` under schema v
 - Completion of How to Play onboarding
 - Narration, SFX, ambience, music, master volume and motion preferences
 - The previously selected destination
+- The stable ID of the last ship stop reached, or `null` for the archive dome’s central floor
 
 It does not store excerpt bodies, player coordinates, an active procedural map, modal state, or an expedition clue. On hydration, every historical save shape migrates to v8 and the player safely returns to the ship. Older saves start with empty supplies and equipment. A malformed inventory triggers the save warning and leaves the original data intact. The v6 welcome flag maps to the onboarding flag so established players are not forced through the new guide. After content loads, the game resolves fragment IDs against the canonical catalog and skips unknown IDs.
 
 Vault clues are scoped to the active expedition and vault ID. They are never migrated into durable journal progress, so one discovered combination cannot unlock a future vault.
+
+### Resuming aboard
+
+`lastShipStop` was added to v8 after the inventory. Saves without a stop open on the central floor. Free walking records a stop when the player releases the movement keys or uses the station. Guided walks and clicks record the destination on arrival. Passing a landmark en route leaves the previous stop intact.
+
+The launch screen names the stop. After Resume, the archivist stands at its current approach with no conversation or walk in progress. The event log and recorded narration identify the location. Choosing a destination keeps the stop until beam-down succeeds. An interrupted Earth trip resumes on the central floor with recovered pages intact. An actual beam-up records the pad and can trigger the crew welcome or a new binding. Reloading there leaves the crew at work.
+
+The game protects a save with an unknown stop in case it belongs to a newer build. A failed write or a change in another tab also leaves the original bytes intact. The warning appears in text. When narration is enabled, its recording waits for the audio gate and an available speech channel.
 
 ### The archive on return
 

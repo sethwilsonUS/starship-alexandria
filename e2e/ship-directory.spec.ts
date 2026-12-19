@@ -1,16 +1,25 @@
 import { expect, navigationTest as test } from './fixtures';
 import { expectAxeClean, launchToShip } from './support/game';
 
-test('the ship directory walks to each archive station and waits for a fresh action @cross-browser', async ({ page }) => {
+test('the ship directory walks to each archive station and waits for a fresh action @cross-browser', async ({ page, browserName }) => {
   await launchToShip(page);
   const controls = page.locator('#game-controls');
   const directory = page.getByRole('dialog', { name: 'Ship directory' });
   const open = page.getByRole('button', { name: 'Ship directory' });
   const deck = page.locator('#deck-panel');
   await open.click();
-  await expect(directory.getByRole('heading', { name: 'Ship directory' })).toBeFocused();
-  await expect(directory.getByRole('region', { name: 'Here' })).toContainText('Archive dome');
+  await expect(directory.getByRole('tab', { name: 'Here' })).toBeFocused();
+  await expect(directory.getByRole('tabpanel', { name: 'Here' })).toContainText('Archive dome');
   await expectAxeClean(page, 'Ship directory');
+  const close = directory.getByRole('button', { name: 'Close ship directory' });
+  // Option-Tab includes buttons in native macOS WebKit navigation.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press('Shift+' + tab);
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+' + tab);
+  await expect(directory.getByRole('button', { name: /^Walk to/ }).last()).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(close).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
   await controls.focus();

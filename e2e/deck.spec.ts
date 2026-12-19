@@ -103,9 +103,14 @@ test('the crew are optional, stay on deck and can be reached by keyboard and poi
   await launchToShip(page);
   const deck = page.getByRole('region', { name: 'Library Collection' });
   const dialog = page.getByRole('dialog');
-  await page.keyboard.down('d');
+  // Step through the approach instead of racing past it between assertions
+  // on a fast renderer. A key tap always advances at least twelve pixels.
+  for (let n = 0; n < 15 && !(await deck.getByRole('button', { name: /Talk to Felix/ }).count()); n++) {
+    await page.keyboard.press('d');
+  }
   await expect(deck).toContainText('Talk to Felix');
-  await page.keyboard.up('d');
+  expect(await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('starship-alexandria-save')!).state.lastShipStop)).toBe('felix');
   await page.keyboard.press('e');
   await expect(dialog).toContainText('Felix Moss');
   await expect(dialog).toContainText('shipboard we');
@@ -127,8 +132,8 @@ test('the crew are optional, stay on deck and can be reached by keyboard and poi
   await page.keyboard.press('Escape');
   await expect(page.locator('#game-controls')).toBeFocused();
 
-  // The wider stage reveals 48 extra logical pixels on either side.
-  await page.locator('#game-container canvas').click({ position: { x: 563 + 48, y: 460 } });
+  // World x=550 is 170 units left of the camera centre at 90% zoom.
+  await page.locator('#game-container canvas').click({ position: { x: 768 - 170 * .9, y: 410 } });
   await expect(dialog).toContainText('Kit Finch');
   await expect(dialog).toContainText('middle shelf');
   await page.keyboard.press('Escape');

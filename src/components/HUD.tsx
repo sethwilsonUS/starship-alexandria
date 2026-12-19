@@ -8,6 +8,7 @@ import { dispatchGameInputAction } from '@/game/input/gameInput';
 import { getTotalFragments } from '@/utils/library';
 import { pendingVaultFragment, remainingFragments } from '@/game/expeditions/recovery';
 import CaptainIntercom from './CaptainIntercom';
+import directory from '../../public/content/ship-directory.json';
 
 /**
  * Top-level HUD: current area name, fragment count.
@@ -30,6 +31,9 @@ export default function HUD() {
   const openInventory = useGameStore((s) => s.actions.openInventory);
   const openSettings = useGameStore((s) => s.actions.openSettings);
   const [areaName, setAreaName] = useState('Starship Alexandria - Library Deck');
+
+  const [roomName, setRoomName] = useState(directory.rooms.archive);
+  useEffect(() => EventBridge.subscribe('deck-view', ({ roomId }) => setRoomName(directory.rooms[roomId])), []);
 
   const isOnShip = currentMapId === 'ship' || currentMapId === 'default';
   const site = useGameStore((s) => s.session.activeThemeId);
@@ -60,7 +64,7 @@ export default function HUD() {
         <span className="hud__area" aria-label="Current area">
           {isOnShip ? (
             <>
-              <span className="accessible-log">Starship Alexandria - </span>Library Deck
+              <span className="accessible-log">Starship Alexandria - Library Deck · </span>{roomName}
             </>
           ) : (
             areaName

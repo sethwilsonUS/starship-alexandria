@@ -59,8 +59,8 @@
         {
           "keyGroups": [["M"]],
           "keyGroupJoiner": "or",
-          "description": "Aboard ship, open the directory and choose Walk to for a guided walk. Press Escape to stop. On Earth, open or close the recovered area map.",
-          "spoken": "Press M aboard ship for the directory. Hear nearby stops and directions. Choose Walk to for a guided walk. Press Escape to stop. On Earth, M opens or closes the map once you find it."
+          "description": "Aboard ship, open the directory. Choose Walk to on Here for a guided walk, or Go to on Whole ship for direct travel. Press Escape to stop. On Earth, open or close the recovered area map.",
+          "spoken": "Press M aboard ship for the directory. On the Here tab, hear directions and choose Walk to for a guided walk. Press Escape to stop. On the Whole ship tab, choose Go to for a direct trip. Press E on arrival. On Earth, M opens or closes the map once you find it."
         },
         {
           "keyGroups": [["I"]],

@@ -103,3 +103,17 @@ test('@motion opening Epilogue on arrival shows the ending just once', async ({ 
   await page.locator('#game-controls').press('f');
   await expect(page.getByRole('dialog')).toContainText('Felix Moss');
 });
+
+test('@motion going straight to the passage on the last return leaves one ending waiting', async ({ page }) => {
+  await recoverLastPage(page);
+  await expect(page.getByRole('button', { name: /Epilogue/ })).toBeVisible();
+  await page.locator('#game-controls').press('m');
+  await page.getByRole('tab', { name: 'Whole ship' }).press('Enter');
+  await page.getByRole('button', { name: 'Go to Passage window', exact: true }).press('Enter');
+  await expect(page.getByRole('dialog')).toContainText('The final fragment is aboard');
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#deck-panel')).toContainText('Passage window');
+  await page.locator('#game-controls').press('f');
+  await expect(page.getByRole('dialog')).toContainText('Felix Moss');
+});

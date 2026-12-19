@@ -90,6 +90,7 @@ describe('save migration seam', () => {
     expect(migratePersistedSave(input, 7)).toEqual({
       ...input,
       schemaVersion: 8,
+      lastShipStop: null,
       inventory: {
         pack: [null, null, null, null, null, null],
         equipped: { weapon: null, armor: null, charm: null },

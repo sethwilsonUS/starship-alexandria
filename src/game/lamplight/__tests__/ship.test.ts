@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { deckCenterY, deckFootY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD } from '../ship';
+import { interiorZoom, deckCenterY, deckFootY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD, SHIP_CENTER, SHIP_WALK } from '../ship';
+import { ARCHIVE_CREW } from '../shipStops';
 import { desktopViewport } from '../../viewport';
 
 describe('deck framing', () => {
   it('keeps a clear sightline over the hood and an invertible walk near both crew members', () => {
-    const crew = [{ x: 563, y: 518 }, { x: 944, y: 518 }];
+    const crew = ARCHIVE_CREW;
     for (const person of crew) {
       for (const dx of [-30, 0, 30]) {
         const x = person.x + dx;
         const back = deckFootY(x, 554, crew);
         expect(back - 117).toBeGreaterThan(person.y - 42);
         let prev = back - 1;
-        for (let y = 554; y <= 716; y += 3) {
+        for (let y = 554; y <= SHIP_WALK.bottom; y += 3) {
           const sole = deckFootY(x, y, crew);
           expect(sole).toBeGreaterThan(prev);
           expect(deckFootY(x, sole, crew, true)).toBeCloseTo(y);
@@ -23,17 +24,32 @@ describe('deck framing', () => {
     expect(deckFootY(SHIP_PAD.x, SHIP_PAD.y, crew)).toBe(SHIP_PAD.y);
   });
 
+  it('keeps the wider archive clear of both control bars without exposing a painted edge', () => {
+    for (const density of [1, 1.25, 5 / 3]) {
+      for (const [w, h] of [[1536, 864], [512, 384], [320, 720], [3840, 1080]]) {
+        const { width, height } = desktopViewport(w, h, density);
+        const zoom = interiorZoom(width, height, density);
+        expect(width / zoom).toBeLessThanOrEqual(2336.001);
+        expect(height / zoom).toBeLessThanOrEqual(1312.001);
+        if (w !== 1536) continue;
+        const center = deckCenterY(height / zoom, SHIP_WALK.bottom, h);
+        expect((99 - center) * zoom / density + h / 2).toBeGreaterThan(72);
+        expect((SHIP_WALK.bottom - center) * zoom / density + h / 2).toBeLessThan(h - 98);
+      }
+    }
+  });
+
   it('holds the camera still at 16:9 and reveals more glass after the fifth shelf', () => {
-    expect(deckCenterY(864, 631, 864)).toBe(432);
-    expect(deckCenterY(864, 631, 864, true)).toBeLessThan(400);
-    expect(deckCenterY(864, 554, 864, true)).toBe(deckCenterY(864, 716, 864, true));
+    expect(deckCenterY(864, SHIP_CENTER.y, 864)).toBe(432);
+    expect(deckCenterY(864, SHIP_CENTER.y, 864, true)).toBeLessThan(400);
+    expect(deckCenterY(864, 554, 864, true)).toBe(deckCenterY(864, SHIP_CENTER.y, 864, true));
   });
 
   it('reveals the wren on approach at 32:9 without hiding the traveller behind the dock', () => {
     const height = 648;
     expect(deckCenterY(height, 554, 720, true) - height / 2 + 64).toBeLessThan(103);
     let previous = -Infinity;
-    for (let y = 554; y <= 716; y++) {
+    for (let y = 554; y <= SHIP_WALK.bottom; y++) {
       const center = deckCenterY(height, y, 720, true);
       expect(center + height / 2 - 98 * (height / 720)).toBeGreaterThanOrEqual(y + 15);
       // Screen travel must never reverse the direction of the key press.

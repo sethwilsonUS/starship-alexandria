@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import { verifyPassage } from './passage.mjs';
 import {
   SHIP_ART,
   SHIP_BAY_SIZE,
@@ -28,7 +29,7 @@ const inventory = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
   origin: 'Original 3D deck, orbital phases, galleries and illuminated bindings for Starship Alexandria',
-  renderer: 'Blender 5.3.0 Cycles and sharp 0.35.3',
+  renderer: 'Blender 5.3.0 Cycles and sharp 0.35.6',
   recipe: 'sh scripts/lamplight-ship/build.sh',
   sources: [
     'deck.py',
@@ -125,7 +126,8 @@ for (const room of SHIP_ROOMS)
       .ensureAlpha()
       .raw()
       .toBuffer();
-    const opacity = (x, y) => pixels[(SHIP_ART.width * (y - SHIP_ART.top) + x - SHIP_ART.left) * 4 + 3];
+    const offset = (x, y) => (SHIP_ART.width * (y - SHIP_ART.top) + x - SHIP_ART.left) * 4;
+    const opacity = (x, y) => pixels[offset(x, y) + 3];
     // Allow the physical glass and scattering in the room. Average a clear
     // patch of window so an individual stochastic path cannot fail the test.
     for (const start of [292, 1116]) {
@@ -136,7 +138,28 @@ for (const room of SHIP_ROOMS)
       assert(sum / 1024 < 80, phase + ' should leave Earth visible through both windows');
     }
     for (const x of [-430, 1870]) assert.equal(opacity(x, 818), 255, 'exposed floor at ' + x);
-    for (const { x, y } of [SHIP_TERMINAL, SHIP_PAD]) assert.equal(opacity(x, y), 255);
+    const { left, right, top, bottom } = SHIP_WALK;
+    for (let y = top; y <= bottom; y++) {
+      for (let x = left; x <= right; x++) {
+        if (opacity(x, y) !== 255) assert.fail(`${room} ${phase} exposes the sky at (${x}, ${y})`);
+      }
+    }
+    // The brightest parts of the star, open folio and perch have to line up
+    // in all sixteen paintings. Average small patches to tolerate encoding noise.
+    function average(channel, x, y, radius) {
+      let sum = 0;
+      for (let row = y - radius; row <= y + radius; row++) {
+        for (let col = x - radius; col <= x + radius; col++) {
+          assert.equal(opacity(col, row), 255, `${label} shows the sky at (${col}, ${row})`);
+          sum += pixels[offset(col, row) + channel];
+        }
+      }
+      return sum / (radius * 2 + 1) ** 2;
+    }
+    const label = room + ' at ' + phase;
+    assert(average(1, SHIP_PAD.x, SHIP_PAD.y, 5) > 220, label + ' misses the transporter star');
+    assert(average(0, SHIP_TERMINAL.x - 14, SHIP_TERMINAL.y - 179, 11) > 190, label + ' misses the folio');
+    assert(average(0, 720, 177, 1) > 135, label + ' misses the wren’s pin');
   }
 for (const point of [SHIP_TERMINAL, SHIP_PAD]) {
   assert(
@@ -184,5 +207,6 @@ if (process.argv.includes('--write'))
   fs.writeFileSync(new URL(manifest, root), JSON.stringify(inventory, null, 2) + '\n');
 assert.deepEqual(inventory, JSON.parse(read(manifest)));
 console.log(
-  'Lamplight • 16 room exposures, four exterior layers, six animated textures, 21 distinct spines, both stations and 0–1,000 fragment shelf layouts verified.',
+  'Lamplight • 16 room exposures, four exterior layers, six animated textures, 21 distinct spines, walkable floor, desk, pad, wren pin and 0–1,000 fragment shelf layouts verified.',
 );
+await verifyPassage();

@@ -1,0 +1,85 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "origin": "Original glass passage and colony fleet for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
+  "fleet": {
+    "frameWidth": 448,
+    "frameHeight": 192,
+    "frames": [
+      "school ship",
+      "parcel carrier",
+      "tug"
+    ]
+  },
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.py",
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.mjs",
+      "sha256": "30b547f604e0e68749c40aeec42a66c7e2dabba25577dcbd007af07e8ea983ad"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/passage/sunrise.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "b2ccfd2956c23dd0dfade0bedcabfcc361045ad233f3cf1aa9c0877445202288"
+    },
+    {
+      "file": "public/graphics/passage/sunrise.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "aace528dc406852618882fca7239a1e90f246b55cf939b7b3c03e9ca191fea65"
+    },
+    {
+      "file": "public/lamplight/passage/day.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "7b8560b8175c6d81c3e134f099fa0e18289fb33f1de09fc2158242d807fc2546"
+    },
+    {
+      "file": "public/graphics/passage/day.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "4d4af06775aaba4c54294e35074a7a45f3854c440d740010e37bfb1fb0e2c54d"
+    },
+    {
+      "file": "public/lamplight/passage/sunset.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "9f3aeaa55b40e42b0fc2a4410f8e99101ecaddf859af490abd20bd953d14429a"
+    },
+    {
+      "file": "public/graphics/passage/sunset.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "14240b9d255299346c63a8f32399115d8e977d2e9982bc55f33c0535f99e5848"
+    },
+    {
+      "file": "public/lamplight/passage/night.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "965c670cf8022e14078f048e58fa2f8f9f0a3153989fb2ff4da9f64f7e24f0cf"
+    },
+    {
+      "file": "public/graphics/passage/night.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "8bd9fc2bef17f5860f6bc4b93b9d09b1ad17674447678dfcec44e019fec7bcbb"
+    },
+    {
+      "file": "public/lamplight/passage/fleet.webp",
+      "width": 1344,
+      "height": 192,
+      "sha256": "7725f3f909bd2c0eaa86a6319b20a608a322da8fd4a247025c4534adaa854f41"
+    }
+  ]
+}

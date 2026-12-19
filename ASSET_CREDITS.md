@@ -17,7 +17,8 @@ illustrations and rendering code. The game uses the finished files in
 | Artwork | Source and reproduction | Runtime inventory |
 | --- | --- | --- |
 | Archivist, two crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
-| Walkable library deck, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) |
+| Archive dome, glass passage entrance, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) and [high-resolution decks](public/graphics/deck/) |
+| Glass passage and passing colony ships | [Blender room and hull models](scripts/lamplight-ship/PASSAGE.md) | [Glass passage](public/lamplight/passage/manifest.json) and [high-resolution views](public/graphics/passage/) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, Haven, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 | *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |
@@ -107,6 +108,8 @@ Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [Sci-fi Sounds](https://www.kenney.nl/assets/sci-fi-sounds), and
 [RPG Audio](https://www.kenney.nl/assets/rpg-audio) provide interface,
 transporter, ship-engine and book cues. The legacy vault sample remains in the imported library.
+
+The [ship Foley](scripts/lamplight-ship/foley.py) uses original synthesized wood, glass, brass, crockery, paper, cloth and radio noise. Each room adds one quiet sound to the ship’s continuous hum. Kit’s stitching joins the wren in the archive once she gets her thimble back. Run `python3 scripts/lamplight-ship/foley.py` to rebuild the [eight OGG and MP3 pairs and their inventory](public/lamplight/ship-sounds/manifest.json). The reference build uses NumPy 2.5.5 and FFmpeg 9.0.2 with libvorbis and libmp3lame. Set `FFMPEG` for a non-default binary.
 
 The [vault Foley](scripts/lamplight-locks/foley.py) uses original synthesized metal impacts, filtered noise and damped resonances. A locked handle stops with a thud. Four clicks and a sliding bolt accompany a successful combination, following the Scriptorium dialogue. Both the game and trailer use these cues. Run `python3 scripts/lamplight-locks/foley.py` with NumPy 2.5.5 and FFmpeg 9.0.2 including libvorbis and libmp3lame. Set `FFMPEG` for a non-default binary. After listening, update the [vault inventory](public/lamplight/locks/manifest.json) with `node --experimental-strip-types scripts/lamplight-locks/verify.mjs --write`.
 

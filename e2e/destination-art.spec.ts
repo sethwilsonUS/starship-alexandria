@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import {
   chooseTheme,
@@ -8,6 +9,13 @@ import {
   openMissionPicker,
   readSnapshot,
 } from './support/game';
+
+async function startAtWindow(page: Page) {
+  await page.keyboard.press('m');
+  await page.getByRole('tab', { name: 'Whole ship' }).press('Enter');
+  await page.getByRole('button', { name: 'Go to Passage window', exact: true }).press('Enter');
+  await expect(page.locator('#deck-panel')).toContainText('Passage window');
+}
 
 const save = () => window.localStorage.getItem('starship-alexandria-save');
 
@@ -23,6 +31,7 @@ test('a damaged normal map offers a keyboard retry for the same school trip', as
     } else await route.continue();
   });
   await launchToShip(page, { seed: 'theme-school' });
+  await startAtWindow(page);
   const picker = await openMissionPicker(page);
   const school = await findDestinationCard(picker, 'school');
   const count = await school.getByText(/^\d+ fragments?$/).innerText();
@@ -50,7 +59,8 @@ test('a damaged normal map offers a keyboard retry for the same school trip', as
   await moveToPoint(page, world.extraction);
   const pad = await interact(page);
   await pad.getByRole('button', { name: /Leave anyway|Yes/ }).click();
-  await expect(page.getByRole('region', { name: 'Library Collection' })).toBeVisible();
+  await expect(page.locator('#deck-panel')).toContainText('Transporter');
+  await expect(page.getByRole('banner')).toContainText('Archive dome');
   await chooseTheme(page, await openMissionPicker(page), 'theatre');
   expect(attempts).toBe(2);
   expect(atlas).toBe(1);
@@ -64,6 +74,7 @@ test('Escape cancels a waiting departure and leaves East Branch available', asyn
     await route.continue();
   });
   await launchToShip(page, { seed: 'theme-library' });
+  await startAtWindow(page);
   const card = await findDestinationCard(await openMissionPicker(page), 'gardens');
   const before = await page.evaluate(save);
   try {
@@ -76,6 +87,7 @@ test('Escape cancels a waiting departure and leaves East Branch available', asyn
     await page.keyboard.press('Escape');
     await expect(page.locator('#game-controls')).toBeFocused();
     expect(await page.evaluate(save)).toBe(before);
+    await expect(page.locator('#deck-panel')).toContainText('Passage window');
     const world = await chooseTheme(page, await openMissionPicker(page), 'library');
     expect(world.themeId).toBe('library');
   } finally {

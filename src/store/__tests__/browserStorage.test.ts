@@ -304,3 +304,55 @@ it.each([
   expect(storage.setItem).not.toHaveBeenCalled();
   expect(data.get(key)).toBe(original);
 });
+
+it('upgrades an inventory-only save and resumes at named places across trips and reset', async () => {
+  const { storage, data } = browser(inventorySave(inventory));
+  const { actions, current } = await load();
+  expect(current().lastShipStop).toBeNull();
+  actions.rememberShipStop('pad'); // The scene is still hidden by the gate.
+  expect(storage.setItem).not.toHaveBeenCalled();
+  actions.acceptLaunchGate();
+  actions.rememberShipStop('desk');
+  const atDesk = data.get(key)!;
+  expect(JSON.parse(atDesk).state).toMatchObject({ lastShipStop: 'desk', inventory });
+  storage.setItem.mockClear();
+  actions.rememberShipStop('desk');
+  actions.openMissionPicker();
+  actions.rememberShipStop('pad');
+  actions.closeMissionPicker();
+  expect(storage.setItem).not.toHaveBeenCalled();
+  expect(data.get(key)).toBe(atDesk);
+
+  actions.selectExpeditionTheme('library');
+  actions.rememberShipStop('kit');
+  expect(current().lastShipStop).toBe('desk');
+  actions.beamToSurface('earth', 'library');
+  actions.rememberShipStop('pad');
+  expect(JSON.parse(data.get(key)!).state.lastShipStop).toBeNull();
+  actions.beamToShip();
+  expect(JSON.parse(data.get(key)!).state.lastShipStop).toBe('pad');
+  vi.resetModules();
+  const restored = await load();
+  expect(restored.current()).toMatchObject({
+    lastShipStop: 'pad', inventory, previousThemeId: 'library',
+    session: { gamePhase: 'ship', launchGateOpen: true, activeUtility: null, currentDialogue: null },
+  });
+  expect(restored.actions.resetGame()).toBe(true);
+  expect(JSON.parse(data.get(key)!).state.lastShipStop).toBeNull();
+});
+
+it.each(['constructor', 'unknown-room', { x: 123, y: 456 }])(
+  'preserves the original bytes if this build cannot restore stop %j',
+  async (lastShipStop) => {
+    const bytes = JSON.stringify({
+      version: 8, state: { ...v7.state, schemaVersion: 8, inventory, lastShipStop },
+    });
+    const { storage, data } = browser(bytes);
+    const { actions, problem } = await load();
+    expect(problem()).toBe('unreadable');
+    actions.acceptLaunchGate();
+    actions.rememberShipStop('kit');
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(data.get(key)).toBe(bytes);
+  },
+);
