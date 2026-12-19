@@ -1,3 +1,4 @@
+import { stationChange } from '@/game/shipProgress';
 /** Runtime game state plus the deliberately small, versioned local save. */
 
 import { create } from 'zustand';
@@ -208,6 +209,14 @@ const createActions = (
         gamePhase: 'reading',
       },
     })),
+
+  confirmStationChange: (change) => {
+    const state = get();
+    if (state.session.gamePhase !== 'ship' || state.session.launchGateOpen) return false;
+    const next = stationChange(state, change);
+    if (next) set(() => next);
+    return !!next;
+  },
 
   rememberShipStop: (station) => {
     const { lastShipStop, session } = get();
@@ -615,6 +624,7 @@ function initialState(): GameData {
     savedFragmentIds: [],
     exploration: initialExploration,
     inventory: emptyInventory(),
+    boardFinish: null,
     lastShipStop: null,
     hasSeenHowToPlay: false,
     hasSeenSurfaceHints: false,
@@ -635,6 +645,7 @@ function restoreState(): GameData {
       state.savedFragmentIds = save.collectedFragmentIds;
       state.exploration = save.exploration;
       state.inventory = save.inventory;
+      state.boardFinish = save.boardFinish ?? null;
       state.lastShipStop = save.lastShipStop;
       state.hasSeenHowToPlay = save.hasSeenHowToPlay;
       state.hasSeenSurfaceHints = save.hasSeenSurfaceHints;
@@ -652,6 +663,7 @@ function toSave(state: GameData): PersistedState {
   return {
     schemaVersion: SAVE_VERSION,
     inventory: state.inventory,
+    boardFinish: state.boardFinish,
     lastShipStop: state.lastShipStop,
     player: { id: state.player.id, name: state.player.name },
     collectedFragmentIds: state.savedFragmentIds,

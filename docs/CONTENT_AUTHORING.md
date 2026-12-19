@@ -12,6 +12,7 @@ No TypeScript change is required when editing an existing excerpt, NPC line, jou
 | `public/content/books.yaml` | Work, edition, source, excerpt metadata, and the shelf's `archivistNote` |
 | `public/content/texts/<work-id>/*.txt` | Displayed public-domain excerpt bodies |
 | `public/content/npcs.yaml` | Destination NPC identity, first meeting, return visits and any vault dialogue |
+| `public/content/ship-crew.json` | In-person conversations, Venn’s log, descriptions and confirmations aboard ship |
 | `public/content/journals.yaml` | Themed environmental writing |
 | `public/content/vaults.yaml` | One clue and vault story for each of the eight destinations with a vault |
 | `public/content/dialogue.yaml` | Transporter choices and dynamic hint templates |
@@ -195,6 +196,8 @@ Each survivor has a distinct ElevenLabs voice in [the cast list](../scripts/lib/
 IDs use the NPC key, conversation stage and zero-based line index. Check the directions after reordering lines. Martha’s hint uses the short introduction before `{rooms}` in `dialogue.yaml` followed by the names of rooms that still contain pages. A separate clip covers the empty list. Keep the names in the same order as the Scriptorium entry in `sites.yaml`.
 
 Aboard ship, edit [Kit’s lines](../public/content/bookbinder.json), [Felix’s lines](../public/content/felix.json) or [the captain’s announcements](../public/content/captain.json). Each key identifies one spoken line and must remain stable when the words change. For example, `ladder` becomes `npc.kit.ladder`. Kit responds to the collection and gallery milestones. Felix answers the opening call, so keep him on the same Chris voice used by Alexandria. The [voice mixer](../scripts/lib/mix-survivor-voice.mjs) gives only `npc.captain.*` clips the band-limited intercom sound. Keep cue tones separate from the spoken lines. None of these roles belongs to an Earth destination pool.
+
+Edit [the ship script](../public/content/ship-crew.json) for Nessa, Otis, Red, the thimble story and the Bridge. Each character section uses IDs like `npc.red.report`. The mixer gives Red’s voice short reflections from inside his chassis. Kit shares her `npc.kit.*` keys with the bookbinder file. Keep each key unique across the two files. Janet plays Venn in both places. Use `npc.venn.*` for the Bridge and keep those lines out of `captain.json`, which feeds the intercom rotation. George records the `guide` section as `nav.ship.guide.*` with the navigation prompts. Use the full `npm run generate-voices` command to include these prompts.
 
 If a take clips the final syllable, append `"[short pause]"` as the last entry of its direction array. The voice mixer trims excess silence. The [recording script](../scripts/lib/survivor-lines.mjs) supplies spoken spellings for Currer Bell, Du Bois and Noman, preserving the original spelling on screen.
 

@@ -1,0 +1,61 @@
+{
+  "nessa": {
+    "clock": "Night shift gets off at five to six. I make pancakes at six. So the captain came down here with a stepladder and put my clock ten minutes fast.",
+    "stars": "Dad always cut the carrots into little stars. I was thirty when I found the cutter in his drawer. All those years I thought he did it with a knife.",
+    "receipt": "I slipped a pancake through the grille for Red. He sent me a receipt. Gasket, edible."
+  },
+  "otis": {
+    "gauntlets": "First thing I do in a new pair of gauntlets is pick up a pin. Well. First thing I do is try.",
+    "felt": "A little square of felt under the clasp. Now you can shut your book at two in the morning without waking the person you told you’d be up in ten minutes.",
+    "spring": "I made a spare spring for the wren. Offered to put Felix’s alarm clock back in working order while I was at it. He took it home in pieces."
+  },
+  "red": {
+    "tick": "There’s a faint metallic tick against the window in the glass passage. I went to have a look. Would you mind checking a little higher up?",
+    "grille": "Maintenance. Red speaking. Oh. Hello. I’m used to having a grille between us.",
+    "vent": "I know who’s walking over my vent by the sound of their shoes. Except the cat. I usually get a paw through the grille.",
+    "repair": "I took the squeak out of the book cart. The cat stopped coming to meet it. So I’ve fitted a switch.",
+    "report": "A thimble. Inside the rim, in very small letters, Kit Finch. Kit’s thimble is the smallest piece of protective equipment I’ve ever inspected."
+  },
+  "kit": {
+    "home": "Oh, my thimble! Mum used to wind wool round my finger to keep it on. I’d love to show her how well it fits me now. Thank you.",
+    "tap": "When Mum was sewing downstairs, I’d lie awake and count those little taps. I thought she went on all night.",
+    "seal": "You know how the map in Treasure Island was sealed with a thimble? I tried that on a letter to Felix. He won’t open it. He wants to keep the seal."
+  },
+  "venn": {
+    "welcome": "Welcome to the Bridge, Archivist. You’ll have to come a little closer. This is as loud as I get without the microphone.",
+    "welcome-full": "Ah, the archivist who filled our shelves. Come and sit in my chair a minute. I’d like to stand up and shake your hand.",
+    "star": "A little girl on the school ship folded me this star. I asked her how she got the points so sharp. She sent me a second one, half finished.",
+    "blanket": "Somebody tucked a blanket round me last time I fell asleep up here. I’ve narrowed it down to three suspects. I may have to do it again.",
+    "log-empty": "Our cargo register allows one line for each delivery. I asked Felix which line he’d put down for a page from Earth. He said, quite reasonably, the first one.",
+    "log-first": "I copied the first line of the first page you brought us into the cargo register. My relief turned the page to see what happened next.",
+    "log-shelf": "First shelf full. I asked the school ship how many children we could expect for a reading. The answer came back, “How big is your floor?”",
+    "log-rose": "We turned the ship a little so the children could see our rose window. One of them asked me to hold still. She was tracing it on the glass.",
+    "log-full": "Every fragment accounted for. Kit’s bound the cargo register for me. Look what she’s put on the spine, in gold. First Lines.",
+    "atlas": "That one there with the broken running light is the school ship. Every Thursday they borrow our biggest atlas. I’d quite like to know what they’re planning.",
+    "tug": "The woman in the little tug taught her son to steer the parcel boat. That wave’s for him, really. I wave back anyway."
+  },
+  "guide": {
+    "board": "Request board preview. The board will hang on the wall by the folding table in the lending dome. Readers will pin up requests for books here.",
+    "part": "The board needs the courier route book from beneath East Branch. You don’t have the book yet. You can save a finish for later.",
+    "sample": "On the sample card, somebody’s drawn a dog. And a second dog to keep him company.",
+    "oak": "Carved oak preview. A wooden board with a scalloped top and two rows of pegs. A card hangs by a loop of string.",
+    "orbits": "Brass orbits preview. A brass oval runs round the edge of a board with rounded corners. A star-shaped clip holds the card.",
+    "saved-oak": "Carved oak saved for the request board.",
+    "saved-orbits": "Brass orbits saved for the request board.",
+    "counter": "Little stars of carrot bob in a pot of soup. A pancake curls at the edges on the griddle. The clock over Nessa’s head is ten minutes fast.",
+    "meal": "Pack one free helping for a future descent. You can swap it here any time. Surface trips leave your meal untouched.",
+    "soup": "Soup packed.",
+    "pancake": "Night-shift pancake packed.",
+    "bench": "Otis tests a brass clasp on a leather strap. A pincushion the size of a fist holds a single pin.",
+    "charm": "Choose one charm for a future descent. You can swap it here. Charms leave all six supply slots free.",
+    "clasp": "Brass book clasp equipped.",
+    "spring": "Spare wren spring equipped.",
+    "cart": "One wheel of a book cart sits just clear of the floor. Beside the axle, a tiny switch bears the print of a cat’s paw.",
+    "tick": "Something small and metallic turns slowly at eye level by the passage window. It taps against the glass.",
+    "object": "A little metal cup floats close enough to take. Tiny dents run in neat rings round its sides.",
+    "taken": "You take the small metal object. The ticking stops.",
+    "returned": "You return Kit’s thimble. She slips it on and picks up her needle.",
+    "stitch": "Kit wears the thimble you brought back. It taps against the needle with every stitch.",
+    "fleet": "The Bridge lights dim. Against the curve of Earth, a school ship with one dark running light, a parcel boat and a little tug keep you company."
+  }
+}

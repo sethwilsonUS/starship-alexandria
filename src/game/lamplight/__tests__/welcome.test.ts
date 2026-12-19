@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAUCER_MS, welcomeFrame } from '../cast';
+import { SAUCER_MS, kitFrame, npcFrame, npcPortrait, welcomeFrame } from '../cast';
 
 describe('the crew on the return journey', () => {
   it('lowers the cup through the same grip and taps the saucer after the book lands', () => {
@@ -11,6 +11,19 @@ describe('the crew on the return journey', () => {
     expect(kit(SAUCER_MS - 1)).toBe(34);
     expect(kit(SAUCER_MS)).toBe(33);
     expect(kit(2610)).toBeLessThan(24);
+  });
+
+  it('keeps the returned thimble in the portrait, the still poses and every step of the welcome', () => {
+    expect(npcPortrait('kit')).toBe('/lamplight/cast/kit.png');
+    expect(npcPortrait('kit', true)).toBe('/lamplight/cast/kit-thimble.png');
+    expect(npcPortrait('felix', true)).toBe(npcPortrait('felix'));
+    expect(kitFrame(npcFrame('kit', 1700, true), true)).toBe(42);
+    expect(kitFrame(welcomeFrame('kit', 1700, true), true)).toBe(83);
+    for (let ms = 0; ms < 6200; ms += 30) {
+      const frame = welcomeFrame('kit', ms, false);
+      expect(kitFrame(frame, false)).toBe(frame);
+      expect(kitFrame(frame, true)).toBe(frame + 42);
+    }
   });
 
   it('keeps Felix listening through the return scan, then brings his cards back out', () => {

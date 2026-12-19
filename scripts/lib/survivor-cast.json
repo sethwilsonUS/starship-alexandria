@@ -110,5 +110,17 @@
   "benji": {
     "name": "Victor",
     "voiceId": "ArXfhUVzPRAarfbwzkDv"
+  },
+  "nessa": {
+    "name": "Kelli LaShae",
+    "voiceId": "Z5JpFCNFIz8Nhe4KEikq"
+  },
+  "otis": {
+    "name": "Brett",
+    "voiceId": "iv86bawJRcn1jhOVLzAN"
+  },
+  "red": {
+    "name": "Sigma Centauri",
+    "voiceId": "bAq8AI9QURijOtmeFFqT"
   }
 }

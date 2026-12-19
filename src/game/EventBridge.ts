@@ -17,6 +17,10 @@ export type EventBridgeEvents = {
   'go-to-ship-stop': { station: ShipStopId };
   'walk-ship-stop': { station: ShipStopId };
   'ship-stop-reached': { station: ShipStopId; roomId?: ShipRoomId; resume?: boolean };
+  'open-station-panel': {
+    station: ShipStopId;
+    activity: 'previewBoard' | 'packMeal' | 'equipCharm' | 'inspectFind' | 'briefing' | 'fleetView';
+  };
   'choose-ship-action': { station: ShipStopId; actions: readonly ShipAction[] };
   'ship-action': { station: ShipStopId; action: ShipAction['id'] };
   'deck-station': {

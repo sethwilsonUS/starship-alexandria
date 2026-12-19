@@ -30,7 +30,7 @@ The expanded ship is available on the first day. Visit both domes, take the lift
 
 A player who never goes downstairs can recover every fragment and see the full main epilogue without combat or trivia. See [the archive completion decision](adr/0001-archive-completion.md).
 
-Each of the 155 recorded fragments has [one permanent home](adr/0002-fragment-homes.md). Eleven destinations have 13 fragments and one has 12. Every missing page is available from the first visit. Each has its own location, discovery cue, reading view and individual performance, with the existing narration and playback controls. Try the current surface dimensions first.
+In Phase 1A each of the 155 recorded fragments will have [one permanent home](adr/0002-fragment-homes.md). Eleven destinations will have 13 fragments and one will have 12. Every missing page must be available from the first visit. Give each its own location, discovery cue, reading view and individual performance, with the existing narration and playback controls. Try the current surface dimensions first.
 
 The underground story is about restoring a working lending library. The archive gives people aboard Alexandria something to read. The lending library gets books back into the hands of readers who can’t come aboard. A player with a complete archive still has a reason to take the first staircase.
 
@@ -63,22 +63,22 @@ Try four steps of separation first. Relax spacing where necessary and always pla
 
 ## Exploring the ship
 
-Two walkable domes and one lift to the Bridge give Alexandria a sense of scale while keeping the journey to the transporter short. Open all of these rooms in the first ship milestone. The first descent supplies a reason to revisit them.
+Phase 1B opens all seven rooms on day one. Two walkable domes and one lift to the Bridge give Alexandria a sense of scale while keeping the journey to the transporter short. Press **Enter** from game controls anywhere aboard to choose an Earth destination.
 
 ### A walk from the transporter
 
 1. **Archive dome.** Start on the [open central floor](SHIP_EXPANSION.md#room-to-explore). Kit and Felix flank the shelves and wren on the far wall. The reading desk and transporter have their own side bays. Keep the quick actions for the archive, crew and departure.
 2. **Glass passage.** Walk to the lending dome. Make the passing hulls visible and give the player a brief, replayable description of what’s outside. This everyday passage is open on an empty save. The [vaulted bridge at 84 fragments](../scripts/lamplight-ship/README.md) remains a separate gallery milestone. Use “Bridge” for the command deck in directions.
-3. **Lending dome.** [Preview the request board at the folding table](SHIP_EXPANSION.md#the-folding-table) and save a favorite finish for later. Three doors lead to the pantry, armory and Red’s workshop. Each room has a return route to the central table. Meet the cook, the armorer and Red. Pack a meal, compare and equip starter charms or ask Red to identify a find. Review [inventory](SHIP_EXPANSION.md#inventory-and-preparation) with **I** anywhere aboard.
+3. **Lending dome.** [Preview the request board at the folding table](SHIP_EXPANSION.md#the-folding-table) and save a favorite finish for later. Three doors lead to the pantry, armory and Red’s workshop. Pack a meal at Nessa Pike’s counter, compare charms at Otis Hale’s fitting bench or ask Red to identify a find. Review [inventory](SHIP_EXPANSION.md#inventory-and-preparation) with **I** anywhere aboard.
 4. **Lift and Bridge.** Take the lift from the lending dome to the Bridge. [Meet Captain Venn](SHIP_EXPANSION.md#captain-venn-and-the-fleet) in person for optional briefings that change as the archive grows. Look out over the colony fleet separately. The visit is available immediately even if the intercom is off. Broadcasts pause for the whole Bridge visit. The lift returns to the lending dome.
 
 **[Walking and the ship directory](SHIP_EXPANSION.md#walking-and-the-ship-directory).** Walk freely or use **M**. **Here** describes the current room and offers guided walks within it. **Whole ship** takes the player directly to any room or station and waits for them to act.
 
 **[The missing thimble](SHIP_EXPANSION.md#the-missing-thimble).** Phase 1B includes one optional shipboard story. Find the object in the glass passage, have Red appraise it and return it to Kit. Her workbench changes for good.
 
-### First-visit scene proposal
+### The view from the Bridge
 
-**The view from the Bridge.** [Venn already offers a look at the stars](../public/content/captain.json). On the first visit, she dims the lights. “That one there with the broken running light is the school ship. Every Thursday they borrow our biggest atlas. I’d quite like to know what they’re planning.” Later, the first school request can pay off the line.
+On the [intercom](../public/content/captain.json), Venn offers a look at the stars. At the [fleet window](SHIP_EXPANSION.md#captain-venn-and-the-fleet) she points out the school ship that borrows Alexandria’s biggest atlas every Thursday. A future school request could reveal what the children are planning. The tug and parcel boat are the same two ships seen from the glass passage.
 
 See the [Phase 1B checks](SHIP_EXPANSION.md#implementation-checks) for room transitions, gallery growth and the return with the final fragment.
 
@@ -218,6 +218,8 @@ The archivist has one permanent level across all destinations. Resolving an enco
 
 ### Packing for a descent
 
+In [Phase 1B](SHIP_EXPANSION.md#inventory-and-preparation), pack one free meal and equip one starter charm. Both choices survive surface trips. The first descent in Phase 2 will put them to use and introduce weapons and armor.
+
 Equip one weapon, one suit of armor and one charm. Carry six stacks of supplies. Keep project parts, salvage, equipment and collectibles separate from those six slots. A full pack must never block a story pickup or force the loss of a unique find.
 
 | Station | Purpose | Example to try |
@@ -303,7 +305,7 @@ Two **Platform Announcers** promise news of everyone who ever left the station. 
 
 ### Aboard Alexandria
 
-[Captain Venn](../public/content/captain.json) already mentions Red, the maintenance robot in the vents, and a night shift that always misses pancakes. Red’s report on a mystery disc comes back “gasket, edible.” The cook saves a batch for the night shift. The [pantry](SHIP_EXPANSION.md#pantry) stays open all day.
+[Captain Venn](../public/content/captain.json) mentions Red, the maintenance robot in the vents, and a night shift that always misses pancakes. In the [pantry](SHIP_EXPANSION.md#pantry), Nessa explains why the clock runs fast. She slipped Red a pancake through the grille. He sent back a receipt. “Gasket, edible.”
 
 ## Technical approach
 
@@ -319,7 +321,7 @@ These are engineering recommendations for the first playable tests. Keep the exi
 
 ### Saves and recovery
 
-The [v7 save](https://github.com/sethwilsonUS/starship-alexandria/blob/e29b1fc246e7da38debd6dd74a8ac5a19da23418/src/store/gameStore.ts#L627-L648) keeps archive progress and restores the player aboard ship. It cannot resume a turn. Twelve concurrent descents with three visited floors each could cover at least 900,000 reachable tiles. Avoid rewriting every explored coordinate on each step.
+The [v8 save](ARCHITECTURE.md#save-v8) keeps the archive and shipboard choices. It restores the player at a named stop aboard or on the central floor after an interrupted surface trip. It cannot resume an underground turn. Twelve concurrent descents with three visited floors each could cover at least 900,000 reachable tiles. Avoid rewriting every explored coordinate on each step.
 
 - Prototype compact discovery masks and per-floor changes, with a versioned layout or reproducible original inputs. Keep the active position, encounter, next action, question order and random state together. Test a transactional browser store such as IndexedDB for the large records. Keep the original save intact until each migration succeeds. Test upgrades from v7, the v8 inventory introduced in 1B and the later 1A surface plans. Carry forward the ship stop, crew story, supplies, gear and preferred project finish when present. Include players who skipped a release.
 - Commit a pickup, encounter outcome, appraisal, milestone or project and its consequences together. A reload may neither duplicate a reward nor consume an item twice. Preserve protection against failed writes and a newer save in another tab. Surface any save failure in text and speech.
@@ -338,13 +340,13 @@ Build **1B first, then 1A**, keeping the original phase names. Both precede the 
 
 ### 1B. Explore the expanded ship
 
-Follow the [ship expansion design](SHIP_EXPANSION.md). Connect the archive dome to the lending dome through the glass passage. Open the pantry, armory, Red’s workshop and the fledgling lending library. Take the lift to a working Bridge and meet Venn. Make every stop reachable on foot and through the directory. Give the player something to do at every stop on a new save, with no underground loot required. Leave room for construction, loans and recruitment to make a visible difference later.
+The [expanded ship](SHIP_EXPANSION.md) connects both domes, the glass passage, three side rooms and the Bridge. Every stop is accessible on foot or through the directory on a new save. Construction, loans and recruitment come later.
 
 **Playtest.** Start with an empty shelf, pack a meal, compare and equip starter charms, finish [the missing thimble](SHIP_EXPANSION.md#the-missing-thimble), save a request board finish and speak to Venn on the Bridge. Reload aboard, then make a trip using the existing transporter and surface generator. Repeat on an established save with the rose window, with a keyboard alone, and with VoiceOver.
 
 ### 1A. Finish a surface for good
 
-Across all twelve destinations, an existing or new player can complete every surface in one visit each. Prove this on the crowded placement check, then in actual play. Verify narration through the largest count, permanent maps and opened vaults, lingering rewards, both survivors and all journals. Revisit an empty site. Complete and replay the archive epilogue with no descent. Keep the expanded ship and reader usable throughout. Load a save from 1B and check that shipboard choices survive the surface changes.
+Across all twelve destinations, an existing or new player can complete every surface in one visit each. Prove this on the crowded placement check, then in actual play. Verify narration through the largest count, permanent maps and opened vaults, lingering rewards, both survivors and all journals. Revisit an empty site. Complete and replay the archive epilogue with no descent. Keep the expanded ship and reader usable throughout. Load the [Phase 1B save](../e2e/fixtures/phase-1b.json) and check that shipboard choices survive the surface changes.
 
 ### 2. One full-size floor at East Branch
 
@@ -366,6 +368,6 @@ Complete the twelve-story celebration and continue lending afterwards. Test it b
 
 ### For the ticket breakdown
 
-Split each phase into small playable changes. Start with [1B on the current surface game](SHIP_EXPANSION.md#before-phase-1a). Use the examples and test cases above to describe observable outcomes. Keep the surface fixes independent of combat. Let the first complete East Branch floor establish what is practical before multiplying its content. Reserve final numbers for playtesting, especially encounter frequency, damage, trust, stack sizes, spell costs, lifelines, salvage prices, drop rates and question counts.
+Split each phase into small playable changes. Use the examples and test cases above to describe observable outcomes. Start 1A with the [shipboard progress from 1B](SHIP_EXPANSION.md#before-phase-1a) intact. Keep the surface fixes independent of combat. Let the first complete East Branch floor establish what is practical before multiplying its content. Reserve final numbers for playtesting, especially encounter frequency, damage, trust, stack sizes, spell costs, lifelines, salvage prices, drop rates and question counts.
 
 The example page assignments, names, dialogue, enemies, project costs and spell effects can change during content review. A dedicated audio-only exploration mode and a wider vault redesign are outside this plan. No phase depends on removing today’s keyboard, screen-reader or narration support.

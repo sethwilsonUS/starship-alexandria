@@ -10,12 +10,13 @@ export function intercomMode(
   { player, session, settings }: GameState,
   focused: boolean,
   transporting: boolean,
+  onBridge = false,
 ): Mode {
   const aboard = player.currentMapId === 'ship' || player.currentMapId === 'default';
   if (!aboard || !settings.intercomEnabled || session.launchGateOpen || session.gamePhase === 'departing') {
     return 'away';
   }
-  if (!focused || transporting || !session.contentReady) return 'paused';
+  if (onBridge || !focused || transporting || !session.contentReady) return 'paused';
   if (session.gamePhase === 'reading') return 'browsing';
   if (session.gamePhase !== 'ship') return 'paused';
   if (session.activeUtility === 'archive') return 'browsing';

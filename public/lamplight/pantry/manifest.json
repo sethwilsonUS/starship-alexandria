@@ -1,0 +1,43 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "room": "pantry",
+  "origin": "Original pantry interior for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.py",
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
+    },
+    {
+      "file": "scripts/lamplight-ship/rooms.py",
+      "sha256": "d9963d2a0d8351f1604c97f8e4bd5472a7b7f29927ad77f6504b3150b371ff1b"
+    },
+    {
+      "file": "scripts/lamplight-ship/pantry.py",
+      "sha256": "ffdf2e187a14bd872a4895b5d0f12f3d390bc6f7a98418ddbe5bfa7520d124c3"
+    },
+    {
+      "file": "scripts/lamplight-ship/interiors.mjs",
+      "sha256": "b7b1a38adc15ac0fcbea948f65f5db6d5314421d49bf2546442b57cd73868bad"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/pantry/interior.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "2088fceaa696dac68a0d15330099b01087650d9da8018bc4289903e0cb26c3a7"
+    },
+    {
+      "file": "public/graphics/pantry/interior.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "0152b23c2bc4c8c9d4324cd789f2435e03f6407a72d19dbd4673aaa1b14d3c7a"
+    }
+  ]
+}

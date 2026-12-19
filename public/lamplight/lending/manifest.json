@@ -1,0 +1,55 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "room": "lending",
+  "origin": "Original lending interior for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.py",
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
+    },
+    {
+      "file": "scripts/lamplight-ship/rooms.py",
+      "sha256": "d9963d2a0d8351f1604c97f8e4bd5472a7b7f29927ad77f6504b3150b371ff1b"
+    },
+    {
+      "file": "scripts/lamplight-ship/lending.py",
+      "sha256": "6b17231f615666340314159e349b99900ed445ba06acfa35405790daf79affc7"
+    },
+    {
+      "file": "scripts/lamplight-ship/interiors.mjs",
+      "sha256": "b7b1a38adc15ac0fcbea948f65f5db6d5314421d49bf2546442b57cd73868bad"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/lending/interior.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "1ef95e975e7d268084b8ad162cda483e0f08f912dd97de996a6395ee3dbcdc4c"
+    },
+    {
+      "file": "public/graphics/lending/interior.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "385f52d541bde70a2330ab9fbbfce5b7dae8bc62fd74270c6f5d9ebd262bca8f"
+    },
+    {
+      "file": "public/lamplight/lending/board-oak.webp",
+      "width": 768,
+      "height": 384,
+      "sha256": "7ce5be2f3843238a90dcbb0802cd75df9e1753b288b72aedc44512171351fde1"
+    },
+    {
+      "file": "public/lamplight/lending/board-orbits.webp",
+      "width": 768,
+      "height": 384,
+      "sha256": "dafa8e61cd56c19e6f4f5316f9345e04544ea83f5994bb40f9e09f1830becd5f"
+    }
+  ]
+}

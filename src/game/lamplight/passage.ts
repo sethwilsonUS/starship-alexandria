@@ -59,6 +59,20 @@ function drawPassage(scene: Scene) {
  * only changes visibility. A late response cannot replace a different room. */
 export function createPassage(scene: Scene, phase: ShipDeck['phase']) {
   const layer = scene.add.layer().setDepth(-1);
+  const find = scene.add.graphics().setDepth(4);
+  // Draw the find separately from the glass. A still frame has the same
+  // silver lip and rows of dimples, even if the sky fails to download.
+  find.fillStyle(0x8bdbff, .16).fillCircle(0, 0, 30);
+  find.fillStyle(0x17283e).fillRoundedRect(-12, -14, 24, 29, 8);
+  find.fillStyle(0x8caaca).fillRoundedRect(-10, -12, 20, 24, 7);
+  find.fillStyle(0xdaeeff).fillRoundedRect(-9, -12, 11, 24, 6);
+  find.fillStyle(0x465773);
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) find.fillCircle(-6 + col * 4, -6 + row * 5, 1.25);
+  }
+  find.fillStyle(0xffefb8).fillRoundedRect(-13, 8, 26, 5, 2);
+  find.fillStyle(0x30405a).fillEllipse(0, 13, 22, 4);
+  layer.add(find);
   const fallback = drawPassage(scene);
   layer.add(fallback);
   const ships = hulls.map(({ width, color }, i) => {
@@ -124,7 +138,9 @@ export function createPassage(scene: Scene, phase: ShipDeck['phase']) {
   return {
     setDetail,
     setVisible: (visible: boolean) => layer.setVisible(visible),
-    update(elapsedMs: number, reduced: boolean) {
+    update(elapsedMs: number, reduced: boolean, unseen: boolean) {
+      const t = reduced ? 0 : elapsedMs / 1000;
+      find.setVisible(unseen).setPosition(818, 470 + 5 * Math.sin(t)).setRotation(.3 + t * .46);
       fleetPositions(elapsedMs, reduced).forEach(({ x, y }, i) => ships[i].setPosition(x, y));
     },
     destroy() {

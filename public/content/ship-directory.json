@@ -1,11 +1,21 @@
 {
   "rooms": {
     "archive": "Archive dome",
-    "passage": "Glass passage"
+    "passage": "Glass passage",
+    "lending": "Lending dome",
+    "pantry": "Pantry",
+    "armory": "Armory",
+    "workshop": "Red’s workshop",
+    "bridge": "Bridge"
   },
   "descriptions": {
     "archive": "A clockwork wren keeps watch over the shelves. Kit binds the books on the left and Felix keeps the archive on the right. The glass passage opens below the reading desk, across from the transporter.",
-    "passage": "The window frame creaks as ships glide past the glass. The window is in the middle, between the lending dome on the left and the archive on the right."
+    "passage": "The window frame creaks as ships glide past the glass. The window is in the middle, between the lending dome on the left and the archive on the right.",
+    "lending": "There’s room to walk all the way round the folding table. Along the far wall, from left to right, are the pantry, the armory, a bare patch of wall, Red’s workshop and the lift to the Bridge. The glass passage is on the right, below the lift.",
+    "pantry": "Nessa Pike keeps the counter on the left. On the right, a door leads back to the folding table in the lending dome.",
+    "armory": "Otis Hale works at the fitting bench on the right. Take the door on the left to get back to the folding table in the lending dome.",
+    "workshop": "Red’s workbench is on the left. A book cart is propped up on the right. Below it, the door leads back to the folding table in the lending dome.",
+    "bridge": "Captain Venn stands on the left. The fleet window is on the right. The lift back to the lending dome is below the captain."
   },
   "stops": {
     "desk": "Reading desk",
@@ -16,7 +26,23 @@
     "passage-door": "Glass passage door",
     "lending-door": "Lending dome door",
     "passage-window": "Passage window",
-    "archive-door": "Archive dome door"
+    "archive-door": "Archive dome door",
+    "pantry-door": "Pantry door",
+    "armory-door": "Armory door",
+    "folding-table": "Folding table",
+    "workshop-door": "Workshop door",
+    "bridge-lift": "Lift to the Bridge",
+    "passage-return": "Passage entrance",
+    "counter": "Pantry counter",
+    "pantry-exit": "Pantry exit",
+    "fitting-bench": "Fitting bench",
+    "armory-exit": "Armory exit",
+    "red": "Red’s workbench",
+    "cart": "Book cart",
+    "workshop-exit": "Workshop exit",
+    "venn": "Captain’s station",
+    "fleet": "Fleet window",
+    "lending-lift": "Lift to the lending dome"
   },
   "directions": {
     "here": "Within reach",
@@ -35,20 +61,60 @@
     "talkFelix": "Talk to Felix",
     "openPicker": "New expedition",
     "enterPassage": "Enter glass passage",
-    "readSign": "Read the sign",
     "lookOutside": "Watch the ships",
-    "enterArchive": "Enter archive dome"
+    "enterArchive": "Enter archive dome",
+    "enterLending": "Enter lending dome",
+    "enterPantry": "Enter pantry",
+    "enterArmory": "Enter armory",
+    "enterWorkshop": "Enter Red’s workshop",
+    "rideUp": "Ride up to the Bridge",
+    "rideDown": "Ride down to the lending dome",
+    "backToDome": "Return to the lending dome",
+    "inspectTable": "Inspect the folding table",
+    "previewBoard": "Preview the request board",
+    "talkNessa": "Talk to Nessa Pike",
+    "inspectCounter": "Inspect the counter",
+    "packMeal": "Pack a meal",
+    "talkOtis": "Talk to Otis Hale",
+    "inspectBench": "Inspect the fitting bench",
+    "equipCharm": "Choose a charm",
+    "talkRed": "Talk to Red",
+    "inspectCart": "Inspect the repair",
+    "inspectFind": "Inspect the small object",
+    "identify": "Ask Red to identify the object",
+    "report": "Hear Red’s report again",
+    "handoff": "Return Kit’s thimble",
+    "talkVenn": "Talk to Captain Venn",
+    "briefing": "Hear the briefing and browse the log",
+    "fleetView": "Look out over the fleet"
   },
   "views": {
     "passage": "A little tug slips past the parcel boat. For a moment the windows of the two ships line up, and you can see the stars right through them both. Somebody on the tug waves. You wave back, just in case.",
-    "sign": "A brass star hangs above an open book. The sign reads, “Lending dome. Please bring back the book. You can keep the bookmark.”"
+    "table": "An open book and a brass star are stamped on the folding table. One day the crew will come here to borrow books. That bare wall behind it is reserved for requests. Someone has pencilled a rule on the edge. Please bring back the book. You can keep the bookmark."
   },
   "controls": {
     "interact": "Press E.",
     "whole": "Whole ship. Choose Go to for a direct trip. You’ll arrive within reach. Press E when you’re ready.",
     "here": "Here. Choose Walk to for a guided walk. Press Escape to stop. Whole ship is one tab away.",
     "loading": "Loading scenery before departure. Press Escape to return to the deck.",
-    "failed": "The scenery could not load. You’re still aboard. Retry this trip or return to the deck."
+    "failed": "The scenery could not load. You’re still aboard. Retry this trip or return to the deck.",
+    "take": "Take the small object",
+    "finish": "Save this finish",
+    "pack": "Pack this meal",
+    "equip": "Equip this charm",
+    "current": "Current choice.",
+    "none": "None yet.",
+    "log": "Captain’s log. Choose a briefing to hear it again.",
+    "candidate": "Proposed finish.",
+    "full": "All six slots are full.",
+    "session": "The finish is selected for this session.",
+    "selected": "Selected.",
+    "favorite": "Saved finish.",
+    "watchTug": "Watch the tug",
+    "watchSchool": "Watch the school ship",
+    "temporary": "This session’s finish.",
+    "earlier": "Earlier briefing.",
+    "latest": "Current briefing."
   },
   "save": {
     "center": "Archive dome, central floor.",
@@ -56,5 +122,20 @@
     "unchanged": "Saving is unavailable. Your last save is unchanged.",
     "unavailable": "Saving is unavailable.",
     "temporary": "You can keep playing, but new progress will be lost on reload."
+  },
+  "routes": {
+    "left": "Go round the left end of the table.",
+    "right": "Go round the right end of the table.",
+    "up": "Use the aisle behind the table.",
+    "down": "Use the aisle in front of the table."
+  },
+  "names": {
+    "oak": "Carved oak",
+    "orbits": "Brass orbits",
+    "log-empty": "The cargo register",
+    "log-first": "The first page",
+    "log-shelf": "A full shelf",
+    "log-rose": "The rose window",
+    "log-full": "First Lines"
   }
 }

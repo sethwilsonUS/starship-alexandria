@@ -1,3 +1,4 @@
+import type { BoardFinish, StationChange } from '@/game/shipProgress';
 /**
  * Runtime and v8 local-save state types.
  */
@@ -149,6 +150,7 @@ export interface GameState {
   savedFragmentIds: string[];
   exploration: ExplorationState;
   inventory: Inventory;
+  boardFinish: BoardFinish | null;
   lastShipStop: ShipStopId | null;
   hasSeenHowToPlay: boolean;
   hasSeenSurfaceHints: boolean;
@@ -169,6 +171,7 @@ export interface GameActions {
   closeBook: () => void;
   /** Open a collected fragment for reading (ship library) */
   openLibraryBook: (fragment: BookFragment) => void;
+  confirmStationChange: (change: StationChange) => boolean;
   rememberShipStop: (station: ShipStopId) => void;
   beamToShip: () => void;
   beamToSurface: (mapId: string, themeId?: SavedThemeId) => void;

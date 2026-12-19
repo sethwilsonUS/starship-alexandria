@@ -34,6 +34,7 @@ const TYPEWRITER_SPEED = 30; // ms per character
 export default function DialogueBox() {
   const currentDialogue = useGameStore((s) => s.session.currentDialogue);
   const ttsEnabled = useGameStore((s) => s.settings.narrationEnabled);
+  const muted = useGameStore((s) => s.settings.masterVolume === 0);
   const reducedMotion = useReducedMotion();
   const closeDialogue = useGameStore((s) => s.actions.closeDialogue);
   const [lineIndex, setLineIndex] = useState(0);
@@ -55,6 +56,7 @@ export default function DialogueBox() {
   const returningToCase = currentLine === examined;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const survivor = currentLine?.survivor;
+  const returned = useGameStore((s) => s.inventory.thimble === 'returned');
   // Keep the same sequence through typewriter ticks and the reveal of choices.
   const recording = useMemo(() => {
     const id = currentLine?.voiceLineId;
@@ -275,7 +277,7 @@ export default function DialogueBox() {
       role="dialog"
       aria-modal="true"
       aria-label="Dialogue"
-      aria-describedby={survivor ? 'dialogue-summary' : 'dialogue-text'}
+      aria-describedby="dialogue-summary"
       className="dialogue-box"
       data-survivor={survivor?.id}
       tabIndex={-1}
@@ -297,7 +299,7 @@ export default function DialogueBox() {
         </button>
         {survivor && (
           <div className="speaker">
-            <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id)} />
+            <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id, returned)} />
             <div>
               <strong>{survivor.name}</strong>
               <span>{survivor.role}</span>
@@ -307,17 +309,17 @@ export default function DialogueBox() {
             </span>
           </div>
         )}
-        {survivor && (
-          <p
-            id="dialogue-summary"
-            className="accessible-log"
-            aria-live={ttsEnabled ? 'off' : 'polite'}
-            aria-atomic="true"
-          >
-            {survivor.name}, {survivor.role}. {fullText}
-          </p>
-        )}
-        <p id="dialogue-text" className="dialogue-box__text" aria-hidden={survivor ? true : undefined}>
+        {/* Expose the entire line before focus enters, even when the
+            visible typewriter has only just started. */}
+        <p
+          id="dialogue-summary"
+          className="accessible-log"
+          aria-live={ttsEnabled && !muted ? 'off' : 'polite'}
+          aria-atomic="true"
+        >
+          {survivor ? `${survivor.name}, ${survivor.role}. ${fullText}` : fullText}
+        </p>
+        <p id="dialogue-text" className="dialogue-box__text" aria-hidden="true">
           {/* Keep each four-digit combination together. Preserve the plain
               hyphens for copying, spoken dialogue and the text log. */}
           {displayedText.split(/(\b\d-\d-\d-\d\b[.,!?]?)/).map((part, i) =>

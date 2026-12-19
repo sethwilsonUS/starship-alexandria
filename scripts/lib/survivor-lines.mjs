@@ -39,7 +39,8 @@ export function survivorLines() {
   function add(actor, suffix, value, original = false) {
     const lineId = 'npc.' + actor + '.' + suffix;
     const text = value.trim();
-    const { name: voice, voiceId } = cast[actor];
+    // Venn is the same captain in person. Only npc.captain.* gets the radio mix.
+    const { name: voice, voiceId } = cast[actor === 'venn' ? 'captain' : actor];
     // Tags are per sentence. They never enter the visible or fallback text.
     const delivery = directions[lineId];
     const tags = Array.isArray(delivery) ? delivery : [delivery];
@@ -76,16 +77,23 @@ export function survivorLines() {
     }
   }
   // The ship's crew have no expedition stages or destination pools.
-  const crew = { kit: 'bookbinder', felix: 'felix', captain: 'captain' };
-  for (const [id, file] of Object.entries(crew)) {
-    checkVoice(id);
-    const script = JSON.parse(readFileSync('public/content/' + file + '.json', 'utf8'));
+  function addCrew(id, script) {
     for (const [key, text] of Object.entries(script)) {
       if (!/^[a-z0-9-]+$/.test(key) || typeof text !== 'string' || !text.trim()) {
         throw new Error('Invalid dialogue for ' + id + '.' + key);
       }
       add(id, key, text);
     }
+  }
+  for (const [id, file] of Object.entries({ kit: 'bookbinder', felix: 'felix', captain: 'captain' })) {
+    checkVoice(id);
+    addCrew(id, JSON.parse(readFileSync('public/content/' + file + '.json', 'utf8')));
+  }
+  const crew = JSON.parse(readFileSync('public/content/ship-crew.json', 'utf8'));
+  for (const [id, script] of Object.entries(crew)) {
+    if (id === 'guide') continue; // The ship narrator records these with the navigation prompts.
+    if (id !== 'kit' && id !== 'venn') checkVoice(id);
+    addCrew(id, script);
   }
 
   const hint = load('dialogue').marthaHint;

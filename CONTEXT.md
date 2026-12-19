@@ -2,21 +2,23 @@
 
 The archivist travels from the colony’s library ship to Earth to bring lost literature home. The people who stayed behind still care for the collections.
 
+[Phase 1B](docs/SHIP_EXPANSION.md) opens seven rooms aboard Alexandria. The twelve Earth destinations still offer pages per expedition. The glossary also covers [Phase 1A and later plans](docs/CATACOMBS.md#delivery-phases), including permanent fragment homes, descents and recruitment.
+
 ## Language
 
 ### Places and visits
 
 **Archive dome**:
-Alexandria’s original reading room, with the shelves, Kit’s and Felix’s workspaces and the transporter.
+Alexandria’s original reading room. Kit Finch binds books and Felix Moss keeps the archive. The reading desk and the ship’s only transporter flank the central floor.
 
 **Glass passage**:
 The walkable link between the archive dome and the lending dome, open from the first day. The vaulted bridge between the outer galleries is a separate landmark.
 
 **Lending dome**:
-The second walkable dome aboard Alexandria. The lending library occupies its center, with doors to the pantry, armory and Red’s workshop.
+The second walkable dome aboard Alexandria. A folding table marks the future lending library. Nessa Pike cooks in the pantry, Otis Hale fits gear in the armory and Red works on repairs in his workshop. All three serve on the crew from day one.
 
 **Bridge**:
-Captain Venn’s command deck, one lift ride above the lending dome.
+Captain Venn’s command deck, one lift ride above the lending dome. The Captain’s station and Fleet window are separate stops.
 
 **Named stop**:
 A lasting point of orientation aboard Alexandria, such as a room entrance or the passage window. Its name stays useful when a person moves or an object is picked up.
@@ -25,7 +27,7 @@ A lasting point of orientation aboard Alexandria, such as a room entrance or the
 A named stop where the archivist can use a service or interact with the crew or their surroundings, such as the reading desk or Red’s workbench.
 
 **Ship directory**:
-Alexandria’s guide to nearby landmarks and the rest of the ship. It offers a guided walk within a room or a direct trip to a room or station.
+Alexandria’s guide to nearby landmarks and the rest of the ship. **Here** offers a guided walk within a room. **Whole ship** offers a direct trip to a room or station.
 
 **Destination**:
 One of the places on Earth the archivist can choose at the transporter. The Ruined Scriptorium is the same destination however often the archivist returns.
@@ -121,7 +123,7 @@ Replaceable materials recovered during a descent. Loose salvage is the portion t
 _Avoid_: Project part, keepsake
 
 **Inventory**:
-Everything the archivist carries, including supplies, equipment and story finds. The pack is only the supply portion.
+Everything the archivist carries, including supplies, equipment and story finds. Only supplies take up pack slots. A story find such as the small metal object from the glass passage travels separately until returned.
 _Avoid_: Pack
 
 **Pack**:

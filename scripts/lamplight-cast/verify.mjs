@@ -13,8 +13,11 @@ import {
   DECK_ARCHIVIST_KEY,
   BOOKBINDER_ID,
   FELIX_ID,
+  ROOM_CREW,
+  castSheet,
   SURVIVORS,
   npcFrame,
+  kitFrame,
   welcomeFrame,
   npcPortrait,
   npcKey,
@@ -34,7 +37,8 @@ const manifest = JSON.parse(read(base + 'manifest.json').toString());
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 assert.deepEqual(SURVIVORS, catalog);
 assert.deepEqual(survivorIds, catalog);
-const crew = [BOOKBINDER_ID, FELIX_ID];
+const welcome = [BOOKBINDER_ID, FELIX_ID];
+const crew = [...welcome, ...ROOM_CREW];
 for (const id of crew) assert(!catalog.includes(id));
 const characters = ['archivist', ...catalog, ...crew];
 for (const source of manifest.sources)
@@ -58,7 +62,7 @@ for (const asset of manifest.assets) {
   }
   assets.set('/lamplight/cast/' + asset.file, asset);
 }
-assert.equal(assets.size, characters.length * 2 + 1);
+assert.equal(assets.size, characters.length * 2 + 2);
 const queued = new Map();
 const scene = {
   textures: { exists: (key) => queued.has(key) },
@@ -72,7 +76,12 @@ const scene = {
 };
 preloadCast(scene);
 preloadCast(scene);
-assert.equal(queued.size, characters.length + 1);
+assert.equal(queued.size, characters.length + 1 - ROOM_CREW.length);
+for (const id of ROOM_CREW) {
+  const { key, url, frame } = castSheet(id);
+  assert(!queued.has(key), 'A room-specific sheet delayed launch: ' + id);
+  scene.load.spritesheet(key, url, frame);
+}
 const deck = queued.get(DECK_ARCHIVIST_KEY);
 assert.equal(deck?.file, 'deck-archivist.webp');
 assert.equal(deck.width, 3072);
@@ -82,9 +91,20 @@ for (const id of characters) {
   const atlas = queued.get(id === 'archivist' ? ARCHIVIST_KEY : npcKey(id));
   assert(atlas, 'Missing ' + id);
   assert.equal(atlas.file, id + '-sheet.webp');
-  assert.equal(atlas.width, id === 'archivist' ? 3072 : 1152);
-  assert.equal(atlas.height, id === 'archivist' ? 3456 : crew.includes(id) ? 1344 : 768);
-  assert.equal(atlas.frames, (atlas.width * atlas.height) / (192 * 192));
+  if (id === BOOKBINDER_ID) {
+    assert.equal(atlas.width, 1728);
+    assert.equal(atlas.height, 1920);
+    assert.equal(atlas.frames, 84);
+    const returned = assets.get(npcPortrait(id, true));
+    assert.equal(returned.file, 'kit-thimble.png');
+    assert.equal(returned.width, 480);
+    assert.equal(returned.height, 480);
+  } else {
+    assert.equal(atlas.width, id === 'archivist' ? 3072 : 1152);
+    assert.equal(atlas.height, id === 'archivist' ? 3456 : welcome.includes(id) ? 1344 : 768);
+    assert.equal(atlas.frames, (atlas.width * atlas.height) / (192 * 192));
+    assert.equal(npcPortrait(id, true), npcPortrait(id));
+  }
   const face = assets.get(npcPortrait(id));
   assert.equal(face.width, 480);
   assert.equal(face.height, 480);
@@ -97,12 +117,20 @@ for (const id of characters) {
     active.add(frame);
   }
   assert.equal(active.size, 24);
-  if (crew.includes(id)) {
+  if (welcome.includes(id)) {
     for (let ms = 0; ms < 7000; ms += 10) {
       assert.equal(welcomeFrame(id, ms, true), id === BOOKBINDER_ID ? 41 : 34);
       const frame = welcomeFrame(id, ms, false);
       assert(Number.isInteger(frame) && frame >= 0 && frame < atlas.frames);
       active.add(frame);
+    }
+    if (id === BOOKBINDER_ID) {
+      assert.equal(active.size, 42);
+      for (const frame of [...active]) {
+        assert.equal(kitFrame(frame, false), frame);
+        assert.equal(kitFrame(frame, true), frame + 42);
+        active.add(kitFrame(frame, true));
+      }
     }
     assert.equal(active.size, atlas.frames);
   }
@@ -146,5 +174,5 @@ for (let row = 0; row < 4; row++) {
   assert.deepEqual([...selected], Array.from({ length: 16 }, (_, i) => start + i));
 }
 console.log(
-  `Lamplight • ${characters.length} portraits, ${characters.length + 1} sheets, ${lanternOffsets.length} Earth lamp offsets, 4 ship and Earth walk / idle cycles, 12 victory gestures, 4 petting gestures, ${catalog.length} survivor loops and ${crew.length} crew loops verified.`
+  `Lamplight • ${characters.length + 1} portraits, ${characters.length + 1} sheets, ${lanternOffsets.length} Earth lamp offsets, 4 ship and Earth walk / idle cycles, 12 victory gestures, 4 petting gestures, ${catalog.length} survivor loops and ${crew.length} crew loops verified.`
 );

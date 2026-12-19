@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 import { verifyPassage } from './passage.mjs';
+import { verifyInterior } from './interiors.mjs';
 import {
   SHIP_ART,
   SHIP_BAY_SIZE,
@@ -210,3 +211,27 @@ console.log(
   'Lamplight • 16 room exposures, four exterior layers, six animated textures, 21 distinct spines, walkable floor, desk, pad, wren pin and 0–1,000 fragment shelf layouts verified.',
 );
 await verifyPassage();
+await verifyInterior('lending');
+await verifyInterior('pantry');
+await verifyInterior('armory');
+await verifyInterior('workshop');
+await verifyInterior('bridge');
+// The ships drift six pixels each way behind the glazing. The whole frame
+// must stay clear of the arch at both resolutions, even when motion stops.
+for (const folder of ['lamplight', 'graphics']) {
+  const alpha = await sharp(read(`public/${folder}/bridge/interior.webp`))
+    .resize(SHIP_ART.width, SHIP_ART.height)
+    .extractChannel('alpha')
+    .raw()
+    .toBuffer();
+  for (const [x, y, width] of [[715, 182, 217], [928, 271, 260], [1104, 179, 130]]) {
+    const dx = Math.ceil(width / 2);
+    const dy = Math.ceil((width * 96) / 448) + 6;
+    for (let row = y - dy; row <= y + dy; row++) {
+      for (let col = x - dx; col <= x + dx; col++) {
+        const opacity = alpha[(row - SHIP_ART.top) * SHIP_ART.width + col - SHIP_ART.left];
+        if (opacity > 90) assert.fail(`${folder} bridge hides the fleet at (${col}, ${row})`);
+      }
+    }
+  }
+}

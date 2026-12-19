@@ -4,6 +4,7 @@ import { parse } from 'yaml';
 import type { VoiceManifest } from '@/utils/voiceManifest';
 import { describe, it, expect } from 'vitest';
 import { EXPEDITION_THEMES } from '@/game/expeditions/themes';
+import shipCrew from '../../../public/content/ship-crew.json';
 import { marthaBookHint, yamlToNPC } from '../npcs';
 import type { DialogueContentYaml, NPCYaml } from '@/utils/contentLoader';
 
@@ -127,16 +128,18 @@ it('matches the text and distinct voice of every survivor and crew member', () =
   const { marthaHint }: DialogueContentYaml = parse(readFileSync('public/content/dialogue.yaml', 'utf8'));
   const { clips }: VoiceManifest = JSON.parse(readFileSync('public/audio/voices/manifest.json', 'utf8'));
   const recordings = clips.filter(({ lineId }) => lineId.startsWith('npc.'));
+  const hash = (text: string) => createHash('sha256').update(text.trim()).digest('hex').slice(0, 16);
   const spoken = new Map<string, string>();
   function record(id: string, text: string) {
     expect(spoken.has(id), id).toBe(false);
-    spoken.set(id, createHash('sha256').update(text.trim()).digest('hex').slice(0, 16));
+    spoken.set(id, hash(text));
   }
 
   const actors = new Set<string>();
   function checkActor(id: string, name: string) {
+    const prefixes = id === 'captain' ? ['npc.captain.', 'npc.venn.'] : [`npc.${id}.`];
     const voices = new Set(
-      recordings.filter((clip) => clip.lineId.startsWith(`npc.${id}.`)).map((clip) => clip.voice),
+      recordings.filter((clip) => prefixes.some((prefix) => clip.lineId.startsWith(prefix))).map((clip) => clip.voice),
     );
     expect(voices.size, name).toBe(1);
     const [voice] = voices;
@@ -152,6 +155,16 @@ it('matches the text and distinct voice of every survivor and crew member', () =
       record(voiceLineId, text);
     }
     checkActor(npc.id, npc.name);
+  }
+  const { guide, ...aboard } = shipCrew;
+  for (const [key, text] of Object.entries(guide)) {
+    const id = 'nav.ship.guide.' + key;
+    expect(clips.find(({ lineId }) => lineId === id), id).toMatchObject({ voice: 'George', textHash: hash(text) });
+  }
+  for (const [actor, script] of Object.entries(aboard)) {
+    for (const [key, text] of Object.entries(script)) record(`npc.${actor}.${key}`, text);
+    // Kit also has archive greetings. Venn also has intercom notices.
+    if (actor !== 'kit' && actor !== 'venn') checkActor(actor, actor);
   }
   const crew = { kit: 'bookbinder', felix: 'felix', captain: 'captain' };
   for (const [actor, file] of Object.entries(crew)) {

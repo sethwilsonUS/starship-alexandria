@@ -133,7 +133,8 @@ function book(a) {
     path('M31 57L37 58L31 62Z M74 54L69 56L75 59Z M75 68L70 70L75 64Z', brass) +
     sparkle(65, 64, 4.8, light) +
     stroke('M38 64L43 65M38 66L41 66.5', light, 1.05) +
-    (a.deck ? '' : mitten(30, 66, skin, shade, 1, 0.95) + mitten(75, 63, skin, shade, -1, 0.9))
+    (a.deck ? '' : mitten(30, 66, skin, shade, 1, 0.95) + mitten(75, 63, skin, shade, -1, 0.9)) +
+    (a.returned && !a.deck ? at(35, 64, swing(0, 0, -25, thimble())) : '')
   );
 }
 
@@ -163,6 +164,38 @@ function cup() {
     path('M-7-5Q-3-7 3-6L5-4L7-5Q2-2-7-5Z', ruby) +
     stroke('M4-7L5-4L7-6', ink, 1.35) +
     sparkle(1, 1.3, 3.45, red)
+  );
+}
+
+// The index still marks the page during the first welcome. The dimpled silver
+// thimble on the next finger catches the needle at the head of the binding.
+function thimble() {
+  return (
+    cut('M-4-3L1-3Q5-3 5 0Q5 3 1 3H-4Z', slate, 1.28) +
+    path('M-3-2.6H2Q5-2 4 1L1 1L-3 2Z', ice) +
+    stroke('M-3-3V3', silver, 1.75) +
+    stroke('M-3-3V0', pearl, 1.06) +
+    spot(-.6, -.7, .64, slate) + spot(1.4, .5, .62, slate) + spot(2, -1.45, .54, slate) +
+    sparkle(2.5, -2.6, 2.4, pearl)
+  );
+}
+
+function stitch(a) {
+  const push = a.read;
+  const x = 29 + 5 * push;
+  const y = 63 - 2.5 * push;
+  const thread = `M42 65Q${33 - push * 6} ${74 + 3 * push} ${x + 4} ${y}`;
+  const needle = `M${x + 3} ${y}L42 60`;
+  return (
+    stroke(thread, ruby, 2.05) + stroke(thread, light, 1.06) +
+    stroke(needle, ink, 2.3) + stroke(needle, ice, 1.1) +
+    cut(
+      `M19 62L${x - 8} ${y - 1}Q${x - 7} ${y - 7} ${x - 2} ${y - 3}L${x} ${y + 3}Q${x - 5} ${y + 7} 20 67Z`,
+      skin, 1.27
+    ) +
+    at(x, y,
+      stroke('M-7-3L-5-1M-7 4L-3 3', shade, 1.05) +
+      swing(0, 0, -14 + 8 * push, thimble()))
   );
 }
 
@@ -204,13 +237,16 @@ function offer(a) {
         stroke('M-2-4L1-4', '#ffdf9f', 1.2)
     )
   );
+  const hand = a.returned && !a.welcome
+    ? stitch(a)
+    : markPlace(mark) + (a.returned ? at(32, 62, swing(0, 0, -19, thimble())) : '');
   const boards = group(`translate(1 ${a.breath * 0.4}) scale(${0.79 - 0.08 * mark} 1)`, book(a));
   return (
     stand() +
     apron(true) +
     sleeve +
     head(a, face(a), 1.45) +
-    swing(25, 63, 5 * mark + 1.2 * a.sway, boards + markPlace(mark)) +
+    swing(25, 63, 5 * mark + 1.2 * a.sway, boards + hand) +
     at(x, y, cup()) +
     grip
   );
@@ -220,7 +256,7 @@ function paint(a) {
   return apron() + head(a, face(a), 1.45) + at(0, a.breath * 0.51, swing(49, 64, a.sway * 2.25, book(a)));
 }
 
-export function bookbinder(frame = 0, deck = false) {
+export function bookbinder(frame = 0, deck = false, returned = false) {
   const t = (frame * Math.PI) / 12;
   if (frame >= 24) {
     const step = frame - 24;
@@ -230,6 +266,8 @@ export function bookbinder(frame = 0, deck = false) {
     const lift = ease(9, 8);
     return outlined(offer, {
       deck,
+      returned,
+      welcome: true,
       mark: ease(0, 5),
       reach: ease(5, 4),
       lift,
@@ -241,6 +279,7 @@ export function bookbinder(frame = 0, deck = false) {
   }
   return outlined(deck ? offer : paint, {
     deck,
+    returned,
     mark: 0,
     reach: 0,
     lift: 0,

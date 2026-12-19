@@ -30,6 +30,7 @@ The arrows describe data flow, not import permission. In particular, the generat
 React manages the document interface, keyboard focus and accessible alternatives to the canvas.
 
 - First-run How to Play, the returning-player audio gate and persistent player options
+- The [ship directory and station choices](../src/components/ShipUtilities.tsx), [station activities](../src/components/StationActivity.tsx) and [read-only inventory](../src/components/InventoryModal.tsx)
 - Destination selection and field notes
 - Dialogue choices and explicit close controls
 - The searchable library, Curiosities and reading view
@@ -45,7 +46,8 @@ The desktop canvas fills its parent. [desktopViewport](../src/game/viewport.ts) 
 
 - `BootScene` preloads local assets and typed content catalogs.
 - [Ship stops](../src/game/lamplight/shipStops.ts) supply the name, painted target, approach and actions for each place on deck. The directory (`M`) asks the scene for the bearings from the archivist’s feet. A guided walk ends with an announcement and waits for input. Pressing `E` runs a sole action immediately or offers the available choices. The scene rechecks the stop before using a choice. The inventory (`I`) reads supplies, equipment and story finds without changing any of them. On Earth the same keys keep their map and status meanings.
-- `ShipScene` owns a stay aboard. One scene handles the archive and glass passage. Each room has a floor, an entrance and local stops. Doors and the directory’s Whole ship tab change the visible room, move to a named approach, announce it and wait. Here walks to local stops only. The window and both doors remain usable if the passage artwork fails to load. The [room sounds](../src/game/audio/shipSounds.ts) share the ambience channel and yield to speech.
+- [ShipScene](../src/game/scenes/ShipScene.ts) owns one stay aboard across [all seven rooms](SHIP_EXPANSION.md#room-to-explore). Doors, the lift and **Whole ship** move to a [named stop](adr/0006-named-ship-stops.md), announce it and wait. **Here** walks within the current room. The [table route](../src/game/lamplight/tableRoute.ts) keeps free movement, guided walks, pointer routes and spoken aisle directions consistent around the folding table.
+- The [passage](../src/game/lamplight/passage.ts) and [rooms beyond it](../src/game/lamplight/rooms.ts) load on first entry. Switching rooms hides the previous layer and keeps the crew’s conversation counts and any pending epilogue. A failed scenery download leaves the stops and controls usable.
 - Clicking a station walks to it and uses it. `K` and `F` visit Kit and Felix for a conversation. `L` opens the library in place. `Enter` or `Space` opens the mission picker anywhere aboard. The player stays put until the destination is ready. On success the archivist walks to the pad from the archive floor or takes the final few steps after a cut from another room. Reduced motion skips the walk and camera movement. A real return lands on the pad.
 - `ExploreScene` renders the expedition on an 80-pixel grid. It coordinates field of view, movement, interactions, footsteps and scene effects.
 
@@ -62,6 +64,8 @@ Phaser is a presentation and spatial-runtime layer. It must not decide persisten
 Zustand owns progression, settings, and modal/game-phase state. Components select only the fields they need and invoke store actions instead of mutating nested state directly.
 
 The store deliberately contains both durable and expedition-scoped data. The persistence boundary, not the TypeScript object shape, decides which values survive a reload.
+
+[Station changes](../src/game/shipProgress.ts) check the stop and current progress before committing a choice. The preview, meal and charm panels keep the proposed choice in React until confirmation. A single `inventory.thimble` value advances from `unseen` to `found`, `identified` and `returned`. It controls the pickup, inventory entry, Red’s report and Kit’s bench together. [Venn’s log](../src/game/lamplight/shipCrew.ts) derives its entries from the recovered fragment count, so a first visit includes every earned briefing.
 
 ### Event bridge and input
 
@@ -155,6 +159,8 @@ The semantic adapter in `semanticTilemap.ts` converts this output to the compati
 
 `public/content/` holds the narrative catalogs, dialogue data and literary excerpts. Typed adapters turn YAML and excerpt files fetched from stable `/content/...` URLs into game records. A root-level `content/` directory is forbidden because it would create a second, build-time-only truth.
 
+The [directory](../public/content/ship-directory.json), [crew script](../public/content/ship-crew.json) and [inventory](../public/content/inventory.json) supply ship labels, captions and recording text. Venn’s in-person lines stay separate from the [intercom rotation](../public/content/captain.json).
+
 `scripts/validate-content.js` checks required fields, unique IDs, text paths, source metadata, allowed theme IDs, two NPCs per theme and Project Gutenberg boilerplate. It requires one vault per site in `VAULT_THEMES` and rejects vaults elsewhere. The production build runs content validation first.
 
 The [static text route](../src/app/content/fragment-texts/route.ts) reads each listed file at build time. On startup, `getAllFragments` fills its text cache from a single `/content/fragment-texts` response and requests any missing file separately. The game supplies this catalog to the generator. Callers without a catalog use `DEFAULT_FRAGMENT_CATALOG`.
@@ -169,10 +175,11 @@ Zustand writes the following fields to `starship-alexandria-save` under schema v
 
 - Player identity
 - Six supply slots, equipped gear and the saved state of the shipboard find
+- The preferred request board finish (`oak`, `orbits` or `null`)
 - Collected fragment IDs
 - Visited maps, discovered NPCs, read non-vault journals and collected artifacts
-- Completion of How to Play onboarding
-- Narration, SFX, ambience, music, master volume and motion preferences
+- Completion of How to Play onboarding and the first surface hints
+- Narration, intercom, SFX, ambience, music, master volume and motion preferences
 - The previously selected destination
 - The stable ID of the last ship stop reached, or `null` for the archive dome’s central floor
 
@@ -182,11 +189,11 @@ Vault clues are scoped to the active expedition and vault ID. They are never mig
 
 ### Resuming aboard
 
-`lastShipStop` was added to v8 after the inventory. Saves without a stop open on the central floor. Free walking records a stop when the player releases the movement keys or uses the station. Guided walks and clicks record the destination on arrival. Passing a landmark en route leaves the previous stop intact.
+Early v8 saves can lack `lastShipStop` or `boardFinish`. [Migration](../src/store/saveMigration.ts) defaults each missing field to `null`. The [Phase 1B fixture](../e2e/fixtures/phase-1b.json) exercises both fields in the [ship journey](../e2e/ship-journey.spec.ts). Free walking records a stop when the player releases the movement keys or uses the station. Guided walks and clicks record the destination on arrival. Passing a landmark en route leaves the previous stop intact.
 
 The launch screen names the stop. After Resume, the archivist stands at its current approach with no conversation or walk in progress. The event log and recorded narration identify the location. Choosing a destination keeps the stop until beam-down succeeds. An interrupted Earth trip resumes on the central floor with recovered pages intact. An actual beam-up records the pad and can trigger the crew welcome or a new binding. Reloading there leaves the crew at work.
 
-The game protects a save with an unknown stop in case it belongs to a newer build. A failed write or a change in another tab also leaves the original bytes intact. The warning appears in text. When narration is enabled, its recording waits for the audio gate and an available speech channel.
+The game protects a save with an unknown stop or finish in case it belongs to a newer build. A failed write or a change in another tab also leaves the original bytes intact. The warning appears in text. When narration is enabled, its recording waits for the audio gate and an available speech channel.
 
 ### The archive on return
 
@@ -205,7 +212,8 @@ The ship and East Branch soundscapes load with the game. Other sites request the
 - Phaser plays local sound effects, footsteps and ambience.
 - All game speech uses local recordings. [Story cues](../src/content/storyVoice.ts) and [navigation cues](../src/game/audio/navigationNarration.ts) pair the printed text with an ordered list of clip IDs. The [speech player](../src/utils/speech.ts) checks the whole list, buffers the next clip and ducks music once per sequence. A new request or dismissal cancels the entire sequence, including any pending keyboard hint. A reading can pause and resume at the same position.
 - The player retries a failed MP3 with the same performance in OGG on compatible browsers before playback starts. Text remains available if both fail. A failed manifest request can retry on the next line. The player never invokes system speech. Screen-reader labels and the text log remain independent of narration.
-- [Captain Venn’s intercom](../src/game/audio/intercom.ts) counts five minutes of focused time on deck or in the library. Reading counts toward the interval, but a pending notice waits for an unobstructed deck and a free speech channel. Leaving the ship resets the timer. Each set plays all thirteen notices before reshuffling. Options stores the intercom preference separately.
+- Music and hum continue across room changes. [Room sounds](../src/game/audio/shipSounds.ts) share the ambience channel and yield to speech. A change of room cancels the previous sound, including a pending download.
+- [Captain Venn’s intercom](../src/game/audio/intercom.ts) counts five minutes of focused time on deck or in the library. The Bridge pauses broadcasts and the timer for the entire visit, including reading. Elsewhere reading counts toward the interval, but a pending notice waits for an unobstructed deck and a free speech channel. Leaving the ship resets the timer. Each set plays all thirteen notices before reshuffling. Options stores the intercom preference separately.
 - Both systems respect the player's settings and the global audio lock.
 - A locked vault and a successful opening have separate audio cues. Reopening a vault plays neither. The dialogue gives the outcome even if sound is disabled or a cue failed to load. Four-digit combinations stay together in the visible text.
 - Each successful step draws from four shuffled sounds for the landing surface, with slight variation in pitch and volume. Each surface remembers its last sound across shuffles. The ship uses the wood set.
@@ -223,7 +231,7 @@ Every essential cue has an alternative outside the canvas. The HTML layer provid
 - A scrolling How to Play guide and labeled utility controls with discoverable shortcuts
 - Focus trapping and return, inert backgrounds and explicit Close buttons for overlays
 - ARIA live updates for movement, discoveries and status
-- Semantic tabs and tab panels in the ship library
+- Semantic tabs and tab panels in the library and ship directory
 - A text map with location, room names, landmarks, compass bearings and walking distances
 - Visible equivalents for sound cues and reduced-motion alternatives for effects
 
@@ -247,7 +255,7 @@ Automated checks cannot judge whether the canvas/HTML handoff forms a coherent s
 
 1. Traverse the first-run How to Play guide without a pointer. Confirm its heading structure, reading order, loading status, non-dismissible Escape behavior, and disabled/enabled Begin state are announced sensibly. Play and stop its prerecorded narration. Verify the visible status changes and no browser speech voice replaces the committed clip.
 2. Begin, confirm focus moves to the game-controls region, open Options with both its HUD button and `O`, and turn narration off for one pass so VoiceOver and game narration do not talk over one another. Close Options after each route and confirm focus returns to its invoking button or the game-controls region.
-3. Walk to the reading desk and use `E`. Browse by title, filter the catalog, open a recovered fragment if available and check focus on return. Visit Curiosities, close the archive and reopen it with `L`. Close it and press `Enter` to choose a destination. Press `Page Down` to reach the second page and check focus on the Aurora Observatory. Listen for the fragment count. Use `Page Up` to return. Choose a destination and confirm the transition is announced once.
+3. Walk to the reading desk and use `E`. Browse by title, filter the catalog, open a recovered fragment if available and check focus on return. Visit Curiosities, close the archive and reopen it with `L`. Close it and follow the [ship directory route](SHIP_EXPANSION.md#walking-and-the-ship-directory). Pack a meal at the pantry counter and confirm it in `I`. Press `Enter` from game controls to choose a destination. Press `Page Down` to reach the second page and check focus on the Aurora Observatory. Listen for the fragment count. Use `Page Up` to return. Choose a destination and confirm the transition is announced once.
 4. On Earth, request the `I` status summary. Move, encounter a blocked tile, collect the area map, speak to a survivor and read a journal and excerpt. At a site with a vault, find the clue and open the vault. If it has a keepsake left, check that its description is announced. At a site without a vault, check that the final loose page completes the count shown at departure.
 5. Open the textual map with `M`. Use the arrows to check room names, bearings, step counts and known landmarks. Walk to the pad with `Enter`, stop partway using `Escape`, then reopen the map and finish the walk. Confirm that the return trip and shelf update are understandable without the canvas.
 6. Open How to Play with both its HUD button and `?`. Play and stop the same prerecorded guide narration. At each guide, dialogue, map, reader, mission picker, and Options view, verify focus enters the overlay, stays inside it, and returns to the invoking control/region after Close or `Escape`. Confirm closing the guide stops narration and neither utility shortcut stacks a dialog over another overlay.

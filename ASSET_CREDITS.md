@@ -16,9 +16,14 @@ illustrations and rendering code. The game uses the finished files in
 
 | Artwork | Source and reproduction | Runtime inventory |
 | --- | --- | --- |
-| Archivist, two crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
+| Archivist, six crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
 | Archive dome, glass passage entrance, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) and [high-resolution decks](public/graphics/deck/) |
 | Glass passage and passing colony ships | [Blender room and hull models](scripts/lamplight-ship/PASSAGE.md) | [Glass passage](public/lamplight/passage/manifest.json) and [high-resolution views](public/graphics/passage/) |
+| Lending dome and both request board finishes | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Lending dome](public/lamplight/lending/manifest.json) and [high-resolution view](public/graphics/lending/) |
+| Nessa’s pantry, night shift griddle and serving counter | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Pantry](public/lamplight/pantry/manifest.json) and [high-resolution view](public/graphics/pantry/) |
+| Otis’s fitting bench, charms and empty racks | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Armory](public/lamplight/armory/manifest.json) and [high-resolution view](public/graphics/armory/) |
+| Red’s workshop, repaired book cart and paw switch | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Workshop](public/lamplight/workshop/manifest.json) and [high-resolution view](public/graphics/workshop/) |
+| Bridge, register and fleet window | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Bridge](public/lamplight/bridge/manifest.json) and [high-resolution view](public/graphics/bridge/) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, Haven, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 | *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |
@@ -79,7 +84,7 @@ disclosure.
 
 The cast uses synthetic ElevenLabs v3 performances. Lily’s first greeting as Martha and the opening transmission use the same takes as the film *Keep That Light On*. George narrates the transmission, Laura calls from the reading room as Nell, and Chris replies from Alexandria. Daniel describes the descent and landing. The opening also features the original score *The Call*. George also performs the How to Play briefing, navigation and epilogue.
 
-Aboard ship, Chris returns from the radio exchange as Felix Moss, the archive keeper (37 conversation lines and 32 shelf notes). Evelyn plays Kit Finch, the bookbinder. Janet plays Captain Venn over the intercom (13 lines). See the [literary sources for Felix’s dialogue](docs/ARCHIVE_NOTES.md) and the [local recordings](public/audio/voices/manifest.json).
+Aboard ship, Chris returns from the radio exchange as Felix Moss, the archive keeper (37 conversation lines and 32 shelf notes). Evelyn plays Kit Finch, the bookbinder. Janet plays Captain Venn over the intercom and in person on the Bridge. Kelli LaShae plays Nessa Pike, the cook. Brett plays Otis Hale, the armorer. Sigma Centauri voices Red, the maintenance robot. See the [literary sources for Felix’s dialogue](docs/ARCHIVE_NOTES.md) and the [local recordings](public/audio/voices/manifest.json).
 
 | Recovery site | First survivor | Second survivor |
 | --- | --- | --- |

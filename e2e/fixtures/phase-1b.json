@@ -1,0 +1,65 @@
+{
+  "version": 8,
+  "state": {
+    "schemaVersion": 8,
+    "player": {
+      "id": "00000000-0000-4000-8000-00000000001b",
+      "name": "Explorer"
+    },
+    "collectedFragmentIds": [
+      "alice-cat",
+      "treasure-island-map",
+      "midsummer-song",
+      "dickinson-hope",
+      "willows-spring",
+      "bible-job-38",
+      "gitanjali-journey",
+      "time-machine-eclipse",
+      "faerie-queene-lion",
+      "oz-yellow",
+      "tempest-act-1",
+      "douglass-sloop",
+      "odyssey-storm",
+      "inferno-ulysses",
+      "dorian-gray-artist",
+      "canterbury-knights-tale",
+      "meditations-teachers",
+      "little-women-inkstand",
+      "holmes-stairs",
+      "anne-october"
+    ],
+    "exploration": {
+      "visitedMaps": [
+        "earth-expedition-1796112000000",
+        "earth-expedition-1796112900000",
+        "earth-expedition-1796113800000",
+        "earth-expedition-1796114700000",
+        "earth-expedition-1796115600000",
+        "earth-expedition-1796116500000",
+        "earth-expedition-1796117400000"
+      ],
+      "discoveredNPCs": ["martha", "june", "walter"],
+      "readJournals": ["journal-library-holds"],
+      "collectedArtifacts": ["artifact-glasses"]
+    },
+    "inventory": {
+      "pack": [{ "id": "pancake", "quantity": 1 }, null, null, null, null, null],
+      "equipped": { "weapon": null, "armor": null, "charm": "wren-spring" },
+      "thimble": "returned"
+    },
+    "boardFinish": "orbits",
+    "lastShipStop": "venn",
+    "hasSeenHowToPlay": true,
+    "hasSeenSurfaceHints": true,
+    "settings": {
+      "narrationEnabled": false,
+      "sfxEnabled": true,
+      "ambienceEnabled": false,
+      "musicEnabled": true,
+      "intercomEnabled": false,
+      "masterVolume": 0.55,
+      "motionPreference": "reduce"
+    },
+    "previousThemeId": "library"
+  }
+}

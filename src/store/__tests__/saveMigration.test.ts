@@ -91,6 +91,7 @@ describe('save migration seam', () => {
       ...input,
       schemaVersion: 8,
       lastShipStop: null,
+      boardFinish: null,
       inventory: {
         pack: [null, null, null, null, null, null],
         equipped: { weapon: null, armor: null, charm: null },

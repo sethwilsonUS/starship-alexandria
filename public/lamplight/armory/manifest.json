@@ -1,0 +1,43 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "room": "armory",
+  "origin": "Original armory interior for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.py",
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
+    },
+    {
+      "file": "scripts/lamplight-ship/rooms.py",
+      "sha256": "d9963d2a0d8351f1604c97f8e4bd5472a7b7f29927ad77f6504b3150b371ff1b"
+    },
+    {
+      "file": "scripts/lamplight-ship/armory.py",
+      "sha256": "d0b5afe9aa3b5092ccce77bf74017017344c4221f83e6a15ce8ecc23255df7af"
+    },
+    {
+      "file": "scripts/lamplight-ship/interiors.mjs",
+      "sha256": "b7b1a38adc15ac0fcbea948f65f5db6d5314421d49bf2546442b57cd73868bad"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/armory/interior.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "bca5b08bc0e8b2a260f1c7ae44c5ca432f0e96015219a8c64cf6e9e6be0db91d"
+    },
+    {
+      "file": "public/graphics/armory/interior.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "25adbdbb772bc9042038b6edd3dd87821861654df0434114f055338e4908fa27"
+    }
+  ]
+}

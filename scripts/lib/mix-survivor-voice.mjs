@@ -91,6 +91,16 @@ export function mixVoice(line, file, folder) {
         'aecho=0.91:0.97:25|49:0.105|0.055',
       );
     }
+    if (line.lineId.startsWith('npc.red.')) {
+      // Red speaks through a little metal grille. Keep the dry consonants
+      // prominent over the short reflections from inside his chassis.
+      filters.push(
+        'highpass=f=135',
+        'lowpass=f=9000',
+        'equalizer=f=1100:t=q:w=2:g=1.4',
+        'aecho=0.56:0.92:7|13|17:0.205|0.145|0.07',
+      );
+    }
     if (wordCount >= 8 && pace > 192) filters.push('atempo=' + Math.max(0.84, 192 / pace).toFixed(4));
   }
   const measured = meter(file, filters);

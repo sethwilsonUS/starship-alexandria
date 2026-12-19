@@ -12,12 +12,12 @@ import { useGameStore } from '@/store/gameStore';
 import { getBookCatalogSync } from '@/data/books';
 import { getAllArtifacts } from '@/data/artifacts';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
-import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/lamplight/ship';
+import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE, SHIP_CENTER } from '@/game/lamplight/ship';
 import type { DialogueLine } from '@/types/store';
 import type { BookFragment } from '@/types/books';
 import { speak } from '@/utils/speech';
 import { useDeckHints, useGuidedArrival } from './useDeckHints';
-import { shipStop } from '@/game/lamplight/shipStops';
+import { availableStop, shipStop } from '@/game/lamplight/shipStops';
 import { useModalFocus } from './useModalFocus';
 import Bench from './Bench';
 import styles from './LibraryShelf.module.css';
@@ -90,13 +90,14 @@ function ShelfSelector({ count }: { count: number }) {
 type Station = EventBridgeEvents['deck-station']['station'];
 
 function DeckHint({ station }: { station: Station }) {
+  const find = useGameStore((s) => s.inventory.thimble);
   if (!station)
     return (
       <>
         <kbd>WASD</kbd> or arrows to walk
       </>
     );
-  const { name, actions, prompt } = shipStop(station);
+  const { name, actions, prompt } = availableStop(station, find);
   return (
     <button
       type="button"
@@ -230,7 +231,9 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
             <span className={styles.mission}>Mission Complete ·</span> Epilogue
           </button>
         )}
-        <span role="status" aria-atomic="true" className={station || walking ? styles.station : complete ? styles.optional : undefined}>
+        <span role="status" aria-atomic="true"
+          data-prompt-side={station && shipStop(station).approach.x < SHIP_CENTER.x ? 'right' : 'left'}
+          className={station || walking ? styles.station : complete ? styles.optional : undefined}>
           {walking ? (
             <button
               ref={stopWalk}

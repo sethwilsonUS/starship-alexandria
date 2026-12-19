@@ -315,6 +315,7 @@ test('passage directions cancel on arrival and the window description can be rep
   await walk('Passage window');
   await expect.poll(() => timesPlayed('nav.ship.controls.interact')).toBeGreaterThan(0);
   await page.keyboard.press('e');
+  await page.getByRole('button', { name: 'Watch the ships', exact: true }).press('Enter');
   await expect.poll(() => timesPlayed(view)).toBe(1);
   const dialog = page.getByRole('dialog', { name: 'Dialogue' });
   await dialog.getByRole('button', { name: 'Stop narration' }).press('Enter');

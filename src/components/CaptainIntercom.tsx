@@ -12,10 +12,15 @@ export default function CaptainIntercom() {
   useEffect(() => {
     const setMode = createIntercom(setText);
     let transporting = false;
+    let onBridge = false;
     const update = () => {
       const focused = !document.hidden && document.hasFocus();
-      setMode(intercomMode(useGameStore.getState(), focused, transporting));
+      setMode(intercomMode(useGameStore.getState(), focused, transporting, onBridge));
     };
+    const offRoom = EventBridge.subscribe('deck-view', ({ roomId }) => {
+      onBridge = roomId === 'bridge';
+      update();
+    });
     const offTransport = EventBridge.subscribe('transport', ({ active }) => {
       transporting = active;
       update();
@@ -28,6 +33,7 @@ export default function CaptainIntercom() {
     return () => {
       unsubscribe();
       offTransport();
+      offRoom();
       window.removeEventListener('focus', update);
       window.removeEventListener('blur', update);
       document.removeEventListener('visibilitychange', update);

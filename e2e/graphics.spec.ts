@@ -116,3 +116,69 @@ test('@motion Enhanced tolerates a damaged optional deck and restores its zoom a
   expect(await page.evaluate(() => window.__STARSHIP_E2E__!.player)).toEqual(spot);
   await expectInteractionPrompt(page, /Pet Haven/);
 });
+
+test('a late optional Bridge image cannot interrupt the pantry or block the fleet window', async ({ page }) => {
+  await reportAdapter(page, 'Desktop GPU');
+  await page.setViewportSize({ width: 512, height: 384 });
+  const optional = '**/graphics/bridge/interior.webp';
+  // Response headers can arrive before the damaged bitmap fails to decode.
+  // Observe the real rejection and let the room's handlers run before checking focus.
+  type Probe = Window & { bridgeDecodeFailed?: boolean };
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      const result = decode.call(this);
+      if (this.src.endsWith('/graphics/bridge/interior.webp')) {
+        void result.catch(() => requestAnimationFrame(() => {
+          (window as Probe).bridgeDecodeFailed = true;
+        }));
+      }
+      return result;
+    };
+  });
+  let release!: () => void;
+  const held = new Promise<void>((done) => { release = done; });
+  let requests = 0;
+  await page.route(optional, async (route) => {
+    requests++;
+    await held;
+    await route.fulfill({ contentType: 'image/webp', body: 'incomplete download' });
+  });
+  const controls = page.locator('#game-controls');
+  const dialog = page.getByRole('dialog');
+  async function visit(name: string) {
+    await page.keyboard.press('m');
+    await dialog.getByRole('tab', { name: 'Whole ship' }).press('Enter');
+    await dialog.getByRole('button', { name: 'Go to ' + name, exact: true }).press('Enter');
+    await expect(page.locator('#deck-panel').getByRole('button', { name: new RegExp('^' + name) })).toBeVisible();
+    await expect(controls).toBeFocused();
+  }
+  await launchToShip(page, { graphics: 'enhanced' });
+  expect(requests).toBe(0);
+  try {
+    await visit('Fleet window');
+    await expect.poll(() => requests).toBe(1);
+    await visit('Pantry counter');
+    await page.keyboard.press('e');
+    await dialog.getByRole('button', { name: 'Pack a meal' }).press('Enter');
+    const meal = dialog.getByRole('heading', { name: 'Pack a meal' });
+    await expect(meal).toBeFocused();
+    const finished = page.waitForResponse(optional);
+    release();
+    await (await finished).finished();
+    await page.waitForFunction(() => (window as Probe).bridgeDecodeFailed);
+    await expect(meal).toBeFocused();
+  } finally {
+    release();
+  }
+  await expect(dialog.getByRole('button', { name: 'Soup' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(controls).toBeFocused();
+  await expect(page.getByRole('banner')).toContainText('Pantry');
+  await visit('Fleet window');
+  await page.keyboard.press('e');
+  await expect(dialog).toContainText('Every Thursday');
+  await page.keyboard.press('Escape');
+  await expect(controls).toBeFocused();
+  expect(requests).toBe(1);
+});

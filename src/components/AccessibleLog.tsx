@@ -6,6 +6,7 @@ import { prompts } from '@/game/audio/navigationScript.mjs';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book, FragmentDef } from '@/types/books';
 import { useGameStore } from '@/store/gameStore';
+import { roomDetail } from '@/game/lamplight/shipCrew';
 import directory from '../../public/content/ship-directory.json';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
 
@@ -37,7 +38,8 @@ export default function AccessibleLog() {
       if (!roomId || resume) return;
       // The station prompt announces the actions, including with audio off.
       // Give the same room orientation as the narrated arrival.
-      addEntry(directory.stops[station] + '. ' + directory.descriptions[roomId]);
+      const detail = roomDetail(roomId, useGameStore.getState().inventory.thimble);
+      addEntry([directory.stops[station] + '.', directory.descriptions[roomId], detail?.text].filter(Boolean).join(' '));
     };
     const onPet = () => addEntry(prompts.petted);
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {

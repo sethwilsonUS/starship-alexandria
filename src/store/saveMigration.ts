@@ -1,3 +1,4 @@
+import type { BoardFinish } from '@/game/shipProgress';
 import { CONTENT_THEME_IDS, type ContentThemeId } from '@/types/content';
 import type { BookFragment } from '@/types/books';
 import type { ShipStopId } from '@/game/lamplight/shipStops';
@@ -41,6 +42,7 @@ export const SAVE_VERSION = 8;
 export interface SaveV8 extends Omit<SaveV7, 'schemaVersion'> {
   schemaVersion: typeof SAVE_VERSION;
   inventory: Inventory;
+  boardFinish?: BoardFinish | null;
   /** Null starts the archivist on the central floor of the archive. */
   lastShipStop: ShipStopId | null;
 }
@@ -89,6 +91,7 @@ export function isSupportedSave(value: unknown): value is { version: number; sta
     || 'collectedFragmentIds' in state) return false;
 
   if (version >= 8 && !isInventory(state.inventory)) return false;
+  if (version >= 8 && state.boardFinish != null && state.boardFinish !== 'oak' && state.boardFinish !== 'orbits') return false;
   // An early v8 save has an inventory but no stop. Protect saves from
   // another build that knows about a room this one cannot yet restore.
   if (version >= 8 && state.lastShipStop != null && !isShipStop(state.lastShipStop)) return false;
@@ -214,6 +217,7 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
       : strings(exploration.visitedMaps).length > 0,
     settings: readSavedSettings(source.settings),
     previousThemeId: isThemeId(source.previousThemeId) ? source.previousThemeId : null,
+    boardFinish: version >= 8 && (source.boardFinish === 'oak' || source.boardFinish === 'orbits') ? source.boardFinish : null,
     lastShipStop: version >= 8 && isShipStop(source.lastShipStop) ? source.lastShipStop : null,
   };
 }
