@@ -30,6 +30,8 @@ Local runs used macOS 27.0.1, Node 26.15.0 and Playwright with Chromium 160, Fir
 | [East Branch twice](../e2e/ship-journey.spec.ts) | Returning with 22 pages unlocked the first full shelf briefing. Reloading on the second visit preserved page 23, the meal, charm, completed handoff and finish. |
 | [Last page](../e2e/earned-ending.spec.ts) and [Kit’s bench](../e2e/ship-choices.spec.ts) | Leaving the archive immediately kept one earned ending. Manual replay remained available. The handoff and the red silk greeting each worked in either order. |
 
+A [WebGL download check](../e2e/graphics.spec.ts) held the optional Bridge image while the player went to the pantry. After the image arrived damaged, the meal heading retained focus. The pantry stayed active and returning to the fleet window still opened the view.
+
 ## Release audio
 
 In a separate production build without the test bridge, headless Chromium ran with browser output muted. Web Audio probes measured decoded samples and gain changes. All seven room sounds reached the ship mixer. The music and engine continued through door, lift and directory trips. Nessa’s voice lowered both to 35% of their previous level and they recovered afterward. Disabling ambience left the music playing. Master volume zero silenced all three channels.
