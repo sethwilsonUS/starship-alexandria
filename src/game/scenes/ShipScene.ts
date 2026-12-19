@@ -11,6 +11,7 @@ import { ASSET_KEYS } from '@/game/assets/assetManifest';
 import { resolveSavedFragments, type SavedThemeId } from '@/store/saveMigration';
 import type { Direction, Position } from '@/types/game';
 import { playCue, playFootstep, startAmbience, startMusic } from '@/game/audio/AudioDirector';
+import { createShipSounds } from '../audio/shipSounds';
 import { playPorcelain } from '@/game/audio/fifth';
 import { shouldUseMotion } from '@/game/motionPolicy';
 import { Archivist, LitCharacter } from '../lamplight/bearer';
@@ -54,6 +55,7 @@ export default class ShipScene extends Scene {
   private deck!: ShipDeck;
   private roomId: ShipRoomId = 'archive';
   private passage?: PassageView;
+  private roomSounds?: ReturnType<typeof createShipSounds>;
   private actor!: Phaser.GameObjects.Container;
   private archivist!: Archivist;
   private walkY: number = SHIP_CENTER.y;
@@ -101,6 +103,7 @@ export default class ShipScene extends Scene {
     this.deck = createShip(this, { collected, total }, () => this.motion(), data.newlyReceived);
     this.roomId = 'archive';
     this.passage = undefined;
+    this.roomSounds = undefined;
     this.conversations = { kit: 0, felix: 0 };
     this.newlyReceived = data.newlyReceived ?? 0;
     this.welcome = this.returning && (!this.welcomed || this.newlyReceived > 0)
@@ -125,6 +128,14 @@ export default class ShipScene extends Scene {
     this.actor = this.add.container(start.x, deckFootY(start.x, start.y, ARCHIVE_CREW)).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
     if (resume) this.arriveAt(resume, false);
+    this.roomSounds = createShipSounds(this, this.roomId);
+    if (process.env.NEXT_PUBLIC_E2E === '1') {
+      // Observe the rendered journey without providing a way to move the actor.
+      window.__readShip = () => ({
+        room: this.roomId, x: this.actor.x, y: this.actor.y, departing: Boolean(this.departure),
+      });
+      this.events.once('shutdown', () => { delete window.__readShip; });
+    }
     if (this.roomId === 'archive') this.describeRoom();
     const { left, top, width, height } = SHIP_ART;
     this.cameras.main.setBounds(left, top, width, height);
@@ -246,6 +257,7 @@ export default class ShipScene extends Scene {
   private switchRoom(next: ShipRoomId) {
     if (this.roomId === next) return;
     this.roomId = next;
+    this.roomSounds?.enter(next);
     this.welcome = null;
     this.deck.setVisible(next === 'archive');
     for (const person of this.crew) person.parent.setVisible(next === 'archive');
@@ -417,7 +429,7 @@ export default class ShipScene extends Scene {
       camera.centerOn(x, y);
       return;
     }
-    camera.setZoom(interiorZoom(camera.width, camera.height, renderDensity(this.game)));
+    camera.setZoom(interiorZoom(camera.width, camera.height, renderDensity(this.game), this.scale.parentSize.height));
     const width = camera.width / camera.zoom;
     const height = camera.height / camera.zoom;
     const margin = Math.min(width * 0.3, 137);
@@ -426,7 +438,7 @@ export default class ShipScene extends Scene {
     // Reduced motion keeps the floor still unless the entire walk and
     // the traveller cannot fit above the controls in a very short window.
     const { bottom } = SHIP_INTERIORS[this.roomId].floor;
-    const feet = this.motion() || height < 480 ? this.actor.y : bottom;
+    const feet = this.motion() || height < 480 || this.scale.parentSize.height < 400 ? this.actor.y : bottom;
     const rose = this.roomId === 'archive' && this.deck.room === 'rose';
     const y = deckCenterY(height, feet, this.scale.parentSize.height, rose, bottom);
     camera.centerOn(x, y);
@@ -552,5 +564,11 @@ export default class ShipScene extends Scene {
         this.time.delayedCall(1440, () => camera.fadeOut(345, 9, 39, 63));
       },
     });
+  }
+}
+
+declare global {
+  interface Window {
+    __readShip?: () => { room: ShipRoomId; x: number; y: number; departing: boolean };
   }
 }

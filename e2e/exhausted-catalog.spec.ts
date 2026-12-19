@@ -116,7 +116,7 @@ test('the completed archive describes its galleries and keeps the walk clear at 
       });
       const dock = await deck.boundingBox();
       if (!dock || canvas.width > viewport.width || canvas.width < viewport.width - 4) return -1;
-      const cameraHeight = canvas.buffer / interiorZoom(canvas.bufferWidth, canvas.buffer, 1);
+      const cameraHeight = canvas.buffer / interiorZoom(canvas.bufferWidth, canvas.buffer, 1, canvas.height);
       const center = deckCenterY(cameraHeight, SHIP_WALK.bottom, canvas.height, true);
       const feet = 0.5 + (SHIP_WALK.bottom - center) / cameraHeight;
       return dock.y - (canvas.y + canvas.height * feet);

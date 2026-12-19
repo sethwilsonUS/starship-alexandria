@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, navigationTest as test } from './fixtures';
-import { expectAxeClean, launchToShip } from './support/game';
+import { chooseTheme, expectAxeClean, launchToShip, openMissionPicker } from './support/game';
 
 async function openWholeShip(page: Page) {
   await page.keyboard.press('m');
@@ -68,6 +68,7 @@ test('a fresh launch returns to the passage window with the view closed', async 
   await visit(page, 'Passage window');
   await page.reload();
   const resume = page.getByRole('button', { name: /Resume aboard Alexandria/ });
+  await expect(resume).toBeEnabled();
   await expect(resume).toHaveAccessibleDescription(/Passage window/);
   await resume.press('Enter');
   await expect(page.locator('#deck-panel')).toContainText('Passage window');
@@ -76,4 +77,32 @@ test('a fresh launch returns to the passage window with the view closed', async 
   await expect(page.locator('#game-controls')).toBeFocused();
   await page.keyboard.press('m');
   await expect(page.getByRole('tabpanel', { name: 'Here' })).toContainText('Glass passage');
+});
+
+test('@motion a trip from the window shows the final steps to the only pad', async ({ page }) => {
+  await launchToShip(page);
+  await visit(page, 'Passage window');
+  await page.keyboard.press('Enter');
+  const picker = page.getByRole('dialog', { name: 'Choose the next recovery site' });
+  await expect(picker).toBeVisible();
+  expect(await page.evaluate(() => window.__readShip?.().room)).toBe('passage');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await expect(page.locator('#deck-panel')).toContainText('Passage window');
+
+  const frames = page.evaluate(() => new Promise<number[]>((resolve) => {
+    const positions: number[] = [];
+    const sample = () => {
+      const ship = window.__readShip?.();
+      if (!ship) return resolve(positions);
+      if (ship.departing && ship.room === 'archive') positions.push(ship.x);
+      requestAnimationFrame(sample);
+    };
+    sample();
+  }));
+  await chooseTheme(page, await openMissionPicker(page), 'library');
+  const route = await frames;
+  expect(route.some(x => x >= 1044 && x < 1200)).toBe(true);
+  expect(new Set(route).size).toBeGreaterThan(2);
+  expect(route.at(-1)).toBe(1200);
 });

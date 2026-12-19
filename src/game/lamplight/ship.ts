@@ -5,8 +5,11 @@ import { createLightLoop, createOrbit, preloadOrbit } from './orbit.mjs';
 export const SHIP_ART = { left: -448, top: -224, width: 2336, height: 1312 } as const;
 // Leave enough room for the wren above the shelves and the wider floor
 // below. Stop zooming out before reaching the edges of the painted frame.
-export function interiorZoom(width: number, height: number, density: number) {
-  return Math.max(density * 0.9, width / SHIP_ART.width, height / SHIP_ART.height);
+export function interiorZoom(width: number, height: number, density: number, displayHeight = 864) {
+  // At high page zoom, wrapped controls can take a third of the window.
+  // Leave painted floor below the feet even at the front of the room.
+  const limit = displayHeight < 400 ? 780 : displayHeight < 520 ? 1040 : SHIP_ART.height;
+  return Math.max(density * 0.9, width / SHIP_ART.width, height / limit);
 }
 
 export const SHIP_CENTER = { x: 720, y: 660 } as const;
@@ -45,12 +48,13 @@ export function deckCenterY(
 ) {
   const preferred = Math.min(432, height / 2 + (rose ? -44 : 52));
   // On a narrow, magnified desktop the controls wrap onto a second row.
-  const dock = height * Math.min(height > 864 ? 0.32 : 0.15, 98 / Math.max(1, displayHeight));
+  const compact = displayHeight > 0 && displayHeight < 400;
+  const dock = height * Math.min(height > 864 || compact ? 0.32 : 0.16, 98 / Math.max(1, displayHeight));
   // Let the camera follow a fraction of the walk. If it travels faster
   // than the feet, walking towards the shelves looks like walking away.
   // Keep the familiar framing at the worktables. The new foreground
   // aisle can extend below that frame, especially on a panoramic display.
-  const stillFloor = 716 - Math.max(0, 864 - height);
+  const stillFloor = compact ? 0 : 716 - Math.max(0, 864 - height);
   const floor = Math.max(stillFloor, feet + (floorBottom - feet) * 0.08);
   const bottomLimit = SHIP_ART.top + SHIP_ART.height - height / 2;
   return Math.min(bottomLimit, Math.max(preferred, floor + 16 + dock - height / 2));
