@@ -15,11 +15,11 @@
     },
     {
       "file": "scripts/lamplight-ship/rooms.py",
-      "sha256": "c143a2167372e429002d1f1624c85810b8ec0efdca2d0b0c02a6bb2cab75e020"
+      "sha256": "d9963d2a0d8351f1604c97f8e4bd5472a7b7f29927ad77f6504b3150b371ff1b"
     },
     {
       "file": "scripts/lamplight-ship/bridge.py",
-      "sha256": "8cd1f1e3579c2c9a1cde2ccab47ab08a9bdfad762aa76cbbab91e4d5f89c312d"
+      "sha256": "ad7128f805c27bc03be28fe878fdca60eb1e0e1683624fc85b6a57d67f133d9f"
     },
     {
       "file": "scripts/lamplight-ship/interiors.mjs",
@@ -31,13 +31,13 @@
       "file": "public/lamplight/bridge/interior.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "d3e2370a2d1563a5703df4926756b1e01e6e82684b9579a5249a57aa395e2d50"
+      "sha256": "87bf3a2b3898874e8161e52fd3be1f3b84b07606b293da483e3213355c4bfd8b"
     },
     {
       "file": "public/graphics/bridge/interior.webp",
       "width": 3942,
       "height": 2214,
-      "sha256": "329dabf89a95ee7033e4bcbe50dd0b3e5132c0c0107f109acbf95d8345205b47"
+      "sha256": "6f8e5c343828b14fcc7ac7fb8bb00a4545851527911465417f59a0b8d06b8305"
     }
   ]
 }

@@ -118,7 +118,7 @@ def cabinet(x, grille=False, wide=1.703):
     if grille:
         vent(x)
         return
-    r.panel(x, y - 0.781, 0.531, wide - 0.139, 0.045, 0.736, 0.14, ochre)
+    r.panel(x, y - 0.781, 0.531, wide - 0.139, 0.052, 0.736, 0.14, ochre)
     r.panel(x, y - 0.81, 0.531, wide - 0.245, 0.03, 0.633, 0.13, cocoa)
     r.panel(x, y - 0.823, 0.531, wide - 0.304, 0.029, 0.582, 0.107, case)
     for sx in (-1, 1):
@@ -255,13 +255,13 @@ def jars():
 
 def vent(x):
     y, z = 2.705, 0.529
-    r.panel(x, y - 0.05, z, 1.438, 0.086, 0.844, 0.17, brass)
+    r.panel(x, y - 0.05, z, 1.438, 0.135, 0.844, 0.17, brass)
     r.panel(x, y - 0.072, z, 1.337, 0.039, 0.741, 0.159, ink)
     for j in range(5):
         box((x, y - 0.125, z + (j - 2) * 0.133), (1.206, 0.123, 0.051), metal, 0.022)
     for u in (-0.593, 0.593):
         for v in (-0.309, 0.309):
-            orb((x + u, y - 0.132, z + v), 0.034, gold)
+            orb((x + u, y - 0.072, z + v), 0.034, gold)
 
 
 def ladder():

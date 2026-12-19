@@ -262,7 +262,7 @@ def compass():
             v = y + 0.293 * sin(a + s * 0.431)
             add(
                 [(x, y, 0.012), (x + rad * cos(a), y + rad * sin(a), 0.012), (u, v, 0.012)],
-                [(0, 1, 2)],
+                [(0, 1, 2) if s == 1 else (0, 2, 1)],
                 brass if s == 1 else bronze,
             )
 

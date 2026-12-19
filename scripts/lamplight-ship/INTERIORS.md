@@ -12,9 +12,9 @@ The pantry has a steaming bowl, the armory a shield, the workshop a cog and the 
 
 | Stop | Approach |
 | --- | --- |
-| Pantry | (170, 466) |
+| Pantry | 98.099 | 3 | 127,400 |
 | Armory | (395, 466) |
-| Workshop | (1045, 466) |
+| Workshop | 105.559 | 3 | 197,076 |
 | Bridge lift | (1270, 466) |
 | Folding table | (720, 744) |
 | Glass passage | (1252, 742) |
@@ -67,7 +67,7 @@ The packer checks the room report, floor opacity, framing at both sizes and the 
 
 Blender reported Metal on the Apple M2 Max for these local production jobs on 19 December 2026 UTC. They consumed 0 CU. Each downloaded scene, report and master image matched its SHA-256 receipt. Four-angle inspections include an intentional structural subfloor at −0.275 m. Only the flattened WebP views and their manifests ship with the game.
 
-| Room | Cycles seconds | Source files | Triangles |
+| Room | Cycles seconds | Render outputs | Triangles |
 | --- | ---: | ---: | ---: |
 | Lending dome | 118.497 | 5 including inserts | 172,682 |
 | Oak board | 2.131 | | |
@@ -75,6 +75,6 @@ Blender reported Metal on the Apple M2 Max for these local production jobs on 19
 | Pantry | 97.900 | 3 | 127,400 |
 | Armory | 118.191 | 3 | 154,141 |
 | Workshop | 112.292 | 3 | 197,076 |
-| Bridge | 79.272 | 3 | 81,330 |
+| Bridge | 78.306 | 3 | 81,330 |
 
 Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).

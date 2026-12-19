@@ -25,7 +25,7 @@ def floorboards(back, width=16, seed=1908):
 
 
 def relief(shape, y, depth, mat, bevel=0.006):
-    """Extrude an anticlockwise profile on the wall, toward the camera."""
+    """Extrude an anticlockwise profile from the front plane y to y + depth, away from the camera."""
     n = len(shape)
     corners = [(x, plane, z) for plane in (y, y + depth) for x, z in shape]
     faces = [tuple(range(n)), tuple(reversed(range(n, 2 * n)))]
