@@ -186,3 +186,24 @@ The lighthouse session lasted 2,527.56 seconds, including 2,417.58 seconds in Bl
 The food and water, litter tray, mouse and yarn occupy four spare rectangles at the end of the [neighborhood atlas](../scripts/lamplight-ruins/README.md#around-the-neighborhood). Blender 5.3.0 used the local M2 Max with Cycles Metal. The 128-sample color and eight-sample normal passes took 50.198 seconds together. Both sets of 80 earlier frames retain their exact coordinates and pixel values. The two PNG files grew by 47,854 bytes in total.
 
 The packed rows sit at different heights to isolate their shadows. At their individual origins the four models passed the local four-angle inspection at 22,368 triangles together. The lowest point was the tip of the felt mouse’s tail, 0.0021 m below the plane, less than one projected pixel.
+
+## The ship expansion · 19 December 2026 UTC
+
+The redesigned [archive dome](../scripts/lamplight-ship/README.md) keeps the original camera, 21 shelf sockets and wren pin. Blender 5.3.0 generated sixteen paintings, five separate inserts and a 24-frame floor reflection with a closing reference. The archive rebuild reused the orbital sky, weather and wren. The [glass passage](../scripts/lamplight-ship/PASSAGE.md) has a separate local render record.
+
+The archive jobs used 15 L4 OptiX runs and 2 Apple M2 Max Metal runs. Blender ran for 7,488.45 seconds on the L4. Before packing, we checked all 68 output hashes, each GPU device record and the projected shelf positions. The L4 connection dropped after the first view. A new session resumed at the next view. The Colab balance fell from 2751.46 to 2745.55 CU, a difference of 5.91 CU. No assignments remained after release.
+
+The four light columns give Cycles times in seconds. Each sample count is the adaptive upper limit.
+
+| Set | Width (px) | Samples | Sunrise | Day | Sunset | Night |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hearth | 6,424 | 320 | 437.251 | 424.302 | 428.162 | 418.376 |
+| Garden | 6,424 | 320 | 433.489 | 428.654 | 433.519 | 423.818 |
+| Orrery | 6,424 | 320 | 439.176 | 434.836 | 437.755 | 1,358.071 (Metal) |
+| Rose | 8,176 | 384 | 848.152 | 840.897 | 851.124 | 2,624.589 (Metal) |
+
+A review caught the workbench feet sitting above the planks. We had already rendered all four Hearth views and Garden sunrise, so we rendered just the two sets of feet again on Metal at full quality. These two local jobs took 183.097 Cycles seconds for ten crops. All twelve output hashes matched the receipts. The logical rectangles were 192 × 112 at (368, 448) and (880, 448).
+
+Both the masters and the new crops were fully opaque across the rectangles. At distance `d` pixels from the nearest edge in the 6,424 px master we set `t = min(1, d / 33)` and blended the corrected RGB at weight `t² × (3 − 2t)`. Every outside seam pixel matched its source. The largest mean absolute channel difference across any fade band before blending was 0.59 out of 255. The current recipe renders the corrected geometry in every full frame, so a fresh build can skip compositing the crops.
+
+Four-angle checks included the underside of the structural floor at −0.275 m. We checked the desk and pad approaches, table collars and projected shelf positions at play size, then compared each high-resolution WebP against its matching standard view. The moving light loop closed with a mean absolute channel difference below 0.001 out of 255.
