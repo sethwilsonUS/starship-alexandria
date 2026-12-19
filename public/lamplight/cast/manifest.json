@@ -41,6 +41,10 @@
       "sha256": "d3fa00a0cfdf98151a4d05ba19989d6dd41ab30b913813aadecdcffa2a5034a8"
     },
     {
+      "file": "scripts/lamplight-cast/crew.mjs",
+      "sha256": "caabcbd3c578b4096c6551d7e505e4db73ce463a8544f8f670ead3d09753962f"
+    },
+    {
       "file": "scripts/lamplight-cast/brush.mjs",
       "sha256": "5bcc535ec20fd68b2a30566dcf7b43b2ea4c6ad6fc02fd502608d5e19ce1094b"
     },
@@ -50,7 +54,7 @@
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "0b8781169de0db79cf11729010d5a091d358ce0fc6d26b82df45e06ec2ed77b4"
+      "sha256": "8c4d9d9f63565b14fcf1167b76e19c931c7ff01b54719c7c37237066c67f6032"
     }
   ],
   "assets": [
@@ -576,6 +580,82 @@
       "transform": "192px cells, 2x, pivot at (96,172)",
       "sha256": "68993b1f1a1adc2097f37d0ef3d51f1d468a0a499719bc8ebe2394cf242f4c17",
       "rgbaSha256": "1bf6d5e78f1e734274c90228394fe4c8ac5b5ed6c368946c80498b8654b22f87"
+    },
+    {
+      "file": "nessa.png",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "c12c3b93a6fdb4ee691780f771e4c94cb719b48ca0577fa988e70ab42ce47e16"
+    },
+    {
+      "file": "nessa-sheet.webp",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "efa7aac18fb258fdb16598dd1503b93deeb899bd58720fc5c086c6d15795af9e",
+      "rgbaSha256": "a150649f29123f56183f2f051640147cf0ad921a7f977f1af7004badbb6d89c5"
+    },
+    {
+      "file": "otis.png",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "7084d183533419ec1fb93c52d647496164be8cf1bae5a0f234b3457953b1bc70"
+    },
+    {
+      "file": "otis-sheet.webp",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "55812604a8c15dc7067480ebde85385af270f86b0890490849d7e13c97fdc773",
+      "rgbaSha256": "b2040e4532c42e463059ebc90bb0d587c461aaf047d4e8ec64dfe4d5a0cfbd2d"
+    },
+    {
+      "file": "red.png",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "e21c63691a900bf004070f5eacf7f65842821429676ad33a0cecb310fd4a294a"
+    },
+    {
+      "file": "red-sheet.webp",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "ef4eb8dc39b63fc0cb014662e013636bd8e10720e963984461b02155ee8c25db",
+      "rgbaSha256": "fbe6189c53489e62df179ad61ec66315def756648a59f6a712835ce8dc654258"
+    },
+    {
+      "file": "venn.png",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "4f0ccba14822fceb8c01922acde47faaf2455009bb747e6506eb8f72728bf3f2"
+    },
+    {
+      "file": "venn-sheet.webp",
+      "source": "scripts/lamplight-cast/crew.mjs",
+      "width": 1152,
+      "height": 768,
+      "frames": 24,
+      "transform": "192px cells, 2x, pivot at (96,172)",
+      "sha256": "5958f6a36f51d1c767947f5ce939936c5e2babf213aac15150b13831288b71b9",
+      "rgbaSha256": "4fd856a194a9e37beca374c1776822c31c388777b71fd6faee1e758170e39bdb"
     }
   ]
 }

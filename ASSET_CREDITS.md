@@ -16,7 +16,7 @@ illustrations and rendering code. The game uses the finished files in
 
 | Artwork | Source and reproduction | Runtime inventory |
 | --- | --- | --- |
-| Archivist, two crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
+| Archivist, six crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
 | Archive dome, glass passage entrance, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) and [high-resolution decks](public/graphics/deck/) |
 | Glass passage and passing colony ships | [Blender room and hull models](scripts/lamplight-ship/PASSAGE.md) | [Glass passage](public/lamplight/passage/manifest.json) and [high-resolution views](public/graphics/passage/) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |

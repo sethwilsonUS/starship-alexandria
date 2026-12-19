@@ -5,9 +5,11 @@ import { petDrawing } from './petDrawing.mjs';
 const ROOT = '/lamplight/cast/';
 export const ARCHIVIST_KEY = 'lamplight-archivist';
 export const DECK_ARCHIVIST_KEY = 'lamplight-deck-archivist';
-// The crew stay on the library deck and never enter the expedition pool.
+// The crew stay aboard Alexandria and never enter the expedition pool.
 export const BOOKBINDER_ID = 'kit';
 export const FELIX_ID = 'felix';
+// Load their sheets on visits to the corresponding rooms, outside the launch path.
+export const ROOM_CREW = ['nessa', 'otis', 'red', 'venn'] as const;
 export const SURVIVORS = [
   'martha', 'eli',
   'imani', 'anselm',
@@ -25,6 +27,10 @@ export const SURVIVORS = [
 const IDLE_MS = new Map<string, number>(SURVIVORS.map((id, i) => [id, 125 + ((i * 11) % 34)]));
 IDLE_MS.set(BOOKBINDER_ID, 145);
 IDLE_MS.set(FELIX_ID, 128);
+IDLE_MS.set('nessa', 135);
+IDLE_MS.set('otis', 155);
+IDLE_MS.set('red', 123);
+IDLE_MS.set('venn', 157);
 const ROW: Record<Direction, number> = { down: 0, left: 1, right: 2, up: 3 };
 
 export function npcKey(id: string): string {

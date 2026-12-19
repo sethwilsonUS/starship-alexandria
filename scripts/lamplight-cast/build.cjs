@@ -13,6 +13,7 @@ const { travelers } = require('./travelers.mjs');
 const { neighbors } = require('./neighbors.mjs');
 const { bookbinder } = require('./bookbinder.mjs');
 const { keeper } = require('./keeper.mjs');
+const { nessa, otis, red, venn } = require('./crew.mjs');
 const { survivor, survivorIds } = require('./survivors.mjs');
 const root = path.join(__dirname, '../..'),
   out = path.join(root, 'public/lamplight/cast');
@@ -31,14 +32,19 @@ const sourceFiles = {
   neighbors: 'scripts/lamplight-cast/neighbors.mjs',
   bookbinder: 'scripts/lamplight-cast/bookbinder.mjs',
   keeper: 'scripts/lamplight-cast/keeper.mjs',
+  crew: 'scripts/lamplight-cast/crew.mjs',
   brush: 'scripts/lamplight-cast/brush.mjs',
   pixels: 'scripts/lamplight-cast/pixels.mjs',
   build: 'scripts/lamplight-cast/build.cjs',
 };
 // Ship crew have their own drawings and are never added to the site catalog.
 const crew = new Map([
-  ['kit', { draw: bookbinder, source: sourceFiles.bookbinder }],
-  ['felix', { draw: keeper, source: sourceFiles.keeper }],
+  ['kit', { draw: bookbinder, source: sourceFiles.bookbinder, welcome: true }],
+  ['felix', { draw: keeper, source: sourceFiles.keeper, welcome: true }],
+  ['nessa', { draw: nessa, source: sourceFiles.crew }],
+  ['otis', { draw: otis, source: sourceFiles.crew }],
+  ['red', { draw: red, source: sourceFiles.crew }],
+  ['venn', { draw: venn, source: sourceFiles.crew }],
 ]);
 const manifest = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
@@ -170,12 +176,12 @@ async function paint(id) {
       '" stroke-linejoin="round" stroke-linecap="round">' +
       art +
       '</svg>';
-    const aboard = crew.has(id);
+    const welcome = crew.get(id)?.welcome ?? false;
     const pose = crew.get(id)?.draw ?? ((frame) => survivor(id, frame));
     face = canvas(96, 96, 5, pose(0));
     // Three extra rows for each homecoming. Keep the dialogue portraits
     // in their original poses, away from the stand and the radio.
-    const rows = aboard ? 7 : 4;
+    const rows = welcome ? 7 : 4;
     let poses = '';
     for (let i = 0; i < rows * 6; i++)
       poses +=
@@ -184,7 +190,7 @@ async function paint(id) {
         ' ' +
         Math.floor(i / 6) * 96 +
         ')">' +
-        pose(i, aboard) +
+        pose(i, welcome) +
         '</g>';
     atlas = canvas(6 * 96, rows * 96, 2, poses);
   }
