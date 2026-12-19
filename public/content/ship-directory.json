@@ -105,7 +105,11 @@
     "current": "Current choice.",
     "none": "None yet.",
     "log": "Captain’s log. Choose a briefing to hear it again.",
-    "candidate": "Proposed finish."
+    "candidate": "Proposed finish.",
+    "full": "All six slots are full.",
+    "session": "The finish is selected for this session.",
+    "selected": "Selected.",
+    "favorite": "Saved finish."
   },
   "save": {
     "center": "Archive dome, central floor.",
@@ -113,5 +117,11 @@
     "unchanged": "Saving is unavailable. Your last save is unchanged.",
     "unavailable": "Saving is unavailable.",
     "temporary": "You can keep playing, but new progress will be lost on reload."
+  },
+  "routes": {
+    "left": "Go round the left end of the table.",
+    "right": "Go round the right end of the table.",
+    "up": "Use the aisle behind the table.",
+    "down": "Use the aisle in front of the table."
   }
 }

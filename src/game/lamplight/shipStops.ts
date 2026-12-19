@@ -1,5 +1,5 @@
 import type { Inventory } from '../inventory';
-import { aroundTable } from './tableRoute';
+import { aroundTable, tableAisle } from './tableRoute';
 import type { Position } from '@/types/game';
 import directory from '../../../public/content/ship-directory.json';
 import { BOOKBINDER_ID, FELIX_ID } from './cast';
@@ -118,10 +118,10 @@ const WORKSHOP_STOPS = [
     ({ x, y }) => x >= 1010 && y > 587 && y < 840),
 ];
 const BRIDGE_STOPS = [
-  station('venn', { x: 440, y: 630 }, ['talkVenn', 'briefing'], ({ x, y }) => x >= 294 && x < 525 && y > 315 && y <= 554, 113),
+  station('venn', { x: 440, y: 630 }, ['talkVenn', 'briefing'], ({ x, y }) => x >= 294 && x < 525 && y > 315 && y <= 554, 96),
   landmark('fleet', 'fleetView', { x: 875, y: 540 }, 176,
     ({ x, y }) => x >= 525 && x <= 1225 && y >= 48 && y < 475),
-  landmark('lending-lift', 'rideDown', { x: 330, y: 740 }, 108, ({ x, y }) => x >= 110 && x <= 453 && y > 554),
+  landmark('lending-lift', 'rideDown', { x: 330, y: 740 }, 96, ({ x, y }) => x >= 110 && x <= 453 && y > 554),
 ];
 
 type ShipStop = (typeof ARCHIVE_STOPS | typeof PASSAGE_STOPS)[number] | ReturnType<typeof landmark>;
@@ -192,6 +192,7 @@ export type ShipHere = {
     id: ShipStopId;
     name: string;
     direction: ShipBearing;
+    via?: keyof typeof directory.routes;
     actions: readonly ShipAction[];
   }[];
 };
@@ -229,7 +230,9 @@ export function shipHere(point: Position, roomId: ShipRoomId = 'archive', find: 
   return {
     roomId, room: directory.rooms[roomId], find,
     stops: SHIP_INTERIORS[roomId].stops.map((stop) => ({
-      id: stop.id, name: stop.name, direction: bearing(roomId, point, stop, current), actions: availableStop(stop.id, find).actions,
+      id: stop.id, name: stop.name, direction: bearing(roomId, point, stop, current),
+      via: roomId === 'lending' && current !== stop.id ? tableAisle(point, stop.approach) : undefined,
+      actions: availableStop(stop.id, find).actions,
     })),
   };
 }

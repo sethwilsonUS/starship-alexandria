@@ -35,7 +35,7 @@ function confirm(change: StationChange, response: DialogueLine) {
   flushSync(actions.closeUtility);
   document.getElementById('game-controls')?.focus({ preventScroll: true });
   // The existing save warning will explain that the choice lasts this session.
-  if (change.kind !== 'finish' || !useSaveProblem.getState()) actions.openDialogue([response]);
+  actions.openDialogue([change.kind === 'finish' && useSaveProblem.getState() ? control('session') : response]);
 }
 
 const finishes = { oak: 'Carved oak', orbits: 'Brass orbits' };
@@ -47,12 +47,13 @@ function Board() {
   return (
     <>
       <h3>Request board preview</h3>
-      <p>{board.text} {part.text}</p>
-      <Read lines={[board, part, preview, sample, control('finish')]} />
+      <p>{board.text.slice(board.text.indexOf('. ') + 2)} {part.text}</p>
+      {favorite && <p>Saved finish · {finishes[favorite]}</p>}
+      <Read lines={[board, part, ...(favorite ? [control('favorite'), guide(favorite)] : []), preview, sample, control('finish')]} />
       <div className={styles.options} role="group" aria-label="Preview a finish">
         {(['oak', 'orbits'] as const).map((id) =>
           <button type="button" key={id} aria-label={finishes[id]} aria-pressed={finish === id} onClick={() => setFinish(id)}>
-            {finishes[id]}{favorite === id && <span>Saved</span>}
+            {finish === id && <b aria-hidden="true">✓ </b>}{finishes[id]}
           </button>)}
       </div>
       <div className={styles.preview} aria-hidden="true" data-finish={finish} />
@@ -92,15 +93,19 @@ function Supplies({ food }: { food: boolean }) {
       <p>{intro.text}</p>
       <p>Current choice · <strong>{current ? catalog[current].name : controls.none}</strong></p>
       <Read lines={[intro, control('current'), current ? itemLine(current) : control('none'),
-        ...choices.filter((id) => id !== current).map(itemLine), submit]} />
+        ...choices.filter((id) => id !== current).map(itemLine), ...(full ? [control('full')] : [submit])]} />
       <div className={styles.options} role="group" aria-label={food ? 'Meals' : 'Charms'}>
-        {choices.map((id) => <button key={id} type="button" aria-pressed={id === selected}
-          onClick={() => setSelected(id)} aria-label={catalog[id].name} aria-describedby={'effect-' + id}>
-          {catalog[id].name}
-          <span id={'effect-' + id}>{catalog[id].effect}</span>
-        </button>)}
+        {choices.map((id) => (
+          <div className={styles.item} key={id}>
+            <button type="button" aria-pressed={id === selected}
+              onClick={() => setSelected(id)} aria-describedby={'effect-' + id}>
+              {selected === id && <b aria-hidden="true">✓ </b>}{catalog[id].name}
+            </button>
+            <span id={'effect-' + id}>{catalog[id].effect}</span>
+          </div>
+        ))}
       </div>
-      {full ? <p role="status">All six slots are full.</p> : (
+      {full ? <p role="status">{controls.full}</p> : (
         <button type="button" className="archive-button" onClick={choose} aria-describedby="station-selection">
           {submit.text}
         </button>
@@ -126,7 +131,9 @@ function Log() {
       <Read lines={[line, control('log')]} />
       <div className={styles.options} role="group" aria-label="Briefings">
         {entries.map(({ title, key }, i) =>
-          <button key={key} type="button" aria-label={title} aria-pressed={i === index} onClick={() => setIndex(i)}>{title}</button>)}
+          <button key={key} type="button" aria-label={title} aria-pressed={i === index} onClick={() => setIndex(i)}>
+            {i === index && <b aria-hidden="true">✓ </b>}{title}
+          </button>)}
       </div>
     </>
   );

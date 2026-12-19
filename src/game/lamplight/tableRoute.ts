@@ -54,3 +54,13 @@ export function aroundTable(from: Position, to: Position): Position[] {
   }
   return best;
 }
+
+/** Name the clear aisle on the way to the landmark, independent of facing. */
+export function tableAisle(from: Position, to: Position) {
+  const [first, next] = aroundTable(from, to);
+  if (!first) return;
+  const horizontal = next ? first.y === next.y
+    : (from.x <= left || from.x >= right) && (from.y > top && from.y < bottom);
+  if (horizontal) return first.y === top ? 'up' : 'down';
+  return first.x === left ? 'left' : 'right';
+}

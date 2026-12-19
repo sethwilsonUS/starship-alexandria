@@ -32,6 +32,10 @@ export function directoryRecording(here: ShipHere) {
   for (const stop of here.stops) {
     ids.push('nav.ship.stops.' + stop.id, 'nav.ship.directions.' + stop.direction);
     text.push(stop.name, directory.directions[stop.direction]);
+    if (stop.via) {
+      text.push(directory.routes[stop.via]);
+      ids.push('nav.ship.routes.' + stop.via);
+    }
     for (const action of stop.actions) {
       ids.push('nav.ship.actions.' + action.id.toLowerCase());
       text.push(action.label);
@@ -67,7 +71,7 @@ function Here({ here }: { here: ShipHere }) {
             </div>
             <span className={styles.direction} id={'bearing-' + stop.id}>
               <span aria-hidden="true">{arrows[stop.direction]}</span>
-              {directory.directions[stop.direction]}
+              {directory.directions[stop.direction]}{stop.via && '. ' + directory.routes[stop.via]}
             </span>
             <button
               type="button"

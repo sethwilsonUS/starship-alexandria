@@ -151,7 +151,8 @@
   background-color: #102436;
   cursor: pointer;
 }
-.options button span {
+.item button { width: 100%; }
+.item span {
   display: block;
   color: #f3ebda;
   font-weight: 400;
@@ -161,7 +162,6 @@
   border-color: #a9efde;
   background-color: #165257;
 }
-.options button[aria-pressed=true]::before { content: '✓ '; }
 .preview, .fleet {
   position: relative;
   width: 100%;
