@@ -33,6 +33,12 @@ Use `room=armory`. Otis stands at (920, 504) by the fitting bench. Approach at (
 
 The empty racks on the left leave space for future equipment. A spare spring sits coiled on the green bench felt. The brass clasp has its own square of cushioning. Count the pins in the pincushion.
 
+### Workshop
+
+Use `room=workshop`. Red stands at (440, 504). Approach the bench at (440, 630) or inspect the cart independently at (950, 615). The door to lending is on the right at (1110, 740).
+
+The screw jack supports the cart while its front left wheel hangs just clear of the floor. Beside the lever, the paw on the switch matches a small customer waiting at the grille.
+
 ## Reproduction
 
 From the project root, install dependencies with `npm ci`. Use Blender 5.3.0, Colab Force and the repository's version of sharp. For a local Metal run, choose a fresh output directory and use this Bash recipe.
@@ -62,5 +68,6 @@ Blender reported Metal on the Apple M2 Max for these local production jobs on 19
 | Orbital board | 1.788 | | |
 | Pantry | 97.900 | 3 | 127,400 |
 | Armory | 118.191 | 3 | 154,141 |
+| Workshop | 112.292 | 3 | 197,076 |
 
 Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).

@@ -1,0 +1,43 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "room": "workshop",
+  "origin": "Original workshop interior for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.py",
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
+    },
+    {
+      "file": "scripts/lamplight-ship/rooms.py",
+      "sha256": "c143a2167372e429002d1f1624c85810b8ec0efdca2d0b0c02a6bb2cab75e020"
+    },
+    {
+      "file": "scripts/lamplight-ship/workshop.py",
+      "sha256": "bea205abdfb1f4035396ac6ea72ce2c15772ff4eb57bb26785cdd9ad607d9498"
+    },
+    {
+      "file": "scripts/lamplight-ship/interiors.mjs",
+      "sha256": "b7b1a38adc15ac0fcbea948f65f5db6d5314421d49bf2546442b57cd73868bad"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/workshop/interior.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "1d10095a969bd11f20b4147c478f4dc382e4c659b80cc12ea49e6a7d5a396b29"
+    },
+    {
+      "file": "public/graphics/workshop/interior.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "77eb2417af89c062c8e1b89e1c1b0f57e7ab0d457e2459e7b29cb776b2e3b5f4"
+    }
+  ]
+}
