@@ -32,6 +32,17 @@ Local runs used macOS 27.0.1, Node 26.15.0 and Playwright with Chromium 160, Fir
 
 A [WebGL download check](../e2e/graphics.spec.ts) held the optional Bridge image while the player went to the pantry. After the image arrived damaged, the meal heading retained focus. The pantry stayed active and returning to the fleet window still opened the view.
 
+## Release build inspection
+
+I reviewed 56 browser captures at 1280 × 768. In Chromium I visited the central shelves, passage window, folding table, pantry counter, fitting bench, Red’s workbench and fleet window. Saves with 0, 3, 6 and 9 pages gave sunrise, day, sunset and night. I repeated the route in Canvas and WebGL with reduced motion. Both renderers kept the crew, exits, fleet and interaction prompts visible. The room and action labels matched the stops, and there were no failed downloads or browser errors.
+
+Both `@production-controls` tests passed in an ordinary production build. The capture camera and test controls stayed unavailable. To repeat locally, run `npm run build`, start `npm run start`, then in a second shell run the following command.
+
+```sh
+PLAYWRIGHT_BASE_URL=http://localhost:8080 PLAYWRIGHT_PRODUCTION_CHECK=1 \
+  npm run test:e2e -- --project=chromium --grep @production-controls
+```
+
 ## Release audio
 
 In a separate production build without the test bridge, headless Chromium ran with browser output muted. Web Audio probes measured decoded samples and gain changes. All seven room sounds reached the ship mixer. The music and engine continued through door, lift and directory trips. Nessa’s voice lowered both to 35% of their previous level and they recovered afterward. Disabling ambience left the music playing. Master volume zero silenced all three channels.
