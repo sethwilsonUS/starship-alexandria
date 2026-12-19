@@ -149,7 +149,10 @@ for (const room of SHIP_ROOMS)
     function average(channel, x, y, radius) {
       let sum = 0;
       for (let row = y - radius; row <= y + radius; row++) {
-        for (let col = x - radius; col <= x + radius; col++) sum += pixels[offset(col, row) + channel];
+        for (let col = x - radius; col <= x + radius; col++) {
+          assert.equal(opacity(col, row), 255, `${label} shows the sky at (${col}, ${row})`);
+          sum += pixels[offset(col, row) + channel];
+        }
       }
       return sum / (radius * 2 + 1) ** 2;
     }

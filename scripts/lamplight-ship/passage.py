@@ -2,6 +2,7 @@
 
 import json
 import random
+import argparse
 import sys
 from math import cos, pi, radians, sin, sqrt, tau
 from pathlib import Path
@@ -9,9 +10,9 @@ from pathlib import Path
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-sys.path.insert(
-    0, argv[argv.index("--inputs") + 1] if "--inputs" in argv else str(Path(__file__).resolve().parent)
-)
+bootstrap = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+bootstrap.add_argument("--inputs", type=Path, default=Path(__file__).resolve().parent)
+sys.path.insert(0, str(bootstrap.parse_known_args(argv)[0].inputs))
 
 import deck as d
 from deck import (
@@ -43,15 +44,18 @@ from deck import (
     tube,
 )
 
-# Keep the original loge, mirror and four Earth lights. Unlink the archive
-# collections before saving the passage so opening the scene shows just this set.
+# Keep the loge for both sets. The glass passage needs the phase clock
+# and Earth lights. The fleet uses its own independent studio lighting.
+studio = d.args.passes == ["fleet"]
 for name, layer in list(d.layers.items()):
-    if name != "Reflected sun":
+    if not studio:
+        if name == "Reflected sun":
+            continue
         for obj in layer.objects:
-            if obj.type == "LIGHT" and obj.data in d.earth_lights:
+            if obj.type == "LIGHT" and obj.data in d.earth_lights and obj.name not in d.scene.collection.objects:
                 d.scene.collection.objects.link(obj)
-        d.scene.collection.children.unlink(layer)
-        del d.layers[name]
+    d.scene.collection.children.unlink(layer)
+    del d.layers[name]
 
 rng = random.Random(3660)
 width = 14.72
@@ -599,8 +603,8 @@ def fleet():
 
 def render():
     # Fleet and corridor use different cameras and separate scene files.
-    passes = d.args.passes if "--passes" in argv else d.phases
-    if passes == ["fleet"]:
+    d.args.passes = d.args.passes or d.phases
+    if studio:
         d.args.plan = "fleet"
         fleet()
         result = {"fleet": d.render_pass("fleet", ["Fleet"], (48, 336, 1344, 192), None)}
@@ -608,7 +612,7 @@ def render():
         d.args.plan = "passage"
         passage()
         result = {}
-        for name in passes:
+        for name in d.args.passes:
             if name not in d.phases:
                 raise ValueError(name)
             result[name] = d.render_pass(name, ["Glass passage", "Reflected sun"], d.deck_rect, name)

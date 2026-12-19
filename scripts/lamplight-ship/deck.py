@@ -22,7 +22,7 @@ parser.add_argument("--inputs", type=Path)
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--scale", type=int, default=200)
 parser.add_argument("--samples", type=int, default=256)
-parser.add_argument("--passes", nargs="+", default=[*phases, "full", "wings", "bridge", "crown", "case"])
+parser.add_argument("--passes", nargs="+")
 parser.add_argument("--plan", choices=plans, default="hearth")
 parser.add_argument("--blend", action="store_true")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:])
@@ -1049,9 +1049,11 @@ for side in (-1, 1):
     for sx in (-1, 1):
         for sy in (-1, 1):
             leg = x + sx * 0.726, y + sy * 0.322
-            cone((*leg, 0.412), 0.051, 0.767, case, n=10, top=0.104)
-            for z in (0.055, 0.56):
-                cone((*leg, z), 0.083, 0.046, brass, n=10)
+            # Seat the foot on the planking. Leave the larger upper collar
+            # below the apron, clear of the taper and the drawer frame.
+            cone((*leg, 0.398), 0.049, 0.796, case, n=10, top=0.104)
+            cone((*leg, 0.023), 0.083, 0.046, brass, n=10)
+            cone((*leg, 0.526), 0.103, 0.046, brass, n=10)
     box((x, y, 0.685), (1.654, 0.827, 0.235), case, 0.024)
     box((x, y, 0.794), (1.807, 0.984, 0.044), brass, 0.013)
     box((x, y, 0.842), (1.842, 1.006, 0.071), oak, 0.018)
@@ -2149,6 +2151,8 @@ def render_pass(name, visible, bounds, phase="sunrise"):
 
 
 if __name__ == "__main__":
+    if args.passes is None:
+        args.passes = [*phases, "full", "wings", "bridge", "crown", "case"]
     result = {}
     for name in args.passes:
         if name in phases:

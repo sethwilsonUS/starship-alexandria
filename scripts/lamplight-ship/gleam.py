@@ -3,15 +3,16 @@ Use the Meridian set so the runner, bookstand and every plank really
 occlude or catch the light. The camera, aperture and coatings must match.
 """
 
+import argparse
 import sys
 import json
 from math import sin, cos, tau
 from pathlib import Path
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-sys.path.insert(
-    0, argv[argv.index("--inputs") + 1] if "--inputs" in argv else str(Path(__file__).resolve().parent)
-)
+bootstrap = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+bootstrap.add_argument("--inputs", type=Path, default=Path(__file__).resolve().parent)
+sys.path.insert(0, str(bootstrap.parse_known_args(argv)[0].inputs))
 from mathutils import Vector
 from deck import B, bg, scene, args, report, render_pass
 
@@ -57,7 +58,7 @@ for index, (height, width, thickness, power, color) in enumerate(
         data.keyframe_insert("energy", frame=k)
 
 passes = {}
-for frame in range(25) if args.passes[0] == "sunrise" else map(int, args.passes):
+for frame in range(25) if args.passes is None else map(int, args.passes):
     scene.frame_set(frame)
     name = f"rim-{frame:02d}"
     if args.blend and not passes:

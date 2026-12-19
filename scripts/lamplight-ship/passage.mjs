@@ -2,7 +2,7 @@
 // glass passage. All bearings share the archive's camera, including in HD.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -60,6 +60,7 @@ function checkWindow(pixels, phase) {
   for (let y = 451; y < 489; y++)
     for (let x = 799; x < 837; x++) {
       const i = offset(x, y);
+      assert.equal(pixels[i + 3], 255, phase + ' exposes the sky through the sill');
       brightness += pixels[i] + pixels[i + 1] + pixels[i + 2];
     }
   assert(brightness / (38 * 38 * 3) < 70, phase + ' washes out the sill');
@@ -141,7 +142,7 @@ export async function verifyPassage() {
   console.log('Lamplight • Four glass passage views, four detail views and three fleet silhouettes verified.');
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const source = process.argv[2];
   assert(source, 'Supply the passage render directory or --check');
   if (source !== '--check') {
