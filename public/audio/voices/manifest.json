@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T01:33:46.317Z",
+  "generatedAt": "2026-12-19T01:41:31.085Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -24786,39 +24786,6 @@
       ]
     },
     {
-      "lineId": "nav.ship.actions.readsign",
-      "textHash": "2243c2160d2da808",
-      "generationHash": "48dcbc7a8e815c0f",
-      "path": "/audio/voices/nav/nav.ship.actions.readsign.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 984,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.ship.actions.readsign.mp3",
-          "bytes": 14673,
-          "sha256": "f28c6b60520567c68478c8ba7a85406fd424251c600652ecaf073684b49bd1c0",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.ship.actions.readsign.ogg",
-          "bytes": 12885,
-          "sha256": "153a2aafd102ea4bc865c3765cf36440c71dab47c474da7d59264fae24ef48b7",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
       "lineId": "nav.ship.actions.report",
       "textHash": "16d1c084398cc56f",
       "generationHash": "0190418a9da1a8de",
@@ -29199,39 +29166,6 @@
           "path": "/audio/voices/nav/nav.ship.views.passage.ogg",
           "bytes": 135734,
           "sha256": "dadfb3b3d550a0959a9c64b63debcb4498d3f9708a3d3b6c343ed524e1287bed",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        }
-      ]
-    },
-    {
-      "lineId": "nav.ship.views.sign",
-      "textHash": "ffebf7434ebc3f0b",
-      "generationHash": "ea0ed2e1df5bc6b6",
-      "path": "/audio/voices/nav/nav.ship.views.sign.mp3",
-      "model": "eleven_v3",
-      "voice": "George",
-      "durationMs": 9360,
-      "formats": [
-        {
-          "format": "mp3",
-          "path": "/audio/voices/nav/nav.ship.views.sign.mp3",
-          "bytes": 132067,
-          "sha256": "4d0287d3cbdd5b7f333870b0c54659445458fe0ebd130301ba8ab98673c3aedd",
-          "provenance": {
-            "encoder": "ffmpeg",
-            "encoderVersion": "8.1",
-            "sourceFormat": "wav"
-          }
-        },
-        {
-          "format": "ogg",
-          "path": "/audio/voices/nav/nav.ship.views.sign.ogg",
-          "bytes": 83917,
-          "sha256": "c25c613bb5f9a5b35c92e61215eaef12ba887d1a190bee467911e39605924e6e",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
