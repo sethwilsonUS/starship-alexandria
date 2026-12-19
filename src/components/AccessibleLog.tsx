@@ -5,6 +5,8 @@ import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { prompts } from '@/game/audio/navigationScript.mjs';
 import { getBookCatalogSync } from '@/data/books';
 import type { Book, FragmentDef } from '@/types/books';
+import { useGameStore } from '@/store/gameStore';
+import directory from '../../public/content/ship-directory.json';
 import { getJournalCacheSync } from '@/utils/contentLoaderSync';
 
 const DEBUG_VISIBLE =
@@ -27,6 +29,10 @@ export default function AccessibleLog() {
   const nextId = useRef(0);
 
   useEffect(() => {
+    const onBoard = () => {
+      const { lastShipStop } = useGameStore.getState();
+      addEntry(lastShipStop ? directory.stops[lastShipStop] : directory.save.center);
+    };
     const onPet = () => addEntry(prompts.petted);
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {
       addEntry(`Moved to position ${x}, ${y}`);
@@ -101,6 +107,7 @@ export default function AccessibleLog() {
       setEntries((prev) => [...prev.slice(-4), entry]);
     }
 
+    EventBridge.on('launch-accepted', onBoard);
     EventBridge.on('haven-petted', onPet);
     EventBridge.on('player-moved', onPlayerMoved);
     EventBridge.on('area-entered', onAreaEntered);
@@ -112,6 +119,7 @@ export default function AccessibleLog() {
     EventBridge.on('book-found', onBookFound);
 
     return () => {
+      EventBridge.off('launch-accepted', onBoard);
       EventBridge.off('haven-petted', onPet);
       EventBridge.off('player-moved', onPlayerMoved);
       EventBridge.off('area-entered', onAreaEntered);

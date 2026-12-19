@@ -8,7 +8,7 @@ import { speak } from '@/utils/speech';
 
 type Station = EventBridgeEvents['deck-station']['station'];
 
-function announceStation(station: ShipStopId, roomId?: ShipRoomId) {
+function announceStation(station: ShipStopId, roomId?: ShipRoomId, resume = false) {
   const { name, actions } = shipStop(station);
   const text = [name, ...actions.map((a) => a.label), directory.controls.interact];
   const voiceLineId = [
@@ -17,8 +17,12 @@ function announceStation(station: ShipStopId, roomId?: ShipRoomId) {
     'nav.ship.controls.interact',
   ];
   if (roomId) {
-    text.unshift(directory.rooms[roomId], directory.descriptions[roomId]);
-    voiceLineId.unshift('nav.ship.rooms.' + roomId, 'nav.ship.descriptions.' + roomId);
+    if (!resume) {
+      text.unshift(directory.descriptions[roomId]);
+      voiceLineId.unshift('nav.ship.descriptions.' + roomId);
+    }
+    text.unshift(directory.rooms[roomId]);
+    voiceLineId.unshift('nav.ship.rooms.' + roomId);
   }
   return speak(text.join(' '), { voiceLineId });
 }
@@ -46,8 +50,12 @@ export function useDeckHints(station: Station, deferred: boolean) {
     let stop: (() => void) | undefined;
     const timer = setTimeout(() => {
       last.current = station;
-      if (id in prompts) stop = speak(prompts[id as keyof typeof prompts], { voiceLineId: id });
-      else if (station) stop = announceStation(station);
+      if (!station) {
+        stop = speak(directory.save.center + ' ' + prompts['story.deck.walk'], {
+          voiceLineId: ['nav.ship.save.center', 'story.deck.walk'],
+        });
+      } else if (id in prompts) stop = speak(prompts[id as keyof typeof prompts], { voiceLineId: id });
+      else stop = announceStation(station);
     }, firstVisit ? 950 : 200);
     return () => {
       clearTimeout(timer);
@@ -63,8 +71,8 @@ export function useGuidedArrival() {
     let stop: (() => void) | undefined;
     const cancel = () => { stop?.(); stop = undefined; };
     const off = [
-      EventBridge.subscribe('ship-stop-reached', ({ station, roomId }) => {
-        stop = announceStation(station, roomId);
+      EventBridge.subscribe('ship-stop-reached', ({ station, roomId, resume }) => {
+        stop = announceStation(station, roomId, resume);
       }),
       EventBridge.subscribe('deck-station', cancel),
       EventBridge.subscribe('input-action', ({ action }) => {

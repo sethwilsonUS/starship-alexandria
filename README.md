@@ -46,7 +46,7 @@ Your collection stays in the browser where you play. The live game uses Vercel W
 - Accessible HTML for first-run instructions, persistent options, dialogue, reading, maps, and mission selection around a focused Phaser game region.
 - A reusable How to Play guide with deterministic prerecorded narration, plus sound-effects, ambience, music, volume, and motion preferences available from both ship and surface. Audio never starts without the player's gesture.
 - Visible game-event announcements and a textual map equivalent for information that would otherwise exist only on the canvas.
-- A small versioned local save that preserves progress and preferences while safely returning every reload to the ship.
+- Resume at the last stop you reached aboard ship. Reloading during an Earth trip brings you back to the archive floor with recovered pages and shipboard choices intact.
 
 ## Destinations
 
@@ -173,7 +173,7 @@ src/
 │   ├── scenes/              # Phaser boot, ship, and expedition scenes
 │   ├── systems/             # FOV, movement, placement, effects, and announcements
 │   └── EventBridge.ts       # Typed React ↔ Phaser boundary
-├── store/                   # Zustand state and save-v7 migration
+├── store/                   # Zustand state and save migration
 ├── data/                    # Typed catalog adapters
 ├── types/                   # Shared application/content contracts
 └── utils/                   # Content loading, narration, and focused helpers

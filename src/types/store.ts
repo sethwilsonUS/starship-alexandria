@@ -5,6 +5,7 @@
 import type { BookFragment } from './books';
 import type { Position, Interactive } from './game';
 import type { Inventory } from '@/game/inventory';
+import type { ShipStopId } from '@/game/lamplight/shipStops';
 import type { MotionPreference, SaveV8, SavedThemeId } from '@/store/saveMigration';
 import type { VaultReward } from '@/game/expeditions';
 
@@ -148,6 +149,7 @@ export interface GameState {
   savedFragmentIds: string[];
   exploration: ExplorationState;
   inventory: Inventory;
+  lastShipStop: ShipStopId | null;
   hasSeenHowToPlay: boolean;
   hasSeenSurfaceHints: boolean;
   previousThemeId: SavedThemeId | null;
@@ -167,6 +169,7 @@ export interface GameActions {
   closeBook: () => void;
   /** Open a collected fragment for reading (ship library) */
   openLibraryBook: (fragment: BookFragment) => void;
+  rememberShipStop: (station: ShipStopId) => void;
   beamToShip: () => void;
   beamToSurface: (mapId: string, themeId?: SavedThemeId) => void;
   /** Retire the one-time surface controls hint bar. */

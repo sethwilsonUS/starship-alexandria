@@ -114,11 +114,15 @@ export default class ShipScene extends Scene {
     EventBridge.emit('deck-station', { station: null });
     this.departure = null;
     this.stop();
-    const start = data.returned ? SHIP_PAD : { x: 720, y: 631 };
+    // Only a real beam-up plays the crew welcome and shelving animation.
+    // Restoring a stop uses its current approach and never repeats an action.
+    const resume = this.returning ? null : state.lastShipStop;
+    const start = data.returned ? SHIP_PAD : resume ? shipStop(resume).approach : { x: 720, y: 631 };
     this.walkY = start.y;
-    this.actor = this.add.container(start.x, start.y).setDepth(10);
+    this.actor = this.add.container(start.x, deckFootY(start.x, start.y, ARCHIVE_CREW)).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
-    this.describeRoom();
+    if (resume) this.arriveAt(resume, false);
+    if (this.roomId === 'archive') this.describeRoom();
     const { left, top, width, height } = SHIP_ART;
     this.cameras.main.setBounds(left, top, width, height);
     let density = 0;
@@ -167,6 +171,7 @@ export default class ShipScene extends Scene {
         syncGraphics();
         this.game.resume();
         this.begin();
+        if (resume) EventBridge.emit('ship-stop-reached', { station: resume, roomId: this.roomId, resume: true });
       }),
       EventBridge.subscribe('input-action', ({ action, code }) => {
         if (!this.canWalk()) return;
@@ -184,7 +189,7 @@ export default class ShipScene extends Scene {
       }),
     ];
     this.input.on('pointerdown', this.click, this);
-    window.addEventListener('keyup', this.keys.release);
+    window.addEventListener('keyup', this.release);
     window.addEventListener('blur', this.stop);
     this.events.once('shutdown', () => {
       artwork.destroy();
@@ -192,7 +197,7 @@ export default class ShipScene extends Scene {
       this.scale.off(Scale.Events.RESIZE, syncGraphics);
       listen.forEach((off) => off());
       this.input.off('pointerdown', this.click, this);
-      window.removeEventListener('keyup', this.keys.release);
+      window.removeEventListener('keyup', this.release);
       window.removeEventListener('blur', this.stop);
     });
     // The title screen and its film fully cover the deck. Save the first
@@ -285,11 +290,17 @@ export default class ShipScene extends Scene {
   private motion() {
     return shouldUseMotion(useGameStore.getState().settings.motionPreference);
   }
+  private release = (event: KeyboardEvent) => {
+    if (this.keys.release(event) && !this.keys.direction) this.rememberStation();
+  };
+  private rememberStation() {
+    if (this.station && !this.departure) useGameStore.getState().actions.rememberShipStop(this.station);
+  }
   private stop = () => {
     this.keys.clear();
     const guiding = this.destination?.guided;
     this.destination = null;
-    if (guiding && this.actor?.active) this.refreshStation();
+    if (guiding && this.actor?.active) this.refreshStation(false);
   };
   private visitCrew(id: (typeof ARCHIVE_CREW)[number]['id']) {
     if (!this.canWalk()) return;
@@ -318,6 +329,7 @@ export default class ShipScene extends Scene {
   }
   private interact(selection?: ShipAction['id']) {
     if (!this.station) return;
+    this.rememberStation();
     const stop = shipStop(this.station);
     const action = resolveShipAction(stop.actions, selection);
     if (action === 'choose') {
@@ -366,11 +378,13 @@ export default class ShipScene extends Scene {
       this.stride += distance / 63;
       if (Math.floor(prev) !== Math.floor(this.stride)) playFootstep(this, 'wood');
     }
-    this.refreshStation();
+    this.refreshStation(false);
     return distance > 0;
   }
 
-  private refreshStation() {
+  // Do not commit stations passed en route to another landmark. Free
+  // walking confirms on key release, pointer and guided walks on arrival.
+  private refreshStation(arrived = true) {
     // Passing a stop on a guided walk should neither announce a prompt
     // nor offer an action on a station the archivist is about to leave.
     const guiding = !!this.destination?.guided;
@@ -386,6 +400,7 @@ export default class ShipScene extends Scene {
       this.hintDeferred = deferHint;
       EventBridge.emit('deck-station', { station, deferHint, walking: guiding });
     }
+    if (arrived) this.rememberStation();
   }
   // The perspective painting extends beyond both axes. A very short window
   // favours the playable floor. In a tall narrow window, pan only when the
@@ -433,9 +448,9 @@ export default class ShipScene extends Scene {
           : 'walking';
         if (result !== 'walking') {
           this.destination = null;
+          if (result === 'announce') this.announced = d.station;
+          this.refreshStation(result !== 'stop' || !d.station);
           if (d.guided) {
-            if (result === 'announce') this.announced = d.station;
-            this.refreshStation();
             if (this.announced) EventBridge.emit('ship-stop-reached', { station: this.announced });
           } else if (result === 'interact' && d.station) {
             // K, F and a click on a crew member always mean talk.

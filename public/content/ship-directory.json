@@ -45,5 +45,12 @@
   },
   "controls": {
     "interact": "Press E."
+  },
+  "save": {
+    "center": "Archive dome, central floor.",
+    "unreadable": "We couldn’t read your save. The original was left untouched.",
+    "unchanged": "Saving is unavailable. Your last save is unchanged.",
+    "unavailable": "Saving is unavailable.",
+    "temporary": "You can keep playing, but new progress will be lost on reload."
   }
 }

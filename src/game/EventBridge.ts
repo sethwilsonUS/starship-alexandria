@@ -15,7 +15,7 @@ export type EventBridgeEvents = {
   'deck-view': { roomId: ShipRoomId; description: string };
   'ship-here': { complete: (here: ShipHere) => void };
   'walk-ship-stop': { station: ShipStopId };
-  'ship-stop-reached': { station: ShipStopId; roomId?: ShipRoomId };
+  'ship-stop-reached': { station: ShipStopId; roomId?: ShipRoomId; resume?: boolean };
   'choose-ship-action': { station: ShipStopId; actions: readonly ShipAction[] };
   'ship-action': { station: ShipStopId; action: ShipAction['id'] };
   'deck-station': {

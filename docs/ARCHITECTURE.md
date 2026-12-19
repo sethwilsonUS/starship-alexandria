@@ -18,7 +18,7 @@ flowchart LR
   E <--> R["React overlays"]
   R <--> Z["Zustand store"]
   PH <--> Z
-  Z --> V7["localStorage save v7"]
+  Z --> V8["localStorage save v8"]
 ```
 
 The arrows describe data flow, not import permission. In particular, the generator does not import Phaser, React, or Zustand.
@@ -173,10 +173,19 @@ Zustand writes the following fields to `starship-alexandria-save` under schema v
 - Completion of How to Play onboarding
 - Narration, SFX, ambience, music, master volume and motion preferences
 - The previously selected destination
+- The stable ID of the last ship stop reached, or `null` for the archive dome’s central floor
 
 It does not store excerpt bodies, player coordinates, an active procedural map, modal state, or an expedition clue. On hydration, every historical save shape migrates to v8 and the player safely returns to the ship. Older saves start with empty supplies and equipment. A malformed inventory triggers the save warning and leaves the original data intact. The v6 welcome flag maps to the onboarding flag so established players are not forced through the new guide. After content loads, the game resolves fragment IDs against the canonical catalog and skips unknown IDs.
 
 Vault clues are scoped to the active expedition and vault ID. They are never migrated into durable journal progress, so one discovered combination cannot unlock a future vault.
+
+### Resuming aboard
+
+`lastShipStop` was added to v8 after the inventory. Saves without a stop open on the central floor. Free walking records a stop when the player releases the movement keys or uses the station. Guided walks and clicks record the destination on arrival. Passing a landmark en route leaves the previous stop intact.
+
+The launch screen names the stop. After Resume, the archivist stands at its current approach with no conversation or walk in progress. The event log and recorded narration identify the location. Choosing a destination keeps the stop until beam-down succeeds. An interrupted Earth trip resumes on the central floor with recovered pages intact. An actual beam-up records the pad and can trigger the crew welcome or a new binding. Reloading there leaves the crew at work.
+
+The game protects a save with an unknown stop in case it belongs to a newer build. A failed write or a change in another tab also leaves the original bytes intact. The warning appears in text. When narration is enabled, its recording waits for the audio gate and an available speech channel.
 
 ### The archive on return
 

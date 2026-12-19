@@ -209,8 +209,16 @@ const createActions = (
       },
     })),
 
+  rememberShipStop: (station) => {
+    const { lastShipStop, session } = get();
+    if (session.gamePhase === 'ship' && !session.launchGateOpen && lastShipStop !== station) {
+      set(() => ({ lastShipStop: station }));
+    }
+  },
+
   beamToShip: () =>
     set((s) => ({
+      lastShipStop: 'pad',
       // Returning from a first expedition retires the surface hint bar.
       hasSeenSurfaceHints: true,
       player: {
@@ -248,6 +256,9 @@ const createActions = (
 
   beamToSurface: (mapId: string, themeId?: SavedThemeId) =>
     set((s) => ({
+      // An interrupted surface trip resumes on the central floor. Only
+      // a successful departure discards the station that opened the picker.
+      lastShipStop: null,
       previousThemeId: themeId ?? s.previousThemeId,
       player: {
         ...s.player,
@@ -604,6 +615,7 @@ function initialState(): GameData {
     savedFragmentIds: [],
     exploration: initialExploration,
     inventory: emptyInventory(),
+    lastShipStop: null,
     hasSeenHowToPlay: false,
     hasSeenSurfaceHints: false,
     previousThemeId: null,
@@ -623,6 +635,7 @@ function restoreState(): GameData {
       state.savedFragmentIds = save.collectedFragmentIds;
       state.exploration = save.exploration;
       state.inventory = save.inventory;
+      state.lastShipStop = save.lastShipStop;
       state.hasSeenHowToPlay = save.hasSeenHowToPlay;
       state.hasSeenSurfaceHints = save.hasSeenSurfaceHints;
       state.previousThemeId = save.previousThemeId;
@@ -639,6 +652,7 @@ function toSave(state: GameData): PersistedState {
   return {
     schemaVersion: SAVE_VERSION,
     inventory: state.inventory,
+    lastShipStop: state.lastShipStop,
     player: { id: state.player.id, name: state.player.name },
     collectedFragmentIds: state.savedFragmentIds,
     exploration: state.exploration,
@@ -655,7 +669,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 }));
 
 // Hydration finishes before autosaving starts. The first content-ready update
-// tests a real write even for a new or empty shelf. Movement changes no save data.
+// tests a real write even for a new or empty shelf. Walking between stops changes no save data.
 useGameStore.subscribe((state) => {
   if (!useSaveProblem.getState()) writeBrowserSave(toSave(state));
 });

@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSaveProblem } from '@/store/browserStorage';
 import { useGameStore } from '@/store/gameStore';
 import { hasShownSaveWarning, markSaveWarningShown } from '@/store/saveWarning';
+import { isNarrationBusy, speak } from '@/utils/speech';
+import { save } from '../../public/content/ship-directory.json';
 import styles from './SaveNotice.module.css';
 
 type Place = 'launch' | 'options' | 'reader' | 'game';
@@ -36,16 +38,37 @@ export default function SaveNotice({ place = 'game' }: { place?: Place }) {
     (session.gamePhase === 'ship' || session.gamePhase === 'exploring'),
   );
 
+  // The always-mounted game notice owns a single spoken warning, even
+  // when the alert first appeared behind the audio gate or in a reader.
+  const enabled = useGameStore((state) => state.settings.narrationEnabled);
+  const spoken = useRef(false);
+  const message = problem ? save[problem] + ' ' + save.temporary : '';
+  useEffect(() => {
+    if (place !== 'game' || !problem || !playing || !enabled || spoken.current) return;
+    let stop: (() => void) | undefined;
+    const announce = () => {
+      if (isNarrationBusy()) {
+        timer = window.setTimeout(announce, 250);
+        return;
+      }
+      stop = speak(message, {
+        voiceLineId: ['nav.ship.save.' + problem, 'nav.ship.save.temporary'],
+        onStart: () => { spoken.current = true; },
+      });
+    };
+    // Leave the first second clear for the deck orientation hint.
+    let timer = window.setTimeout(announce, 1100);
+    return () => {
+      window.clearTimeout(timer);
+      stop?.();
+    };
+  }, [enabled, message, place, playing, problem]);
+
   if (!problem) {
     if (place === 'launch') return <p className={styles.local}>Progress stays in this browser on this device.</p>;
     if (place === 'options') return <p>Options save automatically.</p>;
     return null;
   }
   if (place === 'game' && !playing) return null;
-  const reason = problem === 'unreadable'
-    ? 'We couldn’t read your save. The original was left untouched.'
-    : problem === 'unchanged'
-      ? 'Saving is unavailable. Your last save is unchanged.'
-      : 'Saving is unavailable.';
-  return <Warning place={place} message={reason + ' You can keep playing, but new progress will be lost on reload.'} />;
+  return <Warning place={place} message={message} />;
 }

@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { stops } from '../../../../public/content/ship-directory.json';
 import { SHIP_PAD, SHIP_WALK } from '../ship';
 import {
   ARCHIVE_STOPS, clickedShipStop, guideToShipStop, resolveShipAction, shipHere, shipStop, shipStopAt, shipWalkResult,
 } from '../shipStops';
+
+it('every place recognized by save migration resolves to a station with the same ID', () => {
+  for (const id of Object.keys(stops) as (keyof typeof stops)[]) expect(shipStop(id)?.id).toBe(id);
+});
 
 describe('named stops in the archive dome', () => {
   it('describes the way from the starting position and updates it at the pad', () => {

@@ -7,6 +7,7 @@ import { hasSeenOpening } from './openingHistory';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import LoadingHum from './LoadingHum';
 import { useGameStore } from '@/store/gameStore';
+import directory from '../../public/content/ship-directory.json';
 import { cancelSpeech, unlockAudioSystem } from '@/utils/speech';
 import SaveNotice from './SaveNotice';
 import OpeningFilm from './OpeningFilm';
@@ -21,6 +22,7 @@ export default function LaunchGate({ graphics }: { graphics?: GraphicsControl })
   const ready = useGameStore((state) => state.session.contentReady);
   const error = useGameStore((state) => state.session.contentError);
   const returning = useGameStore((state) => state.hasSeenHowToPlay);
+  const lastStop = useGameStore((state) => state.lastShipStop);
   const collected = useGameStore((state) => state.library.length);
   const actions = useGameStore((state) => state.actions);
 
@@ -158,6 +160,7 @@ export default function LaunchGate({ graphics }: { graphics?: GraphicsControl })
               type="button"
               className={styles.begin}
               data-entry=""
+              aria-describedby={returning && !error ? 'resume-place' : undefined}
               onClick={error ? () => window.location.reload() : begin}
               disabled={!ready && !error}
               data-autofocus={returning ? '' : undefined}
@@ -223,7 +226,9 @@ export default function LaunchGate({ graphics }: { graphics?: GraphicsControl })
 
         {returning ? (
           <div className={styles.welcome}>
-            <p className={styles.eyebrow}>Library deck</p>
+            <p className={styles.eyebrow} id="resume-place">
+              {lastStop ? directory.stops[lastStop] : directory.save.center}
+            </p>
             <h1 id="resume-title">Welcome back, Archivist.</h1>
             <p id="resume-description">
               {collected === 0
