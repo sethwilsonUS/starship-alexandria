@@ -14,6 +14,7 @@ export type EventBridgeEvents = {
   'ship-bay': {index: number};
   'deck-view': { roomId: ShipRoomId; description: string };
   'ship-here': { complete: (here: ShipHere) => void };
+  'go-to-ship-stop': { station: ShipStopId };
   'walk-ship-stop': { station: ShipStopId };
   'ship-stop-reached': { station: ShipStopId; roomId?: ShipRoomId; resume?: boolean };
   'choose-ship-action': { station: ShipStopId; actions: readonly ShipAction[] };
@@ -76,6 +77,7 @@ type MessageUnion<Keys extends keyof EventBridgeEvents> = {
 export type GameCommand = MessageUnion<
   | 'ship-bay'
   | 'ship-here'
+  | 'go-to-ship-stop'
   | 'walk-ship-stop'
   | 'ship-action'
   | 'walk-to'

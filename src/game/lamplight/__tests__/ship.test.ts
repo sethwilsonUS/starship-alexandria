@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deckCenterY, deckFootY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD, SHIP_CENTER, SHIP_WALK } from '../ship';
+import { interiorZoom, deckCenterY, deckFootY, departureCenter, describeShip, shipBayCount, shipBayFill, shipView, SHIP_PAD, SHIP_CENTER, SHIP_WALK } from '../ship';
 import { ARCHIVE_CREW } from '../shipStops';
 import { desktopViewport } from '../../viewport';
 
@@ -22,6 +22,21 @@ describe('deck framing', () => {
     }
     expect(deckFootY(720, 554, crew)).toBe(554);
     expect(deckFootY(SHIP_PAD.x, SHIP_PAD.y, crew)).toBe(SHIP_PAD.y);
+  });
+
+  it('keeps the wider archive clear of both control bars without exposing a painted edge', () => {
+    for (const density of [1, 1.25, 5 / 3]) {
+      for (const [w, h] of [[1536, 864], [512, 384], [320, 720], [3840, 1080]]) {
+        const { width, height } = desktopViewport(w, h, density);
+        const zoom = interiorZoom(width, height, density);
+        expect(width / zoom).toBeLessThanOrEqual(2336.001);
+        expect(height / zoom).toBeLessThanOrEqual(1312.001);
+        if (w !== 1536) continue;
+        const center = deckCenterY(height / zoom, SHIP_WALK.bottom, h);
+        expect((99 - center) * zoom / density + h / 2).toBeGreaterThan(72);
+        expect((SHIP_WALK.bottom - center) * zoom / density + h / 2).toBeLessThan(h - 98);
+      }
+    }
   });
 
   it('holds the camera still at 16:9 and reveals more glass after the fifth shelf', () => {

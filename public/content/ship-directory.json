@@ -4,7 +4,7 @@
     "passage": "Glass passage"
   },
   "descriptions": {
-    "archive": "A clockwork wren keeps watch over the shelves. Kit binds the books, and Felix keeps the archive. The glass passage is on the left, across from the transporter. Choose Walk to for a guided walk. Press Escape to stop, or E to use a station within reach.",
+    "archive": "A clockwork wren keeps watch over the shelves. Kit binds the books on the left and Felix keeps the archive on the right. The glass passage opens below the reading desk, across from the transporter.",
     "passage": "The window frame creaks as ships glide past the glass. The window is in the middle, between the lending dome on the left and the archive on the right."
   },
   "stops": {
@@ -44,7 +44,11 @@
     "sign": "A brass star hangs above an open book. The sign reads, “Lending dome. Please bring back the book. You can keep the bookmark.”"
   },
   "controls": {
-    "interact": "Press E."
+    "interact": "Press E.",
+    "whole": "Whole ship. Choose Go to for a direct trip. You’ll arrive within reach. Press E when you’re ready.",
+    "here": "Here. Choose Walk to for a guided walk. Press Escape to stop. Whole ship is one tab away.",
+    "loading": "Loading scenery before departure. Press Escape to return to the deck.",
+    "failed": "The scenery could not load. You’re still aboard. Retry this trip or return to the deck."
   },
   "save": {
     "center": "Archive dome, central floor.",

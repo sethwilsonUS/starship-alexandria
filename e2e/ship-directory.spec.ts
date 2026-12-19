@@ -8,8 +8,8 @@ test('the ship directory walks to each archive station and waits for a fresh act
   const open = page.getByRole('button', { name: 'Ship directory' });
   const deck = page.locator('#deck-panel');
   await open.click();
-  await expect(directory.getByRole('heading', { name: 'Ship directory' })).toBeFocused();
-  await expect(directory.getByRole('region', { name: 'Here' })).toContainText('Archive dome');
+  await expect(directory.getByRole('tab', { name: 'Here' })).toBeFocused();
+  await expect(directory.getByRole('tabpanel', { name: 'Here' })).toContainText('Archive dome');
   await expectAxeClean(page, 'Ship directory');
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();

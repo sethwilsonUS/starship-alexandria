@@ -3,6 +3,12 @@ import { createLightLoop, createOrbit, preloadOrbit } from './orbit.mjs';
 
 /** Logical pixels in the 1440 × 864 perspective painting, measured at the feet. */
 export const SHIP_ART = { left: -448, top: -224, width: 2336, height: 1312 } as const;
+// Leave enough room for the wren above the shelves and the wider floor
+// below. Stop zooming out before reaching the edges of the painted frame.
+export function interiorZoom(width: number, height: number, density: number) {
+  return Math.max(density * 0.9, width / SHIP_ART.width, height / SHIP_ART.height);
+}
+
 export const SHIP_CENTER = { x: 720, y: 660 } as const;
 export const SHIP_PAD = { x: 1200, y: 610 } as const;
 export const SHIP_TERMINAL = { x: 228, y: 604 } as const;

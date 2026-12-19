@@ -82,7 +82,7 @@ The game fills the desktop browser window. Resize it as you play with the keyboa
 | Arrow keys or `W` `A` `S` `D` | Hold two directions together to walk diagonally. Tap for one tile on Earth or hold to keep walking. |
 | `E` on deck | Talk to Kit or Felix, or use the reading desk, shelves or transporter |
 | `K` or `F` on deck | Walk straight to Kit or Felix and start a conversation. These buttons follow the Deck tab in keyboard order. |
-| `M` on deck | Open the ship directory. Hear nearby stops and choose **Walk to** for a guided walk. Use `E` on arrival. |
+| `M` on deck | Open the ship directory on **Here**. Choose **Walk to** for a guided walk, or switch to **Whole ship** and choose **Go to** for direct travel. Use `E` on arrival. |
 | `I` on deck | Review supplies, equipped gear and story finds |
 | `L` on deck | Open the library from anywhere on deck |
 | `Space` or `Enter` on deck | Open the destination picker |

@@ -23,6 +23,7 @@ import {
   createShip,
   preloadRoom,
   deckCenterY,
+  interiorZoom,
   deckFootY,
   departureCenter,
   SHIP_ART,
@@ -119,7 +120,7 @@ export default class ShipScene extends Scene {
     // Only a real beam-up plays the crew welcome and shelving animation.
     // Restoring a stop uses its current approach and never repeats an action.
     const resume = this.returning ? null : state.lastShipStop;
-    const start = data.returned ? SHIP_PAD : SHIP_CENTER;
+    const start = this.returning ? SHIP_PAD : SHIP_CENTER;
     this.walkY = start.y;
     this.actor = this.add.container(start.x, deckFootY(start.x, start.y, ARCHIVE_CREW)).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);
@@ -130,11 +131,10 @@ export default class ShipScene extends Scene {
     let density = 0;
     const syncGraphics = () => {
       const next = renderDensity(this.game);
-      if (next === density) return;
+      if (next === density) { this.frameDeck(); return; }
       density = next;
       this.deck.setDetail(density > 1);
       this.passage?.setDetail(density > 1);
-      this.cameras.main.setZoom(density);
       this.frameDeck();
     };
     syncGraphics();
@@ -151,6 +151,9 @@ export default class ShipScene extends Scene {
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('ship-here', ({ complete }) => {
         complete(shipHere({ x: this.actor.x, y: this.walkY }, this.roomId));
+      }),
+      EventBridge.subscribe('go-to-ship-stop', ({ station }) => {
+        if (this.canWalk() && shipStop(station)) this.arriveAt(station);
       }),
       EventBridge.subscribe('walk-ship-stop', ({ station }) => {
         if (!this.canWalk()) return;
@@ -414,6 +417,7 @@ export default class ShipScene extends Scene {
       camera.centerOn(x, y);
       return;
     }
+    camera.setZoom(interiorZoom(camera.width, camera.height, renderDensity(this.game)));
     const width = camera.width / camera.zoom;
     const height = camera.height / camera.zoom;
     const margin = Math.min(width * 0.3, 137);
@@ -490,7 +494,18 @@ export default class ShipScene extends Scene {
   }
   private beamDown(themeId: SavedThemeId, expeditionId: string) {
     if (this.departure || useGameStore.getState().session.gamePhase !== 'departing') return;
-    if (this.roomId !== 'archive') this.arriveAt('pad', false);
+    // Only a successful preparation begins this shot. The pad is real:
+    // from elsewhere aboard, cut to its approach and walk the final steps.
+    if (this.roomId !== 'archive') {
+      this.stop();
+      this.switchRoom('archive');
+      const lead = this.motion() ? 156 : 0;
+      this.walkY = SHIP_PAD.y + lead * 0.25;
+      this.actor.setPosition(SHIP_PAD.x - lead, this.walkY);
+      this.facing = 'right';
+      this.archivist.pose(this.facing, 0, null, true);
+      this.frameDeck();
+    }
     const camera = this.cameras.main;
     // Tween a point on the deck. A scroll offset is tied to the window size
     // at the start of a pan and drifts if the player resizes mid-flight.

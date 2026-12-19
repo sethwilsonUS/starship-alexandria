@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
-import { shipStop, type ShipHere } from '@/game/lamplight/shipStops';
+import { SHIP_INTERIORS, shipStop, type ShipHere, type ShipStopId } from '@/game/lamplight/shipStops';
 import { useGameStore } from '@/store/gameStore';
 import LineNarration from './LineNarration';
 import { useModalFocus } from './useModalFocus';
@@ -14,8 +14,8 @@ type Choice = EventBridgeEvents['choose-ship-action'];
 type Panel = { kind: 'directory'; here: ShipHere } | { kind: 'station'; choice: Choice };
 
 export function directoryRecording(here: ShipHere) {
-  const ids = ['nav.ship.rooms.' + here.roomId, 'nav.ship.descriptions.' + here.roomId];
-  const text = [here.room, directory.descriptions[here.roomId]];
+  const ids = ['nav.ship.rooms.' + here.roomId, 'nav.ship.descriptions.' + here.roomId, 'nav.ship.controls.here'];
+  const text = [here.room, directory.descriptions[here.roomId], directory.controls.here];
   for (const stop of here.stops) {
     ids.push('nav.ship.stops.' + stop.id, 'nav.ship.directions.' + stop.direction);
     text.push(stop.name, directory.directions[stop.direction]);
@@ -25,6 +25,12 @@ export function directoryRecording(here: ShipHere) {
     }
   }
   return { ids, text: text.join(' ') };
+}
+
+function travel(station: ShipStopId, mode: 'walk-ship-stop' | 'go-to-ship-stop') {
+  flushSync(() => useGameStore.getState().actions.closeUtility());
+  document.getElementById('game-controls')?.focus({ preventScroll: true });
+  EventBridge.emit(mode, { station });
 }
 
 function Here({ here }: { here: ShipHere }) {
@@ -38,7 +44,7 @@ function Here({ here }: { here: ShipHere }) {
           <LineNarration text={recording.text} voiceLineId={recording.ids} automatic={enabled} />
         </div>
       </div>
-      <p id="ship-overview">{directory.descriptions[here.roomId]}</p>
+      <p id="ship-overview">{directory.descriptions[here.roomId]} {directory.controls.here}</p>
       <ul aria-label="Nearby stops" className={styles.stops}>
         {here.stops.map((stop) => (
           <li key={stop.id} data-here={stop.direction === 'here'}>
@@ -54,11 +60,7 @@ function Here({ here }: { here: ShipHere }) {
               type="button"
               className={styles.walk}
               aria-describedby={'bearing-' + stop.id + ' actions-' + stop.id}
-              onClick={() => {
-                flushSync(() => useGameStore.getState().actions.closeUtility());
-                document.getElementById('game-controls')?.focus({ preventScroll: true });
-                EventBridge.emit('walk-ship-stop', { station: stop.id });
-              }}
+              onClick={() => travel(stop.id, 'walk-ship-stop')}
             >
               Walk to {stop.name}
             </button>
@@ -73,6 +75,78 @@ const arrows = {
   'up-left': '↖', up: '↑', 'up-right': '↗', left: '←', here: '●', right: '→',
   'down-left': '↙', down: '↓', 'down-right': '↘',
 };
+
+const rooms = Object.values(SHIP_INTERIORS);
+
+function WholeShip() {
+  const enabled = useGameStore((s) => s.settings.narrationEnabled);
+  const reading = useMemo(() => {
+    const ids = ['nav.ship.controls.whole'];
+    const text = [directory.controls.whole];
+    for (const room of rooms) {
+      ids.push('nav.ship.rooms.' + room.roomId, ...room.stops.map((s) => 'nav.ship.stops.' + s.id));
+      text.push(room.name, ...room.stops.map((s) => s.name));
+    }
+    return { voiceLineId: ids, text: text.join('. ') };
+  }, []);
+  return (
+    <>
+      <div className={styles.playback}>
+        <LineNarration {...reading} automatic={enabled} />
+      </div>
+      <p>{directory.controls.whole}</p>
+      {rooms.map(({ roomId, name, entrance, stops }) => (
+        <section key={roomId} className={styles.room} aria-labelledby={'room-' + roomId}>
+          <div className={styles.current}>
+            <h3 id={'room-' + roomId}>{name}</h3>
+            <button type="button" className={styles.walk} onClick={() => travel(entrance, 'go-to-ship-stop')}>
+              Go to {name}
+            </button>
+          </div>
+          <ul>
+            {stops.map((stop) => (
+              <li key={stop.id}>
+                <button type="button" onClick={() => travel(stop.id, 'go-to-ship-stop')}>
+                  Go to {stop.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+// A new directory visit always begins on Here. Keep both controls in
+// sequence for Tab users and support arrow navigation across the strip.
+function Directory({ here }: { here: ShipHere }) {
+  const [whole, setWhole] = useState(false);
+  return (
+    <>
+      <div className={styles.tabs} role="tablist" aria-label="Ship directory" onKeyDown={(event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? false : event.key === 'End' ? true : document.activeElement?.id === 'here-tab';
+        event.currentTarget.querySelector<HTMLButtonElement>(next ? '#whole-tab' : '#here-tab')?.focus();
+        setWhole(next);
+      }}>
+        <button type="button" role="tab" data-autofocus id="here-tab"
+          aria-selected={!whole} aria-controls="here-panel" onClick={() => setWhole(false)}>Here</button>
+        <button type="button" role="tab" id="whole-tab"
+          aria-selected={whole} aria-controls="whole-panel" onClick={() => setWhole(true)}>Whole ship</button>
+      </div>
+      <div className={styles.contents} tabIndex={0} role="tabpanel" id="here-panel"
+        hidden={whole} aria-labelledby="here-tab">
+        {!whole && <Here here={here} />}
+      </div>
+      <div className={styles.contents} tabIndex={0} role="tabpanel" id="whole-panel"
+        hidden={!whole} aria-labelledby="whole-tab">
+        {whole && <WholeShip />}
+      </div>
+    </>
+  );
+}
 
 function StationChoices({ choice }: { choice: Choice }) {
   const enabled = useGameStore((s) => s.settings.narrationEnabled);
@@ -138,12 +212,12 @@ export default function ShipUtilities() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ship-utility-title"
-        aria-describedby={directoryOpen ? 'ship-overview' : undefined}
+        data-directory={directoryOpen || undefined}
       >
         <header>
           <div>
-            <p className={styles.eyebrow}>{directoryOpen ? 'Here' : 'Station actions'}</p>
-            <h2 id="ship-utility-title" tabIndex={-1} data-autofocus>
+            {!directoryOpen && <p className={styles.eyebrow}>Station actions</p>}
+            <h2 id="ship-utility-title" tabIndex={-1} data-autofocus={directoryOpen ? undefined : true}>
               {directoryOpen ? 'Ship directory' : shipStop(panel.choice.station).name}
             </h2>
           </div>
@@ -154,9 +228,11 @@ export default function ShipUtilities() {
             <span aria-hidden="true">×</span>
           </button>
         </header>
-        <div className={styles.contents} tabIndex={0} role="region" aria-label={directoryOpen ? 'Here' : 'Actions'}>
-          {directoryOpen ? <Here here={panel.here} /> : <StationChoices choice={panel.choice} />}
-        </div>
+        {directoryOpen ? <Directory here={panel.here} /> : (
+          <div className={styles.contents} tabIndex={0} role="region" aria-label="Actions">
+            <StationChoices choice={panel.choice} />
+          </div>
+        )}
       </div>
     </div>
   );

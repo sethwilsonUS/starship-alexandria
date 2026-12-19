@@ -33,6 +33,12 @@ export default function AccessibleLog() {
       const { lastShipStop } = useGameStore.getState();
       addEntry(lastShipStop ? directory.stops[lastShipStop] : directory.save.center);
     };
+    const onArrival = ({ roomId, resume, station }: EventBridgeEvents['ship-stop-reached']) => {
+      if (!roomId || resume) return;
+      // The station prompt announces the actions, including with audio off.
+      // Give the same room orientation as the narrated arrival.
+      addEntry(directory.stops[station] + '. ' + directory.descriptions[roomId]);
+    };
     const onPet = () => addEntry(prompts.petted);
     const onPlayerMoved = ({ x, y }: { x: number; y: number }) => {
       addEntry(`Moved to position ${x}, ${y}`);
@@ -108,6 +114,7 @@ export default function AccessibleLog() {
     }
 
     EventBridge.on('launch-accepted', onBoard);
+    EventBridge.on('ship-stop-reached', onArrival);
     EventBridge.on('haven-petted', onPet);
     EventBridge.on('player-moved', onPlayerMoved);
     EventBridge.on('area-entered', onAreaEntered);
@@ -120,6 +127,7 @@ export default function AccessibleLog() {
 
     return () => {
       EventBridge.off('launch-accepted', onBoard);
+      EventBridge.off('ship-stop-reached', onArrival);
       EventBridge.off('haven-petted', onPet);
       EventBridge.off('player-moved', onPlayerMoved);
       EventBridge.off('area-entered', onAreaEntered);
