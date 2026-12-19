@@ -590,16 +590,19 @@ for x in (-3, 3):
         box((x, Y - 0.104, 6.72), (0.14, 0.14, 3.4), metal)
 for side in (-1, 1):
     x0, y0 = side * 3.07, Y
-    for width, angle in window_bays:
+    for bay_index, (width, angle) in enumerate(window_bays):
         a = -side * rad(angle)
         dx, dy = cos(a) * width * side, sin(a) * width * side
-        visual_bay(x0 + dx / 2, y0 + dy / 2, a, width)
+        if side < 0 and bay_index == 2:
+            passage_center = Vector((x0 + dx / 2, y0 + dy / 2, 0))
+        else:
+            visual_bay(x0 + dx / 2, y0 + dy / 2, a, width)
         x0 += dx
         y0 += dy
 
 # Projection dais. The starburst concentric geometry is a reference for the
 # independently animated phase ring in the live view.
-px, py, pz = backproject(1090, 605, 0.272)
+px, py, pz = backproject(1200, 610, 0.272)
 P = Vector((px, py, pz))
 for r, z, h, m in [
     (1.78, 0.045, 0.09, bronze),
@@ -747,9 +750,6 @@ def orrery(x, y, z, s=1):
         orb(coord, 0.068 * s, ivory)
 
 
-orrery(-5.037, 1.934, 1.046, 0.794)
-
-
 # A folio glowing from its two-page spread, ruled by hand and tied with a ribbon.
 def folio(origin, scale, r):
     def p(x, y, z):
@@ -855,8 +855,8 @@ def books(x, y, z0, n, scale=1):
 
 
 # Recessed library console with a real open book facing the player.
-lx, ly, _ = backproject(366, 591)
-lx -= 0.02
+lx, ly, _ = backproject(228, 604)
+lx -= 0.413
 ly += 1.589
 print("Terminal", lx, ly, screen(lx, ly, 1.02), screen(lx, ly - 0.68, 0), flush=True)
 for side in (-1, 1):
@@ -944,6 +944,7 @@ def desk_lamp(x, y, z, s=1):
     ring((x, y, z + 0.971 * s), 0.204 * s, 0.009 * s, brass, n=16)
 
 
+orrery(lx - 1.128, ly + 0.12, 1.046, 0.782)
 desk_lamp(lx + 1.166, ly + 0.25, 1.057, 0.895)
 
 
@@ -986,30 +987,7 @@ def pot(x, y, z, s, m=slate):
 # Each sill is only 34 cm deep. Keep the feet inside its brass lip.
 pot(-6.356, 2.235, 2.426, 0.688, teal)
 pot(6.142, 2.276, 2.426, 0.71, teal)
-pot(6.876, 0.903, 0.003, 1.746, metal)
-pot(-7.131, 0.362, 0.003, 1.957, metal)
-
-# Aboard the ship, quantities for one. The same green stoneware,
-# gilt star and dark tea can be seen through the gallery in the film.
-glaze = material("Alexandria tea service", "359a9b", 0.104, 0.22)
-tea = material("Assam", "552921", 0.07, 0.103)
-
-
-def infusion(x, y, z):
-    for h, r, top, thickness, m in [
-        (0.011, 0.188, 0.25, 0.026, glaze),
-        (0.029, 0.251, 0.254, 0.01, gold),
-        (0.041, 0.105, 0.115, 0.024, brass),
-        (0.145, 0.116, 0.165, 0.194, glaze),
-        (0.244, 0.166, 0.168, 0.014, gold),
-        (0.252, 0.158, 0.145, 0.005, tea),
-    ]:
-        cone((x, y, z + h), r, thickness, m, top=top, bevel=0.0025)
-    for h, r in [(0.174, 0.148), (0.073, 0.125)]:
-        ring((x, y, z + h), r, 0.006, gold)
-    ring((x + 0.166, y, z + 0.147), 0.088, 0.017, glaze, front, 36, -2.083, 3.924)
-    star((x, y - 0.142, z + 0.127), 0.042, gold, rot(rad(75)), 0.31)
-    print("Tea at", screen(x, y, z + 0.249), flush=True)
+pot(7.612, 0.573, 0.003, 1.746, metal)
 
 
 def readers_glasses(x, y, z):
@@ -1039,103 +1017,198 @@ def readers_glasses(x, y, z):
     ring((x, y, z + 0.025), 0.023, 0.007, brass, n=12, angle=0, span=pi)
 
 
-def mending():
-    # On the wide view the far desk is a sewing station. Kit left one
-    # gathering open. Finished spools and the awl sit off the vellum.
-    x, y, z = 7.491, -3.961, 1.202
-    folio((x, y, z + 0.058), 0.661, rot(z=0.194))
-    for dx, dy, m in [(0.767, -0.077, vermilion), (0.636, 0.244, teal), (0.381, 0.414, ivory)]:
+def mending(x, y, z):
+    # One loose red thread leads back to an unfinished gathering.
+    folio((x, y, z + 0.025), 0.614, rot(z=0.194))
+    for dx, dy, m in [(0.57, -0.145, vermilion), (0.806, 0.233, teal), (0.498, 0.296, ivory)]:
         for h, r, w, v in [(0.016, 0.124, 0.029, oak), (0.156, 0.093, 0.253, m), (0.297, 0.122, 0.034, oak)]:
             cone((x + dx, y + dy, z + h), r, w, v, n=28)
         for j in range(5):
             ring((x + dx, y + dy, z + 0.057 + j * 0.047), 0.093, 0.003, gold)
     tube(
         [
-            (x + 0.767, y - 0.17, z + 0.079),
-            (x + 0.648, y - 0.26, z + 0.009),
+            (x + 0.57, y - 0.237, z + 0.079),
+            (x + 0.559, y - 0.287, z + 0.011),
             (x + 0.52, y - 0.356, z + 0.009),
             (x + 0.411, y - 0.389, z + 0.009),
             (x + 0.189, y - 0.409, z + 0.01),
-            (x - 0.042, y - 0.367, z + 0.017),
+            (x - 0.067, y - 0.411, z + 0.017),
+            (x - 0.173, y - 0.526, z + 0.01),
+            (x - 0.161, y - 0.566, z - 0.151),
+            (x - 0.181, y - 0.56, z - 0.197),
         ],
-        0.006,
+        0.01,
         vermilion,
     )
-    lamp((8.087, -3.604, 1.667), (1, 0.559, 0.157), 8, 0.45, (x, y, z))
 
 
-# Foreground, past the near edge of the traversable deck.
+# Personal worktables flank the stacks. Leave the open runner clear from
+# the landing pad to the splayed arch on the port side.
 for side in (-1, 1):
-    x = side * 6.723
-    box((x, -3.94, 0.52), (4.395, 1.322, 1.037), case, 0.062)
-    box((x, -3.94, 1.051), (4.502, 1.374, 0.073), brass, 0.022)
-    box((x, -3.94, 1.126), (4.61, 1.45, 0.108), oak, 0.029)
-    box((x, -3.94, 1.187), (4.402, 1.289, 0.021), rug, 0.007)
-    if side == -1:
-        readers_glasses(-5.588, -3.981, books(-5.593, -3.982, 1.201, 3, 1.064))
-        infusion(-4.887, -4.159, 1.198)
+    x, y = side * 2.913, 1.886
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            leg = x + sx * 0.726, y + sy * 0.322
+            cone((*leg, 0.412), 0.051, 0.767, case, n=10, top=0.104)
+            for z in (0.055, 0.56):
+                cone((*leg, z), 0.083, 0.046, brass, n=10)
+    box((x, y, 0.685), (1.654, 0.827, 0.235), case, 0.024)
+    box((x, y, 0.794), (1.807, 0.984, 0.044), brass, 0.013)
+    box((x, y, 0.842), (1.842, 1.006, 0.071), oak, 0.018)
+    box((x, y, 0.883), (1.765, 0.937, 0.012), velvet if side < 0 else rug, 0.006)
+    for j in (-1, 1):
+        box((x + j * 0.407, y - 0.422, 0.683), (0.748, 0.03, 0.161), oak, 0.009)
+        box((x + j * 0.407, y - 0.443, 0.683), (0.171, 0.017, 0.087), brass, 0.007)
+        orb((x + j * 0.407, y - 0.47, 0.683), 0.031, bronze)
+    lamp((x, y - 0.76, 1.722), (1, 0.581, 0.224), 12, 0.76, (x, y, 0.89))
+    if side < 0:
+        # A freshly cut thread trails over the edge of Kit’s last gathering.
+        readers_glasses(x + 0.664, y - 0.215, books(x + 0.631, y - 0.187, 0.89, 2, 0.685))
+        mending(x - 0.397, y - 0.008, 0.89)
     else:
         # One letter stayed aboard, folded under a brass sighting compass.
         pen = rot(z=0.28)
-        center = Vector((5.19, -4.025, 1.205))
+        center = Vector((x - 0.224, y - 0.027, 0.895))
         box(center, (1.02, 0.68, 0.009), parchment, 0.003, pen)
         for i in range(9):
             v = center + pen @ Vector((-0.09, -0.219 + i * 0.057, 0.009))
             box(v, (U(0.46, 0.68), 0.012, 0.005), letter, 0, pen)
         for i, m in enumerate((vermilion, gold)):
-            cone((5.547, -4.1, 1.218 + i * 0.007), 0.09 - i * 0.047, 0.008, m, n=16)
-        for z, radius, m in [(1.236, 0.219, brass), (1.264, 0.187, ink)]:
-            cone((5.04, -4.046, z), radius, 0.047, m)
-        ring((5.04, -4.046, 1.286), 0.19, 0.01, gold)
-        star((5.04, -4.046, 1.29), 0.166, ivory, tilt=0.51)
-        ring((5.19, -3.901, 1.286), 0.054, 0.011, brass)
-    if side < 0:
-        desk_lamp(-4.823, -3.546, 1.2, 1.226)
-    else:
-        desk_lamp(5.063, -3.49, 1.2, 1.045)
-    if side < 0:
-        pot(-6.648, -3.79, 1.201, 1.173, metal)
-    else:
-        # The cuttings that started the winter garden, in a repaired vase.
-        for h1, h2, r1, r2, mat in [
-            (1.2, 1.249, 0.154, 0.16, brass),
-            (1.248, 1.52, 0.159, 0.223, glaze),
-            (1.519, 1.62, 0.221, 0.114, glaze),
-            (1.618, 1.723, 0.114, 0.098, glaze),
-            (1.721, 1.756, 0.121, 0.123, gold),
-        ]:
-            cone((6.482, -3.929, (h1 + h2) / 2), r1, h2 - h1, mat, top=r2)
-        ring((6.482, -3.929, 1.469), 0.211, 0.012, gold, n=44)
-        for j in range(7):
-            theta = j * 2.403
-            x, y = 6.482 + 0.298 * cos(theta), -3.929 + 0.208 * sin(theta)
-            h = 2.045 + 0.143 * sin(j * 3.53)
-            tube(
-                [
-                    (6.482, -3.929, 1.69),
-                    (6.482 + 0.079 * cos(theta), -3.929 + 0.052 * sin(theta), 1.786),
-                    (x, y, h),
-                ],
-                0.008,
-                leaf[1],
-            )
-            for k in range(6):
-                orb(
-                    (x + 0.049 * cos(k * pi / 3), y + 0.028 * sin(k * pi / 3), h + 0.047 * sin(k * pi / 3)),
-                    0.042,
-                    ivory if j % 3 else vermilion,
-                    n=10,
-                )
-            orb((x, y - 0.043, h), 0.031, honey, n=10)
-        lamp((6.153, -4.88, 2.784), (1, 0.683, 0.347), 13, 0.641, (6.482, -3.929, 1.734))
-    lamp((5.063 if side > 0 else -4.823, -3.019, 1.658), (1, 0.38, 0.109), 15, 0.44)
+            cone((x + 0.133, y - 0.102, 0.908 + i * 0.007), 0.09 - i * 0.047, 0.008, m, n=16)
+        for z, radius, m in [(0.926, 0.219, brass), (0.954, 0.187, ink)]:
+            cone((x - 0.374, y - 0.048, z), radius, 0.047, m)
+        ring((x - 0.374, y - 0.048, 0.976), 0.19, 0.01, gold)
+        star((x - 0.374, y - 0.048, 0.98), 0.166, ivory, tilt=0.51)
+        ring((x - 0.224, y + 0.097, 0.976), 0.054, 0.011, brass)
+        books(x + 0.544, y - 0.149, 0.89, 3, 0.951)
+        desk_lamp(x + 0.593, y + 0.251, 0.89, 0.656)
 
-# Folded charts and an unfinished binding in the window seats, visible on
-# wider desks. Tuck each group behind the lip of the counter.
-mending()
-books(-7.77, -3.89, 1.2, 3, 1.09)
-ring((-8.38, -3.87, 1.211), 0.21, 0.017, brass)
-star((-8.38, -3.87, 1.213), 0.162, gold, inner=0.29)
+
+def archway():
+    # Align the vestibule with the third window bay on the port side.
+    # Its ribs, sill and two rails lead the eye out to the glass passage.
+    turn = rot(z=rad(window_bays[2][1]))
+    base = passage_center + turn @ Vector((0, -5.116, 0))
+
+    def point(x, y, z):
+        return base + turn @ Vector((x, y, z))
+
+    def arch(radius, offset, width, mat):
+        top = [
+            point(radius * cos(a), offset, 1.412 + radius * sin(a)) for a in (pi * i / 52 for i in range(53))
+        ]
+        tube([point(radius, offset, 0.025), *top, point(-radius, offset, 0.025)], width, mat)
+
+    # Continue the glazing over the hatch, leaving a real opening in the hull.
+    for side in (-1, 1):
+        box(point(1.282 * side, 5.08, 1.35), (0.484, 0.256, 2.7), metal, 0.026, turn)
+        box(point(1.351 * side, 4.947, 1.295), (0.055, 0.04, 2.54), brass, 0.014, turn)
+        box(point(1.482 * side, 5.032, 5.262), (0.112, 0.17, 6.613), metal, 0.02, turn)
+    box(point(0, 5.088, 2.741), (3.05, 0.3, 0.36), metal, 0.023, turn)
+    box(point(0, 4.924, 2.796), (3.05, 0.13, 0.075), brass, 0.012, turn)
+    box(point(0, 4.944, 2.858), (3.05, 0.09, 0.021), sea, 0.006, turn)
+    add(
+        [point(x, 5.114, z) for x, z in [(-1.53, 2.88), (1.53, 2.88), (1.53, 8.36), (-1.53, 8.36)]],
+        [(0, 1, 2, 3)],
+        pane,
+    )
+    for offset in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0):
+        arch(1.023, offset, 0.126, metal)
+        for dy in (-0.1, 0.1):
+            arch(1.064, offset + dy, 0.034, brass)
+            arch(0.962, offset + dy, 0.025, sea)
+        for side in (-1, 1):
+            for z, h, width, mat in [
+                (0.24, 0.47, 0.362, bronze),
+                (0.518, 0.11, 0.323, brass),
+                (1.41, 0.058, 0.378, gold),
+            ]:
+                box(point(side * 1.028, offset, z), (width, width, h), mat, 0.024, turn)
+    prev_x, prev_z = 1.036, 1.412
+    for index in range(33):
+        a = pi * index / 32
+        x, z = 1.036 * cos(a), 1.412 + 1.036 * sin(a)
+        if index:
+            add(
+                [
+                    point(prev_x, 0.036, prev_z),
+                    point(x, 0.036, z),
+                    point(x, 5.087, z),
+                    point(prev_x, 5.087, prev_z),
+                ],
+                [(0, 1, 2, 3)],
+                crystal,
+            )
+        if index % 8 == 0:
+            tube([point(x, 0, z), point(x, 5.12, z)], 0.033, brass)
+        prev_x, prev_z = x, z
+    for side in (-1, 1):
+        tube([point(side, 0, 0.762), point(side, 5.12, 0.762)], 0.042, brass)
+        box(point(side * 1.009, 2.555, 0.32), (0.114, 5.08, 0.568), slate, 0.021, turn)
+        box(point(side * 0.954, 2.555, 0.115), (0.043, 5.08, 0.041), sea, 0.012, turn)
+        box(point(side * 1.011, 2.555, 1.019), (0.012, 5.08, 0.865), crystal, 0.005, turn)
+    # A gilt book under a shared star marks the way to the lending dome.
+    sign = turn @ front
+    center = point(0, -0.08, 2.441)
+    cone(center, 0.318, 0.108, teal, sign, 48)
+    ring(center, 0.322, 0.042, gold, sign)
+    star(point(0, -0.15, 2.565), 0.116, honey, sign)
+    for side in (-1, 1):
+        coords = [
+            point(side * x, -0.145, z)
+            for x, z in [(0, 2.397), (0.09, 2.467), (0.207, 2.48), (0.207, 2.309), (0.115, 2.306), (0, 2.254)]
+        ]
+        add(coords, [tuple(range(6))], ivory)
+        tube(coords, 0.01, gold, True)
+    for radius, mat in [(1.11, brass), (0.955, ink)]:
+        box(point(0, 2.485, 0.016 if mat == brass else 0.035), (radius * 2, 5.348, 0.026), mat, 0.01, turn)
+    for k in range(22):
+        box(point(0, k * 0.238, 0.049), (1.74, 0.028, 0.006), teal if k % 3 else sea, 0, turn)
+    for j in range(3):
+        d = -0.54 - j * 0.195
+        tube([point(t, d - abs(t) * 0.676, 0.016) for t in (-0.236, 0, 0.236)], 0.019, honey)
+    lamp(point(0, -1.349, 2.929), (1.0, 0.594, 0.269), 19, 0.35, point(0, 0.0, 2.4))
+    lamp(point(0, 0.64, 1.674), (0.154, 0.935, 1.0), 45, 0.752, point(0, -0.416, 0.021))
+
+
+archway()
+
+
+def boarding_rail():
+    # A low balustrade with twin beacon lamps marks the blind side of the pad.
+    angle, span = -0.24, 2.395
+    for z, r, m in [(0.237, 0.044, brass), (0.661, 0.04, bronze), (0.699, 0.017, sea), (0.743, 0.033, brass)]:
+        ring((px, py, z), 1.964, r, m, angle=angle, span=span)
+    for j in range(10):
+        a = angle + j * span / 9
+        x, y = px + 1.964 * cos(a), py + 1.964 * sin(a)
+        end = j in (0, 9)
+        cone((x, y, 0.375), 0.087 if end else 0.031, 0.75, metal, n=16)
+        for h, size in [(0.094, 0.153), (0.237, 0.127), (0.69, 0.11), (0.769, 0.109)]:
+            cone((x, y, h), size if end else size * 0.488, 0.071, brass, n=16)
+        if end:
+            orb((x, y, 0.969), 0.118, sea, 1.577)
+            ring((x, y, 0.969), 0.129, 0.012, brass)
+            cone((x, y, 1.154), 0.087, 0.063, gold, top=0.043)
+            lamp((x, y - 0.141, 1.008), (0.114, 0.92, 1), 7, 0.204)
+
+
+boarding_rail()
+
+
+# Reading ledges continue around the turn of the hull, outside the
+# walking area and just visible at the bottom corners of the frame.
+for side in (-1, 1):
+    x, y = side * 6.792, -6.276
+    box((x, y, 0.52), (4.395, 1.322, 1.037), case, 0.062)
+    box((x, y, 1.051), (4.502, 1.374, 0.073), brass, 0.022)
+    box((x, y, 1.126), (4.61, 1.45, 0.108), oak, 0.029)
+    box((x, y, 1.187), (4.402, 1.289, 0.021), rug, 0.007)
+    desk_lamp(x - 1.783 * side, y + 0.15, 1.2, 1.032)
+    pot(x + 0.759 * side, y - 0.217, 1.201, 1.173, metal)
+    books(x - side, y - 0.17, 1.201, 3, 1.045)
+    folio((x + 0.068, y + 0.03, 1.251), 0.813, rot(z=side * 0.183))
+
 
 # The end wall of the film's bind() set, scaled into deck metres. Each tier
 # has the same three bays and 2.36-unit pitch. The bottom centre is a working
@@ -1712,13 +1785,6 @@ def place_book(x, z, j):
 
 # The brass reader's lamp and a fold-out monitor on the reference desk.
 lamp((lx - 0.231, ly - 0.98, 1.683), (1, 0.483, 0.121), 11, 0.64, (lx, ly, 1.183))
-lamp((-4.8, 1.22, 2.338), (1, 0.53, 0.221), 9, 0.55, (-5.11, 1.93, 1.655))
-# Two canvas planet atlases at either edge of the foreground. These ledges
-# are beyond the walkable rectangle and frame the deck like a proscenium.
-books(5.631, -3.594, 1.201, 2, 0.873)
-books(-5.827, -3.472, 1.201, 1, 0.819)
-
-
 # Circular inlay and subtle reflected phase light beneath the transporter.
 for radius in (1.838, 1.89):
     ring((px, py, 0.009), radius, 0.008, brass, n=112)

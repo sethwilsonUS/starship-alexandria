@@ -6,9 +6,11 @@ The reading room, domed galleries, clockwork wren, orbital panorama and bindings
 
 ## A room that remembers
 
-The reading desk stays on the left, the current shelf in the centre and the transporter on the right. The worktables in front belong to the crew. Look for tea and reading glasses on the left, a needle and a spool on the right. The domes outside the glass are scenery.
+In the archive dome, an embroidered runner leads to the central shelves and the clockwork wren. Kit Finch works on the left. A loose end of red thread trails over her bench beside an unfinished gathering. On the right, Felix Moss keeps a letter under a brass sighting compass. A wax seal catches the light.
 
-Click Kit Finch or Felix Moss, or walk up and press E. With game controls focused, K and F walk straight to Kit and Felix. Both actions also follow the Deck tab in keyboard order. Ask Kit about the flowers and about the little blue pane. On an empty ship, visit Felix three times to learn where the wren got its spring.
+The reading desk sits in its own bay on the left. Across the floor, two beacon lamps mark the back of the transporter. A path leads from the pad to the glass passage in the left foreground. Look for a star over an open book on the archway and three arrows inlaid in the floor. The other galleries beyond the windows mark the growing collection.
+
+Click Kit Finch or Felix Moss, or walk up and press E. With game controls focused, K and F visit Kit and Felix and start a conversation. Ask Kit about the flowers and about the little blue pane. On an empty ship, visit Felix three times to learn where the wren got its spring.
 
 | Fragments recovered | What changes |
 | ---: | --- |
@@ -45,11 +47,27 @@ SHIP_CANVAS=1 node scripts/lamplight-ship/playtest.mjs
 npm run test:e2e -- e2e/deck.spec.ts e2e/deck-restoration.spec.ts
 ```
 
-The verifier checks hashes, dimensions, preload names, windows, floor coverage, binding frames and shelf arithmetic through 1,000 fragments. Unit tests include a library of 10,000 fragments. The isolated Phaser playtest exercises all four rooms and times of day, advances the real update loop, freezes motion and changes shelves mid-flight. The browser journeys use real saves, keyboard and pointer input. They include retiring an ID, collecting fragment 42 and returning to a previously filled shelf.
+The verifier checks hashes, dimensions, preload names, windows, every pixel of the walkable floor, binding frames and shelf arithmetic through 1,000 fragments. It tests the registration of the open book, transporter star and wren’s pin in each painting. Unit tests include a library of 10,000 fragments. The isolated Phaser playtest exercises all four rooms and times of day, advances the real update loop, freezes motion and changes shelves mid-flight. The browser journeys use real saves, keyboard and pointer input. They include retiring an ID, collecting fragment 42 and returning to a previously filled shelf.
 
 ## Render and rebuild
 
 [Deck](deck.py) builds a physical set in Blender 5.3.0. All four rooms share the 1440 × 864 reference projection, extended to 2336 × 1312 to reveal the sides or ceiling as the desktop window changes. The cap on each axis limits the drawing buffer. The deck has a subfloor beneath the walking plane. Its lowest point at −0.275 m is intentional. Switch collection visibility in both the viewport and render panels to inspect the exterior galleries. The saved light pass has a render border around the floor.
+
+### Archive projection
+
+The walking rectangle runs from (218, 554) to (1270, 818) in logical pixels. The camera and 21 book sockets still use the original projection. Keep the same framing in all four architectural stages. The desk and pad are built from their floor points with `backproject`, while the book and lamp coordinates below describe where to centre their overlays.
+
+| Feature | Logical point |
+| --- | --- |
+| Reading desk approach | (228, 604) |
+| Open book and reading lamp | (214, 425) and (318, 386) |
+| Kit and Felix, at the feet | (550, 518) and (890, 518) |
+| Felix’s desk lamp | (1032, 403) |
+| Transporter star | (1200, 610) |
+| Passage arch and nearby floor arrows | (75, 575) and (187, 830) |
+| Foreground ledge lamps | (5, 849) and (1435, 849) |
+
+### Local production
 
 For a local composition study, set the plan to `hearth`, `garden`, `orrery` or `rose`. The optional blend file saves the first pass.
 
