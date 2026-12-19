@@ -34,7 +34,7 @@
     },
     {
       "file": "scripts/lamplight-cast/bookbinder.mjs",
-      "sha256": "707c626722c34bddcb11838f4627ad2c8d888552c95bd3832866194c13490a94"
+      "sha256": "de8bf1514ed7fcda9051a156d2175c6571fb1046fb3f5746b578219af17d1faa"
     },
     {
       "file": "scripts/lamplight-cast/keeper.mjs",
@@ -54,7 +54,7 @@
     },
     {
       "file": "scripts/lamplight-cast/build.cjs",
-      "sha256": "8c4d9d9f63565b14fcf1167b76e19c931c7ff01b54719c7c37237066c67f6032"
+      "sha256": "fff5a58da29aa76a9d06070d7a35761aef97bbe49c7842980b220b3428ed4a5e"
     }
   ],
   "assets": [
@@ -553,14 +553,23 @@
       "sha256": "829549837557b2d339970afd06e80ab824a82f1f0b7ab3b51928a1f3bcf3e385"
     },
     {
+      "file": "kit-thimble.png",
+      "source": "scripts/lamplight-cast/bookbinder.mjs",
+      "width": 480,
+      "height": 480,
+      "frames": 1,
+      "transform": "Neutral pose rasterized at 5x",
+      "sha256": "234953a4d624a7d9e670de88f8fe1af08948a27f67c84a4729fa9037c4cebe9d"
+    },
+    {
       "file": "kit-sheet.webp",
       "source": "scripts/lamplight-cast/bookbinder.mjs",
-      "width": 1152,
-      "height": 1344,
-      "frames": 42,
+      "width": 1728,
+      "height": 1920,
+      "frames": 84,
       "transform": "192px cells, 2x, pivot at (96,172)",
-      "sha256": "584b798f13978ce7ee9e5aa6acb1af78f73d6f5446d361f242aa01bf18d63faa",
-      "rgbaSha256": "8549f957eb3c449c4bc66e1edd2406df5031a10a55fb40fc17e4c7f280f671b5"
+      "sha256": "db12f519fd045bcf58e3017e2676c16cb7b87b0a47be36e30a4a121596381ab7",
+      "rgbaSha256": "d2773818b12f5aad1fe1030ca1af2734d381d75852dd57266b445047dfbc53b6"
     },
     {
       "file": "felix.png",

@@ -37,8 +37,13 @@ export function npcKey(id: string): string {
   return 'lamplight-' + id;
 }
 
-export function npcPortrait(id: string): string {
-  return ROOT + id + '.png';
+export function npcPortrait(id: string, thimbleReturned = false): string {
+  return ROOT + (id === BOOKBINDER_ID && thimbleReturned ? 'kit-thimble' : id) + '.png';
+}
+
+/** The second set mirrors Kit's idle and welcome frames, including the still poses. */
+export function kitFrame(frame: number, thimbleReturned: boolean): number {
+  return thimbleReturned ? frame + 42 : frame;
 }
 
 export function castSheet(id: string) {

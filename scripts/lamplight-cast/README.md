@@ -24,7 +24,7 @@ npm install --prefix "$tools_dir" --no-audit --no-fund @resvg/resvg-js@2.6.2
 NODE_PATH="$tools_dir/node_modules" node scripts/lamplight-cast/build.cjs --check
 ```
 
-After changing the source, omit `--check` to write the thirty-one portraits, thirty-two sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
+After changing the source, omit `--check` to write the thirty-two portraits, thirty-two sprite sheets and manifest. Re-run the verification command. A change to the archivist's lantern motion also requires the updated `sheet('lamplight').offsets` from [archivist.mjs](archivist.mjs) in `lanternOffsets`.
 
 The render pass tests all 288 Earth poses against the painted lantern cores and compares the soles in each victory gesture to the resting pose. Each shipboard frame must have a transparent area where the handle was and match its Earth counterpart's footwork pixel for pixel. Every sheet is checked for duplicate frames, clear cell margins and grounded feet.
 
@@ -52,11 +52,13 @@ During a pet the archivist carries the lantern behind the satchel. Six drawings 
 
 [Felix Moss](keeper.mjs) checks his index cards while cradling the accession book. Each card pivots around his thumb. His pencil follows his head as he glances down at the stack.
 
-The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. Both dialogue portraits retain the original drawing. Their two sheets add three rows after the regular idle cycle. [`welcomeFrame`](../../src/game/lamplight/cast.ts) samples these rows on the same clock as the arriving book.
+The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. Both sheets add 18 welcome poses after the 24-frame idle cycle. [`welcomeFrame`](../../src/game/lamplight/cast.ts) samples these rows on the same clock as the arriving book.
 
 - Kit marks her place with her index finger. Her other hand releases the board, takes the chipped cup by its handle in frame 33 and raises it to frame 41. Reversing the reach brings the cup back to its saucer at 2.11 seconds. The tea stand sits beside her on deck. The original steaming cup remains on the foreground table.
 - Felix listens at the radio as the traveller materializes. He drops his hand, lets out a breath in frame 34 and draws his cards from his waistcoat. The earpiece stays over the same ear while he works.
 - The first homecoming of the session includes an empty-handed return. Later recoveries repeat the welcome. With motion reduced, frames 41 and 34 hold still and the Deck tab describes the gestures.
+
+Kit has nine columns and ten rows. Frames 0–41 keep her original book and cup. Frames 42–83 add a dimpled silver thimble and a stitching gesture after the handoff. The final six cells stay clear. Use `kitFrame(frame, thimbleReturned)` after selecting an idle or welcome frame and `npcPortrait(id, thimbleReturned)` for the matching portrait. The sheet is already present at launch, so returning the thimble preserves the pose and the timing of the cup.
 
 [Nessa Pike, Otis Hale, Red and Captain Venn](crew.mjs) have separate 24-frame sheets. Load the matching `castSheet(id)` on a visit to their room, leaving launch and Earth expeditions alone. Each frame uses the archivist's foot pivot. Red's treads stay grounded as his lamp extends. In reduced motion, `npcFrame` holds the same pose as the portrait.
 
@@ -67,7 +69,7 @@ The deck uses `npcKey(BOOKBINDER_ID)`, `npcKey(FELIX_ID)` and `npcFrame`. Both d
 | Workshop | Red raises his inspection lamp between two pincers. The light stays steady. |
 | Bridge | Venn straightens a folded paper star in the breast pocket of her uniform. |
 
-The crew and the [survivors](survivors.mjs), including the [travelers](travelers.mjs) and [neighbors](neighbors.mjs), share a set of [drawing helpers](brush.mjs). The first four rows of six columns hold 24-pose idle cycles that run at slightly different rates. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
+The crew and the [survivors](survivors.mjs), including the [travelers](travelers.mjs) and [neighbors](neighbors.mjs), share a set of [drawing helpers](brush.mjs). The 24-pose idle cycles run at slightly different rates. All but Kit's sheet use six columns. The outer ink contour and cream edge follow each pose. Both disappear inside overlapping shapes so that limbs and props read as one silhouette.
 
 | Survivor | Distinguishing gesture |
 | --- | --- |

@@ -46,6 +46,9 @@ const crew = new Map([
   ['red', { draw: red, source: sourceFiles.crew }],
   ['venn', { draw: venn, source: sourceFiles.crew }],
 ]);
+// Kit keeps 24 idle and 18 welcome frames with and without the thimble.
+// Nine columns keep both sets on one sheet below 2048px in either direction.
+const kitPoses = 42;
 const manifest = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
@@ -126,6 +129,10 @@ function inspectFrames(id, image, earthPixels) {
           bottom = Math.max(y, bottom);
         }
     }
+    if (id === 'kit' && i >= 2 * kitPoses) {
+      assert.equal(top, n, 'Ink in spare Kit cell ' + i);
+      continue;
+    }
     signatures.add(digest.digest('hex'));
     assert(
       left > 1 &&
@@ -136,7 +143,7 @@ function inspectFrames(id, image, earthPixels) {
       id + ' frame ' + i + ' bounds ' + JSON.stringify({ left, top, right, bottom })
     );
   }
-  assert.equal(signatures.size, frames, id + ' repeated frames');
+  assert.equal(signatures.size, id === 'kit' ? 2 * kitPoses : frames, id + ' repeated frames');
 }
 async function paintDeck(earth, lanternOffsets) {
   const { svg, offsets } = sheet('deck');
@@ -159,7 +166,7 @@ async function paintDeck(earth, lanternOffsets) {
 }
 async function paint(id) {
   const hero = id === 'archivist';
-  let face, atlas, offsets;
+  let face, returned, atlas, offsets;
   if (hero) {
     face = portrait('lamplight', 0);
     ({ svg: atlas, offsets } = sheet('lamplight'));
@@ -179,20 +186,20 @@ async function paint(id) {
     const welcome = crew.get(id)?.welcome ?? false;
     const pose = crew.get(id)?.draw ?? ((frame) => survivor(id, frame));
     face = canvas(96, 96, 5, pose(0));
-    // Three extra rows for each homecoming. Keep the dialogue portraits
-    // in their original poses, away from the stand and the radio.
-    const rows = welcome ? 7 : 4;
+    if (id === 'kit') returned = canvas(96, 96, 5, pose(0, false, true));
+    const columns = id === 'kit' ? 9 : 6;
+    const count = id === 'kit' ? 2 * kitPoses : welcome ? 42 : 24;
     let poses = '';
-    for (let i = 0; i < rows * 6; i++)
+    for (let i = 0; i < count; i++)
       poses +=
         '<g transform="translate(' +
-        (i % 6) * 96 +
+        (i % columns) * 96 +
         ' ' +
-        Math.floor(i / 6) * 96 +
+        Math.floor(i / columns) * 96 +
         ')">' +
-        pose(i, welcome) +
+        (id === 'kit' ? pose(i % kitPoses, true, i >= kitPoses) : pose(i, welcome)) +
         '</g>';
-    atlas = canvas(6 * 96, rows * 96, 2, poses);
+    atlas = canvas(columns * 96, Math.ceil(count / columns) * 96, 2, poses);
   }
   const img = raster(atlas);
   inspectFrames(id, img);
@@ -210,7 +217,9 @@ async function paint(id) {
     Object.hasOwn(travelers, id) ? sourceFiles.travelers : sourceFiles.survivors;
   const sourceFile = hero ? sourceFiles.archivist : crew.get(id)?.source ?? siteSource;
   await writeImage(id + '.png', raster(face, 480), 1, sourceFile);
-  await writeImage(id + '-sheet.webp', img, (img.width * img.height) / 192 ** 2, sourceFile);
+  if (returned) await writeImage('kit-thimble.png', raster(returned, 480), 1, sourceFile);
+  const frames = id === 'kit' ? 2 * kitPoses : (img.width * img.height) / 192 ** 2;
+  await writeImage(id + '-sheet.webp', img, frames, sourceFile);
   console.log(id, img.width, img.height);
   if (hero) await paintDeck(img, offsets);
 }
