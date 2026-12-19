@@ -169,3 +169,52 @@ test('recorded choices, books, journals and vault digits play without system spe
   await returnToGame();
   expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
 });
+
+test('inventory starts its recorded summary automatically and stops when closed', async ({ page }) => {
+  await launchToShip(page);
+  await page.keyboard.press('i');
+  const played = () => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .filter(({ id }) => id.startsWith('nav.ship.inventory.')).map(({ id }) => id));
+  await expect.poll(played, { timeout: 30_000 }).toEqual([
+    'nav.ship.inventory.intro', 'nav.ship.inventory.emptypack',
+    'nav.ship.inventory.emptygear', 'nav.ship.inventory.emptyfinds',
+  ]);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .every(({ id, audio }) => !id.startsWith('nav.ship.inventory.') || audio.paused))).toBe(true);
+});
+
+test('inventory reads the pack, charm and identified find on request with automatic narration off', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('starship-alexandria-save', JSON.stringify({
+      version: 8,
+      state: {
+        schemaVersion: 8, collectedFragmentIds: [], hasSeenHowToPlay: true,
+        settings: { narrationEnabled: false },
+        inventory: {
+          pack: [null, null, null, null, null, { id: 'soup', quantity: 2 }],
+          equipped: { weapon: null, armor: null, charm: 'book-clasp' },
+          thimble: 'identified',
+        },
+      },
+    }));
+  });
+  await launchToShip(page, { returning: true });
+  await page.keyboard.press('i');
+  const inventory = page.getByRole('dialog', { name: 'Inventory' });
+  await expect(inventory).toContainText('Kit’s thimble');
+  const played = () => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .map(({ id }) => id).filter(id => id.startsWith('nav.ship.inventory.') || id.startsWith('nav.number.')));
+  const play = inventory.getByRole('button', { name: 'Play narration' });
+  await expect(play).toBeVisible();
+  expect(await played()).toEqual([]);
+  await play.press('Enter');
+  await expect.poll(played, { timeout: 45_000 }).toEqual([
+    'nav.ship.inventory.intro', 'nav.number.1', 'nav.ship.inventory.pack', 'nav.ship.inventory.slot', 'nav.number.6',
+    'nav.ship.inventory.soup', 'nav.ship.inventory.quantity', 'nav.number.2',
+    'nav.ship.inventory.charm', 'nav.ship.inventory.book-clasp', 'nav.ship.inventory.finds', 'nav.ship.inventory.identified',
+  ]);
+  await inventory.getByRole('button', { name: 'Stop narration' }).press('Space');
+  await expect(play).toBeFocused();
+  expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
+});
