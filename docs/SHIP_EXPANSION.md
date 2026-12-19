@@ -148,6 +148,8 @@ New players and [older saves](../src/store/saveMigration.ts) start in the archiv
 
 ## Implementation checks
 
+See the [ship journey report](SHIP_JOURNEY.md) for the test environment, findings and remaining checks.
+
 The [seven-room journey](../e2e/ship-journey.spec.ts) exercises the shared stops, crew, inventory and saves. Keep trips through interior doors distinct from returning from Earth. They must never retrigger shelving or an epilogue.
 
 - **First expedition.** Visit every room before leaving the ship. The first trip to Earth still gets its [surface hints](../src/store/gameStore.ts). Ship rooms never enter the history of Earth visits. Check the first empty-handed [welcome home](../e2e/deck-restoration.spec.ts) after the tour.

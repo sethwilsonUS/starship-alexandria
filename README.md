@@ -38,8 +38,10 @@ Your collection stays in the browser where you play. The live game uses Vercel W
 - A seed fixes the layout for each destination. With the same catalog and collection, it also reproduces the placements and any vault clue and reward. Check the seed in Options or on the area map.
 - Recover each site's map to preview routes, hear distances and walk to landmarks or back to the transporter. Survivors and vaults stay hidden on the map until you discover them.
 - The Scriptorium, Cathedral, Collegium and Athenaeum each hold two keepsakes. Open the same vault on separate visits to recover both. The Curiosities tab shows where you found each one.
+- [Explore seven rooms](docs/SHIP_EXPANSION.md) before your first expedition. Take a moment at the passage window. If you find something you can’t identify, Red has a good eye for small repairs.
+- Visit Nessa Pike in the pantry to pack a meal and Otis Hale in the armory to fit a charm. Neither gets used up on Earth. The lending dome’s folding table lets you try two finishes for a future request board.
 - Meet Kit Finch, the bookbinder, and Felix Moss, the keeper of the archive. Felix is the voice who answered the call from Earth. Select a work you’ve brought home and choose **Ask Felix about this book**. Choose **Play archivist’s note** to hear him read what’s pencilled on the shelf. His [desk notes](docs/ARCHIVE_NOTES.md) cover all 32 titles.
-- Spend five minutes aboard and Captain Venn may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
+- Take the lift to the Bridge to meet Captain Venn, browse her log or watch the colony fleet. Her briefings change as you fill the shelves. After five minutes elsewhere aboard she may have a word over the intercom. She waits for a break in your reading or conversation. Her announcements have captions and a separate switch under **Options**.
 - Walk among the shelves aboard *Alexandria*. Each recovered fragment fills a space on the shelf. After 21 bindings, the next fragment starts a new shelf. Use the shelf selector to revisit earlier finds or search by title, author or fragment label.
 - The archivist stows his lantern on board. Every three fragments the deck changes light, cycling through sunrise, day, sunset and night. The reading room grows a hanging garden, two towers of books and a rose window. A tiny clockwork wren stirs over the shelves. Watch for a telescope passing between the domes. The [library guide](scripts/lamplight-ship/README.md) lists the milestones.
 - Twenty-four survivors remember your visits. Every recovered work has an archivist’s note. Bring all the fragments home to unlock a replayable epilogue.
@@ -97,7 +99,7 @@ The game fills the desktop browser window. Resize it as you play with the keyboa
 | `Escape` | Stop a guided walk or close the active overlay |
 | `Tab` / `Shift`+`Tab` | Move through HTML controls and dialog actions |
 
-With a mouse, click a deck station to walk over and use it. On Earth, click explored floor or a visible object to walk there. Click the action prompt to interact.
+With a mouse, click a station to walk over and use it. Click Kit to talk or her workbench for all available actions. On Earth, click explored floor or a visible object to walk there. Click the action prompt to interact.
 
 ## Run locally
 
