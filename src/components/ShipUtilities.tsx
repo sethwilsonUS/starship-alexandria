@@ -149,11 +149,11 @@ function Directory({ here }: { here: ShipHere }) {
         <button type="button" role="tab" id="whole-tab"
           aria-selected={whole} aria-controls="whole-panel" onClick={() => setWhole(true)}>Whole ship</button>
       </div>
-      <div className={styles.contents} tabIndex={0} role="tabpanel" id="here-panel"
+      <div className={styles.contents} tabIndex={whole ? -1 : 0} role="tabpanel" id="here-panel"
         hidden={whole} aria-labelledby="here-tab">
         {!whole && <Here here={here} />}
       </div>
-      <div className={styles.contents} tabIndex={0} role="tabpanel" id="whole-panel"
+      <div className={styles.contents} tabIndex={whole ? 0 : -1} role="tabpanel" id="whole-panel"
         hidden={!whole} aria-labelledby="whole-tab">
         {whole && <WholeShip />}
       </div>
