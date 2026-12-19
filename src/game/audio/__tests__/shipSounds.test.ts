@@ -280,3 +280,40 @@ it('drops a late decode on hide or shutdown and never plays into an unfocused ta
   expect(create).not.toHaveBeenCalled();
   expect(vi.getTimerCount()).toBe(0);
 });
+
+it('stops an active room accent immediately during a quiet view and when stopping the engine', async () => {
+  const { scene, sounds, last } = rig('bridge');
+  await advance(1900);
+  const first = last();
+  const resume = quietRoom();
+  try {
+    expect(first.stop).toHaveBeenCalledOnce();
+    expect(first.disconnect).toHaveBeenCalledOnce();
+  } finally { resume(); }
+  sounds.enter('armory');
+  await advance(1900);
+  expect(last()).not.toBe(first);
+  stopAmbience(scene);
+  expect(last().stop).toHaveBeenCalledOnce();
+  expect(last().disconnect).toHaveBeenCalledOnce();
+});
+
+it('survives a context closing under an active voice and unregisters on shutdown', async () => {
+  const { sounds, scene, last } = rig('pantry');
+  await advance(1900);
+  last().stop.mockImplementation(() => { throw new Error('closed'); });
+  last().disconnect.mockImplementation(() => { throw new Error('closed'); });
+  sounds.destroy();
+  expect(scene.events.listenerCount('shutdown')).toBe(0);
+  expect(last().disconnect).toHaveBeenCalledOnce();
+});
+
+it('remembers a failed Vorbis decode on the current audio context across doors', async () => {
+  const { sounds, context, fetch, last } = rig('pantry');
+  context.decodeAudioData.mockRejectedValueOnce(new Error('unsupported codec'));
+  await advance(1900);
+  sounds.enter('bridge');
+  await advance(1900);
+  expect(last().buffer).toBe(directory + 'radio.mp3');
+  expect(fetch).toHaveBeenCalledTimes(3);
+});

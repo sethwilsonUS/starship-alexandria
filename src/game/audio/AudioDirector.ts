@@ -321,9 +321,18 @@ const loopChannels = [ambienceChannel, musicChannel];
  * nodes. HTML audio and silent backends simply keep the original loop. */
 export const ambienceInput = ambienceChannel.input;
 
+// A Web Audio accent connected to the same gain node has its own source.
+// Pausing the loop alone would leave that source playing or ready to resume.
+const roomCues = new Map<Phaser.Scene, () => void>();
+export function onAmbienceStop(scene: Phaser.Scene, stop: () => void) {
+  roomCues.set(scene, stop);
+  return () => { if (roomCues.get(scene) === stop) roomCues.delete(scene); };
+}
+
 /** Give a short film or silent print the room without changing saved preferences. */
 export function quietRoom() {
   quietViews++;
+  for (const stop of roomCues.values()) stop();
   for (const channel of loopChannels) channel.syncPolicy();
   return () => {
     quietViews--;
@@ -336,6 +345,7 @@ export function startAmbience(scene: Phaser.Scene, key: string): void {
 }
 
 export function stopAmbience(scene: Phaser.Scene): void {
+  roomCues.get(scene)?.();
   ambienceChannel.stop(scene);
 }
 
