@@ -11,6 +11,13 @@ test('the ship directory walks to each archive station and waits for a fresh act
   await expect(directory.getByRole('tab', { name: 'Here' })).toBeFocused();
   await expect(directory.getByRole('tabpanel', { name: 'Here' })).toContainText('Archive dome');
   await expectAxeClean(page, 'Ship directory');
+  const close = directory.getByRole('button', { name: 'Close ship directory' });
+  await page.keyboard.press('Shift+Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(directory.getByRole('button', { name: /^Walk to/ }).last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
   await controls.focus();
