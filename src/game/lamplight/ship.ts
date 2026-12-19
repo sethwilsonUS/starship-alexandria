@@ -34,14 +34,15 @@ export function deckCenterY(
   feet: number = SHIP_WALK.bottom,
   displayHeight = 0,
   rose = false,
+  floorBottom: number = SHIP_WALK.bottom,
 ) {
   const preferred = Math.min(432, height / 2 + (rose ? -44 : 52));
   // On a narrow, magnified desktop the controls wrap onto a second row.
   const dock = height * Math.min(height > 864 ? 0.32 : 0.15, 98 / Math.max(1, displayHeight));
   // Let the camera follow a fraction of the walk. If it travels faster
   // than the feet, walking towards the shelves looks like walking away.
-  const lookUp = Math.min(Math.max(0, 864 - height), (SHIP_WALK.bottom - feet) * 0.85);
-  const floor = SHIP_WALK.bottom - lookUp;
+  const lookUp = Math.min(Math.max(0, 864 - height), (floorBottom - feet) * 0.85);
+  const floor = floorBottom - lookUp;
   const bottomLimit = SHIP_ART.top + SHIP_ART.height - height / 2;
   return Math.min(bottomLimit, Math.max(preferred, floor + 16 + dock - height / 2));
 }
@@ -187,7 +188,7 @@ export function describeShip(collected: number, visible?: { room: Room; phase: P
   const lines = [
     sky[visible?.phase ?? view.phase],
     rooms[visible?.room ?? view.room],
-    'The reading desk is on the left and the transporter on the right. Kit Finch and Felix Moss stand to the left and right of the central shelves. Walk over and press E to talk.',
+    'The reading desk is on the left and the transporter on the right. The glass passage opens to the left below the desk. Kit Finch and Felix Moss stand to the left and right of the central shelves. Walk over and press E to talk.',
   ];
   if (view.manuscript) lines.push('A restored manuscript glows in a glass case.');
   if (view.dome) lines.push('The Dome of the Index rises beside the port gallery beyond the left window.');
@@ -307,6 +308,7 @@ export interface ShipDeck {
   readonly description: string;
   readonly pad: { x: number; y: number };
   setDetail: (enabled: boolean) => void;
+  setVisible: (visible: boolean) => void;
   setCharge: (amount: number) => void;
   setBay: (index: number) => void;
   destroy: () => void;
@@ -332,6 +334,10 @@ export function createShip(
   const { phase, room, deckKey } = roomForVisit(scene, view);
   const sky = keep(scene.add.image(720, 148, SKY + phase).setDepth(-15));
   const orbit = createOrbit(scene, phase, keep);
+  // Keep the orbital sky and its clock on both sides of an interior door.
+  // A single layer hides the archive without disturbing individual bindings.
+  const interior = keep(scene.add.layer().setDepth(-1));
+  const firstInteriorObject = objects.length;
   if (view.bridge) keep(scene.add.image(720, 246, BRIDGE).setDepth(-13));
   if (view.dome) keep(scene.add.image(352, 222, CROWN).setDepth(-12));
   if (view.port) {
@@ -629,6 +635,7 @@ export function createShip(
     objects.length = 0;
     setDetail(false);
   }
+  interior.add(objects.slice(firstInteriorObject));
   update(0, 0);
   scene.events.on('update', update);
   scene.events.once('shutdown', destroy);
@@ -641,6 +648,10 @@ export function createShip(
     description: describeShip(collected, { room, phase }),
     pad: { ...SHIP_PAD },
     setDetail,
+    setVisible(visible) {
+      interior.setVisible(visible);
+      if (!visible) settle();
+    },
     setBay(index) {
       if (disposed) return;
       const next = Math.min(bayCount - 1, count(index));

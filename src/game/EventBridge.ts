@@ -1,7 +1,7 @@
 import type {Position} from '@/types/game';
 import { EventEmitter } from 'events';
 import type { GameInputAction } from './input/InputActionRouter';
-import type { ShipAction, ShipHere, ShipStopId } from './lamplight/shipStops';
+import type { ShipAction, ShipHere, ShipRoomId, ShipStopId } from './lamplight/shipStops';
 import type { SavedThemeId } from '@/store/saveMigration';
 import type { FootstepSurface } from './expeditions';
 
@@ -12,10 +12,10 @@ import type { FootstepSurface } from './expeditions';
 export type EventBridgeEvents = {
   'loading-files': { done: number; total: number };
   'ship-bay': {index: number};
-  'deck-view': { description: string };
+  'deck-view': { roomId: ShipRoomId; description: string };
   'ship-here': { complete: (here: ShipHere) => void };
   'walk-ship-stop': { station: ShipStopId };
-  'ship-stop-reached': { station: ShipStopId };
+  'ship-stop-reached': { station: ShipStopId; roomId?: ShipRoomId };
   'choose-ship-action': { station: ShipStopId; actions: readonly ShipAction[] };
   'ship-action': { station: ShipStopId; action: ShipAction['id'] };
   'deck-station': {

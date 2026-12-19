@@ -14,8 +14,8 @@ type Choice = EventBridgeEvents['choose-ship-action'];
 type Panel = { kind: 'directory'; here: ShipHere } | { kind: 'station'; choice: Choice };
 
 export function directoryRecording(here: ShipHere) {
-  const ids = ['nav.ship.rooms.archive', 'nav.ship.descriptions.archive'];
-  const text = [here.room, directory.descriptions.archive];
+  const ids = ['nav.ship.rooms.' + here.roomId, 'nav.ship.descriptions.' + here.roomId];
+  const text = [here.room, directory.descriptions[here.roomId]];
   for (const stop of here.stops) {
     ids.push('nav.ship.stops.' + stop.id, 'nav.ship.directions.' + stop.direction);
     text.push(stop.name, directory.directions[stop.direction]);
@@ -38,7 +38,7 @@ function Here({ here }: { here: ShipHere }) {
           <LineNarration text={recording.text} voiceLineId={recording.ids} automatic={enabled} />
         </div>
       </div>
-      <p id="ship-overview">{directory.descriptions.archive}</p>
+      <p id="ship-overview">{directory.descriptions[here.roomId]}</p>
       <ul aria-label="Nearby stops" className={styles.stops}>
         {here.stops.map((stop) => (
           <li key={stop.id} data-here={stop.direction === 'here'}>

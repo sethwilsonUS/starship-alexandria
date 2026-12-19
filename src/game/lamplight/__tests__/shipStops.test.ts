@@ -9,6 +9,7 @@ describe('named stops in the archive dome', () => {
     const start = shipHere({ x: 720, y: 631 });
     expect(start.room).toBe('Archive dome');
     expect(start.stops.map(({ name, direction }) => [name, direction])).toEqual([
+      ['Glass passage door', 'down-left'],
       ['Reading desk', 'left'],
       ['Kit’s bench', 'left'],
       ['Central shelves', 'up'],
@@ -16,11 +17,12 @@ describe('named stops in the archive dome', () => {
       ['Transporter', 'right'],
     ]);
     expect(shipHere(SHIP_PAD).stops.map(({ direction }) => direction)).toEqual([
-      'left', 'left', 'left', 'left', 'here',
+      'down-left', 'left', 'left', 'left', 'left', 'here',
     ]);
   });
 
   it.each([
+    [134, 600, 'passage-door', 'enterPassage'],
     [360, 404, 'desk', 'openArchive'],
     [563, 460, 'kit', 'talkKit'],
     [720, 320, 'shelves', 'openArchive'],
