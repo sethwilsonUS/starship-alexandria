@@ -51,7 +51,7 @@ export const ARCHIVE_STOPS = [
   },
   crewStop(BOOKBINDER_ID, action('talkKit'), { x: 563, y: 518 }, 571),
   {
-    id: 'shelves', name: directory.stops.shelves, prompt: 'Bookshelves', actions: [openArchive],
+    id: 'shelves', name: directory.stops.shelves, prompt: directory.stops.shelves, actions: [openArchive],
     approach: shelves, reach: { ...shelves, radius: 93 },
     hit: ({ x, y }: Position) => x > 453 && x < 987 && y > 83 && y < 516,
   },

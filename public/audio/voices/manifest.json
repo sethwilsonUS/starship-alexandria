@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T00:50:00.107Z",
+  "generatedAt": "2026-12-19T00:59:53.836Z",
   "clips": [
     {
       "lineId": "book.alice-cards",
@@ -24622,18 +24622,18 @@
     },
     {
       "lineId": "nav.ship.inventory.emptygear",
-      "textHash": "83efd1899cbeaf0e",
-      "generationHash": "6f101af40712fb0b",
+      "textHash": "92860c1a532ab99b",
+      "generationHash": "63ddf79b3a0a6b88",
       "path": "/audio/voices/nav/nav.ship.inventory.emptygear.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 5119,
+      "durationMs": 2710,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/nav/nav.ship.inventory.emptygear.mp3",
-          "bytes": 72455,
-          "sha256": "3284f37afcf9647cd0511639b044b61e7c6b9a8cb6884ad60940892bd510312e",
+          "bytes": 38810,
+          "sha256": "9cc49e133bf61fd7f8d2223ca293407bd1e4c1943e04eb0d36dd2c04c03549d2",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -24643,8 +24643,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/nav/nav.ship.inventory.emptygear.ogg",
-          "bytes": 50603,
-          "sha256": "f8d8e1433c7e754991402b2c96d7264efae649cb4f5ab68f3b68de2a24bfb587",
+          "bytes": 28799,
+          "sha256": "bebc972fbdbbb0c7d6bc65cfdf244470fe1aec8e6d09461700a787624f95b115",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -24655,18 +24655,18 @@
     },
     {
       "lineId": "nav.ship.inventory.emptypack",
-      "textHash": "970cd62afcfe0e58",
-      "generationHash": "663eeaccd9aa5a8f",
+      "textHash": "5e18b2bf1a5982bb",
+      "generationHash": "82bc234361ceae67",
       "path": "/audio/voices/nav/nav.ship.inventory.emptypack.mp3",
       "model": "eleven_v3",
       "voice": "George",
-      "durationMs": 4173,
+      "durationMs": 2088,
       "formats": [
         {
           "format": "mp3",
           "path": "/audio/voices/nav/nav.ship.inventory.emptypack.mp3",
-          "bytes": 59290,
-          "sha256": "1209a701ed28b60d8339166e655ff154d9a063e01f0dd6a518050228ceea8686",
+          "bytes": 30033,
+          "sha256": "86b2088227d770815c9ad8451d195f4aa7c0b10af4a7647708a509e3ff506d89",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",
@@ -24676,8 +24676,8 @@
         {
           "format": "ogg",
           "path": "/audio/voices/nav/nav.ship.inventory.emptypack.ogg",
-          "bytes": 39375,
-          "sha256": "b645dd9f21bda32ade027bdeeacb7babb98602802a17b1303b1a6c4043d864b7",
+          "bytes": 22423,
+          "sha256": "6b824c4c7c6a52b505f8124be0dc31bb8aeb318334e539f67d89d67915b347aa",
           "provenance": {
             "encoder": "ffmpeg",
             "encoderVersion": "8.1",

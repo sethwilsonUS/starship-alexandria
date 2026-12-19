@@ -31,11 +31,11 @@
   },
   "lines": {
     "intro": "Inventory.",
-    "emptyPack": "All six supply slots are empty. Pack a meal at the pantry.",
+    "emptyPack": "All six supply slots are empty.",
     "pack": "of six supply slots filled.",
     "slot": "Slot",
     "quantity": "Quantity",
-    "emptyGear": "Weapon, armor and charm slots are empty. Choose a charm at the armory.",
+    "emptyGear": "Weapon, armor and charm slots are empty.",
     "charm": "Weapon and armor slots are empty. Equipped charm.",
     "emptyFinds": "No story finds in hand.",
     "finds": "Story finds travel outside your pack."

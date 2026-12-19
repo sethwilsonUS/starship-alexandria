@@ -9,8 +9,8 @@ describe('inventory narration', () => {
       'nav.ship.inventory.intro', 'nav.ship.inventory.emptypack',
       'nav.ship.inventory.emptygear', 'nav.ship.inventory.emptyfinds',
     ]);
-    expect(line.text).toContain('pantry');
-    expect(line.text).toContain('armory');
+    expect(line.text).toContain('All six supply slots are empty.');
+    expect(line.text).toContain('Weapon, armor and charm slots are empty.');
     expect(line.text).not.toMatch(/thimble/i);
   });
 

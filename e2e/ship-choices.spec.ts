@@ -1,5 +1,5 @@
 import { expect, navigationTest as test } from './fixtures';
-import { launchToShip } from './support/game';
+import { expectAxeClean, launchToShip } from './support/game';
 
 test('Kit’s two-action bench waits for a keyboard choice and restores focus on Escape', async ({ page }) => {
   await page.addInitScript(() => {
@@ -23,6 +23,9 @@ test('Kit’s two-action bench waits for a keyboard choice and restores focus on
   await page.keyboard.press('e');
   await expect(heading).toBeFocused();
   await expect(choices.getByRole('button', { name: 'Talk to Kit' })).toBeVisible();
+  await expectAxeClean(page, 'station choices');
+  await choices.getByRole('button', { name: 'Stop narration' }).press('Enter');
+  await expect(choices.getByRole('button', { name: 'Play narration' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(controls).toBeFocused();

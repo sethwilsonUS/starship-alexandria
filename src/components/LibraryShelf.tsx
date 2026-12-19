@@ -147,7 +147,15 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
   const firstTrip = useGameStore((s) => !s.previousThemeId && s.exploration.visitedMaps.length === 0);
   const suggest = firstTrip && !dismissed && !count && !station && !walking && !transporting;
   useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
-  useEffect(() => EventBridge.subscribe('deck-station', setStation), []);
+  const stopWalk = useRef<HTMLButtonElement>(null);
+  useEffect(() => EventBridge.subscribe('deck-station', (next) => {
+    // A walk can end or be cancelled while the temporary button has focus.
+    // Return control before React removes that button from the document.
+    if (!next.walking && stopWalk.current && document.activeElement === stopWalk.current) {
+      document.getElementById('game-controls')?.focus({ preventScroll: true });
+    }
+    setStation(next);
+  }), []);
   // A picker or reader can cover the ship without changing the displayed shelf.
   const aboard = useGameStore((s) => s.player.currentMapId === 'ship' || s.player.currentMapId === 'default');
   useGuidedArrival();
@@ -222,12 +230,16 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
             <span className={styles.mission}>Mission Complete ·</span> Epilogue
           </button>
         )}
-        <span role="status" aria-atomic="true" className={station ? styles.station : complete ? styles.optional : undefined}>
+        <span role="status" aria-atomic="true" className={station || walking ? styles.station : complete ? styles.optional : undefined}>
           {walking ? (
-            <button type="button" onClick={() => {
-              document.getElementById('game-controls')?.focus({ preventScroll: true });
-              EventBridge.emit('cancel-walk');
-            }}>Stop walk <kbd>Esc</kbd></button>
+            <button
+              ref={stopWalk}
+              type="button"
+              aria-keyshortcuts="Escape"
+              onClick={() => EventBridge.emit('cancel-walk')}
+            >
+              Stop walk <kbd aria-hidden="true">Esc</kbd>
+            </button>
           ) : <DeckHint station={station} />}
         </span>
       </div>
