@@ -97,12 +97,16 @@ const LENDING_STOPS = [
   landmark('passage-return', 'enterPassage', { x: 1252, y: 742 }, 130, ({ x, y }) => x > 1170 && y > 546),
 ];
 const PANTRY_STOPS = [
-  station('counter', { x: 500, y: 630 }, ['talkNessa', 'inspectCounter', 'packMeal'], side(500)),
-  landmark('pantry-exit', 'backToDome', { x: 1100, y: 680 }, 138, side(1100, 740)),
+  station('counter', { x: 500, y: 630 }, ['talkNessa', 'inspectCounter', 'packMeal'],
+    (p) => (p.x >= 250 && p.x <= 810 && p.y >= 290 && p.y <= 505) || side(500)(p)),
+  landmark('pantry-exit', 'backToDome', { x: 1100, y: 680 }, 138,
+    (p) => (p.x >= 1135 && p.y >= 438 && p.y <= 785) || side(1100, 740)(p)),
 ];
 const ARMORY_STOPS = [
-  landmark('armory-exit', 'backToDome', { x: 340, y: 680 }, 138, side(340, 740)),
-  station('fitting-bench', { x: 920, y: 630 }, ['talkOtis', 'inspectBench', 'equipCharm'], side(920)),
+  landmark('armory-exit', 'backToDome', { x: 340, y: 680 }, 138,
+    (p) => (p.x <= 305 && p.y >= 438 && p.y <= 785) || side(340, 740)(p)),
+  station('fitting-bench', { x: 920, y: 630 }, ['talkOtis', 'inspectBench', 'equipCharm'],
+    (p) => (p.x >= 580 && p.x <= 1120 && p.y >= 300 && p.y <= 491) || side(920)(p)),
 ];
 const WORKSHOP_STOPS = [
   station('red', { x: 440, y: 630 }, ['talkRed'], side(440)),
