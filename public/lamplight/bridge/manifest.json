@@ -1,0 +1,43 @@
+{
+  "copyright": "Copyright (c) 2025-2026 Seth Wilson",
+  "license": "MIT (see LICENSE in the repository root)",
+  "room": "bridge",
+  "origin": "Original bridge interior for Starship Alexandria",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
+  "sources": [
+    {
+      "file": "scripts/lamplight-ship/deck.py",
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
+    },
+    {
+      "file": "scripts/lamplight-ship/passage.py",
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
+    },
+    {
+      "file": "scripts/lamplight-ship/rooms.py",
+      "sha256": "c143a2167372e429002d1f1624c85810b8ec0efdca2d0b0c02a6bb2cab75e020"
+    },
+    {
+      "file": "scripts/lamplight-ship/bridge.py",
+      "sha256": "8cd1f1e3579c2c9a1cde2ccab47ab08a9bdfad762aa76cbbab91e4d5f89c312d"
+    },
+    {
+      "file": "scripts/lamplight-ship/interiors.mjs",
+      "sha256": "b7b1a38adc15ac0fcbea948f65f5db6d5314421d49bf2546442b57cd73868bad"
+    }
+  ],
+  "assets": [
+    {
+      "file": "public/lamplight/bridge/interior.webp",
+      "width": 2336,
+      "height": 1312,
+      "sha256": "d3e2370a2d1563a5703df4926756b1e01e6e82684b9579a5249a57aa395e2d50"
+    },
+    {
+      "file": "public/graphics/bridge/interior.webp",
+      "width": 3942,
+      "height": 2214,
+      "sha256": "329dabf89a95ee7033e4bcbe50dd0b3e5132c0c0107f109acbf95d8345205b47"
+    }
+  ]
+}

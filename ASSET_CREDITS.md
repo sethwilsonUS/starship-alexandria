@@ -23,6 +23,7 @@ illustrations and rendering code. The game uses the finished files in
 | Nessa’s pantry, night shift griddle and serving counter | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Pantry](public/lamplight/pantry/manifest.json) and [high-resolution view](public/graphics/pantry/) |
 | Otis’s fitting bench, charms and empty racks | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Armory](public/lamplight/armory/manifest.json) and [high-resolution view](public/graphics/armory/) |
 | Red’s workshop, repaired book cart and paw switch | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Workshop](public/lamplight/workshop/manifest.json) and [high-resolution view](public/graphics/workshop/) |
+| Bridge, register and fleet window | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Bridge](public/lamplight/bridge/manifest.json) and [high-resolution view](public/graphics/bridge/) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, Haven, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 | *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |

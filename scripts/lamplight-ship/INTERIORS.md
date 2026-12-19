@@ -39,6 +39,12 @@ Use `room=workshop`. Red stands at (440, 504). Approach the bench at (440, 630) 
 
 The screw jack supports the cart while its front left wheel hangs just clear of the floor. Beside the lever, the paw on the switch matches a small customer waiting at the grille.
 
+### Bridge
+
+Use `room=bridge`. Venn stands at (440, 504), with an approach at (440, 630). The view opens at (875, 540), and the brass lift gate returns to the lending dome at (330, 740). Look for Venn’s microphone, the open register and the blanket someone left on her chair.
+
+Place the [fleet atlas](PASSAGE.md) behind the glass in frame order. The school ship centres on (715, 182), the parcel carrier on (928, 271) and the tug on (1104, 179). Their respective widths are 217, 260 and 130. The ship verifier checks the window across each frame, including six pixels of travel up and down.
+
 ## Reproduction
 
 From the project root, install dependencies with `npm ci`. Use Blender 5.3.0, Colab Force and the repository's version of sharp. For a local Metal run, choose a fresh output directory and use this Bash recipe.
@@ -69,5 +75,6 @@ Blender reported Metal on the Apple M2 Max for these local production jobs on 19
 | Pantry | 97.900 | 3 | 127,400 |
 | Armory | 118.191 | 3 | 154,141 |
 | Workshop | 112.292 | 3 | 197,076 |
+| Bridge | 79.272 | 3 | 81,330 |
 
 Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).
