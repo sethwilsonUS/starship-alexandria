@@ -554,3 +554,34 @@ test('a meal confirmation is described in full while the text types @motion', as
   await expect(panel(page).locator('#dialogue-summary')).toHaveAttribute('aria-live', 'polite');
   await read(page, 'Soup packed.');
 });
+
+test('opening an activity focuses its own heading before the next Tab', async ({ page }) => {
+  await launchSave(page, 0);
+  for (const [place, action, heading] of [
+    ['Passage window', 'Inspect the small object', 'At eye level'],
+    ['Folding table', 'Preview the request board', 'Request board preview'],
+    ['Pantry counter', 'Pack a meal', 'Pack a meal'],
+    ['Fitting bench', 'Choose a charm', 'Choose a charm'],
+    ['Captain’s station', 'Hear the briefing and browse the log', 'Captain Venn’s log'],
+    ['Fleet window', null, 'The colony fleet'],
+  ] as const) {
+    await go(page, place);
+    await page.keyboard.press('e');
+    if (action) {
+      await expect(panel(page).getByRole('heading', { name: place })).toBeFocused();
+      const stops = await panel(page).getByRole('button').count() + 1; // plus the scroll region
+      for (let step = 0; step < stops; step++) {
+        await page.keyboard.press('Tab');
+        if (await button(page, action).evaluate(e => e === document.activeElement)) break;
+      }
+      await expect(button(page, action)).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+    await expect(panel(page).getByRole('heading', { name: heading, exact: true })).toBeFocused();
+    if (place !== 'Passage window') await expect(panel(page).locator('[aria-live="polite"]')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(button(page, 'Cancel station action')).toBeFocused();
+    await dismiss(page);
+    await at(page, place);
+  }
+});

@@ -81,6 +81,7 @@ test('crew dialogue can replay and selecting a meal replaces the introduction wi
   await close(page);
 
   await choose(page, 'Pack a meal');
+  await expect(page.locator('#station-selection')).toHaveAttribute('aria-live', 'off');
   await expectLast(page, 'nav.ship.guide.meal');
   await select(page, 'Night-shift pancake');
   await expectLast(page, 'nav.ship.controls.selected', 'nav.ship.inventory.pancake', 'nav.ship.controls.pack');

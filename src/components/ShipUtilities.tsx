@@ -218,6 +218,7 @@ export default function ShipUtilities() {
 
   if (!open || !panel) return null;
   const directoryOpen = panel.kind === 'directory';
+  const choosing = !directoryOpen && 'actions' in panel.choice;
   return (
     <div className="utility-modal">
       <div
@@ -231,7 +232,7 @@ export default function ShipUtilities() {
         <header>
           <div>
             {!directoryOpen && <p className={styles.eyebrow}>Station actions</p>}
-            <h2 id="ship-utility-title" tabIndex={-1} data-autofocus={directoryOpen ? undefined : true}>
+            <h2 id="ship-utility-title" tabIndex={-1} data-autofocus={choosing || undefined}>
               {directoryOpen ? 'Ship directory' : shipStop(panel.choice.station).name}
             </h2>
           </div>

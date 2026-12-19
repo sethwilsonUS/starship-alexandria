@@ -37,14 +37,22 @@ function confirm(change: StationChange, response: DialogueLine) {
   actions.closeUtility();
 }
 
+// Keep text available to the reader without automatically talking over
+// the local recording. Muting the game still leaves live feedback.
+function useActivityLive() {
+  const narrated = useGameStore(({ settings }) => settings.narrationEnabled && settings.masterVolume > 0);
+  return narrated ? 'off' : 'polite';
+}
+
 function Board() {
+  const live = useActivityLive();
   const favorite = useGameStore((s) => s.boardFinish);
   const temporary = useSaveProblem() !== null;
   const [finish, setFinish] = useState<BoardFinish>(favorite ?? 'oak');
   const board = guide('board'), part = guide('part'), sample = guide('sample'), preview = guide(finish);
   return (
     <>
-      <h3>Request board preview</h3>
+      <h3 tabIndex={-1} data-autofocus>Request board preview</h3>
       <p>{board.text.replace(/^Request board preview\. /, '')} {part.text}</p>
       {favorite && <p>{temporary ? 'This session’s finish' : 'Saved finish'} · {names[favorite]}</p>}
       <Read lines={[board, part, ...(favorite ? [control(temporary ? 'temporary' : 'favorite'), namedLine(favorite)] : []), preview, sample, control('finish')]} />
@@ -55,7 +63,7 @@ function Board() {
           </button>)}
       </div>
       <div className={styles.preview} aria-hidden="true" data-finish={finish} />
-      <p aria-live="polite" aria-atomic="true">{preview.text} {sample.text}</p>
+      <p aria-live={live} aria-atomic="true">{preview.text} {sample.text}</p>
       <button type="button" className="archive-button" onClick={() =>
         confirm({ kind: 'finish', finish }, guide(finish === 'oak' ? 'saved-oak' : 'saved-orbits'))}>
         {controls.finish}
@@ -69,6 +77,7 @@ const charms = ['book-clasp', 'wren-spring'] as const;
 type Selection = (typeof meals)[number] | (typeof charms)[number];
 
 function Supplies({ food }: { food: boolean }) {
+  const live = useActivityLive();
   const inventory = useGameStore((s) => s.inventory);
   const slot = inventory.pack.find((s) => s?.quantity === 1);
   const current = food ? slot?.id : inventory.equipped.charm;
@@ -88,7 +97,7 @@ function Supplies({ food }: { food: boolean }) {
   }
   return (
     <>
-      <h3>{food ? 'Pack a meal' : 'Choose a charm'}</h3>
+      <h3 tabIndex={-1} data-autofocus>{food ? 'Pack a meal' : 'Choose a charm'}</h3>
       <p>{intro.text}</p>
       <p>Current choice · <strong>{current ? catalog[current].name : controls.none}</strong></p>
       <Read lines={choice && !full
@@ -111,12 +120,13 @@ function Supplies({ food }: { food: boolean }) {
           {submit.text}
         </button>
       )}
-      <p id="station-selection" aria-live="polite">Selected · {catalog[selected].name}</p>
+      <p id="station-selection" aria-live={live}>Selected · {catalog[selected].name}</p>
     </>
   );
 }
 
 function Log() {
+  const live = useActivityLive();
   const count = useGameStore((s) => s.library.length);
   const entries = captainLog(count);
   const [index, setIndex] = useState(0);
@@ -124,8 +134,8 @@ function Log() {
   const line = crewLine('venn', entry.key);
   return (
     <>
-      <h3>Captain Venn’s log</h3>
-      <div aria-live="polite" aria-atomic="true">
+      <h3 tabIndex={-1} data-autofocus>Captain Venn’s log</h3>
+      <div aria-live={live} aria-atomic="true">
         <p><strong>{entry.title}</strong> · {index === 0 ? 'Current briefing' : 'Earlier briefing'}</p>
         <p>{line.text}</p>
       </div>
@@ -148,7 +158,7 @@ export default function StationActivity({ activity }: Activity) {
     case 'briefing': return <Log />;
     case 'inspectFind': return (
       <>
-        <h3>At eye level</h3>
+        <h3 tabIndex={-1} data-autofocus>At eye level</h3>
         <p>{guide('object').text}</p>
         <Read lines={[guide('object'), control('take')]} />
         <button type="button" className="archive-button" onClick={() => confirm({ kind: 'take' }, guide('taken'))}>
@@ -161,15 +171,16 @@ export default function StationActivity({ activity }: Activity) {
 }
 
 function Fleet() {
+  const live = useActivityLive();
   const [second, setSecond] = useState(false);
   const view = guide('fleet');
   const line = crewLine('venn', second ? 'tug' : 'atlas');
   return (
     <>
-      <h3>The colony fleet</h3>
+      <h3 tabIndex={-1} data-autofocus>The colony fleet</h3>
       <div className={styles.fleet} aria-hidden="true"><i /><i /><i /></div>
       <p>{view.text}</p>
-      <p aria-live="polite"><strong>Captain Venn</strong> · {line.text}</p>
+      <p aria-live={live}><strong>Captain Venn</strong> · {line.text}</p>
       <Read lines={[view, line, control(second ? 'watchSchool' : 'watchTug')]} />
       <button type="button" className="archive-button" onClick={() => setSecond(!second)}>
         {second ? controls.watchSchool : controls.watchTug}

@@ -34,6 +34,7 @@ const TYPEWRITER_SPEED = 30; // ms per character
 export default function DialogueBox() {
   const currentDialogue = useGameStore((s) => s.session.currentDialogue);
   const ttsEnabled = useGameStore((s) => s.settings.narrationEnabled);
+  const muted = useGameStore((s) => s.settings.masterVolume === 0);
   const reducedMotion = useReducedMotion();
   const closeDialogue = useGameStore((s) => s.actions.closeDialogue);
   const [lineIndex, setLineIndex] = useState(0);
@@ -313,7 +314,7 @@ export default function DialogueBox() {
         <p
           id="dialogue-summary"
           className="accessible-log"
-          aria-live={ttsEnabled ? 'off' : 'polite'}
+          aria-live={ttsEnabled && !muted ? 'off' : 'polite'}
           aria-atomic="true"
         >
           {survivor ? `${survivor.name}, ${survivor.role}. ${fullText}` : fullText}
