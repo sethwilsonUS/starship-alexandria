@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import { verifyPassage } from './passage.mjs';
 import {
   SHIP_ART,
   SHIP_BAY_SIZE,
@@ -205,3 +206,4 @@ assert.deepEqual(inventory, JSON.parse(read(manifest)));
 console.log(
   'Lamplight • 16 room exposures, four exterior layers, six animated textures, 21 distinct spines, walkable floor, desk, pad, wren pin and 0–1,000 fragment shelf layouts verified.',
 );
+await verifyPassage();
