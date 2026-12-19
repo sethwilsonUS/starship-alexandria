@@ -108,6 +108,8 @@ Kenney's CC0 [Interface Sounds](https://www.kenney.nl/assets/interface-sounds),
 [RPG Audio](https://www.kenney.nl/assets/rpg-audio) provide interface,
 transporter, ship-engine and book cues. The legacy vault sample remains in the imported library.
 
+The [ship Foley](scripts/lamplight-ship/foley.py) uses original synthesized wood, glass, brass, crockery, paper, cloth and radio noise. Each room adds one quiet sound to the ship’s continuous hum. Kit’s stitching joins the wren in the archive once she gets her thimble back. Run `python3 scripts/lamplight-ship/foley.py` to rebuild the [eight OGG and MP3 pairs and their inventory](public/lamplight/ship-sounds/manifest.json). The reference build uses NumPy 2.5.5 and FFmpeg 9.0.2 with libvorbis and libmp3lame. Set `FFMPEG` for a non-default binary.
+
 The [vault Foley](scripts/lamplight-locks/foley.py) uses original synthesized metal impacts, filtered noise and damped resonances. A locked handle stops with a thud. Four clicks and a sliding bolt accompany a successful combination, following the Scriptorium dialogue. Both the game and trailer use these cues. Run `python3 scripts/lamplight-locks/foley.py` with NumPy 2.5.5 and FFmpeg 9.0.2 including libvorbis and libmp3lame. Set `FFMPEG` for a non-default binary. After listening, update the [vault inventory](public/lamplight/locks/manifest.json) with `node --experimental-strip-types scripts/lamplight-locks/verify.mjs --write`.
 
 The following CC0 OpenGameArt works are imported from Beowulf's normalized

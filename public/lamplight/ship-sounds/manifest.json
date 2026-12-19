@@ -1,0 +1,90 @@
+{
+  "origin": "Original synthesized ship Foley for Starship Alexandria",
+  "license": "MIT (see LICENSE at the project root)",
+  "source": "scripts/lamplight-ship/foley.py",
+  "sourceSha256": "6329b213dcb10bc1e1cc45a1c66ac6d43eff79698527b0793a09fc4291440d50",
+  "recipe": "python3 scripts/lamplight-ship/foley.py",
+  "reference": "NumPy 2.5.5 and FFmpeg 9.0.2, libvorbis and libmp3lame, mono at 48000 Hz",
+  "clips": [
+    {
+      "file": "wren.ogg",
+      "bytes": 21018,
+      "sha256": "04da9417617fa6a85ebcde8862ea277cf14decd57d9dbeac0be196ab92d0f518"
+    },
+    {
+      "file": "wren.mp3",
+      "bytes": 37940,
+      "sha256": "7d32c2793bdf6baf44234c84fe8c501767a37c25e5fbb870cf030455118f4f33"
+    },
+    {
+      "file": "frame.ogg",
+      "bytes": 14918,
+      "sha256": "ce9a84baab54bdd78d093bcf8cf234690757e79818ebcad7f8797f0e209ff5d0"
+    },
+    {
+      "file": "frame.mp3",
+      "bytes": 42740,
+      "sha256": "cc7eaee82f148fb9ac8bfc656af8d8d6463a5a04a7b46ba22eeab0d1d705cef9"
+    },
+    {
+      "file": "paper.ogg",
+      "bytes": 14935,
+      "sha256": "40dbed7f0a572955ee230040ba56af849f21846e076415d1520e1510af98f5da"
+    },
+    {
+      "file": "paper.mp3",
+      "bytes": 28820,
+      "sha256": "a95a84027c143ab7baff93ba0555bfb6023551749c928ce86f291741b3f0e828"
+    },
+    {
+      "file": "plates.ogg",
+      "bytes": 12692,
+      "sha256": "295f89d4e13c82029e905c5aed2b980ce3392d5999c1cd6977872df52ee626db"
+    },
+    {
+      "file": "plates.mp3",
+      "bytes": 32180,
+      "sha256": "5a174e6b2af677d6c067e43625b4ec4390d56a93158c43f17435da40a8c6b829"
+    },
+    {
+      "file": "clasp.ogg",
+      "bytes": 10389,
+      "sha256": "fe4c79c93e3e09af0d3e9ae45bec6a2ac7809945d06111fb69ef505e2fec93a6"
+    },
+    {
+      "file": "clasp.mp3",
+      "bytes": 22580,
+      "sha256": "5576c2f8a79b81879dda896aad965a26faa28d66c6b8f3ce058a69caecd21fa4"
+    },
+    {
+      "file": "ratchet.ogg",
+      "bytes": 15962,
+      "sha256": "7aba78b14bfc32111bcfc57a70ca00890575c94ca64bde14082c3ee9ee7c1340"
+    },
+    {
+      "file": "ratchet.mp3",
+      "bytes": 35060,
+      "sha256": "1d340e203f56375228bf1f56f4b4d93ffc227e7fe163d6c6d583ba3df8de431c"
+    },
+    {
+      "file": "radio.ogg",
+      "bytes": 11135,
+      "sha256": "f6922ecf559c9b187aeab08124bc9420b4c3a6c746a0d2cf797b5c0b2bbcd8d6"
+    },
+    {
+      "file": "radio.mp3",
+      "bytes": 28340,
+      "sha256": "8bf5b3eeb7fa7eba771ca73ae4b6361fe6ad9aacc4e278bb246d4afacdd4809a"
+    },
+    {
+      "file": "thimble.ogg",
+      "bytes": 12227,
+      "sha256": "caebf2b344a8865e44d85bcc77bb19f4057f0afc1b4162a401c643c7ab60d310"
+    },
+    {
+      "file": "thimble.mp3",
+      "bytes": 26420,
+      "sha256": "50e024b93b3fcf663b678d0d49e050d0a2ecc45bb548a195eb34f175971cc95a"
+    }
+  ]
+}
