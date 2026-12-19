@@ -64,3 +64,6 @@ __pycache__/
 
 # Local gameplay captures and review material
 /artifacts/polish/
+
+# Local implementation tickets
+/tickets/
