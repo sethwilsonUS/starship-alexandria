@@ -18,7 +18,7 @@ import { Archivist, LitCharacter } from '../lamplight/bearer';
 import { bookbinderDialogue } from '../lamplight/bookbinder';
 import { keeperDialogue } from '../lamplight/keeper';
 import {
-  DECK_ARCHIVIST_KEY, SAUCER_MS, npcFrame, npcKey, welcomeFrame,
+  DECK_ARCHIVIST_KEY, SAUCER_MS, kitFrame, npcFrame, npcKey, welcomeFrame,
 } from '../lamplight/cast';
 import {
   createShip,
@@ -36,6 +36,10 @@ import {
   ARCHIVE_CREW, SHIP_INTERIORS, clickedShipStop, guideToShipStop, inReach, resolveShipAction, roomOf,
   shipHere, shipStop, shipStopAt, shipWalkResult, type ShipAction, type ShipWalk, type ShipRoomId, type ShipStopId,
 } from '../lamplight/shipStops';
+import { aroundTable, skirtTable } from '../lamplight/tableRoute';
+import { availableStop, otherSide } from '../lamplight/shipStops';
+import { cabinCrew, createCabin, roomLights, type Cabin } from '../lamplight/rooms';
+import { crewLine, guide, itemLine, talk } from '../lamplight/shipCrew';
 import { createPassage, type PassageView, PASSAGE_LIGHTS } from '../lamplight/passage';
 import directory from '../../../public/content/ship-directory.json';
 import { transport } from '../lamplight/transport';
@@ -55,12 +59,13 @@ export default class ShipScene extends Scene {
   private deck!: ShipDeck;
   private roomId: ShipRoomId = 'archive';
   private passage?: PassageView;
+  private cabins = new Map<ShipRoomId, Cabin>();
   private roomSounds?: ReturnType<typeof createShipSounds>;
   private actor!: Phaser.GameObjects.Container;
   private archivist!: Archivist;
   private walkY: number = SHIP_CENTER.y;
   private crew: LitCharacter[] = [];
-  private conversations = { kit: 0, felix: 0 };
+  private conversations = { kit: 0, felix: 0, nessa: 0, otis: 0, red: 0, venn: 0 };
   private newlyReceived = 0;
   private returning = false;
   private restoredCount = 0;
@@ -104,7 +109,7 @@ export default class ShipScene extends Scene {
     this.roomId = 'archive';
     this.passage = undefined;
     this.roomSounds = undefined;
-    this.conversations = { kit: 0, felix: 0 };
+    this.conversations = { kit: 0, felix: 0, nessa: 0, otis: 0, red: 0, venn: 0 };
     this.newlyReceived = data.newlyReceived ?? 0;
     this.welcome = this.returning && (!this.welcomed || this.newlyReceived > 0)
       ? (this.motion() ? 'offering' : 'still')
@@ -113,6 +118,10 @@ export default class ShipScene extends Scene {
     this.crew = ARCHIVE_CREW.map(({ id, x, y }) =>
       new LitCharacter(this.add.container(x, y).setDepth(7), 0, 129, npcKey(id)),
     );
+    if (state.inventory.thimble === 'returned') {
+      const index = ARCHIVE_CREW.findIndex(({ id }) => id === 'kit');
+      this.crew[index].sprite.setFrame(kitFrame(0, true));
+    }
     this.facing = 'down';
     this.station = null;
     this.announced = null;
@@ -146,6 +155,7 @@ export default class ShipScene extends Scene {
       density = next;
       this.deck.setDetail(density > 1);
       this.passage?.setDetail(density > 1);
+      this.cabins.get(this.roomId)?.setDetail(density > 1);
       this.frameDeck();
     };
     syncGraphics();
@@ -161,7 +171,7 @@ export default class ShipScene extends Scene {
       }),
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
       EventBridge.subscribe('ship-here', ({ complete }) => {
-        complete(shipHere({ x: this.actor.x, y: this.walkY }, this.roomId));
+        complete(shipHere({ x: this.actor.x, y: this.walkY }, this.roomId, useGameStore.getState().inventory.thimble));
       }),
       EventBridge.subscribe('go-to-ship-stop', ({ station }) => {
         if (this.canWalk() && shipStop(station)) this.arriveAt(station);
@@ -200,7 +210,8 @@ export default class ShipScene extends Scene {
         if (action === 'visitKit') this.visitCrew('kit');
         if (action === 'visitFelix') this.visitCrew('felix');
       }),
-      useGameStore.subscribe(({ session }) => {
+      useGameStore.subscribe(({ session, inventory }, previous) => {
+        if (inventory.thimble !== previous.inventory.thimble) this.describeRoom();
         if (session.activeUtility || session.gamePhase !== 'ship') this.stop();
       }),
     ];
@@ -210,6 +221,8 @@ export default class ShipScene extends Scene {
     this.events.once('shutdown', () => {
       artwork.destroy();
       this.passage?.destroy();
+      for (const room of this.cabins.values()) room.destroy();
+      this.cabins.clear();
       this.scale.off(Scale.Events.RESIZE, syncGraphics);
       listen.forEach((off) => off());
       this.input.off('pointerdown', this.click, this);
@@ -245,9 +258,12 @@ export default class ShipScene extends Scene {
     const crewView = this.welcome
       ? 'Kit marks her place with a finger, looks up and lifts a chipped cup to you. Felix lets go of his radio earpiece and breathes out. Porcelain taps the saucer.'
       : 'A chipped cup waits beside Kit’s book. Felix wears a radio earpiece.';
-    const description = roomId === 'archive'
+    let description = roomId === 'archive'
       ? this.deck.description + ' ' + crewView
       : directory.descriptions[roomId];
+    const find = useGameStore.getState().inventory.thimble;
+    if (roomId === 'passage' && find === 'unseen') description += ' ' + guide('tick').text;
+    if (roomId === 'archive' && find === 'returned') description += ' ' + guide('stitch').text;
     EventBridge.emit('deck-view', { roomId, description });
     EventBridge.emit('area-entered', { areaName: directory.rooms[roomId] });
   }
@@ -256,6 +272,7 @@ export default class ShipScene extends Scene {
   // clocks. An interior door never runs the return-from-Earth sequence.
   private switchRoom(next: ShipRoomId) {
     if (this.roomId === next) return;
+    this.cabins.get(this.roomId)?.setVisible(false);
     this.roomId = next;
     this.roomSounds?.enter(next);
     this.welcome = null;
@@ -266,6 +283,12 @@ export default class ShipScene extends Scene {
       this.passage.setDetail(renderDensity(this.game) > 1);
     }
     this.passage?.setVisible(next === 'passage');
+    if (next !== 'passage' && next !== 'archive') {
+      const room = this.cabins.get(next) ?? createCabin(this, next, this.deck.phase);
+      this.cabins.set(next, room);
+      room.setVisible(true);
+      room.setDetail(renderDensity(this.game) > 1);
+    }
     this.describeRoom();
   }
 
@@ -287,7 +310,9 @@ export default class ShipScene extends Scene {
   }
 
   private projectFeet(x: number, y: number, inverse = false) {
-    return this.roomId === 'archive' ? deckFootY(x, y, ARCHIVE_CREW, inverse) : y;
+    if (this.roomId === 'archive') return deckFootY(x, y, ARCHIVE_CREW, inverse);
+    if (this.roomId === 'passage' || this.roomId === 'lending') return y;
+    return deckFootY(x, y, [cabinCrew[this.roomId]], inverse);
   }
 
   private begin = () => {
@@ -327,51 +352,82 @@ export default class ShipScene extends Scene {
       return;
     }
     this.stop();
-    this.destination = { ...shipStop(id).approach, station: id };
+    this.destination = { ...shipStop(id).approach, station: id, talk: true };
   }
   private click(pointer: Phaser.Input.Pointer) {
     if (!this.canWalk() || !pointer.leftButtonDown()) return;
     document.getElementById('game-controls')?.focus({ preventScroll: true });
     this.stop();
     const { worldX: x, worldY: y } = pointer;
-    const stop = clickedShipStop({ x, y }, this.roomId);
+    // A click on Kit visits her. The open book on her workbench offers
+    // the same separate actions as pressing E at the bench.
+    const bench = this.roomId === 'archive' && x >= 392 && x < 494 && y > 360 && y < 515;
+    const stop = bench ? shipStop('kit') : clickedShipStop({ x, y }, this.roomId);
     const { floor } = SHIP_INTERIORS[this.roomId];
-    if (stop) this.destination = { ...stop.approach, station: stop.id };
-    else if (y > 490)
+    if (stop) this.destination = { ...stop.approach, station: stop.id, talk: !bench && 'person' in stop };
+    else if (y > floor.top - 64)
       this.destination = {
         x: clamp(x, floor.left, floor.right),
         y: clamp(this.projectFeet(x, y, true), floor.top, floor.bottom),
         station: null,
       };
+    if (this.destination && this.roomId === 'lending') {
+      this.destination.turns = aroundTable({ x: this.actor.x, y: this.walkY }, this.destination);
+    }
   }
   private interact(selection?: ShipAction['id']) {
     if (!this.station) return;
     this.rememberStation();
-    const stop = shipStop(this.station);
+    const { library, actions, inventory } = useGameStore.getState();
+    const stop = availableStop(this.station, inventory.thimble);
     const action = resolveShipAction(stop.actions, selection);
     if (action === 'choose') {
       this.stop();
       EventBridge.emit('choose-ship-action', { station: stop.id, actions: stop.actions });
       return;
     }
-    const { library, actions } = useGameStore.getState();
+    if (!action) return;
+    const exit = otherSide[stop.id];
+    if (exit) {
+      this.arriveAt(exit);
+      return;
+    }
     if (action === 'talkKit') {
       const total = getBookCatalogSync().reduce((n, book) => n + book.fragments.length, 0);
       actions.openDialogue(
-        bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived, this.deck.room),
+        bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived, this.deck.room, inventory.thimble),
       );
     }
     if (action === 'talkFelix') actions.openDialogue(keeperDialogue(library, this.conversations.felix++));
     if (action === 'openPicker') actions.openMissionPicker();
     if (action === 'openArchive') actions.openArchive();
-    if (action === 'enterPassage') this.arriveAt('archive-door');
-    if (action === 'enterArchive') this.arriveAt('passage-door');
-    if (action === 'lookOutside' || action === 'readSign') {
-      const view = action === 'lookOutside' ? 'passage' : 'sign';
+    if (action === 'lookOutside' || action === 'inspectTable') {
+      const view = action === 'lookOutside' ? 'passage' : 'table';
       actions.openDialogue([{
         speaker: stop.name, text: directory.views[view],
         voiceLineId: ['nav.ship.stops.' + stop.id, 'nav.ship.views.' + view],
       }]);
+    }
+    if (action === 'talkNessa' || action === 'talkOtis' || action === 'talkRed' || action === 'talkVenn') {
+      const id = ({ talkNessa: 'nessa', talkOtis: 'otis', talkRed: 'red', talkVenn: 'venn' } as const)[action];
+      actions.openDialogue([talk(id, this.conversations[id]++, library.length, inventory.thimble)]);
+    }
+    if (action === 'inspectCounter') actions.openDialogue([guide('counter')]);
+    if (action === 'inspectBench') actions.openDialogue([guide('bench')]);
+    if (action === 'inspectCart') actions.openDialogue([guide('cart'), crewLine('red', 'repair')]);
+    if (action === 'identify' || action === 'report') {
+      if (action === 'identify' && !actions.confirmStationChange({ kind: 'identify' })) return;
+      const lines = [crewLine('red', 'report')];
+      if (inventory.thimble !== 'returned') lines.push(itemLine('identified'));
+      actions.openDialogue(lines);
+    }
+    if (action === 'handoff' && actions.confirmStationChange({ kind: 'handoff' })) {
+      actions.openDialogue([crewLine('kit', 'home'), guide('returned')]);
+    }
+    if (action === 'previewBoard' || action === 'packMeal' || action === 'equipCharm' ||
+        action === 'inspectFind' || action === 'briefing' || action === 'fleetView') {
+      this.stop();
+      EventBridge.emit('open-station-panel', { station: this.station, activity: action });
     }
   }
   private walkHeld(speed: number) {
@@ -383,8 +439,10 @@ export default class ShipScene extends Scene {
   private walk(dx: number, dy: number) {
     const { x, y } = this.actor;
     const { left, right, top, bottom } = SHIP_INTERIORS[this.roomId].floor;
-    const nextX = clamp(x + dx, left, right);
-    this.walkY = clamp(this.walkY + dy, top, bottom);
+    let next = { x: clamp(x + dx, left, right), y: clamp(this.walkY + dy, top, bottom) };
+    if (this.roomId === 'lending') next = skirtTable({ x, y: this.walkY }, next);
+    const nextX = next.x;
+    this.walkY = next.y;
     this.actor.setPosition(nextX, this.projectFeet(nextX, this.walkY));
     dx = nextX - x;
     dy = this.actor.y - y;
@@ -456,12 +514,14 @@ export default class ShipScene extends Scene {
       }
       const d = this.destination;
       if (d) {
-        const dx = d.x - this.actor.x,
-          dy = d.y - this.walkY;
+        const turn = d.turns?.[0];
+        const dx = (turn ?? d).x - this.actor.x,
+          dy = (turn ?? d).y - this.walkY;
         const distance = Math.hypot(dx, dy);
         const k = Math.min(1, speed / Math.max(0.01, distance));
         moving = this.walk(dx * k, dy * k);
-        const result = speed > 0
+        if (turn && distance <= speed) d.turns?.shift();
+        const result = !turn && speed > 0
           ? shipWalkResult(d, distance, { x: this.actor.x, y: this.walkY }, (p) => shipStopAt(p, this.roomId))
           : 'walking';
         if (result !== 'walking') {
@@ -473,7 +533,7 @@ export default class ShipScene extends Scene {
           } else if (result === 'interact' && d.station) {
             // K, F and a click on a crew member always mean talk.
             const stop = shipStop(d.station);
-            this.interact('person' in stop ? stop.actions[0].id : undefined);
+            this.interact(d.talk ? stop.actions[0].id : undefined);
           }
         }
       } else {
@@ -485,8 +545,13 @@ export default class ShipScene extends Scene {
     const reduced = !this.motion();
     const elapsed = this.deck.elapsedMs;
     if (this.roomId === 'passage') {
-      this.passage?.update(elapsed, reduced);
+      this.passage?.update(elapsed, reduced, useGameStore.getState().inventory.thimble === 'unseen');
       this.archivist.illuminate(this.deck.phase, 'wood', PASSAGE_LIGHTS);
+      return;
+    }
+    if (this.roomId !== 'archive') {
+      this.cabins.get(this.roomId)?.update(elapsed, reduced);
+      this.archivist.illuminate(this.deck.phase, 'wood', roomLights);
       return;
     }
     // Never replay a delayed contact after motion is turned back on.
@@ -497,9 +562,11 @@ export default class ShipScene extends Scene {
     }
     this.crew.forEach((person, index) => {
       const id = ARCHIVE_CREW[index].id;
-      person.sprite.setFrame(this.welcome && (this.welcome !== 'still' || reduced)
+      const frame = this.welcome && (this.welcome !== 'still' || reduced)
         ? welcomeFrame(id, elapsed, reduced)
-        : npcFrame(id, time, reduced));
+        : npcFrame(id, time, reduced);
+      person.sprite.setFrame(id === 'kit'
+        ? kitFrame(frame, useGameStore.getState().inventory.thimble === 'returned') : frame);
       person.illuminate(this.deck.phase, 'wood', DECK_LIGHTS);
     });
     this.archivist.illuminate(this.deck.phase, inReach(this.actor, pad) ? 'transporter' : 'wood', DECK_LIGHTS);

@@ -5,17 +5,30 @@ import { flushSync } from 'react-dom';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
 import { SHIP_INTERIORS, shipStop, type ShipHere, type ShipStopId } from '@/game/lamplight/shipStops';
 import { useGameStore } from '@/store/gameStore';
+import StationActivity from './StationActivity';
+import { guide } from '@/game/lamplight/shipCrew';
 import LineNarration from './LineNarration';
 import { useModalFocus } from './useModalFocus';
 import directory from '../../public/content/ship-directory.json';
 import styles from './ShipUtilities.module.css';
 
 type Choice = EventBridgeEvents['choose-ship-action'];
-type Panel = { kind: 'directory'; here: ShipHere } | { kind: 'station'; choice: Choice };
+type Activity = EventBridgeEvents['open-station-panel'];
+type Panel = { kind: 'directory'; here: ShipHere } | { kind: 'station'; choice: Choice | Activity };
+
+function localDetail({ roomId, find }: ShipHere) {
+  if (roomId === 'passage' && find === 'unseen') return guide('tick');
+  if (roomId === 'archive' && find === 'returned') return guide('stitch');
+}
 
 export function directoryRecording(here: ShipHere) {
   const ids = ['nav.ship.rooms.' + here.roomId, 'nav.ship.descriptions.' + here.roomId, 'nav.ship.controls.here'];
   const text = [here.room, directory.descriptions[here.roomId], directory.controls.here];
+  const cue = localDetail(here);
+  if (cue) {
+    ids.splice(2, 0, cue.voiceLineId as string);
+    text.splice(2, 0, cue.text);
+  }
   for (const stop of here.stops) {
     ids.push('nav.ship.stops.' + stop.id, 'nav.ship.directions.' + stop.direction);
     text.push(stop.name, directory.directions[stop.direction]);
@@ -44,7 +57,7 @@ function Here({ here }: { here: ShipHere }) {
           <LineNarration text={recording.text} voiceLineId={recording.ids} automatic={enabled} />
         </div>
       </div>
-      <p id="ship-overview">{directory.descriptions[here.roomId]} {directory.controls.here}</p>
+      <p id="ship-overview">{directory.descriptions[here.roomId]} {localDetail(here)?.text} {directory.controls.here}</p>
       <ul aria-label="Nearby stops" className={styles.stops}>
         {here.stops.map((stop) => (
           <li key={stop.id} data-here={stop.direction === 'here'}>
@@ -199,7 +212,8 @@ export default function ShipUtilities() {
       }
     });
     const offChoice = EventBridge.subscribe('choose-ship-action', (choice) => show({ kind: 'station', choice }));
-    return () => { offInput(); offChoice(); };
+    const offActivity = EventBridge.subscribe('open-station-panel', (choice) => show({ kind: 'station', choice }));
+    return () => { offInput(); offChoice(); offActivity(); };
   }, []);
 
   if (!open || !panel) return null;
@@ -230,7 +244,9 @@ export default function ShipUtilities() {
         </header>
         {directoryOpen ? <Directory here={panel.here} /> : (
           <div className={styles.contents} tabIndex={0} role="region" aria-label="Actions">
-            <StationChoices choice={panel.choice} />
+            {'activity' in panel.choice
+              ? <StationActivity {...panel.choice} />
+              : <StationChoices choice={panel.choice} />}
           </div>
         )}
       </div>

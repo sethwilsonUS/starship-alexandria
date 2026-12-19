@@ -133,3 +133,69 @@
   .panel header { padding-block: .25rem; }
   .tabs button { padding-block: .35rem; }
 }
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: .65rem;
+  margin: 1rem 0;
+}
+.options button {
+  color: #ffe1a0;
+  font-weight: bold;
+  text-align: left;
+  line-height: 1.4;
+  border-radius: .6rem;
+  border: 2px solid #597b91;
+  padding: .8rem 1rem;
+  background-color: #102436;
+  cursor: pointer;
+}
+.options button span {
+  display: block;
+  color: #f3ebda;
+  font-weight: 400;
+  margin-top: .35rem;
+}
+.options button[aria-pressed=true] {
+  border-color: #a9efde;
+  background-color: #165257;
+}
+.options button[aria-pressed=true]::before { content: '✓ '; }
+.preview, .fleet {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 2.7;
+  border-radius: .8rem;
+  border: 2px solid #c59852;
+}
+.preview {
+  /* A close view of the actual 896-unit wall with a 384 × 192 board.
+   * The crop and overlay share the same projection as the room. */
+  background: #3f2a1a url('/lamplight/lending/interior.webp') center 32% / 260.714% auto no-repeat;
+}
+.preview::after {
+  content: '';
+  position: absolute;
+  width: 42.857%;
+  aspect-ratio: 2;
+  left: 28.5715%;
+  top: 21%;
+  background: url('/lamplight/lending/board-oak.webp') center / contain no-repeat;
+}
+.preview[data-finish=orbits]::after { background-image: url('/lamplight/lending/board-orbits.webp'); }
+.fleet {
+  background: #082447 url('/lamplight/ship/orbit-sunrise.webp') center 28% / cover no-repeat;
+  box-shadow: inset 0 0 1.3rem #030c1b;
+}
+.fleet i {
+  position: absolute;
+  width: 35%;
+  left: 4%;
+  top: 18%;
+  aspect-ratio: 448/192;
+  background: url('/lamplight/passage/fleet.webp') left center / 300% 100% no-repeat;
+}
+.fleet i:nth-child(2) { left: 34%; top: 43%; width: 44%; background-position: center; }
+.fleet i:nth-child(3) { left: 73%; top: 24%; width: 23%; background-position: right; }

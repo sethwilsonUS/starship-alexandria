@@ -1,3 +1,5 @@
+import { crewLine } from './shipCrew';
+import type { Inventory } from '../inventory';
 import type { BookFragment } from '@/types/books';
 import type { DialogueLine } from '@/types/store';
 import lines from '../../../public/content/bookbinder.json';
@@ -32,10 +34,16 @@ export function bookbinderDialogue(
   visit: number,
   newlyReceived = 0,
   room: ShipDeck['room'] = shipView(library.length).room,
+  find: Inventory['thimble'] = 'unseen',
 ): DialogueLine[] {
   const count = library.length;
   const first = greeting(count, total, newlyReceived, room);
-  const stories: Story[] = ['april', 'list', 'thimble'];
+  const stories: (Story | 'tap' | 'seal')[] = ['april', 'list'];
+  if (find === 'unseen') stories.push('thimble');
+  if (find === 'returned') {
+    stories.unshift('tap');
+    if (library.some(({ id }) => id === 'treasure-island-map')) stories.splice(1, 0, 'seal');
+  }
   const deck = shipView(count);
   if (count > 0 && first !== 'stitch') stories.push('stitch');
   if (deck.manuscript && first !== 'glass') stories.push('glass');
@@ -45,7 +53,8 @@ export function bookbinderDialogue(
   // download can temporarily leave the previous gallery on screen.
   if (room === 'garden' && first !== 'seed') stories.push('seed');
   if (room === 'rose' && first !== 'blue') stories.push('blue');
-  const offset = Math.floor(count / 3) + visit - (first ? 1 : 0);
+  const offset = (find === 'returned' ? 0 : Math.floor(count / 3)) + visit - (first ? 1 : 0);
   const id = first && visit === 0 ? first : stories[offset % stories.length];
+  if (id === 'tap' || id === 'seal') return [crewLine('kit', id)];
   return [{ survivor: kit, speaker: kit.name, text: lines[id], voiceLineId: 'npc.kit.' + id }];
 }

@@ -1,3 +1,5 @@
+import type { Inventory } from '../inventory';
+import { aroundTable } from './tableRoute';
 import type { Position } from '@/types/game';
 import directory from '../../../public/content/ship-directory.json';
 import { BOOKBINDER_ID, FELIX_ID } from './cast';
@@ -75,7 +77,7 @@ export const ARCHIVE_STOPS = [
 ] as const;
 
 const PASSAGE_STOPS = [
-  landmark('lending-door', 'readSign', { x: 240, y: 652 }, 116,
+  landmark('lending-door', 'enterLending', { x: 240, y: 652 }, 116,
     ({ x, y }) => x >= -10 && x <= 285 && y >= 275 && y <= 670),
   landmark('passage-window', 'lookOutside', { x: 720, y: 554 }, 140,
     ({ x, y }) => x > 285 && x < 1155 && y >= 50 && y <= 524),
@@ -83,7 +85,46 @@ const PASSAGE_STOPS = [
     ({ x, y }) => x >= 1155 && x <= 1450 && y >= 275 && y <= 670),
 ] as const;
 
-type ShipStop = (typeof ARCHIVE_STOPS | typeof PASSAGE_STOPS)[number];
+function station(id: ShipStopId, approach: Position, actions: ShipAction['id'][],
+  hit: (point: Position) => boolean, radius = 132) {
+  return { ...landmark(id, actions[0], approach, radius, hit), actions: actions.map(action) };
+}
+
+const rear = (center: number) => ({ x, y }: Position) =>
+  Math.abs(x - center) <= 106 && y >= 128 && y <= 496;
+const side = (center: number, feet = 630) => ({ x, y }: Position) =>
+  Math.abs(x - center) <= 176 && y >= 306 && y <= feet;
+const LENDING_STOPS = [
+  landmark('pantry-door', 'enterPantry', { x: 170, y: 466 }, 108, rear(170)),
+  landmark('armory-door', 'enterArmory', { x: 395, y: 466 }, 108, rear(395)),
+  station('folding-table', { x: 720, y: 744 }, ['inspectTable', 'previewBoard'],
+    ({ x, y }) => x >= 536 && x <= 904 && y >= 510 && y <= 700, 165),
+  landmark('workshop-door', 'enterWorkshop', { x: 1045, y: 466 }, 108, rear(1045)),
+  landmark('bridge-lift', 'rideUp', { x: 1270, y: 466 }, 108, rear(1270)),
+  landmark('passage-return', 'enterPassage', { x: 1252, y: 742 }, 130, ({ x, y }) => x > 1170 && y > 546),
+];
+const PANTRY_STOPS = [
+  station('counter', { x: 500, y: 630 }, ['talkNessa', 'inspectCounter', 'packMeal'], side(500)),
+  landmark('pantry-exit', 'backToDome', { x: 1100, y: 680 }, 138, side(1100, 740)),
+];
+const ARMORY_STOPS = [
+  landmark('armory-exit', 'backToDome', { x: 340, y: 680 }, 138, side(340, 740)),
+  station('fitting-bench', { x: 920, y: 630 }, ['talkOtis', 'inspectBench', 'equipCharm'], side(920)),
+];
+const WORKSHOP_STOPS = [
+  station('red', { x: 440, y: 630 }, ['talkRed'], side(440)),
+  landmark('cart', 'inspectCart', { x: 950, y: 615 }, 117, side(950, 587)),
+  landmark('workshop-exit', 'backToDome', { x: 1110, y: 740 }, 124,
+    ({ x, y }) => x >= 1010 && y > 587 && y < 840),
+];
+const BRIDGE_STOPS = [
+  station('venn', { x: 440, y: 630 }, ['talkVenn', 'briefing'], ({ x, y }) => x >= 294 && x < 525 && y > 315 && y <= 554, 113),
+  landmark('fleet', 'fleetView', { x: 875, y: 540 }, 176,
+    ({ x, y }) => x >= 525 && x <= 1225 && y >= 48 && y < 475),
+  landmark('lending-lift', 'rideDown', { x: 330, y: 740 }, 108, ({ x, y }) => x >= 110 && x <= 453 && y > 554),
+];
+
+type ShipStop = (typeof ARCHIVE_STOPS | typeof PASSAGE_STOPS)[number] | ReturnType<typeof landmark>;
 type Floor = { left: number; right: number; top: number; bottom: number };
 
 function interior(roomId: ShipRoomId, floor: Floor, stops: readonly ShipStop[], entrance: ShipStopId) {
@@ -98,9 +139,16 @@ function interior(roomId: ShipRoomId, floor: Floor, stops: readonly ShipStop[], 
   };
 }
 
+const sideFloor = { left: 280, right: 1160, top: 520, bottom: 808 };
+
 export const SHIP_INTERIORS = {
   archive: interior('archive', SHIP_WALK, ARCHIVE_STOPS, 'passage-door'),
   passage: interior('passage', { left: 218, right: 1222, top: 554, bottom: 806 }, PASSAGE_STOPS, 'archive-door'),
+  lending: interior('lending', { left: 138, right: 1302, top: 434, bottom: 824 }, LENDING_STOPS, 'passage-return'),
+  pantry: interior('pantry', sideFloor, PANTRY_STOPS, 'pantry-exit'),
+  armory: interior('armory', sideFloor, ARMORY_STOPS, 'armory-exit'),
+  workshop: interior('workshop', sideFloor, WORKSHOP_STOPS, 'workshop-exit'),
+  bridge: interior('bridge', sideFloor, BRIDGE_STOPS, 'lending-lift'),
 } satisfies Record<ShipRoomId, ReturnType<typeof interior>>;
 
 const positions = new Map(Object.values(SHIP_INTERIORS).flatMap(({ roomId, stops }) =>
@@ -115,7 +163,29 @@ export function shipStop(id: ShipStopId): ShipStop {
   return positions.get(id)!.stop;
 }
 
+export const otherSide: Partial<Record<ShipStopId, ShipStopId>> = {
+  'archive-door': 'passage-door', 'passage-door': 'archive-door',
+  'lending-door': 'passage-return', 'passage-return': 'lending-door',
+  'pantry-door': 'pantry-exit', 'pantry-exit': 'pantry-door',
+  'armory-door': 'armory-exit', 'armory-exit': 'armory-door',
+  'workshop-door': 'workshop-exit', 'workshop-exit': 'workshop-door',
+  'bridge-lift': 'lending-lift', 'lending-lift': 'bridge-lift',
+};
+
+// The places never change. The story controls which actions are offered
+// there, both in Here and when the scene rechecks an activation.
+export function availableStop(id: ShipStopId, find: Inventory['thimble']) {
+  const stop = shipStop(id);
+  const actions = [...stop.actions];
+  if (id === 'kit' && find === 'identified') actions.push(action('handoff'));
+  if (id === 'passage-window' && find === 'unseen') actions.push(action('inspectFind'));
+  if (id === 'red' && find === 'found') actions.push(action('identify'));
+  if (id === 'red' && (find === 'identified' || find === 'returned')) actions.push(action('report'));
+  return { ...stop, actions, prompt: actions.length > 1 ? stop.name : stop.prompt };
+}
+
 export type ShipHere = {
+  find?: Inventory['thimble'];
   roomId: ShipRoomId;
   room: string;
   stops: {
@@ -154,12 +224,12 @@ function bearing(roomId: ShipRoomId, from: Position, stop: ShipStop, current: Sh
   return `${vertical}-${horizontal}`;
 }
 
-export function shipHere(point: Position, roomId: ShipRoomId = 'archive'): ShipHere {
+export function shipHere(point: Position, roomId: ShipRoomId = 'archive', find: Inventory['thimble'] = 'unseen'): ShipHere {
   const current = shipStopAt(point, roomId);
   return {
-    roomId, room: directory.rooms[roomId],
+    roomId, room: directory.rooms[roomId], find,
     stops: SHIP_INTERIORS[roomId].stops.map((stop) => ({
-      id: stop.id, name: stop.name, direction: bearing(roomId, point, stop, current), actions: stop.actions,
+      id: stop.id, name: stop.name, direction: bearing(roomId, point, stop, current), actions: availableStop(stop.id, find).actions,
     })),
   };
 }
@@ -173,6 +243,8 @@ export function resolveShipAction(actions: readonly ShipAction[], selection?: Sh
 export type ShipWalk<Id extends string = ShipStopId> = Position & {
   station: Id | null;
   guided?: boolean;
+  turns?: Position[];
+  talk?: boolean;
 };
 
 /** Here offers only local stops. Never start a walk from a stale listing. */
@@ -180,7 +252,9 @@ export function guideToShipStop(from: Position, station: ShipStopId, roomId: Shi
   const stop = SHIP_INTERIORS[roomId].stops.find((entry) => entry.id === station);
   if (!stop) return null;
   const end = shipStopAt(from, roomId) === station ? from : stop.approach;
-  return { ...end, station, guided: true };
+  const walk: ShipWalk = { ...end, station, guided: true };
+  if (roomId === 'lending') walk.turns = aroundTable(from, end);
+  return walk;
 }
 
 /**

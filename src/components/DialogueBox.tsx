@@ -55,6 +55,7 @@ export default function DialogueBox() {
   const returningToCase = currentLine === examined;
   const hasChoices = currentLine?.choices && currentLine.choices.length > 0;
   const survivor = currentLine?.survivor;
+  const returned = useGameStore((s) => s.inventory.thimble === 'returned');
   // Keep the same sequence through typewriter ticks and the reveal of choices.
   const recording = useMemo(() => {
     const id = currentLine?.voiceLineId;
@@ -297,7 +298,7 @@ export default function DialogueBox() {
         </button>
         {survivor && (
           <div className="speaker">
-            <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id)} />
+            <Image alt="" unoptimized width={175} height={175} src={npcPortrait(survivor.id, returned)} />
             <div>
               <strong>{survivor.name}</strong>
               <span>{survivor.role}</span>

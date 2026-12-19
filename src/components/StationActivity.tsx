@@ -1,0 +1,171 @@
+'use client';
+
+import { useState, useMemo } from 'react';
+import { flushSync } from 'react-dom';
+import type { EventBridgeEvents } from '@/game/EventBridge';
+import type { DialogueLine } from '@/types/store';
+import type { StationChange, BoardFinish } from '@/game/shipProgress';
+import { captainLog, crewLine, guide, itemLine } from '@/game/lamplight/shipCrew';
+import { useGameStore } from '@/store/gameStore';
+import { useSaveProblem } from '@/store/browserStorage';
+import items from '../../public/content/inventory.json';
+import { controls } from '../../public/content/ship-directory.json';
+import LineNarration from './LineNarration';
+import styles from './ShipUtilities.module.css';
+
+type Activity = EventBridgeEvents['open-station-panel'];
+type ReplayLine = Required<Pick<DialogueLine, 'text' | 'voiceLineId'>>;
+
+function control(id: keyof typeof controls): ReplayLine {
+  return { text: controls[id], voiceLineId: 'nav.ship.controls.' + id };
+}
+
+function Read({ lines }: { lines: DialogueLine[] }) {
+  const automatic = useGameStore((s) => s.settings.narrationEnabled);
+  const text = lines.map((l) => l.text).join(' ');
+  const keys = lines.flatMap((l) => l.voiceLineId ?? []).join(' ');
+  // A store notification while the panel is open must not restart playback.
+  const ids = useMemo(() => keys.split(' '), [keys]);
+  return <div className={styles.playback}><LineNarration text={text} voiceLineId={ids} automatic={automatic} /></div>;
+}
+
+function confirm(change: StationChange, response: DialogueLine) {
+  const { actions } = useGameStore.getState();
+  if (!actions.confirmStationChange(change)) return;
+  flushSync(actions.closeUtility);
+  document.getElementById('game-controls')?.focus({ preventScroll: true });
+  // The existing save warning will explain that the choice lasts this session.
+  if (change.kind !== 'finish' || !useSaveProblem.getState()) actions.openDialogue([response]);
+}
+
+const finishes = { oak: 'Carved oak', orbits: 'Brass orbits' };
+
+function Board() {
+  const favorite = useGameStore((s) => s.boardFinish);
+  const [finish, setFinish] = useState<BoardFinish>(favorite ?? 'oak');
+  const board = guide('board'), part = guide('part'), sample = guide('sample'), preview = guide(finish);
+  return (
+    <>
+      <h3>Request board preview</h3>
+      <p>{board.text} {part.text}</p>
+      <Read lines={[board, part, preview, sample, control('finish')]} />
+      <div className={styles.options} role="group" aria-label="Preview a finish">
+        {(['oak', 'orbits'] as const).map((id) =>
+          <button type="button" key={id} aria-label={finishes[id]} aria-pressed={finish === id} onClick={() => setFinish(id)}>
+            {finishes[id]}{favorite === id && <span>Saved</span>}
+          </button>)}
+      </div>
+      <div className={styles.preview} aria-hidden="true" data-finish={finish} />
+      <p aria-live="polite" aria-atomic="true">{preview.text} {sample.text}</p>
+      <button type="button" className="archive-button" onClick={() =>
+        confirm({ kind: 'finish', finish }, guide(finish === 'oak' ? 'saved-oak' : 'saved-orbits'))}>
+        {controls.finish}
+      </button>
+    </>
+  );
+}
+
+const meals = ['soup', 'pancake'] as const;
+const charms = ['book-clasp', 'wren-spring'] as const;
+type Selection = (typeof meals)[number] | (typeof charms)[number];
+
+function Supplies({ food }: { food: boolean }) {
+  const inventory = useGameStore((s) => s.inventory);
+  const slot = inventory.pack.find((s) => s?.quantity === 1);
+  const current = food ? slot?.id : inventory.equipped.charm;
+  const full = food && !slot && !inventory.pack.includes(null);
+  const choices = food ? meals : charms;
+  const catalog = { ...items.supplies, ...items.charms };
+  const [selected, setSelected] = useState<Selection>(current ?? choices[0]);
+  const intro = guide(food ? 'meal' : 'charm');
+  const submit = control(food ? 'pack' : 'equip');
+  function choose() {
+    if (selected === 'soup' || selected === 'pancake') {
+      confirm({ kind: 'meal', meal: selected }, guide(selected));
+    } else {
+      confirm({ kind: 'charm', charm: selected }, guide(selected === 'book-clasp' ? 'clasp' : 'spring'));
+    }
+  }
+  return (
+    <>
+      <h3>{food ? 'Pack a meal' : 'Choose a charm'}</h3>
+      <p>{intro.text}</p>
+      <p>Current choice · <strong>{current ? catalog[current].name : controls.none}</strong></p>
+      <Read lines={[intro, control('current'), current ? itemLine(current) : control('none'),
+        ...choices.filter((id) => id !== current).map(itemLine), submit]} />
+      <div className={styles.options} role="group" aria-label={food ? 'Meals' : 'Charms'}>
+        {choices.map((id) => <button key={id} type="button" aria-pressed={id === selected}
+          onClick={() => setSelected(id)} aria-label={catalog[id].name} aria-describedby={'effect-' + id}>
+          {catalog[id].name}
+          <span id={'effect-' + id}>{catalog[id].effect}</span>
+        </button>)}
+      </div>
+      {full ? <p role="status">All six slots are full.</p> : (
+        <button type="button" className="archive-button" onClick={choose} aria-describedby="station-selection">
+          {submit.text}
+        </button>
+      )}
+      <p id="station-selection" aria-live="polite">Selected · {catalog[selected].name}</p>
+    </>
+  );
+}
+
+function Log() {
+  const count = useGameStore((s) => s.library.length);
+  const entries = captainLog(count);
+  const [index, setIndex] = useState(0);
+  const entry = entries[index];
+  const line = crewLine('venn', entry.key);
+  return (
+    <>
+      <h3>Captain Venn’s log</h3>
+      <div aria-live="polite" aria-atomic="true">
+        <p><strong>{entry.title}</strong> · {index === 0 ? 'Current briefing' : 'Earlier briefing'}</p>
+        <p>{line.text}</p>
+      </div>
+      <Read lines={[line, control('log')]} />
+      <div className={styles.options} role="group" aria-label="Briefings">
+        {entries.map(({ title, key }, i) =>
+          <button key={key} type="button" aria-label={title} aria-pressed={i === index} onClick={() => setIndex(i)}>{title}</button>)}
+      </div>
+    </>
+  );
+}
+
+export default function StationActivity({ activity }: Activity) {
+  switch (activity) {
+    case 'previewBoard': return <Board />;
+    case 'packMeal': return <Supplies food />;
+    case 'equipCharm': return <Supplies food={false} />;
+    case 'briefing': return <Log />;
+    case 'inspectFind': return (
+      <>
+        <h3>At eye level</h3>
+        <p>{guide('object').text}</p>
+        <Read lines={[guide('object'), control('take')]} />
+        <button type="button" className="archive-button" onClick={() => confirm({ kind: 'take' }, guide('taken'))}>
+          {controls.take}
+        </button>
+      </>
+    );
+    case 'fleetView': return <Fleet />;
+  }
+}
+
+function Fleet() {
+  const [second, setSecond] = useState(false);
+  const view = guide('fleet');
+  const line = crewLine('venn', second ? 'tug' : 'atlas');
+  return (
+    <>
+      <h3>The colony fleet</h3>
+      <div className={styles.fleet} aria-hidden="true"><i /><i /><i /></div>
+      <p>{view.text}</p>
+      <p aria-live="polite"><strong>Captain Venn</strong> · {line.text}</p>
+      <Read lines={[view, line]} />
+      <button type="button" className="archive-button" onClick={() => setSecond(!second)}>
+        {second ? 'Watch the school ship' : 'Watch the tug'}
+      </button>
+    </>
+  );
+}

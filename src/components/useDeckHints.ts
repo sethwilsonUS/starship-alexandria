@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
-import { shipStop, type ShipRoomId, type ShipStopId } from '@/game/lamplight/shipStops';
+import { guide } from '@/game/lamplight/shipCrew';
+import { availableStop, type ShipRoomId, type ShipStopId } from '@/game/lamplight/shipStops';
 import directory from '../../public/content/ship-directory.json';
 import { prompts } from '@/content/storyScript.mjs';
 import { useGameStore } from '@/store/gameStore';
@@ -9,13 +10,20 @@ import { speak } from '@/utils/speech';
 type Station = EventBridgeEvents['deck-station']['station'];
 
 function announceStation(station: ShipStopId, roomId?: ShipRoomId, resume = false) {
-  const { name, actions } = shipStop(station);
+  const find = useGameStore.getState().inventory.thimble;
+  const { name, actions } = availableStop(station, find);
   const text = [name, ...actions.map((a) => a.label), directory.controls.interact];
   const voiceLineId = [
     'nav.ship.stops.' + station,
     ...actions.map((a) => 'nav.ship.actions.' + a.id.toLowerCase()),
     'nav.ship.controls.interact',
   ];
+  const cue = find === 'unseen' && (station === 'passage-window' || roomId === 'passage') ? 'tick'
+    : find === 'returned' && station === 'kit' ? 'stitch' : null;
+  if (cue) {
+    text.splice(1, 0, guide(cue).text);
+    voiceLineId.splice(1, 0, 'nav.ship.guide.' + cue);
+  }
   if (roomId) {
     if (!resume) {
       text.unshift(directory.descriptions[roomId]);
@@ -54,7 +62,8 @@ export function useDeckHints(station: Station, deferred: boolean) {
         stop = speak(directory.save.center + ' ' + prompts['story.deck.walk'], {
           voiceLineId: ['nav.ship.save.center', 'story.deck.walk'],
         });
-      } else if (id in prompts) stop = speak(prompts[id as keyof typeof prompts], { voiceLineId: id });
+      } else if (id in prompts && !(station === 'kit' &&
+        ['identified', 'returned'].includes(useGameStore.getState().inventory.thimble))) stop = speak(prompts[id as keyof typeof prompts], { voiceLineId: id });
       else stop = announceStation(station);
     }, firstVisit ? 950 : 200);
     return () => {
