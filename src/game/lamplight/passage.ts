@@ -8,20 +8,20 @@ export const PASSAGE_LIGHTS = [
 ];
 
 const hulls = [
-  { x: 519, y: 145, width: 236, speed: 12, color: 0xeac275 },
-  { x: 839, y: 254, width: 315, speed: 17, color: 0xd17639 },
-  { x: 1100, y: 309, width: 164, speed: -29, color: 0x63cbb5 },
+  { x: 516, y: 221, width: 224, speed: 0, color: 0xeac275 },
+  { x: 771, y: 273, width: 299, speed: 17, color: 0xd17639 },
+  { x: 974, y: 293, width: 153, speed: -29, color: 0x63cbb5 },
 ];
 
 export function fleetPositions(elapsedMs: number, reduced: boolean) {
-  // Wrap outside both edges on a wide display. Static views always keep
-  // the parcel boat and the school ship between the hanging lamps.
+  // The school ship holds formation, drifting slowly against the Earth.
+  // The tug and carrier pass each other and wrap beyond the widest view.
   const t = reduced ? 0 : elapsedMs / 1000;
   const span = SHIP_ART.width + 400;
   const left = SHIP_ART.left - 200;
   return hulls.map(({ x, y, speed }) => ({
-    x: left + (((x - left + t * speed) % span) + span) % span,
-    y: y + 8 * Math.sin(t * speed / 480),
+    x: speed ? left + (((x - left + t * speed) % span) + span) % span : x + 31 * Math.sin(t / 32),
+    y: y + 11 * Math.sin(t * (speed || 3) / 120),
   }));
 }
 

@@ -238,3 +238,37 @@ test('the directory yields to a guided arrival, which yields to conversation', a
   await expect.poll(() => arrival.evaluate((audio) => audio.paused)).toBe(true);
   expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
 });
+
+test('passage directions cancel on arrival and the window description can be replayed', async ({ page }) => {
+  await launchToShip(page);
+  const room = 'nav.ship.rooms.passage';
+  const view = 'nav.ship.views.passage';
+  const walk = async (name: string) => {
+    await page.keyboard.press('m');
+    await page.getByRole('button', { name: 'Walk to ' + name }).press('Enter');
+    await expect(page.locator('#deck-panel').getByRole('button', { name: new RegExp(name) })).toBeVisible();
+  };
+  const timesPlayed = (line: string) => page.evaluate((cue) =>
+    (window as VoiceWindow).playedVoices.filter(({ id }) => id === cue).length, line);
+  await walk('Glass passage door');
+  await page.keyboard.press('e');
+  await expect.poll(() => timesPlayed(room)).toBe(1);
+  await page.keyboard.press('e');
+  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices.at(-1)?.id))
+    .toBe('nav.ship.rooms.archive');
+  await page.keyboard.press('e');
+  await expect.poll(() => timesPlayed(room)).toBe(2);
+  await walk('Passage window');
+  await expect.poll(() => timesPlayed('nav.ship.controls.interact')).toBeGreaterThan(0);
+  await page.keyboard.press('e');
+  await expect.poll(() => timesPlayed(view)).toBe(1);
+  const dialog = page.getByRole('dialog', { name: 'Dialogue' });
+  await dialog.getByRole('button', { name: 'Stop narration' }).press('Enter');
+  await dialog.getByRole('button', { name: 'Play narration' }).press('Enter');
+  await expect.poll(() => timesPlayed(view)).toBe(2);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-controls')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .filter(({ audio }) => !audio.paused).map(({ id }) => id))).toEqual([]);
+  expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
+});

@@ -45,10 +45,10 @@ describe('ship interiors', () => {
 });
 
 describe('passing hulls', () => {
-  it('keeps the whole fleet in a static composition and two hulls between the lamps with motion off', () => {
+  it('keeps the whole fleet in a static composition and all three hulls between the lamps with motion off', () => {
     const initial = fleetPositions(0, true);
     expect(fleetPositions(92781, true)).toEqual(initial);
-    expect(initial.filter(({ x }) => x > 365 && x < 1075)).toHaveLength(2);
+    expect(initial.filter(({ x }) => x > 365 && x < 1075)).toHaveLength(3);
     expect(initial.every(({ y }) => y > 50 && y < 400)).toBe(true);
   });
 
@@ -57,7 +57,7 @@ describe('passing hulls', () => {
     const [, laterParcel, laterTug] = fleetPositions(9000, false);
     expect(parcel.x).toBeLessThan(tug.x);
     expect(laterParcel.x).toBeGreaterThan(laterTug.x);
-    const atWrap = fleetPositions(61000, false);
+    const atWrap = fleetPositions(57000, false);
     expect(atWrap[2].x).toBeGreaterThan(1888);
   });
 });
