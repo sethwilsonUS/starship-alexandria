@@ -26,6 +26,7 @@ import {
   deckFootY,
   departureCenter,
   SHIP_ART,
+  SHIP_CENTER,
   SHIP_PAD,
   type ShipDeck,
 } from '../lamplight/ship';
@@ -43,8 +44,9 @@ const clamp = PMath.Clamp;
 const pad = shipStop('pad');
 const DECK_LIGHTS = [
   { ...SHIP_PAD, color: 0x41dcd9, radius: 212, intensity: 0.86 },
-  { x: 481, y: 394, color: 0xffaa51, radius: 246, intensity: 0.92 },
-  { x: 374, y: 425, color: 0xffb244, radius: 307, intensity: 0.72 },
+  { x: 318, y: 386, color: 0xffaa51, radius: 246, intensity: 0.92 },
+  { x: 1032, y: 403, color: 0xffaa51, radius: 220, intensity: 0.83 },
+  { x: 214, y: 425, color: 0xffb244, radius: 307, intensity: 0.72 },
 ];
 
 export default class ShipScene extends Scene {
@@ -53,7 +55,7 @@ export default class ShipScene extends Scene {
   private passage?: PassageView;
   private actor!: Phaser.GameObjects.Container;
   private archivist!: Archivist;
-  private walkY = 631;
+  private walkY: number = SHIP_CENTER.y;
   private crew: LitCharacter[] = [];
   private conversations = { kit: 0, felix: 0 };
   private newlyReceived = 0;
@@ -117,7 +119,7 @@ export default class ShipScene extends Scene {
     // Only a real beam-up plays the crew welcome and shelving animation.
     // Restoring a stop uses its current approach and never repeats an action.
     const resume = this.returning ? null : state.lastShipStop;
-    const start = data.returned ? SHIP_PAD : resume ? shipStop(resume).approach : { x: 720, y: 631 };
+    const start = data.returned ? SHIP_PAD : SHIP_CENTER;
     this.walkY = start.y;
     this.actor = this.add.container(start.x, deckFootY(start.x, start.y, ARCHIVE_CREW)).setDepth(10);
     this.archivist = new Archivist(this.actor, 0, 134, DECK_ARCHIVIST_KEY);

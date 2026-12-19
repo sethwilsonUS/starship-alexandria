@@ -23,7 +23,6 @@ function crewStop(
   id: typeof BOOKBINDER_ID | typeof FELIX_ID,
   talk: ShipAction,
   person: Position,
-  approachX: number,
 ) {
   const actions = [talk];
   // Exercise the real chooser before Kit has a second story action. This
@@ -34,8 +33,8 @@ function crewStop(
   }
   return {
     id, name: directory.stops[id], person, prompt: actions.length > 1 ? directory.stops[id] : talk.label, actions,
-    approach: { x: approachX, y: 644 },
-    reach: { x: approachX, y: 602, radius: 86 },
+    approach: { x: person.x, y: 652 },
+    reach: { x: person.x, y: 612, radius: 90 },
     hit: ({ x, y }: Position) =>
       Math.abs(x - person.x) <= 56 && y >= person.y - 118 && y <= person.y + 9,
   };
@@ -54,24 +53,24 @@ function landmark(
  * Approach and reach use deck coordinates before the projection at the crew.
  */
 export const ARCHIVE_STOPS = [
-  landmark('passage-door', 'enterPassage', { x: Math.max(SHIP_WALK.left, 240), y: Math.min(SHIP_WALK.bottom, 775) },
+  landmark('passage-door', 'enterPassage', { x: 240, y: 775 },
     103, ({ x, y }) => x >= 0 && x <= 211 && y >= 530 && y <= 850),
   {
     id: 'desk', name: directory.stops.desk, prompt: directory.stops.desk, actions: [openArchive],
-    approach: SHIP_TERMINAL, reach: { ...SHIP_TERMINAL, radius: 143 },
-    hit: ({ x, y }: Position) => x > 216 && x < 514 && y > 345 && y < 676,
+    approach: SHIP_TERMINAL, reach: { ...SHIP_TERMINAL, radius: 128 },
+    hit: ({ x, y }: Position) => x >= 55 && x <= 360 && y >= 340 && y <= 553,
   },
-  crewStop(BOOKBINDER_ID, action('talkKit'), { x: 563, y: 518 }, 571),
+  crewStop(BOOKBINDER_ID, action('talkKit'), { x: 550, y: 518 }),
   {
     id: 'shelves', name: directory.stops.shelves, prompt: directory.stops.shelves, actions: [openArchive],
     approach: shelves, reach: { ...shelves, radius: 93 },
-    hit: ({ x, y }: Position) => x > 453 && x < 987 && y > 83 && y < 516,
+    hit: ({ x, y }: Position) => x > 450 && x < 990 && y > 83 && y < 492,
   },
-  crewStop(FELIX_ID, action('talkFelix'), { x: 944, y: 518 }, 898),
+  crewStop(FELIX_ID, action('talkFelix'), { x: 890, y: 518 }),
   {
     id: 'pad', name: directory.stops.pad, prompt: directory.stops.pad, actions: [action('openPicker')],
     approach: SHIP_PAD, reach: { ...SHIP_PAD, radius: 138 },
-    hit: ({ x, y }: Position) => x > 931 && x < 1290 && y > 506 && y < 738,
+    hit: ({ x, y }: Position) => x >= 1012 && x <= 1380 && y >= 530 && y <= 733,
   },
 ] as const;
 

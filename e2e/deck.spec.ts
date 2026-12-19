@@ -128,7 +128,7 @@ test('the crew are optional, stay on deck and can be reached by keyboard and poi
   await expect(page.locator('#game-controls')).toBeFocused();
 
   // The wider stage reveals 48 extra logical pixels on either side.
-  await page.locator('#game-container canvas').click({ position: { x: 563 + 48, y: 460 } });
+  await page.locator('#game-container canvas').click({ position: { x: 550 + 48, y: 460 } });
   await expect(dialog).toContainText('Kit Finch');
   await expect(dialog).toContainText('middle shelf');
   await page.keyboard.press('Escape');
