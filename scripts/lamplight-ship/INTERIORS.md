@@ -12,9 +12,9 @@ The pantry has a steaming bowl, the armory a shield, the workshop a cog and the 
 
 | Stop | Approach |
 | --- | --- |
-| Pantry | 98.099 | 3 | 127,400 |
+| Pantry | (170, 466) |
 | Armory | (395, 466) |
-| Workshop | 105.559 | 3 | 197,076 |
+| Workshop | (1045, 466) |
 | Bridge lift | (1270, 466) |
 | Folding table | (720, 744) |
 | Glass passage | (1252, 742) |
@@ -72,9 +72,9 @@ Blender reported Metal on the Apple M2 Max for these local production jobs on 19
 | Lending dome | 118.497 | 5 including inserts | 172,682 |
 | Oak board | 2.131 | | |
 | Orbital board | 1.788 | | |
-| Pantry | 97.900 | 3 | 127,400 |
+| Pantry | 98.099 | 3 | 127,400 |
 | Armory | 118.191 | 3 | 154,141 |
-| Workshop | 112.292 | 3 | 197,076 |
+| Workshop | 105.559 | 3 | 197,076 |
 | Bridge | 78.306 | 3 | 81,330 |
 
 Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).

@@ -121,6 +121,21 @@ test('a late optional Bridge image cannot interrupt the pantry or block the flee
   await reportAdapter(page, 'Desktop GPU');
   await page.setViewportSize({ width: 512, height: 384 });
   const optional = '**/graphics/bridge/interior.webp';
+  // Response headers can arrive before the damaged bitmap fails to decode.
+  // Observe the real rejection and let the room's handlers run before checking focus.
+  type Probe = Window & { bridgeDecodeFailed?: boolean };
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      const result = decode.call(this);
+      if (this.src.endsWith('/graphics/bridge/interior.webp')) {
+        void result.catch(() => requestAnimationFrame(() => {
+          (window as Probe).bridgeDecodeFailed = true;
+        }));
+      }
+      return result;
+    };
+  });
   let release!: () => void;
   const held = new Promise<void>((done) => { release = done; });
   let requests = 0;
@@ -150,7 +165,8 @@ test('a late optional Bridge image cannot interrupt the pantry or block the flee
     await expect(meal).toBeFocused();
     const finished = page.waitForResponse(optional);
     release();
-    await finished;
+    await (await finished).finished();
+    await page.waitForFunction(() => (window as Probe).bridgeDecodeFailed);
     await expect(meal).toBeFocused();
   } finally {
     release();
