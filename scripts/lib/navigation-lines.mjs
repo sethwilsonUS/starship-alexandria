@@ -38,6 +38,7 @@ function spoken(text) {
 
 // Keep the last consonant audible on short, isolated pickups.
 const holdEnding = new Set([
+  'nav.ship.guide.orbits', 'nav.ship.guide.pancake', 'nav.ship.guide.cart',
   'nav.detail.unvisited', 'nav.npc.yuna', 'nav.fragment.anne-kindred', 'nav.fragment.rubaiyat-finger',
   'nav.book.dorian-gray', 'nav.book.inferno', 'nav.fragment.bible-revelation-21', 'nav.book.gitanjali',
   'nav.npc.rowan', 'nav.person.dr-rowan-reyes',
@@ -61,6 +62,8 @@ export function navigationLines({ books, journals, npcs, sites }) {
   for (const [group, labels] of Object.entries(directory)) {
     for (const [id, text] of Object.entries(labels)) add('nav.ship.' + group + '.' + id.toLowerCase(), text);
   }
+  const { guide } = JSON.parse(readFileSync(new URL('../../public/content/ship-crew.json', import.meta.url)));
+  for (const [key, text] of Object.entries(guide)) add('nav.ship.guide.' + key, text);
   const items = JSON.parse(readFileSync(new URL('../../public/content/inventory.json', import.meta.url)));
   for (const [key, item] of Object.entries({ ...items.lines, ...items.supplies, ...items.charms, ...items.finds })) {
     add('nav.ship.inventory.' + key.toLowerCase(), typeof item === 'string' ? item : item.name + '. ' + item.effect);

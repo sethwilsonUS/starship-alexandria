@@ -388,6 +388,13 @@
     "[amused]",
     "[short pause]"
   ],
+  "npc.kit.home": [
+    "[delighted]",
+    "[fondly]",
+    "[softly]",
+    "[grateful]",
+    "[short pause]"
+  ],
   "npc.kit.kettle": [
     "[warmly]",
     "[quietly]"
@@ -405,6 +412,12 @@
     "[conspiratorial]",
     "[curious]"
   ],
+  "npc.kit.seal": [
+    "[playfully]",
+    "",
+    "[amused]",
+    "[short pause]"
+  ],
   "npc.kit.seed": [
     "[warmly]",
     "[fondly]",
@@ -413,6 +426,11 @@
   ],
   "npc.kit.shelf": "[dryly]",
   "npc.kit.stitch": "[proudly]",
+  "npc.kit.tap": [
+    "[wistful]",
+    "[gently]",
+    "[short pause]"
+  ],
   "npc.kit.thimble": [
     "[dryly]",
     "[short pause]"
@@ -483,6 +501,20 @@
   ],
   "npc.nell.return.0": "[weary]",
   "npc.nell.return.1": "[encouraging]",
+  "npc.nessa.clock": [
+    "[warmly]",
+    "",
+    "[smiling]",
+    "[short pause]"
+  ],
+  "npc.nessa.receipt": [
+    "[warmly]",
+    "[short pause]"
+  ],
+  "npc.nessa.stars": [
+    "[warmly]",
+    "[short pause]"
+  ],
   "npc.noor.first-meet.0": "[teasing]",
   "npc.noor.first-meet.1": "[fondly]",
   "npc.noor.post-vault.0": "[relieved]",
@@ -491,6 +523,23 @@
   "npc.noor.return-with-clue.1": "[wryly]",
   "npc.noor.return.0": "[concerned]",
   "npc.noor.return.2": "[gently]",
+  "npc.otis.felt": [
+    "[softly]",
+    "[conspiratorial]",
+    "[short pause]"
+  ],
+  "npc.otis.gauntlets": [
+    "[confidently]",
+    "[hesitates]",
+    "[wryly]",
+    "[short pause]"
+  ],
+  "npc.otis.spring": [
+    "[pleased]",
+    "",
+    "[amused]",
+    "[short pause]"
+  ],
   "npc.pearl.first-meet.0": [
     "[formal]",
     "[surprised]",
@@ -524,6 +573,36 @@
   ],
   "npc.ravi.return.0": "[thoughtful]",
   "npc.ravi.return.1": "[mischievously]",
+  "npc.red.grille": [
+    "[formal]",
+    "",
+    "[surprised]",
+    "[warmly]",
+    "[short pause]"
+  ],
+  "npc.red.repair": [
+    "[pleased]",
+    "[concerned]",
+    "[proudly]",
+    "[short pause]"
+  ],
+  "npc.red.report": [
+    "[thoughtful]",
+    "[carefully]",
+    "[impressed]",
+    "[short pause]"
+  ],
+  "npc.red.tick": [
+    "[thoughtful]",
+    "",
+    "[gently]",
+    "[short pause]"
+  ],
+  "npc.red.vent": [
+    "[matter-of-factly]",
+    "[deadpan]",
+    "[short pause]"
+  ],
   "npc.rowan.first-meet.0": "[matter-of-fact]",
   "npc.rowan.first-meet.1": "[wryly]",
   "npc.rowan.first-meet.2": "[somber]",
@@ -572,6 +651,66 @@
     "[amused]"
   ],
   "npc.tomas.return.1": "[conspiratorial]",
+  "npc.venn.atlas": [
+    "[amused]",
+    "[short pause]"
+  ],
+  "npc.venn.blanket": [
+    "[wryly]",
+    "",
+    "[dryly]",
+    "[short pause]"
+  ],
+  "npc.venn.log-empty": [
+    "[serious]",
+    "",
+    "[deadpan]",
+    "[short pause]"
+  ],
+  "npc.venn.log-first": [
+    "[thoughtful]",
+    "[amused]",
+    "[short pause]"
+  ],
+  "npc.venn.log-full": [
+    "[proudly]",
+    "",
+    "[warmly]",
+    "[softly]",
+    "[short pause]"
+  ],
+  "npc.venn.log-rose": [
+    "[touched]",
+    "[short pause]"
+  ],
+  "npc.venn.log-shelf": [
+    "[pleased]",
+    "",
+    "[playfully]",
+    "[short pause]"
+  ],
+  "npc.venn.star": [
+    "[fondly]",
+    "[short pause]"
+  ],
+  "npc.venn.tug": [
+    "[fondly]",
+    "",
+    "[amused]",
+    "[short pause]"
+  ],
+  "npc.venn.welcome": [
+    "[warmly]",
+    "",
+    "[dryly]",
+    "[short pause]"
+  ],
+  "npc.venn.welcome-full": [
+    "[delighted]",
+    "",
+    "[warmly]",
+    "[short pause]"
+  ],
   "npc.walter.first-meet.0": [
     "[surprised]",
     "[short pause]"
