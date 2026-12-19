@@ -85,8 +85,9 @@ function station(id: ShipStopId, approach: Position, actions: ShipAction['id'][]
 
 const rear = (center: number) => ({ x, y }: Position) =>
   Math.abs(x - center) <= 106 && y >= 128 && y <= 496;
-const side = (center: number, feet = 630) => ({ x, y }: Position) =>
-  Math.abs(x - center) <= 176 && y >= 306 && y <= feet;
+// The counter and the outer doorway can extend beyond the floor approach.
+const side = (center: number, feet = 630, extra?: (p: Position) => boolean) => (p: Position) =>
+  (Math.abs(p.x - center) <= 176 && p.y >= 306 && p.y <= feet) || Boolean(extra?.(p));
 const LENDING_STOPS = [
   landmark('pantry-door', 'enterPantry', { x: 170, y: 466 }, 108, rear(170)),
   landmark('armory-door', 'enterArmory', { x: 395, y: 466 }, 108, rear(395)),
@@ -98,27 +99,27 @@ const LENDING_STOPS = [
 ];
 const PANTRY_STOPS = [
   station('counter', { x: 500, y: 630 }, ['talkNessa', 'inspectCounter', 'packMeal'],
-    (p) => (p.x >= 250 && p.x <= 810 && p.y >= 290 && p.y <= 505) || side(500)(p)),
+    side(500, 630, (p) => p.x >= 250 && p.x <= 810 && p.y >= 290 && p.y <= 505)),
   landmark('pantry-exit', 'backToDome', { x: 1100, y: 680 }, 138,
-    (p) => (p.x >= 1135 && p.y >= 438 && p.y <= 785) || side(1100, 740)(p)),
+    side(1100, 740, (p) => p.x >= 1135 && p.y >= 438 && p.y <= 785)),
 ];
 const ARMORY_STOPS = [
   landmark('armory-exit', 'backToDome', { x: 340, y: 680 }, 138,
-    (p) => (p.x <= 305 && p.y >= 438 && p.y <= 785) || side(340, 740)(p)),
+    side(340, 740, (p) => p.x <= 305 && p.y >= 438 && p.y <= 785)),
   station('fitting-bench', { x: 920, y: 630 }, ['talkOtis', 'inspectBench', 'equipCharm'],
-    (p) => (p.x >= 580 && p.x <= 1120 && p.y >= 300 && p.y <= 491) || side(920)(p)),
+    side(920, 630, (p) => p.x >= 580 && p.x <= 1120 && p.y >= 300 && p.y <= 491)),
 ];
 const WORKSHOP_STOPS = [
   station('red', { x: 440, y: 630 }, ['talkRed'], side(440)),
   landmark('cart', 'inspectCart', { x: 950, y: 615 }, 117, side(950, 587)),
   landmark('workshop-exit', 'backToDome', { x: 1110, y: 740 }, 124,
-    ({ x, y }) => x >= 1010 && y > 587 && y < 840),
+    ({ x, y }) => (x >= 1010 && y > 587 && y < 840) || (x > 1150 && y >= 449 && y <= 820)),
 ];
 const BRIDGE_STOPS = [
-  station('venn', { x: 440, y: 630 }, ['talkVenn', 'briefing'], ({ x, y }) => x >= 294 && x < 525 && y > 315 && y <= 554, 96),
+  station('venn', { x: 440, y: 630 }, ['talkVenn', 'briefing'], ({ x, y }) => x >= 270 && x < 525 && y > 238 && y <= 554, 96),
   landmark('fleet', 'fleetView', { x: 875, y: 540 }, 176,
     ({ x, y }) => x >= 525 && x <= 1225 && y >= 48 && y < 475),
-  landmark('lending-lift', 'rideDown', { x: 330, y: 740 }, 96, ({ x, y }) => x >= 110 && x <= 453 && y > 554),
+  landmark('lending-lift', 'rideDown', { x: 330, y: 740 }, 96, ({ x, y }) => x <= 453 && y > (x < 270 ? 430 : 554)),
 ];
 
 type ShipStop = (typeof ARCHIVE_STOPS | typeof PASSAGE_STOPS)[number] | ReturnType<typeof landmark>;

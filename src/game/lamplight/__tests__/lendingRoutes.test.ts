@@ -176,6 +176,7 @@ describe('the lending dome and its neighbors', () => {
     ['counter', 291, 364], ['counter', 742, 360], ['pantry-exit', 1354, 628],
     ['fitting-bench', 699, 323], ['armory-exit', 91, 610],
     ['red', 440, 482], ['cart', 950, 500], ['workshop-exit', 1110, 671],
+    ['lending-lift', 110, 485], ['venn', 313, 308], ['workshop-exit', 1260, 517],
     ['venn', 440, 450], ['fleet', 875, 225], ['lending-lift', 330, 670],
   ] as const)('matches the painted %s target to the same local walk and station prompt', (id, x, y) => {
     const room = roomOf(id);
