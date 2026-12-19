@@ -543,3 +543,14 @@ test('a failed appraisal write leaves the saved object and the current session i
   await expect(button(page, 'Ask Red to identify the object')).toBeVisible();
   await expect(button(page, 'Hear Red’s report again')).toHaveCount(0);
 });
+
+test('a meal confirmation is described in full while the text types @motion', async ({ page }) => {
+  await launchSave(page, 0);
+  await go(page, 'Pantry counter');
+  await choose(page, 'Pack a meal');
+  await select(page, 'Pack this meal');
+  await expect(panel(page)).toHaveAccessibleDescription('Soup packed.');
+  await expect(panel(page).locator('#dialogue-text')).toHaveAttribute('aria-hidden', 'true');
+  await expect(panel(page).locator('#dialogue-summary')).toHaveAttribute('aria-live', 'polite');
+  await read(page, 'Soup packed.');
+});

@@ -163,6 +163,7 @@
   background-color: #165257;
 }
 .preview, .fleet {
+  box-sizing: border-box;
   position: relative;
   width: 100%;
   overflow: hidden;
