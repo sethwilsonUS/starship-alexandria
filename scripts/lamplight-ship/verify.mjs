@@ -213,3 +213,4 @@ console.log(
 await verifyPassage();
 await verifyInterior('lending');
 await verifyInterior('pantry');
+await verifyInterior('armory');

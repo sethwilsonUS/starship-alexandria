@@ -27,6 +27,12 @@ Use `room=pantry` in the recipe. Nessa’s feet are at (500, 504), with the coun
 
 Nessa’s clock reads six oh five at the end of the night shift. The stepladder is still at the counter. Her dad’s cutter sits beside the pot of soup and Red’s receipt for a pancake is next to the maintenance grille.
 
+### Armory
+
+Use `room=armory`. Otis stands at (920, 504) by the fitting bench. Approach at (920, 630). Use the arch on the left at (340, 680) to return to the lending dome.
+
+The empty racks on the left leave space for future equipment. A spare spring sits coiled on the green bench felt. The brass clasp has its own square of cushioning. Count the pins in the pincushion.
+
 ## Reproduction
 
 From the project root, install dependencies with `npm ci`. Use Blender 5.3.0, Colab Force and the repository's version of sharp. For a local Metal run, choose a fresh output directory and use this Bash recipe.
@@ -55,5 +61,6 @@ Blender reported Metal on the Apple M2 Max for these local production jobs on 19
 | Oak board | 2.131 | | |
 | Orbital board | 1.788 | | |
 | Pantry | 97.900 | 3 | 127,400 |
+| Armory | 118.191 | 3 | 154,141 |
 
 Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).
