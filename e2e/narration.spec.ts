@@ -218,3 +218,23 @@ test('inventory reads the pack, charm and identified find on request with automa
   await expect(play).toBeFocused();
   expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
 });
+
+test('the directory yields to a guided arrival, which yields to conversation', async ({ page }) => {
+  await launchToShip(page);
+  const heard = () => page.evaluate(() => (window as VoiceWindow).playedVoices.map(({ id }) => id));
+  await page.keyboard.press('m');
+  const directory = page.getByRole('dialog', { name: 'Ship directory' });
+  await expect.poll(heard).toContain('nav.ship.descriptions.archive');
+  const directions = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!.audio);
+  await directory.getByRole('button', { name: 'Walk to Kit’s bench' }).press('Enter');
+  await expect.poll(() => directions.evaluate((audio) => audio.paused)).toBe(true);
+  await expect.poll(heard).toContain('nav.ship.actions.talkkit');
+  const spoken = await heard();
+  expect(spoken).toContain('nav.ship.stops.kit');
+  expect(spoken).not.toContain('story.deck.kit');
+  const arrival = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!.audio);
+  await page.keyboard.press('e');
+  await expect(page.getByRole('dialog')).toContainText('Kit Finch');
+  await expect.poll(() => arrival.evaluate((audio) => audio.paused)).toBe(true);
+  expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
+});

@@ -107,10 +107,15 @@ test('@cross-browser review a full pack with a charm and a separate find at 200%
   for (const size of [{ width: 640, height: 360 }, { width: 512, height: 384 }]) {
     await page.setViewportSize(size);
     await details.press('End');
+    // Chromium can still be completing the End scroll after the last
+    // heading comes into view. Wait for the bottom before reversing it.
+    await expect.poll(() => details.evaluate((el) =>
+      Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop))).toBeLessThan(1);
     await expect(dialog.getByText('Small metal object')).toBeInViewport({ ratio: 1 });
     await expect(dialog.getByRole('button', { name: 'Close inventory' })).toBeInViewport({ ratio: 1 });
     expect(await details.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await details.press('Home');
+    await expect.poll(() => details.evaluate((el) => el.scrollTop)).toBe(0);
     await expect(first).toBeInViewport({ ratio: 1 });
   }
   await page.keyboard.press('Escape');

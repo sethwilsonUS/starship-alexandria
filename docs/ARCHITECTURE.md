@@ -44,6 +44,7 @@ The game canvas remains mounted behind these overlays. `GameContainer` marks the
 The desktop canvas fills its parent. [desktopViewport](../src/game/viewport.ts) expands the 1440×864 composition on the longer axis, scaling both axes together to keep the drawing buffer within 2304×1296. Phaser updates pointer coordinates on resize. A step callback resizes the buffer before the next draw. Coarse pointers without hover retain the centered 1440×864 `FIT` view. Its three scenes share the [Lamplight artwork and effects](../src/game/lamplight/).
 
 - `BootScene` preloads local assets and typed content catalogs.
+- [Ship stops](../src/game/lamplight/shipStops.ts) supply the name, painted target, approach and actions for each place on deck. The directory (`M`) asks the scene for the bearings from the archivist’s feet. A guided walk ends with an announcement and waits for input. Pressing `E` runs a sole action immediately or offers the available choices. The scene rechecks the stop before using a choice. The inventory (`I`) reads supplies, equipment and story finds without changing any of them. On Earth the same keys keep their map and status meanings.
 - `ShipScene` lets the archivist walk freely within the deck bounds. The reading desk and shelves open the archive. Walking up to Kit or Felix and pressing `E` starts a short conversation. The camera follows the archivist in narrow windows. During departure it follows a point on the deck, so changing the window size preserves the framing. The pad opens the mission picker. A click on a station walks to it and uses it. `L` opens the library directly and `Enter` or `Space` opens the picker.
 - `ExploreScene` renders the expedition on an 80-pixel grid. It coordinates field of view, movement, interactions, footsteps and scene effects.
 
@@ -161,18 +162,19 @@ The [static text route](../src/app/content/fragment-texts/route.ts) reads each l
 
 See [Content authoring](CONTENT_AUTHORING.md) for exact schemas and [Theme authoring](THEME_AUTHORING.md) for registry wiring.
 
-## Save v7
+## Save v8
 
-Zustand writes the following fields to `starship-alexandria-save` under schema version 7.
+Zustand writes the following fields to `starship-alexandria-save` under schema version 8.
 
 - Player identity
+- Six supply slots, equipped gear and the saved state of the shipboard find
 - Collected fragment IDs
 - Visited maps, discovered NPCs, read non-vault journals and collected artifacts
 - Completion of How to Play onboarding
 - Narration, SFX, ambience, music, master volume and motion preferences
 - The previously selected destination
 
-It does not store excerpt bodies, player coordinates, an active procedural map, modal state, or an expedition clue. On hydration, every historical save shape migrates to v7 and the player safely returns to the ship. The v6 welcome flag maps to the onboarding flag so established players are not forced through the new guide. After content loads, the game resolves fragment IDs against the canonical catalog and skips unknown IDs.
+It does not store excerpt bodies, player coordinates, an active procedural map, modal state, or an expedition clue. On hydration, every historical save shape migrates to v8 and the player safely returns to the ship. Older saves start with empty supplies and equipment. A malformed inventory triggers the save warning and leaves the original data intact. The v6 welcome flag maps to the onboarding flag so established players are not forced through the new guide. After content loads, the game resolves fragment IDs against the canonical catalog and skips unknown IDs.
 
 Vault clues are scoped to the active expedition and vault ID. They are never migrated into durable journal progress, so one discovered combination cannot unlock a future vault.
 
