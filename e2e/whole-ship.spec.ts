@@ -43,6 +43,8 @@ test('Whole ship visits a room entrance or a station and waits for input @cross-
   await page.keyboard.press('m');
   await expect(directory.getByRole('tab', { name: 'Here', selected: true })).toBeFocused();
   await expect(directory.getByRole('button', { name: 'Walk to Passage window' })).toHaveAccessibleDescription(/Within reach/);
+  await page.keyboard.press('Shift+End');
+  await expect(directory.getByRole('tab', { name: 'Here', selected: true })).toBeFocused();
   await page.keyboard.press('End');
   await expect(whole).toBeFocused();
   await page.keyboard.press('Escape');
