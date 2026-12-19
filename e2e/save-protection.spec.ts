@@ -16,8 +16,8 @@ const returning = JSON.stringify({
   },
 });
 const future = JSON.stringify({
-  version: 8,
-  state: { schemaVersion: 8, collectedFragmentIds: ['future'], settings: { narrationEnabled: false } },
+  version: 9,
+  state: { schemaVersion: 9, collectedFragmentIds: ['future'], settings: { narrationEnabled: false } },
 });
 const warning = /new progress will be lost on reload/i;
 
@@ -149,7 +149,7 @@ test('a migrated title and preferences survive another normal resume on deck', a
   await expect(page.getByRole('button', { name: 'Close reading view' })).toBeFocused();
   expect(await page.evaluate(() => (window.__launchEvents ?? []).filter(event => event.name === 'save_warning'))).toEqual([]);
   expect(JSON.parse((await stored(page))!)).toMatchObject({
-    version: 7, state: { collectedFragmentIds: ['inferno-stars'], settings: { narrationEnabled: false } },
+    version: 8, state: { collectedFragmentIds: ['inferno-stars'], settings: { narrationEnabled: false } },
   });
 });
 
@@ -164,7 +164,7 @@ test('cancel keeps the unreadable original and confirmed New Game preserves only
   await reset.click();
   await expect(page.getByRole('button', { name: /Begin recovery/ })).toBeEnabled();
   expect(JSON.parse((await stored(page))!)).toMatchObject({
-    version: 7, state: { collectedFragmentIds: [], settings: { narrationEnabled: false } },
+    version: 8, state: { collectedFragmentIds: [], settings: { narrationEnabled: false } },
   });
   await expect(page.getByRole('alert').filter({ hasText: warning })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('other-app'))).toBe('keep');

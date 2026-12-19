@@ -48,6 +48,16 @@ describe('InputActionRouter', () => {
     expect(router.actionFromKeyboard(keyboard('Enter'), context())).toBe('interact');
   });
 
+  it('routes I to the inventory aboard and the status summary on Earth', () => {
+    const router = new InputActionRouter();
+    for (const press of [keyboard('KeyI'), keyboardWithKey('i')]) {
+      expect(router.actionFromKeyboard(press, context({ phase: 'ship' }))).toBe('openInventory');
+      expect(router.actionFromKeyboard(press, context({ phase: 'ship', utilityOpen: true }))).toBeNull();
+      expect(router.actionFromKeyboard(press, context())).toBe('hudSummary');
+      expect(router.actionFromKeyboard(press, context({ phase: 'reading' }))).toBeNull();
+    }
+  });
+
   it('maps movement keys to movement actions', () => {
     const router = new InputActionRouter();
 
@@ -121,7 +131,9 @@ describe('InputActionRouter', () => {
   it('blocks expedition-only actions outside exploration', () => {
     const router = new InputActionRouter();
 
-    expect(router.actionFromKeyboard(keyboard('KeyM'), context({ phase: 'ship' }))).toBeNull();
+    expect(router.actionFromKeyboard(keyboard('KeyM'), context({ phase: 'ship' }))).toBe('openDirectory');
+    expect(router.actionFromKeyboard(keyboardWithKey('m'), context({ phase: 'ship' }))).toBe('openDirectory');
+    expect(router.actionFromKeyboard(keyboard('KeyM'), context({ phase: 'ship', utilityOpen: true }))).toBeNull();
     expect(router.actionFromKeyboard(keyboard('KeyI'), context({ phase: 'dialogue' }))).toBeNull();
     expect(router.actionFromKeyboard(keyboard('Space'), context({ phase: 'viewing-map' }))).toBeNull();
     expect(router.actionFromKeyboard(keyboardWithKey('?'), context({ phase: 'dialogue' }))).toBeNull();

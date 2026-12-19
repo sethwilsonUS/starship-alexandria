@@ -31,6 +31,12 @@ const v7 = {
   },
 };
 
+const inventory = {
+  pack: [{ id: 'soup', quantity: 2 }, null, null, null, null, { id: 'pancake', quantity: 1 }],
+  equipped: { weapon: null, armor: null, charm: 'wren-spring' },
+  thimble: 'found',
+};
+
 function browser(initial?: string) {
   const data = new Map([['unrelated', 'keep me']]);
   if (initial !== undefined) data.set(key, initial);
@@ -60,7 +66,7 @@ it.each([
   expect(current().savedFragmentIds).toEqual([]);
   actions.setContentReady();
   expect(problem()).toBeNull();
-  expect(JSON.parse(data.get(key)!)).toMatchObject({ version: 7, state: { schemaVersion: 7, collectedFragmentIds: [] } });
+  expect(JSON.parse(data.get(key)!)).toMatchObject({ version: 8, state: { schemaVersion: 8, collectedFragmentIds: [] } });
 });
 
 it.each([
@@ -89,7 +95,7 @@ it.each([
   actions.acceptLaunchGate();
   expect(problem()).toBeNull();
   expect(JSON.parse(data.get(key)!)).toMatchObject({
-    version: 7, state: { collectedFragmentIds: [page.id], settings: { narrationEnabled: false } },
+    version: 8, state: { collectedFragmentIds: [page.id], settings: { narrationEnabled: false } },
   });
   expect(data.get(key)).not.toMatch(/currentMapId|position|session|Read me/);
 });
@@ -99,6 +105,7 @@ it.each([
   JSON.stringify({ state: v7.state }),
   JSON.stringify({ version: 7, state: {} }),
   JSON.stringify({ version: 8, state: { ...v7.state, schemaVersion: 8 } }),
+  JSON.stringify({ version: 9, state: { ...v7.state, schemaVersion: 9, inventory } }),
   JSON.stringify({ version: 7, state: { ...v7.state, schemaVersion: 8 } }),
   JSON.stringify({ version: 7, state: { ...v7.state, collectedFragmentIds: [page.id, null] } }),
   JSON.stringify({ version: 7, state: { ...v7.state, exploration: { discoveredNPCs: false } } }),
@@ -216,7 +223,7 @@ it('replaces only the confirmed save, preserving preferences and the current gam
   expect(problem()).toBeNull();
   expect(current().library).toEqual([]);
   expect(JSON.parse(data.get(key)!)).toMatchObject({
-    version: 7,
+    version: 8,
     state: { settings: v7.state.settings, collectedFragmentIds: [], hasSeenHowToPlay: false },
   });
   expect(data.get('unrelated')).toBe('keep me');
@@ -239,4 +246,61 @@ it('signals one presented warning, independently of observer timing or failure',
   const late = vi.fn();
   onSaveWarning(late);
   expect(late).toHaveBeenCalledExactlyOnceWith();
+});
+
+function inventorySave(items: unknown) {
+  return JSON.stringify({
+    version: 8,
+    state: { ...v7.state, schemaVersion: 8, inventory: items },
+  });
+}
+
+it('keeps inventory through viewing, a surface trip and reload, clearing it only on new game', async () => {
+  const { storage, data } = browser(inventorySave(inventory));
+  const { actions, current } = await load();
+  expect(current().inventory).toEqual(inventory);
+  actions.openInventory();
+  expect(current().session.activeUtility).toBeNull();
+  actions.acceptLaunchGate();
+  storage.setItem.mockClear();
+  actions.openInventory();
+  expect(current().session.activeUtility).toBe('inventory');
+  actions.openArchive();
+  expect(current().session.activeUtility).toBe('inventory');
+  actions.closeUtility();
+  expect(storage.setItem).not.toHaveBeenCalled();
+  actions.beamToSurface('earth', 'library');
+  actions.openInventory();
+  expect(current().session.activeUtility).toBeNull();
+  actions.collectFragment(page);
+  actions.closeBook();
+  actions.beamToShip();
+  expect(JSON.parse(data.get(key)!).state.inventory).toEqual(inventory);
+  vi.resetModules();
+  const next = await load();
+  expect(next.current().inventory).toEqual(inventory);
+  expect(next.actions.resetGame()).toBe(true);
+  expect(JSON.parse(data.get(key)!).state.inventory).toEqual({
+    pack: Array(6).fill(null), equipped: { weapon: null, armor: null, charm: null }, thimble: 'unseen',
+  });
+});
+
+it.each([
+  null,
+  { ...inventory, pack: inventory.pack.slice(1) },
+  { ...inventory, pack: [...inventory.pack, null] },
+  { ...inventory, pack: Array(6).fill({ id: 'soup', quantity: 0 }) },
+  { ...inventory, pack: Array(6).fill({ id: 'soup', quantity: 1.1 }) },
+  { ...inventory, pack: Array(6).fill({ id: 'constructor', quantity: 1 }) },
+  { ...inventory, equipped: { ...inventory.equipped, charm: 'soup' } },
+  { ...inventory, thimble: 'lost' },
+])('leaves a malformed inventory untouched on autosave %#', async (items) => {
+  const original = inventorySave(items);
+  const { storage, data } = browser(original);
+  const { actions, problem } = await load();
+  expect(problem()).toBe('unreadable');
+  actions.acceptLaunchGate();
+  actions.openInventory();
+  expect(storage.setItem).not.toHaveBeenCalled();
+  expect(data.get(key)).toBe(original);
 });

@@ -1,0 +1,32 @@
+{
+  "rooms": {
+    "archive": "Archive dome"
+  },
+  "descriptions": {
+    "archive": "A clockwork wren keeps watch over the shelves. Kit binds the books, and Felix keeps the archive. Choose Walk to for a guided walk. Press Escape to stop, or E to use a station within reach."
+  },
+  "stops": {
+    "desk": "Reading desk",
+    "kit": "Kit’s bench",
+    "shelves": "Central shelves",
+    "felix": "Felix’s desk",
+    "pad": "Transporter"
+  },
+  "directions": {
+    "here": "Within reach",
+    "left": "Left",
+    "right": "Right",
+    "up": "Up",
+    "down": "Down",
+    "up-left": "Up and left",
+    "up-right": "Up and right",
+    "down-left": "Down and left",
+    "down-right": "Down and right"
+  },
+  "actions": {
+    "openArchive": "Open archive",
+    "talkKit": "Talk to Kit",
+    "talkFelix": "Talk to Felix",
+    "openPicker": "New expedition"
+  }
+}

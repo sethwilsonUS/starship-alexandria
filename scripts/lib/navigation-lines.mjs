@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   bearings, bookCount, journalCount, labelId, lastWholeNumber, mapDetails, mapIntro,
   prompts, remainingText, roundNumbers, totalText, vaultCue,
@@ -56,6 +57,14 @@ export function navigationLines({ books, journals, npcs, sites }) {
   };
   const label = (kind, text) => add(labelId(kind, text), text);
   for (const [key, text] of Object.entries(prompts)) add('nav.' + key, text);
+  const directory = JSON.parse(readFileSync(new URL('../../public/content/ship-directory.json', import.meta.url)));
+  for (const [group, labels] of Object.entries(directory)) {
+    for (const [id, text] of Object.entries(labels)) add('nav.ship.' + group + '.' + id.toLowerCase(), text);
+  }
+  const items = JSON.parse(readFileSync(new URL('../../public/content/inventory.json', import.meta.url)));
+  for (const [key, item] of Object.entries({ ...items.lines, ...items.supplies, ...items.charms, ...items.finds })) {
+    add('nav.ship.inventory.' + key.toLowerCase(), typeof item === 'string' ? item : item.name + '. ' + item.effect);
+  }
   for (const direction of [...bearings, 'Here']) label('bearing', direction);
   for (const detail of Object.values(mapDetails)) label('detail', detail);
 

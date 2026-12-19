@@ -16,7 +16,8 @@ import { describeShip, shipBayCount, shipBayFill, SHIP_BAY_SIZE } from '@/game/l
 import type { DialogueLine } from '@/types/store';
 import type { BookFragment } from '@/types/books';
 import { speak } from '@/utils/speech';
-import { useDeckHints } from './useDeckHints';
+import { useDeckHints, useGuidedArrival } from './useDeckHints';
+import { shipStop } from '@/game/lamplight/shipStops';
 import { useModalFocus } from './useModalFocus';
 import Bench from './Bench';
 import styles from './LibraryShelf.module.css';
@@ -88,14 +89,6 @@ function ShelfSelector({ count }: { count: number }) {
 
 type Station = EventBridgeEvents['deck-station']['station'];
 
-const stationNames = {
-  pad: 'Transporter',
-  desk: 'Reading desk',
-  shelves: 'Bookshelves',
-  kit: 'Talk to Kit',
-  felix: 'Talk to Felix',
-};
-
 function DeckHint({ station }: { station: Station }) {
   if (!station)
     return (
@@ -103,10 +96,20 @@ function DeckHint({ station }: { station: Station }) {
         <kbd>WASD</kbd> or arrows to walk
       </>
     );
+  const { name, actions, prompt } = shipStop(station);
   return (
-    <>
-      <kbd>E</kbd> {stationNames[station]}
-    </>
+    <button
+      type="button"
+      aria-label={[name, actions.map((a) => a.label).join(' or '), 'Press E'].join('. ')}
+      className={styles.useStation}
+      aria-keyshortcuts="E"
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        EventBridge.emit('input-action', { action: 'interact' });
+      }}
+    >
+      <kbd aria-hidden="true">E</kbd> {prompt}
+    </button>
   );
 }
 
@@ -138,15 +141,24 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
   const ready = useGameStore((s) => s.session.contentReady);
   const archive = useGameStore((s) => s.session.activeUtility === 'archive');
   const actions = useGameStore((s) => s.actions);
-  const [{ station, deferHint }, setStation] = useState<EventBridgeEvents['deck-station']>({ station: null });
+  const [{ station, deferHint, walking }, setStation] = useState<EventBridgeEvents['deck-station']>({ station: null });
   const [description, setDescription] = useState<string>();
   const [dismissed, setDismissed] = useState(false);
   const firstTrip = useGameStore((s) => !s.previousThemeId && s.exploration.visitedMaps.length === 0);
-  const suggest = firstTrip && !dismissed && !count && !station && !transporting;
+  const suggest = firstTrip && !dismissed && !count && !station && !walking && !transporting;
   useEffect(() => EventBridge.subscribe('deck-view', (event) => setDescription(event.description)), []);
-  useEffect(() => EventBridge.subscribe('deck-station', setStation), []);
+  const stopWalk = useRef<HTMLButtonElement>(null);
+  useEffect(() => EventBridge.subscribe('deck-station', (next) => {
+    // A walk can end or be cancelled while the temporary button has focus.
+    // Return control before React removes that button from the document.
+    if (!next.walking && stopWalk.current && document.activeElement === stopWalk.current) {
+      document.getElementById('game-controls')?.focus({ preventScroll: true });
+    }
+    setStation(next);
+  }), []);
   // A picker or reader can cover the ship without changing the displayed shelf.
   const aboard = useGameStore((s) => s.player.currentMapId === 'ship' || s.player.currentMapId === 'default');
+  useGuidedArrival();
   useDeckHints(station, !aboard || transporting || Boolean(deferHint));
   if (!aboard || !ready) return null;
   const total = getBookCatalogSync().reduce((sum, book) => sum + book.fragments.length, 0);
@@ -206,7 +218,7 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
       </div>
       <div role="tabpanel" id="deck-panel" aria-labelledby="deck-tab" className={styles.hint}>
         <span className="accessible-log" id="deck-description">
-          {description ?? describeShip(count)} From the game controls press K to visit Kit or F to visit Felix.
+          {description ?? describeShip(count)} From the game controls press M for directions, I for inventory, K to visit Kit or F to visit Felix.
         </span>
         {complete && (
           <button
@@ -218,8 +230,17 @@ export default function LibraryShelf({ transporting }: { transporting: boolean }
             <span className={styles.mission}>Mission Complete ·</span> Epilogue
           </button>
         )}
-        <span role="status" className={station ? styles.station : complete ? styles.optional : undefined}>
-          <DeckHint station={station} />
+        <span role="status" aria-atomic="true" className={station || walking ? styles.station : complete ? styles.optional : undefined}>
+          {walking ? (
+            <button
+              ref={stopWalk}
+              type="button"
+              aria-keyshortcuts="Escape"
+              onClick={() => EventBridge.emit('cancel-walk')}
+            >
+              Stop walk <kbd aria-hidden="true">Esc</kbd>
+            </button>
+          ) : <DeckHint station={station} />}
         </span>
       </div>
       <ShelfSelector count={count} />

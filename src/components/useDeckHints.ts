@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { EventBridgeEvents } from '@/game/EventBridge';
+import { EventBridge, type EventBridgeEvents } from '@/game/EventBridge';
+import { shipStop } from '@/game/lamplight/shipStops';
 import { prompts } from '@/content/storyScript.mjs';
 import { useGameStore } from '@/store/gameStore';
 import { speak } from '@/utils/speech';
@@ -36,4 +37,27 @@ export function useDeckHints(station: Station, deferred: boolean) {
       stop?.();
     };
   }, [active, deferred, station]);
+}
+
+/** Announce the destination on arrival, never as a delayed proximity hint.
+ * The cleanup only owns this request, so it cannot interrupt a new speaker. */
+export function useGuidedArrival() {
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    const cancel = () => { stop?.(); stop = undefined; };
+    const off = [
+      EventBridge.subscribe('ship-stop-reached', ({ station }) => {
+        const { name, actions } = shipStop(station);
+        stop = speak([name, ...actions.map((a) => a.label)].join('. '), {
+          voiceLineId: ['nav.ship.stops.' + station, ...actions.map((a) => 'nav.ship.actions.' + a.id.toLowerCase())],
+        });
+      }),
+      EventBridge.subscribe('deck-station', cancel),
+      EventBridge.subscribe('input-action', cancel),
+      useGameStore.subscribe(({ session }) => {
+        if (session.gamePhase !== 'ship' || session.activeUtility) cancel();
+      }),
+    ];
+    return () => { off.forEach((fn) => fn()); cancel(); };
+  }, []);
 }

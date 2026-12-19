@@ -1,6 +1,7 @@
 import type {Position} from '@/types/game';
 import { EventEmitter } from 'events';
 import type { GameInputAction } from './input/InputActionRouter';
+import type { ShipAction, ShipHere, ShipStopId } from './lamplight/shipStops';
 import type { SavedThemeId } from '@/store/saveMigration';
 import type { FootstepSurface } from './expeditions';
 
@@ -12,9 +13,15 @@ export type EventBridgeEvents = {
   'loading-files': { done: number; total: number };
   'ship-bay': {index: number};
   'deck-view': { description: string };
+  'ship-here': { complete: (here: ShipHere) => void };
+  'walk-ship-stop': { station: ShipStopId };
+  'ship-stop-reached': { station: ShipStopId };
+  'choose-ship-action': { station: ShipStopId; actions: readonly ShipAction[] };
+  'ship-action': { station: ShipStopId; action: ShipAction['id'] };
   'deck-station': {
-    station: 'desk' | 'pad' | 'shelves' | 'kit' | 'felix' | null;
+    station: ShipStopId | null;
     deferHint?: boolean;
+    walking?: boolean;
   };
   'transport': {active: boolean; waitingForDeck?: boolean};
   'walk-to': { point: Position; label: string };
@@ -68,6 +75,9 @@ type MessageUnion<Keys extends keyof EventBridgeEvents> = {
 
 export type GameCommand = MessageUnion<
   | 'ship-bay'
+  | 'ship-here'
+  | 'walk-ship-stop'
+  | 'ship-action'
   | 'walk-to'
   | 'cancel-walk'
   | 'input-action'

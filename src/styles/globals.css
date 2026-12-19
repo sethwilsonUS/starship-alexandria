@@ -730,6 +730,13 @@ kbd {
     display: none;
   }
 }
+/* The dock repeats the collection count on the ship. Keep room for the
+   four utility buttons as the player zooms in. */
+@media (max-width: 735px) {
+  .hud[data-ship] .hud__status {
+    display: none;
+  }
+}
 @media (max-width: 680px) {
   .hud__title {
     font-size: 1rem;
@@ -770,6 +777,31 @@ kbd {
   .hud__utilities {
     flex: 1 0 auto;
     justify-content: space-between;
+  }
+}
+
+@media (max-width: 500px) {
+  .hud[data-ship] {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .hud[data-ship] .hud__utilities {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: stretch;
+    justify-content: stretch;
+    width: 100%;
+  }
+  .hud[data-ship] .hud__utilities button {
+    padding-inline: 0.2rem;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 420px) {
+  .hud[data-ship] .hud__utilities {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

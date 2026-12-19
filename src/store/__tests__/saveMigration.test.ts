@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { emptyInventory, isInventory } from '../../game/inventory';
 import {
   migratePersistedSave,
   resolveSavedFragments,
@@ -6,7 +7,7 @@ import {
 } from '../saveMigration';
 
 describe('save migration seam', () => {
-  it('migrates a v4 save to v7 fragment ids and treats a welcomed player as onboarded', () => {
+  it('migrates a v4 save to v8 fragment ids and treats a welcomed player as onboarded', () => {
     const migrated = migratePersistedSave(
       {
         player: {
@@ -34,7 +35,7 @@ describe('save migration seam', () => {
     );
 
     expect(migrated).toMatchObject({
-      schemaVersion: 7,
+      schemaVersion: 8,
       player: {
         id: 'explorer-1',
         name: 'Explorer',
@@ -88,6 +89,12 @@ describe('save migration seam', () => {
 
     expect(migratePersistedSave(input, 7)).toEqual({
       ...input,
+      schemaVersion: 8,
+      inventory: {
+        pack: [null, null, null, null, null, null],
+        equipped: { weapon: null, armor: null, charm: null },
+        thimble: 'unseen',
+      },
       collectedFragmentIds: ['known', 'missing'],
     });
   });
@@ -107,7 +114,7 @@ describe('save migration seam', () => {
     ).toBe(false);
   });
 
-  it('upgrades a compact v5 save to v7 without losing identity or progress', () => {
+  it('upgrades a compact v5 save to v8 without losing identity or progress', () => {
     const migrated = migratePersistedSave({
       schemaVersion: 5,
       player: { id: 'v5-explorer', name: 'Archivist' },
@@ -130,7 +137,7 @@ describe('save migration seam', () => {
     }, 5);
 
     expect(migrated).toMatchObject({
-      schemaVersion: 7,
+      schemaVersion: 8,
       player: { id: 'v5-explorer', name: 'Archivist' },
       collectedFragmentIds: ['known'],
       exploration: {
@@ -174,4 +181,14 @@ describe('save migration seam', () => {
 
     expect(resolveSavedFragments(['known', 'retired', 'known'], catalog)).toEqual([catalog[0]]);
   });
+});
+
+it('copies only known fields when restoring a stocked inventory', () => {
+  const item = { id: 'soup', quantity: 1, label: 'old' };
+  const input = { ...emptyInventory(), extra: 42, pack: [item, null, null, null, null, null] };
+  const { inventory } = migratePersistedSave({ inventory: input }, 8);
+  item.quantity = 3;
+  expect(inventory).toEqual({ ...emptyInventory(), pack: [{ id: 'soup', quantity: 1 }, null, null, null, null, null] });
+  expect(isInventory({ ...input, pack: new Array(6) })).toBe(false);
+  expect(isInventory({ ...input, equipped: Object.assign([], input.equipped) })).toBe(false);
 });

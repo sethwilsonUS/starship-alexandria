@@ -6,9 +6,11 @@ export type GameInputAction =
   | `move.${Direction}`
   | 'interact'
   | 'openMap'
+  | 'openDirectory'
   | 'closeMap'
   | 'advanceDialogue'
   | 'openArchive'
+  | 'openInventory'
   | 'visitKit'
   | 'visitFelix'
   | 'beamDown'
@@ -90,6 +92,8 @@ export class InputActionRouter {
     }
 
     if (context.phase === 'ship') {
+      if (isKeyboardMatch(event, 'KeyM', 'm')) return 'openDirectory';
+      if (isKeyboardMatch(event, 'KeyI', 'i')) return 'openInventory';
       if (isKeyboardMatch(event, 'KeyK', 'k')) return 'visitKit';
       if (isKeyboardMatch(event, 'KeyF', 'f')) return 'visitFelix';
       if (isKeyboardMatch(event, 'KeyL', 'l')) return 'openArchive';

@@ -26,6 +26,7 @@ import { getJournalById } from '@/data/journalEntries';
 import { getGameloopCacheSync } from '@/utils/contentLoaderSync';
 import { unlockInteractions } from '@/game/systems/Interaction';
 import HUD from './HUD';
+import ShipUtilities from './ShipUtilities';
 import AccessibleLog from './AccessibleLog';
 import LibraryShelf, { ArchiveModal } from './LibraryShelf';
 import MapOverlay from './MapOverlay';
@@ -44,6 +45,7 @@ import LaunchGate from './LaunchGate';
 import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
 import SettingsModal from './SettingsModal';
+import InventoryModal from './InventoryModal';
 import { getTotalFragments } from '@/utils/library';
 import { statusAnnouncement } from '@/game/audio/navigationNarration';
 import { pendingVaultFragment, recoveryEvent, remainingFragments } from '@/game/expeditions/recovery';
@@ -370,7 +372,7 @@ export default function GameContainer() {
         id="game-controls"
         className="game-shell"
         tabIndex={launchGateOpen ? -1 : 0}
-        aria-label={`Game controls. ${gamePhase === 'ship' ? 'Press Enter for a new expedition. ' : ''}Use arrow keys or W A S D to move, E to interact, L for the ship library, K for Kit, F for Felix, M for the map, I for status, O for Options, and question mark for How to Play.`}
+        aria-label={`Game controls. ${gamePhase === 'ship' ? 'Press Enter for a new expedition. ' : ''}Use arrow keys or W A S D to move, E to interact, L for the ship library, K for Kit, F for Felix, ${gamePhase === 'ship' ? 'M for the ship directory, I for inventory' : 'M for the map, I for status'}, O for Options, and question mark for How to Play.`}
         inert={launchGateOpen}
       >
         <div
@@ -392,6 +394,7 @@ export default function GameContainer() {
         <div role="status" className="transport-status">
           {waitingForDeck && 'Returning to the Archive…'}
         </div>
+        <ShipUtilities />
         <ArchiveModal />
         <MissionPicker />
         <MapOverlay />
@@ -399,6 +402,7 @@ export default function GameContainer() {
         <BookDetail />
         <HowToPlayModal />
         <SettingsModal graphics={graphics} />
+        <InventoryModal />
       </div>
       <LaunchGate graphics={graphics} />
       <SaveNotice />

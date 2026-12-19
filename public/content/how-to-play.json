@@ -47,8 +47,8 @@
         {
           "keyGroups": [["Space"], ["E"]],
           "keyGroupJoiner": "or",
-          "description": "Interact with the nearby person, object, or transporter.",
-          "spoken": "Press Space or E to interact with a nearby person, object, or transporter."
+          "description": "On Earth, interact with the nearby person, object, or transporter. Aboard ship, use E for station actions.",
+          "spoken": "On Earth, press Space or E to interact. Aboard ship, press E at a station. When you have several choices, pick one from the list."
         },
         {
           "keyGroups": [["Space"], ["Enter"]],
@@ -59,14 +59,14 @@
         {
           "keyGroups": [["M"]],
           "keyGroupJoiner": "or",
-          "description": "Open or close the area map after you recover it.",
-          "spoken": "Press M to open or close the area map after you recover it."
+          "description": "Aboard ship, open the directory and choose Walk to for a guided walk. Press Escape to stop. On Earth, open or close the recovered area map.",
+          "spoken": "Press M aboard ship for the directory. Hear nearby stops and directions. Choose Walk to for a guided walk. Press Escape to stop. On Earth, M opens or closes the map once you find it."
         },
         {
           "keyGroups": [["I"]],
           "keyGroupJoiner": "or",
-          "description": "Hear or read a concise expedition status summary.",
-          "spoken": "Press I to hear or read a concise expedition status summary."
+          "description": "Review your inventory aboard ship or check expedition status on Earth.",
+          "spoken": "Press I to review your inventory aboard ship or check your expedition status on Earth."
         },
         {
           "keyGroups": [["Tab"], ["Shift", "Tab"]],

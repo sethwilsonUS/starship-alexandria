@@ -66,6 +66,29 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test('the completed archive keeps Stop walk in reach and restores focus on cancel and arrival', async ({ page }) => {
+  await page.setViewportSize({ width: 512, height: 384 });
+  await launchToShip(page, { returning: true });
+  const controls = page.locator('#game-controls');
+  const deck = page.locator('#deck-panel');
+  const walk = async (name: string) => {
+    await page.keyboard.press('m');
+    await page.getByRole('button', { name: 'Walk to ' + name }).press('Enter');
+  };
+  await walk('Reading desk');
+  await expect(deck.getByRole('button', { name: /Reading desk/ })).toBeVisible();
+  const cancel = deck.getByRole('button', { name: 'Stop walk', exact: true });
+  await walk('Transporter');
+  await expect(cancel).toBeInViewport();
+  await cancel.press('Escape');
+  await expect(cancel).toHaveCount(0);
+  await expect(controls).toBeFocused();
+  await walk('Transporter');
+  await cancel.focus();
+  await expect(deck.getByRole('button', { name: /Transporter/ })).toBeVisible();
+  await expect(controls).toBeFocused();
+});
+
 test('the completed archive describes its galleries and keeps the walk clear at 200% zoom', async ({ page }) => {
   // A 1024 × 768 desktop at double zoom has a 512 × 384 CSS viewport.
   await page.setViewportSize({ width: 512, height: 384 });
@@ -104,7 +127,7 @@ test('the completed archive describes its galleries and keeps the walk clear at 
   await page.setViewportSize({ width: 1920, height: 540 });
   await page.locator('#game-controls').focus();
   await page.keyboard.down('w');
-  const hint = deck.getByRole('status').filter({ hasText: 'Bookshelves' });
+  const hint = deck.getByRole('status').filter({ hasText: 'Central shelves' });
   await expect(hint).toBeVisible();
   await page.keyboard.up('w');
   for (const viewport of [
