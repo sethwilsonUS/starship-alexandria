@@ -21,6 +21,12 @@ The pantry has a steaming bowl, the armory a shield, the workshop a cog and the 
 
 The walkable rectangle runs from (138, 434) to (1302, 824). Allow space around the table from (536, 510) to (904, 700). Leave the walnut wall bare outside preview. To show a sample, centre one of the two 768 × 384 textures at (720, 260) and display it at 384 × 192. The oak board has a scalloped edge and two rows of pegs. The blue board has brass orbits and a star clip. Look closely at either card to see the second dog keeping the first one company.
 
+### Pantry
+
+Use `room=pantry` in the recipe. Nessa’s feet are at (500, 504), with the counter approach at (500, 630). The arch on the right at (1100, 680) leads back to the lending dome. The side rooms share a clear floor from (280, 520) to (1160, 808).
+
+Nessa’s clock reads six oh five at the end of the night shift. The stepladder is still at the counter. Her dad’s cutter sits beside the pot of soup and Red’s receipt for a pancake is next to the maintenance grille.
+
 ## Reproduction
 
 From the project root, install dependencies with `npm ci`. Use Blender 5.3.0, Colab Force and the repository's version of sharp. For a local Metal run, choose a fresh output directory and use this Bash recipe.
@@ -48,5 +54,6 @@ Blender reported Metal on the Apple M2 Max for these local production jobs on 19
 | Lending dome | 118.497 | 5 including inserts | 172,682 |
 | Oak board | 2.131 | | |
 | Orbital board | 1.788 | | |
+| Pantry | 97.900 | 3 | 127,400 |
 
 Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).
