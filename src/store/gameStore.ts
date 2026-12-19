@@ -1,6 +1,7 @@
 /** Runtime game state plus the deliberately small, versioned local save. */
 
 import { create } from 'zustand';
+import { emptyInventory } from '@/game/inventory';
 import { loadBrowserSave, useSaveProblem, writeBrowserSave } from './browserStorage';
 import { v4 as uuidv4 } from 'uuid';
 import type {
@@ -26,6 +27,7 @@ import {
 import { getBookCatalogSync } from '@/data/books';
 import {
   DEFAULT_SAVED_SETTINGS,
+  SAVE_VERSION,
   resolveSavedFragments,
   type MotionPreference,
   type SavedThemeId,
@@ -492,6 +494,10 @@ const createActions = (
     set(({ session }) => session.gamePhase === 'ship' && !session.launchGateOpen && !session.activeUtility
       ? { session: { ...session, activeUtility: 'archive' } } : {}),
 
+  openInventory: () =>
+    set(({ session }) => session.gamePhase === 'ship' && !session.launchGateOpen && !session.activeUtility
+      ? { session: { ...session, activeUtility: 'inventory' } } : {}),
+
   openHowToPlay: () =>
     set((s) => {
       const canOpen = !s.session.launchGateOpen
@@ -597,6 +603,7 @@ function initialState(): GameData {
     library: [],
     savedFragmentIds: [],
     exploration: initialExploration,
+    inventory: emptyInventory(),
     hasSeenHowToPlay: false,
     hasSeenSurfaceHints: false,
     previousThemeId: null,
@@ -615,6 +622,7 @@ function restoreState(): GameData {
       state.player = { ...state.player, ...save.player };
       state.savedFragmentIds = save.collectedFragmentIds;
       state.exploration = save.exploration;
+      state.inventory = save.inventory;
       state.hasSeenHowToPlay = save.hasSeenHowToPlay;
       state.hasSeenSurfaceHints = save.hasSeenSurfaceHints;
       state.previousThemeId = save.previousThemeId;
@@ -629,7 +637,8 @@ function restoreState(): GameData {
 
 function toSave(state: GameData): PersistedState {
   return {
-    schemaVersion: 7,
+    schemaVersion: SAVE_VERSION,
+    inventory: state.inventory,
     player: { id: state.player.id, name: state.player.name },
     collectedFragmentIds: state.savedFragmentIds,
     exploration: state.exploration,

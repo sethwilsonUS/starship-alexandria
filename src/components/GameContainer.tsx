@@ -45,6 +45,7 @@ import LaunchGate from './LaunchGate';
 import MissionPicker from './MissionPicker';
 import HowToPlayModal from './HowToPlayModal';
 import SettingsModal from './SettingsModal';
+import InventoryModal from './InventoryModal';
 import { getTotalFragments } from '@/utils/library';
 import { statusAnnouncement } from '@/game/audio/navigationNarration';
 import { pendingVaultFragment, recoveryEvent, remainingFragments } from '@/game/expeditions/recovery';
@@ -401,6 +402,7 @@ export default function GameContainer() {
         <BookDetail />
         <HowToPlayModal />
         <SettingsModal graphics={graphics} />
+        <InventoryModal />
       </div>
       <LaunchGate graphics={graphics} />
       <SaveNotice />

@@ -3,7 +3,7 @@ import {
   isSupportedSave,
   migratePersistedSave,
   readSavedSettings,
-  type SaveV7,
+  type SaveV8,
 } from './saveMigration';
 
 const STORAGE_KEY = 'starship-alexandria-save';
@@ -43,12 +43,12 @@ export function loadBrowserSave() {
 }
 
 /** A confirmed New Game replaces just this key in one operation. Never erase first. */
-export function writeBrowserSave(state: SaveV7, reset = false): boolean {
+export function writeBrowserSave(state: SaveV8, reset = false): boolean {
   if (typeof window === 'undefined') return true;
   if (original === undefined || (useSaveProblem.getState() && !reset)) return false;
 
   try {
-    const encoded = JSON.stringify({ state, version: 7 });
+    const encoded = JSON.stringify({ state, version: state.schemaVersion });
     if (!reset && encoded === lastWritten) return true;
     // Don't overwrite a newer save from another tab or a different build.
     const current = window.localStorage.getItem(STORAGE_KEY);

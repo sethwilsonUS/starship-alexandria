@@ -30,6 +30,11 @@ export function dispatchGameInputAction(action: GameInputAction, code?: string):
     return true;
   }
 
+  if (action === 'openInventory') {
+    useGameStore.getState().actions.openInventory();
+    return true;
+  }
+
   if (action === 'openArchive') {
     useGameStore.getState().actions.openArchive();
     return true;

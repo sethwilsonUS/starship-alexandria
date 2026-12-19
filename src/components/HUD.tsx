@@ -27,6 +27,7 @@ export default function HUD() {
   const vaultOpened = useGameStore((s) => s.session.vaultOpened);
   const discoveredClueIds = useGameStore((s) => s.session.discoveredClueIds);
   const openHowToPlay = useGameStore((s) => s.actions.openHowToPlay);
+  const openInventory = useGameStore((s) => s.actions.openInventory);
   const openSettings = useGameStore((s) => s.actions.openSettings);
   const [areaName, setAreaName] = useState('Starship Alexandria - Library Deck');
 
@@ -52,7 +53,7 @@ export default function HUD() {
   }, []);
 
   return (
-    <header role="banner" className="hud" aria-label="Game status">
+    <header role="banner" className="hud" data-ship={isOnShip || undefined} aria-label="Game status">
       <div className="hud__identity">
         <span className="hud__emblem" aria-hidden="true" />
         <h1 className="hud__title">{isOnShip ? 'Starship Alexandria' : theme?.title}</h1>
@@ -124,6 +125,20 @@ export default function HUD() {
             }}
           >
             Ship directory <kbd aria-hidden="true">M</kbd>
+          </button>
+        )}
+        {isOnShip && (
+          <button
+            type="button"
+            aria-keyshortcuts="I"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              // WebKit does not focus a button on click. Give the dialog its return target.
+              event.currentTarget.focus({ preventScroll: true });
+              openInventory();
+            }}
+          >
+            Inventory <kbd aria-hidden="true">I</kbd>
           </button>
         )}
         <button type="button" onClick={openHowToPlay}>

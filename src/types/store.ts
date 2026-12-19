@@ -1,10 +1,11 @@
 /**
- * Runtime and v7 local-save state types.
+ * Runtime and v8 local-save state types.
  */
 
 import type { BookFragment } from './books';
 import type { Position, Interactive } from './game';
-import type { MotionPreference, SaveV7, SavedThemeId } from '@/store/saveMigration';
+import type { Inventory } from '@/game/inventory';
+import type { MotionPreference, SaveV8, SavedThemeId } from '@/store/saveMigration';
 import type { VaultReward } from '@/game/expeditions';
 
 export interface DialogueChoice {
@@ -53,8 +54,8 @@ export interface SessionVaultInfo {
   reward: VaultReward;
 }
 
-/** Serialized v7 save. Runtime book objects are resolved from these IDs after content loads. */
-export type PersistedState = SaveV7;
+/** Serialized v8 save. Runtime book objects are resolved from these IDs after content loads. */
+export type PersistedState = SaveV8;
 
 export interface PlayerState {
   id: string;
@@ -126,7 +127,7 @@ export interface SessionState {
 }
 
 export type GamePhase = 'exploring' | 'ship' | 'mission-select' | 'departing' | 'dialogue' | 'reading' | 'viewing-map';
-export type UtilityOverlay = 'how-to' | 'settings' | 'archive' | 'directory' | 'station';
+export type UtilityOverlay = 'how-to' | 'settings' | 'archive' | 'directory' | 'station' | 'inventory';
 
 /** Settings state (persisted) */
 export interface SettingsState {
@@ -146,6 +147,7 @@ export interface GameState {
   /** Canonical IDs used to reconstruct `library` after YAML content loads. */
   savedFragmentIds: string[];
   exploration: ExplorationState;
+  inventory: Inventory;
   hasSeenHowToPlay: boolean;
   hasSeenSurfaceHints: boolean;
   previousThemeId: SavedThemeId | null;
@@ -210,6 +212,7 @@ export interface GameActions {
   openSettings: () => void;
   openArchive: () => void;
   openShipUtility: (utility: 'directory' | 'station') => void;
+  openInventory: () => void;
   closeUtility: () => void;
   setContentError: (message: string | null) => void;
   openMissionPicker: () => void;

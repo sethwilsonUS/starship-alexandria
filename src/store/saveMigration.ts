@@ -1,5 +1,6 @@
 import { CONTENT_THEME_IDS, type ContentThemeId } from '@/types/content';
 import type { BookFragment } from '@/types/books';
+import { emptyInventory, isInventory, type Inventory } from '@/game/inventory';
 
 export type MotionPreference = 'system' | 'reduce' | 'full';
 export type SavedThemeId = ContentThemeId;
@@ -33,6 +34,13 @@ export interface SaveV7 {
   previousThemeId: SavedThemeId | null;
 }
 
+export const SAVE_VERSION = 8;
+
+export interface SaveV8 extends Omit<SaveV7, 'schemaVersion'> {
+  schemaVersion: typeof SAVE_VERSION;
+  inventory: Inventory;
+}
+
 const DEFAULT_SETTINGS: SavedSettingsV7 = {
   narrationEnabled: true,
   sfxEnabled: true,
@@ -63,7 +71,7 @@ function isIdList(value: unknown): boolean {
 export function isSupportedSave(value: unknown): value is { version: number; state: Record<string, unknown> } {
   if (!isRecord(value)) return false;
   const { version, state } = value;
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 0 || version > 7) return false;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 0 || version > SAVE_VERSION) return false;
   if (!isRecord(state)) return false;
   if (state.schemaVersion !== undefined && state.schemaVersion !== version) return false;
   if (version >= 5) {
@@ -71,6 +79,8 @@ export function isSupportedSave(value: unknown): value is { version: number; sta
   } else if (!Array.isArray(state.library)
     || !state.library.every((entry) => isRecord(entry) && isId(entry.id))
     || 'collectedFragmentIds' in state) return false;
+
+  if (version >= 8 && !isInventory(state.inventory)) return false;
 
   const { player, exploration, settings } = state;
   if (player !== undefined && (!isRecord(player) || !isId(player.id) || !isId(player.name))) return false;
@@ -142,11 +152,13 @@ export function readSavedSettings(value: unknown): SavedSettingsV7 {
 }
 
 /**
- * Converts every historical persisted shape into the deliberately small v7 save.
+ * Converts every historical persisted shape into the deliberately small v8 save.
  * Active expedition state is intentionally discarded: loading always starts aboard ship.
  */
-export function migratePersistedSave(persisted: unknown, version: number): SaveV7 {
+export function migratePersistedSave(persisted: unknown, version: number): SaveV8 {
   const source = record(persisted);
+  const inventory = version < 8 ? emptyInventory() : source.inventory;
+  if (!isInventory(inventory)) throw new Error('Invalid inventory');
   const player = record(source.player);
   const exploration = record(source.exploration);
 
@@ -163,7 +175,8 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
   );
 
   return {
-    schemaVersion: 7,
+    schemaVersion: SAVE_VERSION,
+    inventory,
     player: {
       id: typeof player.id === 'string' && player.id ? player.id : 'explorer',
       name: typeof player.name === 'string' && player.name ? player.name : 'Explorer',
