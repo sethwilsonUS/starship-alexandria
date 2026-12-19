@@ -30,7 +30,7 @@ const inventory = {
   copyright: 'Copyright (c) 2025-2026 Seth Wilson',
   license: 'MIT (see LICENSE in the repository root)',
   origin: 'Original 3D deck, orbital phases, galleries and illuminated bindings for Starship Alexandria',
-  renderer: 'Blender 5.3.0 Cycles and sharp 0.35.3',
+  renderer: 'Blender 5.3.0 Cycles and sharp 0.35.6',
   recipe: 'sh scripts/lamplight-ship/build.sh',
   sources: [
     'deck.py',

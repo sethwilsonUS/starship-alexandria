@@ -2,16 +2,16 @@
   "copyright": "Copyright (c) 2025-2026 Seth Wilson",
   "license": "MIT (see LICENSE in the repository root)",
   "origin": "Original 3D deck, orbital phases, galleries and illuminated bindings for Starship Alexandria",
-  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.3",
+  "renderer": "Blender 5.3.0 Cycles and sharp 0.35.6",
   "recipe": "sh scripts/lamplight-ship/build.sh",
   "sources": [
     {
       "file": "scripts/lamplight-ship/deck.py",
-      "sha256": "63fa6f015a3f0e58be548827cf979a7474eb5b38edd3d5e61b568edec03f97ed"
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
     },
     {
       "file": "scripts/lamplight-ship/gleam.py",
-      "sha256": "41eb1e9abfffd980748815c89c9a0e83b6fb508d9a1e2530ea3d3b71edd6f855"
+      "sha256": "9e732b849885b012d9447bba826fd72131902105b5ee80b2a011f98601d28f53"
     },
     {
       "file": "scripts/lamplight-ship/wren.py",
@@ -60,112 +60,112 @@
       "file": "deck-sunrise.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "ae74e8bafdbfa4589ad37143559ed8215deae32505d414182dd86fe7f42e44a5",
+      "sha256": "8d998b725fac1845efa0803d997975a487d79c66d45a2473e95b8f191c653452",
       "description": "hearth at sunrise, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-day.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "df586c082ca70ba64cdc026ef150c480101aefcca03b0bdd3ff56730f3dd34a1",
+      "sha256": "e902027d4b001a39d2684802cc21e7f2b7f91da92037653d1a8f1cccfb3f563b",
       "description": "hearth at day, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-sunset.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "a407add1023eec850d07de002d77a51760fe9bb1abc76b0ecd44db1b1a20444c",
+      "sha256": "196f0d57ed743a80467f6a6637af8cfb19cbbb96f01082217ab876ba25cb4c8a",
       "description": "hearth at sunset, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-night.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "c28ccde6ebd66b1f11ce695a00fc62a70d1a563a3abea9716eadada191c26fbf",
+      "sha256": "2091029c9de3ff7154ce710748ecab8f486788ffcad3fe249ec10f5b14beea11",
       "description": "hearth at night, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-garden-sunrise.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "beba9fac8684c265248ee4542f787426cc2987a82d23b6988a9eb15a500adc2d",
+      "sha256": "c0a05925cb0a1c340399816cbb80651b4fdf2cb46b1421970492a18fbcbb00e0",
       "description": "garden at sunrise, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-garden-day.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "5025eaf24f9cbf242c2152cb5e78559333ff71fb2d06558ab9cb6d19e39f10b3",
+      "sha256": "cb824c2d99b081299e08bd2e3d74c287f8caa8a8b6f031c802fa4ad076b4371e",
       "description": "garden at day, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-garden-sunset.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "6ef7fb04f1d06fdc141b681595ac66a6e1039ddf3c5816642111207a70d470c6",
+      "sha256": "9c774d68e61c3afc93d86f216b6f147c8e6ad35718785e06f733a96104dd3b39",
       "description": "garden at sunset, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-garden-night.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "8f69ef134636f257879a2abb6b0d1272416b1f443db24f40acaba36d91a3aa5b",
+      "sha256": "352ff42f5fc46a065b9ae680ec4051b743350b91eef652a87aaa2fe8b337fc02",
       "description": "garden at night, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-orrery-sunrise.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "c9d813cd23be6eaa95f5bdbfc23c1971e8cb4b68b5ac16de021fe9496c661133",
+      "sha256": "c84578afacb90c41c377a37c431b922a336f0909271645e0a9e25251fcd5597d",
       "description": "orrery at sunrise, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-orrery-day.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "124d83da2ca8dcb73ade7d2d1282951ffe5c170107ea867d8683d991aa8191ad",
+      "sha256": "2429508f617b804a9d05df0bbe4ed4d0f11cdf1c5e5debf476365f1dfd87f634",
       "description": "orrery at day, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-orrery-sunset.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "e685e8e03f75326c32088f60828cc6e3236e670532e85796a063dda4f0098fe4",
+      "sha256": "2b8f02e6f38add3ebb8139ffefedee6e76f887d9d37ce2ec5db7897f46296be3",
       "description": "orrery at sunset, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-orrery-night.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "f18c2b1e3ba1d74fd4328ef4035f97f1dcfe12bb551f77d3832e48bb4488e35a",
+      "sha256": "e24ed18df63e36064f5645ed4e23a825363315c1078308ef6751aaeeee51c1a6",
       "description": "orrery at night, 6424 by 3608 Cycles render, up to 320 samples"
     },
     {
       "file": "deck-rose-sunrise.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "76359efa33ef4695b13f436026d562bfb86cc75b32718be606e97195ca63f32b",
+      "sha256": "ad9a1b5d57feac415915d4308c082818c688c446bd1cc45f0af9eba7bc437206",
       "description": "rose at sunrise, 8176 by 4592 Cycles render, up to 384 samples"
     },
     {
       "file": "deck-rose-day.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "392f6baec21b9e70216dcfddb2a3928348620df1d59434730cfc01c0e7f508f4",
+      "sha256": "c904809268b80fab65e8ae9e33ab7c378b31f44e438a8cb2efe80668eb589acb",
       "description": "rose at day, 8176 by 4592 Cycles render, up to 384 samples"
     },
     {
       "file": "deck-rose-sunset.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "8b502281cc043a36fa36415789dc4f5cd5d069d2b3106e4d9bdc0e6017853f26",
+      "sha256": "0e7a2ef91eb9d7bd7d5c46f8429202398c1283c600910dbc4c968335bd0e345b",
       "description": "rose at sunset, 8176 by 4592 Cycles render, up to 384 samples"
     },
     {
       "file": "deck-rose-night.webp",
       "width": 2336,
       "height": 1312,
-      "sha256": "f85105a6efd5843a3b66906154293ad698c1c08b61cd933924809dd600eb87c0",
+      "sha256": "997b48d4f6011e2df66d11a41f6f4fa009b71627205da84af83403bfe4c3ba3f",
       "description": "rose at night, 8176 by 4592 Cycles render, up to 384 samples"
     },
     {
@@ -186,7 +186,7 @@
       "file": "earthshine.webp",
       "width": 1248,
       "height": 672,
-      "sha256": "631753a8a1adff48849ee148f89e9e3393b019657da31830b2406074f50e64e1",
+      "sha256": "8d4625d737af6c494be59a0dd08701b26b1b53fd40c1f6694f4118f2556773c7",
       "description": "24 Cycles light passes over the port floorboards"
     },
     {
@@ -242,28 +242,28 @@
       "file": "case.webp",
       "width": 176,
       "height": 144,
-      "sha256": "f171889054061e72a7b11dcd66a943830594adaddab4014f162c840e3d9c11be",
+      "sha256": "9647a915bcb9cc47bc29fdf714b90860f7f441796bd6dc248945a7ff983995d9",
       "description": "Illuminated manuscript behind glass"
     },
     {
       "file": "wings.webp",
       "width": 2336,
       "height": 420,
-      "sha256": "ee5a6b3cbc97b4256c407726ba2d383f5a3bb5e55f37f7b8c4e4a0e602781fba",
+      "sha256": "ea018c16357f826e000d2db61048c45a85a6d27eddcc0857bbbf3e3a68a59bb6",
       "description": "Port and starboard galleries, revealed separately"
     },
     {
       "file": "bridge.webp",
       "width": 1088,
       "height": 180,
-      "sha256": "4ee99b45f5ee0afb08a881ff283ae96040713af3a0798ac12dfac0e16cd11363",
+      "sha256": "5a8430cbe1ad89492f55838ef6322d4807ab7911f5151c195aac646f22e8f08a",
       "description": "Vaulted bridge between the two wings"
     },
     {
       "file": "crown.webp",
       "width": 160,
       "height": 196,
-      "sha256": "38515dea3dc5a3c0ead5f94fc9ed37a07084602caaf509c1f78e7af55c9f5d88",
+      "sha256": "97dee3c9195bc33858bb87e07e95b89d3a715e59c1dec7eacada3b2bf63c808f",
       "description": "Dome of the Index"
     },
     {
@@ -277,7 +277,7 @@
       "file": "folios.png",
       "width": 112,
       "height": 144,
-      "sha256": "9d4699a23c0a26359f676edc20f5ad113a228193e81444ac2f5dec23c231a8c7",
+      "sha256": "cc28f07f8e49a3a4db90f9d88c7db1762a0bd026be92e389ab81de9e2e77d7ac",
       "description": "Twenty-one projected 16 by 48 book spines in seven columns and three rows"
     }
   ]
