@@ -19,6 +19,7 @@ illustrations and rendering code. The game uses the finished files in
 | Archivist, six crew members and twenty-four survivors | [Vector drawings, sprite sheets and portraits](scripts/lamplight-cast/README.md) | [Cast](public/lamplight/cast/manifest.json) |
 | Archive dome, glass passage entrance, bindings and Earth through the window | [Blender and procedural illustrations](scripts/lamplight-ship/README.md) | [Ship](public/lamplight/ship/manifest.json) and [high-resolution decks](public/graphics/deck/) |
 | Glass passage and passing colony ships | [Blender room and hull models](scripts/lamplight-ship/PASSAGE.md) | [Glass passage](public/lamplight/passage/manifest.json) and [high-resolution views](public/graphics/passage/) |
+| Lending dome and both request board finishes | [Blender sets and inserts](scripts/lamplight-ship/INTERIORS.md) | [Lending dome](public/lamplight/lending/manifest.json) and [high-resolution view](public/graphics/lending/) |
 | Ruins, furnishings and vegetation | [Blender materials and normal maps](scripts/lamplight-ruins/README.md) | [Ruins](public/lamplight/ruins/manifest.json) |
 | Destination paintings, Haven, clues, vaults and pickups | [Vector drawings and seeded details](scripts/lamplight-objects/README.md) | [Objects](public/lamplight/objects/manifest.json) |
 | *Keep That Light On* opening and captions | [Blender, orbital renderer, recorded gameplay and sound edit](scripts/lamplight-film/README.md) | [Film](public/lamplight/film/manifest.json) |

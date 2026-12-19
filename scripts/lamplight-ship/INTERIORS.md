@@ -1,0 +1,52 @@
+# Rooms aboard Alexandria
+
+The ship keeps its lamps lit throughout the orbit. Each room here has a single transparent painting over the live sky. The window panes catch the indoor light. Keep room-specific sounds, crew and any preview pieces separate so the room can change while we are standing in it.
+
+## Registration
+
+Like the [archive](README.md) and [passage](PASSAGE.md), the interior has a logical top left of (−448, −224), a centre of (720, 432) and a size of 2336 × 1312. Each optional high-resolution view has the same framing at 3942 × 2214. Use the same size and origin in game coordinates for both.
+
+### Lending dome
+
+The pantry has a steaming bowl, the armory a shield, the workshop a cog and the lift two opposing arrows. Each door has a different grille. The wren marks the glass passage back to the archive. The room has space for projects at either side of the table.
+
+| Stop | Approach |
+| --- | --- |
+| Pantry | (170, 466) |
+| Armory | (395, 466) |
+| Workshop | (1045, 466) |
+| Bridge lift | (1270, 466) |
+| Folding table | (720, 744) |
+| Glass passage | (1252, 742) |
+
+The walkable rectangle runs from (138, 434) to (1302, 824). Allow space around the table from (536, 510) to (904, 700). Leave the walnut wall bare outside preview. To show a sample, centre one of the two 768 × 384 textures at (720, 260) and display it at 384 × 192. The oak board has a scalloped edge and two rows of pegs. The blue board has brass orbits and a star clip. Look closely at either card to see the second dog keeping the first one company.
+
+## Reproduction
+
+From the project root, install dependencies with `npm ci`. Use Blender 5.3.0, Colab Force and the repository's version of sharp. For a local Metal run, choose a fresh output directory and use this Bash recipe.
+
+```bash
+set -eu
+dir=scripts/lamplight-ship
+room=lending
+out="$PWD/.asset-cache/meridian/$room"
+COLAB_FORCE_ALLOW_METAL=1 colab-force blender-run "$dir/$room.py" --target local \
+  --input "$dir/deck.py" --input "$dir/passage.py" --input "$dir/rooms.py" \
+  --out "$out" --wall-timeout 3600 --arg=--scale=200 --arg=--samples=96 --arg=--blend
+node --experimental-strip-types "$dir/interiors.mjs" "$out"
+node --experimental-strip-types "$dir/interiors.mjs" --check "$room"
+```
+
+The packer checks the room report, floor opacity, framing at both sizes and the clear margins around each insert. It stamps source and texture hashes in the room's manifest. The ship verifier repeats these checks against the committed manifest. For a quick layout study use the local Blender executable with `-b --factory-startup --python-exit-code 1 -P scripts/lamplight-ship/lending.py -- --out /path/to/study --scale=75 --samples=12`. To isolate an insert in the study, add `--passes=board-oak` or `--passes=board-orbits`.
+
+## Production checks
+
+Blender reported Metal on the Apple M2 Max for these local production jobs on 19 December 2026 UTC. They consumed 0 CU. Each downloaded scene, report and master image matched its SHA-256 receipt. Four-angle inspections include an intentional structural subfloor at −0.275 m. Only the flattened WebP views and their manifests ship with the game.
+
+| Room | Cycles seconds | Source files | Triangles |
+| --- | ---: | ---: | ---: |
+| Lending dome | 118.497 | 5 including inserts | 172,682 |
+| Oak board | 2.131 | | |
+| Orbital board | 1.788 | | |
+
+Original artwork for Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).
