@@ -74,10 +74,7 @@ export default function InventoryModal() {
           aria-label="Pack, equipment and story finds">
           <section aria-labelledby="inventory-pack" className={styles.pack}>
             <h3 id="inventory-pack">Pack</h3>
-            <p>
-              {occupied} of {pack.length} supply slots filled.{' '}
-              {occupied ? 'Swap meals at the pantry.' : 'Pack a meal at the pantry.'}
-            </p>
+            <p>{occupied} of {pack.length} supply slots filled.</p>
             <ol role="list">
               {pack.map((slot, index) => (
                 <li key={index}>
@@ -92,7 +89,7 @@ export default function InventoryModal() {
           </section>
           <section aria-labelledby="inventory-gear">
             <h3 id="inventory-gear">Equipment</h3>
-            <p>{equipped.charm ? 'Change charms at the armory.' : 'Choose a charm at the armory.'}</p>
+            {!equipped.charm && <p>{items.lines.emptyGear}</p>}
             <dl>
               <div><dt>Weapon</dt><dd>Empty</dd></div>
               <div><dt>Armor</dt><dd>Empty</dd></div>

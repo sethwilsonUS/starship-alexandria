@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { emptyInventory, isInventory } from '../../game/inventory';
 import {
   migratePersistedSave,
   resolveSavedFragments,
@@ -180,4 +181,14 @@ describe('save migration seam', () => {
 
     expect(resolveSavedFragments(['known', 'retired', 'known'], catalog)).toEqual([catalog[0]]);
   });
+});
+
+it('copies only known fields when restoring a stocked inventory', () => {
+  const item = { id: 'soup', quantity: 1, label: 'old' };
+  const input = { ...emptyInventory(), extra: 42, pack: [item, null, null, null, null, null] };
+  const { inventory } = migratePersistedSave({ inventory: input }, 8);
+  item.quantity = 3;
+  expect(inventory).toEqual({ ...emptyInventory(), pack: [{ id: 'soup', quantity: 1 }, null, null, null, null, null] });
+  expect(isInventory({ ...input, pack: new Array(6) })).toBe(false);
+  expect(isInventory({ ...input, equipped: Object.assign([], input.equipped) })).toBe(false);
 });

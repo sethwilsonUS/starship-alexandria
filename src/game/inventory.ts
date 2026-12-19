@@ -28,7 +28,7 @@ export function emptyInventory(): Inventory {
 }
 
 function isStack(slot: unknown): slot is SupplyStack {
-  return typeof slot === 'object' && slot !== null
+  return typeof slot === 'object' && slot !== null && !Array.isArray(slot)
     && 'id' in slot && typeof slot.id === 'string' && Object.hasOwn(items.supplies, slot.id)
     && 'quantity' in slot && typeof slot.quantity === 'number'
     && Number.isSafeInteger(slot.quantity) && slot.quantity > 0;
@@ -36,11 +36,11 @@ function isStack(slot: unknown): slot is SupplyStack {
 
 /** An invalid item must leave the original save recoverable, never silently empty a slot. */
 export function isInventory(value: unknown): value is Inventory {
-  if (!value || typeof value !== 'object' || !('pack' in value) || !('equipped' in value) || !('thimble' in value)) return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !('pack' in value) || !('equipped' in value) || !('thimble' in value)) return false;
   const { pack, equipped, thimble } = value;
   return Array.isArray(pack) && pack.length === PACK_SIZE
-    && pack.every((slot: unknown) => slot === null || isStack(slot))
-    && typeof equipped === 'object' && equipped !== null
+    && Array.from(pack).every((slot: unknown) => slot === null || isStack(slot))
+    && typeof equipped === 'object' && equipped !== null && !Array.isArray(equipped)
     && 'weapon' in equipped && equipped.weapon === null
     && 'armor' in equipped && equipped.armor === null
     && 'charm' in equipped && (equipped.charm === null

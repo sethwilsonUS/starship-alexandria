@@ -75,8 +75,19 @@ const arrows = {
 };
 
 function StationChoices({ choice }: { choice: Choice }) {
+  const enabled = useGameStore((s) => s.settings.narrationEnabled);
+  const recording = useMemo(() => ({
+    text: [shipStop(choice.station).name, ...choice.actions.map((action) => action.label)].join('. '),
+    voiceLineId: [
+      'nav.ship.stops.' + choice.station,
+      ...choice.actions.map((action) => 'nav.ship.actions.' + action.id.toLowerCase()),
+    ],
+  }), [choice]);
   return (
     <div className={styles.choices}>
+      <div className={styles.playback}>
+        <LineNarration {...recording} automatic={enabled} />
+      </div>
       {choice.actions.map((action) => (
         <button
           key={action.id}

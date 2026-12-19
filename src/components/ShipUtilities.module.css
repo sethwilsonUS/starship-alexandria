@@ -42,7 +42,7 @@
   outline-offset: -4px;
 }
 .current { flex-wrap: wrap; }
-.current div { display: flex; gap: .7rem; align-items: center; }
+.current div, .playback { display: flex; gap: .7rem; align-items: center; }
 .contents p { margin: .65rem 0 1.1rem; }
 .walk {
   color: #a7ecef;

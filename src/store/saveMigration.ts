@@ -176,7 +176,11 @@ export function migratePersistedSave(persisted: unknown, version: number): SaveV
 
   return {
     schemaVersion: SAVE_VERSION,
-    inventory,
+    inventory: {
+      pack: inventory.pack.map((slot) => slot && { id: slot.id, quantity: slot.quantity }),
+      equipped: { weapon: null, armor: null, charm: inventory.equipped.charm },
+      thimble: inventory.thimble,
+    },
     player: {
       id: typeof player.id === 'string' && player.id ? player.id : 'explorer',
       name: typeof player.name === 'string' && player.name ? player.name : 'Explorer',
