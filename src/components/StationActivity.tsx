@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { flushSync } from 'react-dom';
 import type { EventBridgeEvents } from '@/game/EventBridge';
 import type { DialogueLine } from '@/types/store';
 import type { StationChange, BoardFinish } from '@/game/shipProgress';
@@ -32,10 +31,10 @@ function Read({ lines }: { lines: DialogueLine[] }) {
 function confirm(change: StationChange, response: DialogueLine) {
   const { actions } = useGameStore.getState();
   if (!actions.confirmStationChange(change)) return;
-  flushSync(actions.closeUtility);
-  document.getElementById('game-controls')?.focus({ preventScroll: true });
-  // The existing save warning will explain that the choice lasts this session.
+  // Switch directly into the response. An intermediate deck frame would
+  // consume the one-time save alert before the player could read it.
   actions.openDialogue([change.kind === 'finish' && useSaveProblem.getState() ? control('session') : response]);
+  actions.closeUtility();
 }
 
 const finishes = { oak: 'Carved oak', orbits: 'Brass orbits' };

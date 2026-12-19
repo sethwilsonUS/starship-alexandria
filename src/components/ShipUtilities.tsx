@@ -26,7 +26,7 @@ export function directoryRecording(here: ShipHere) {
   const text = [here.room, directory.descriptions[here.roomId], directory.controls.here];
   const cue = localDetail(here);
   if (cue) {
-    ids.splice(2, 0, cue.voiceLineId as string);
+    ids.splice(2, 0, cue.voiceLineId);
     text.splice(2, 0, cue.text);
   }
   for (const stop of here.stops) {

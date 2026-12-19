@@ -12,7 +12,7 @@ export const insideTable = ({ x, y }: Position) => x > left && x < right && y > 
 
 /** A manual diagonal can slide along the edge, but never cross it. */
 export function skirtTable(from: Position, to: Position): Position {
-  if (!insideTable(to)) return to;
+  if (!insideTable(to) && !crosses(from, to)) return to;
   if (from.x <= left) return { x: left, y: to.y };
   if (from.x >= right) return { x: right, y: to.y };
   return { x: to.x, y: from.y <= top ? top : bottom };

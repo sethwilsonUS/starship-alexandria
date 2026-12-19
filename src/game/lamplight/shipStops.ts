@@ -26,15 +26,8 @@ function crewStop(
   talk: ShipAction,
   person: Position,
 ) {
-  const actions = [talk];
-  // Exercise the real chooser before Kit has a second story action. This
-  // fixture exists only in an E2E build and never changes a saved game.
-  if (process.env.NEXT_PUBLIC_E2E === '1' && id === BOOKBINDER_ID && typeof window !== 'undefined'
-    && new URLSearchParams(window.location.search).get('fixture') === 'kit-choice') {
-    actions.push(openArchive);
-  }
   return {
-    id, name: directory.stops[id], person, prompt: actions.length > 1 ? directory.stops[id] : talk.label, actions,
+    id, name: directory.stops[id], person, prompt: talk.label, actions: [talk],
     approach: { x: person.x, y: 652 },
     reach: { x: person.x, y: 612, radius: 90 },
     hit: ({ x, y }: Position) =>
@@ -220,8 +213,12 @@ function bearing(roomId: ShipRoomId, from: Position, stop: ShipStop, current: Sh
   const { x, y } = stop.approach;
   const horizontal = x < from.x ? 'left' : 'right';
   const vertical = y < from.y ? 'up' : 'down';
-  if (shipStopAt({ x, y: from.y }, roomId) === stop.id) return horizontal;
-  if (shipStopAt({ x: from.x, y }, roomId) === stop.id) return vertical;
+  if (x === from.x) return vertical;
+  if (y === from.y) return horizontal;
+  const straight = (end: Position) => shipStopAt(end, roomId) === stop.id
+    && (roomId !== 'lending' || !tableAisle(from, end));
+  if (straight({ x, y: from.y })) return horizontal;
+  if (straight({ x: from.x, y })) return vertical;
   return `${vertical}-${horizontal}`;
 }
 

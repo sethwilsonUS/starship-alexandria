@@ -17,7 +17,7 @@ export function crewLine<A extends Actor>(id: A, key: keyof typeof script[A] & s
   return { survivor, speaker: survivor.name, text: String(script[id][key]), voiceLineId: 'npc.' + id + '.' + key };
 }
 
-export function guide(key: keyof typeof script.guide): DialogueLine {
+export function guide(key: keyof typeof script.guide) {
   return { text: script.guide[key], voiceLineId: 'nav.ship.guide.' + key };
 }
 

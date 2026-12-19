@@ -35,6 +35,7 @@ test('the passage is open before Earth, preserves the crew visit and offers the 
   const lookOutside = async () => {
     await walkTo(page, 'Passage window');
     await page.keyboard.press('e');
+    await page.getByRole('button', { name: 'Watch the ships', exact: true }).press('Enter');
     await expect(dialogue).toContainText('A little tug slips past the parcel boat');
     await page.keyboard.press('Escape');
     await expect(page.locator('#game-controls')).toBeFocused();
@@ -50,8 +51,9 @@ test('the passage is open before Earth, preserves the crew visit and offers the 
   await expect(station(page, 'Passage window')).toBeVisible();
   await walkTo(page, 'Lending dome door');
   await page.keyboard.press('e');
-  await expect(dialogue).toContainText('keep the bookmark');
-  await page.keyboard.press('Escape');
+  await expect(station(page, 'Passage entrance')).toBeVisible();
+  await page.keyboard.press('e');
+  await expect(station(page, 'Lending dome door')).toBeVisible();
   await lookOutside();
 
   await walkTo(page, 'Archive dome door');
@@ -90,6 +92,7 @@ test('an undecodable passage still accepts window and doorway clicks and rapid c
   await canvas.click({ position: { x: 48 + 140, y: 650 } });
   await expect(station(page, 'Archive dome door')).toBeVisible();
   await canvas.click({ position: { x: 48 + 720, y: 245 } });
+  await page.getByRole('button', { name: 'Watch the ships', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('You wave back');
   await page.keyboard.press('Escape');
   await canvas.click({ position: { x: 48 + 1310, y: 441 } });
