@@ -121,7 +121,9 @@ describe('InputActionRouter', () => {
   it('blocks expedition-only actions outside exploration', () => {
     const router = new InputActionRouter();
 
-    expect(router.actionFromKeyboard(keyboard('KeyM'), context({ phase: 'ship' }))).toBeNull();
+    expect(router.actionFromKeyboard(keyboard('KeyM'), context({ phase: 'ship' }))).toBe('openDirectory');
+    expect(router.actionFromKeyboard(keyboardWithKey('m'), context({ phase: 'ship' }))).toBe('openDirectory');
+    expect(router.actionFromKeyboard(keyboard('KeyM'), context({ phase: 'ship', utilityOpen: true }))).toBeNull();
     expect(router.actionFromKeyboard(keyboard('KeyI'), context({ phase: 'dialogue' }))).toBeNull();
     expect(router.actionFromKeyboard(keyboard('Space'), context({ phase: 'viewing-map' }))).toBeNull();
     expect(router.actionFromKeyboard(keyboardWithKey('?'), context({ phase: 'dialogue' }))).toBeNull();

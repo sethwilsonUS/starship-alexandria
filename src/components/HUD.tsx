@@ -112,6 +112,20 @@ export default function HUD() {
             {hasMap ? 'Area map' : 'Find map'} <kbd aria-hidden="true">M</kbd>
           </button>
         )}
+        {isOnShip && (
+          <button
+            type="button"
+            aria-label="Ship directory"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="M"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              dispatchGameInputAction('openDirectory');
+            }}
+          >
+            Ship directory <kbd aria-hidden="true">M</kbd>
+          </button>
+        )}
         <button type="button" onClick={openHowToPlay}>
           How to Play <kbd aria-hidden="true">?</kbd>
         </button>

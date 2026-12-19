@@ -126,7 +126,7 @@ export interface SessionState {
 }
 
 export type GamePhase = 'exploring' | 'ship' | 'mission-select' | 'departing' | 'dialogue' | 'reading' | 'viewing-map';
-export type UtilityOverlay = 'how-to' | 'settings' | 'archive';
+export type UtilityOverlay = 'how-to' | 'settings' | 'archive' | 'directory' | 'station';
 
 /** Settings state (persisted) */
 export interface SettingsState {
@@ -209,6 +209,7 @@ export interface GameActions {
   openHowToPlay: () => void;
   openSettings: () => void;
   openArchive: () => void;
+  openShipUtility: (utility: 'directory' | 'station') => void;
   closeUtility: () => void;
   setContentError: (message: string | null) => void;
   openMissionPicker: () => void;

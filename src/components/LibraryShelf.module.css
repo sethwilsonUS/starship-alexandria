@@ -113,6 +113,11 @@
 .dock .hint button {
   color: var(--gold);
 }
+.dock .hint .useStation {
+  min-height: 2em;
+  padding: 0.2em 0.4em;
+  color: var(--ice);
+}
 .hint .optional {
   display: none;
 }

@@ -1,0 +1,86 @@
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  width: min(100%, 43rem);
+  max-height: 100%;
+  color: var(--archive-cream);
+  background: linear-gradient(125deg, #15314b, #09192b 86%);
+  border: 1px solid #caa364;
+  border-radius: 1rem;
+  box-shadow: 0 15px 90px #000b;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.panel header, .current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+}
+.panel header {
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid #d6b96859;
+}
+.panel h2, .panel h3, .eyebrow {
+  margin: 0;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  color: #9fe8e9;
+  font-weight: 700;
+}
+.panel h2 {
+  font: 560 clamp(1.4rem, 4vw, 2.1rem)/1.4 var(--font-reading);
+  color: #ffe2a3;
+}
+.panel h3 { font: 530 1.4rem var(--font-reading); }
+.contents {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.15rem 1.4rem 1.4rem;
+  outline-offset: -4px;
+}
+.current { flex-wrap: wrap; }
+.current div { display: flex; gap: .7rem; align-items: center; }
+.contents p { margin: .65rem 0 1.1rem; }
+.walk {
+  color: #a7ecef;
+  border: 1px solid #78b1bd;
+  border-radius: .55rem;
+  background: #10304a;
+  padding: .52rem .8rem;
+  cursor: pointer;
+}
+.walk:hover { background: #214567; }
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stops li {
+  display: grid;
+  grid-template-columns: 1.2fr .9fr 1.2fr;
+  gap: .5rem;
+  align-items: center;
+  padding: .82em .55em;
+  border-top: 1px solid #90c6db45;
+}
+.stops strong { color: #ffe1a1; }
+.stops li[data-here='true'] { background: #32777a52; }
+.direction {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: #acf4f1;
+}
+.direction span { width: 1.2em; text-align: center; font-size: 1.18em; }
+.choices { display: grid; gap: .85rem; }
+@media (max-width: 36rem), (max-height: 30rem) {
+  .panel header, .contents { padding: .65rem .9rem; }
+  .stops li { grid-template-columns: 1fr 1fr; gap: .18rem; }
+  .stops li .walk { grid-column: 1/-1; margin-top: .35rem; }
+}
+@media (max-width: 23rem) {
+  .stops li { grid-template-columns: 1fr; }
+}

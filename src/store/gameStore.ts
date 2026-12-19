@@ -484,6 +484,10 @@ const createActions = (
     }));
   },
 
+  openShipUtility: (utility) =>
+    set(({ session }) => session.gamePhase === 'ship' && !session.launchGateOpen && session.contentReady && !session.activeUtility
+      ? { session: { ...session, activeUtility: utility } } : {}),
+
   openArchive: () =>
     set(({ session }) => session.gamePhase === 'ship' && !session.launchGateOpen && !session.activeUtility
       ? { session: { ...session, activeUtility: 'archive' } } : {}),

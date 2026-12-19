@@ -17,7 +17,7 @@ import { Archivist, LitCharacter } from '../lamplight/bearer';
 import { bookbinderDialogue } from '../lamplight/bookbinder';
 import { keeperDialogue } from '../lamplight/keeper';
 import {
-  BOOKBINDER_ID, DECK_ARCHIVIST_KEY, FELIX_ID, SAUCER_MS, npcFrame, npcKey, welcomeFrame,
+  DECK_ARCHIVIST_KEY, SAUCER_MS, npcFrame, npcKey, welcomeFrame,
 } from '../lamplight/cast';
 import {
   createShip,
@@ -27,21 +27,19 @@ import {
   departureCenter,
   SHIP_ART,
   SHIP_PAD,
-  SHIP_TERMINAL,
   SHIP_WALK,
   type ShipDeck,
 } from '../lamplight/ship';
+import {
+  ARCHIVE_CREW, clickedShipStop, guideToShipStop, inReach, resolveShipAction,
+  shipHere, shipStop, shipStopAt, shipWalkResult, type ShipAction, type ShipWalk,
+} from '../lamplight/shipStops';
 import { transport } from '../lamplight/transport';
 import { renderDensity } from '../viewport';
 
 type Station = EventBridgeEvents['deck-station']['station'];
-const STACKS = { x: 720, y: SHIP_WALK.top };
-const CREW = [
-  { id: BOOKBINDER_ID, x: 563, y: 518, approachX: 571 },
-  { id: FELIX_ID, x: 944, y: 518, approachX: 898 },
-] as const;
 const clamp = PMath.Clamp;
-const onPad = (p: Position) => Math.hypot(p.x - SHIP_PAD.x, (p.y - SHIP_PAD.y) * 1.5) < 138;
+const pad = shipStop('pad');
 const DECK_LIGHTS = [
   { ...SHIP_PAD, color: 0x41dcd9, radius: 212, intensity: 0.86 },
   { x: 481, y: 394, color: 0xffaa51, radius: 246, intensity: 0.92 },
@@ -64,7 +62,8 @@ export default class ShipScene extends Scene {
   private facing: Direction = 'down';
   private readonly keys = new MovementKeys();
   private stride = 0;
-  private destination: (Position & { station: Station }) | null = null;
+  private destination: ShipWalk | null = null;
+  private announced: Station = null;
   private departure: Position | null = null;
   private endingPending = false;
   private station: Station = null;
@@ -100,11 +99,12 @@ export default class ShipScene extends Scene {
       ? (this.motion() ? 'offering' : 'still')
       : null;
     this.welcomed ||= this.returning;
-    this.crew = CREW.map(({ id, x, y }) =>
+    this.crew = ARCHIVE_CREW.map(({ id, x, y }) =>
       new LitCharacter(this.add.container(x, y).setDepth(7), 0, 129, npcKey(id)),
     );
     this.facing = 'down';
     this.station = null;
+    this.announced = null;
     this.hintDeferred = false;
     EventBridge.emit('deck-station', { station: null });
     this.departure = null;
@@ -140,6 +140,21 @@ export default class ShipScene extends Scene {
         this.endingPending = false;
       }),
       EventBridge.subscribe('ship-bay', ({ index }) => this.deck.setBay(index)),
+      EventBridge.subscribe('ship-here', ({ complete }) => {
+        complete(shipHere({ x: this.actor.x, y: this.walkY }));
+      }),
+      EventBridge.subscribe('walk-ship-stop', ({ station }) => {
+        if (!this.canWalk()) return;
+        this.stop();
+        this.destination = guideToShipStop({ x: this.actor.x, y: this.walkY }, station);
+        this.refreshStation();
+      }),
+      EventBridge.subscribe('cancel-walk', () => {
+        if (this.destination?.guided) this.stop();
+      }),
+      EventBridge.subscribe('ship-action', ({ station, action }) => {
+        if (this.canWalk() && this.station === station) this.interact(action);
+      }),
       EventBridge.subscribe('prepare-destination', ({ themeId, complete }) => {
         const survivors = getNPCsForThemeSync(themeId).map(({ id }) => id);
         artwork.prepare(themeId, survivors).then(() => complete(true), () => complete(false));
@@ -220,43 +235,48 @@ export default class ShipScene extends Scene {
   }
   private stop = () => {
     this.keys.clear();
+    const guiding = this.destination?.guided;
     this.destination = null;
+    if (guiding && this.actor?.active) this.refreshStation();
   };
-  private visitCrew(id: (typeof CREW)[number]['id']) {
+  private visitCrew(id: (typeof ARCHIVE_CREW)[number]['id']) {
     if (!this.canWalk()) return;
-    const crew = CREW.find((person) => person.id === id);
-    if (!crew) return;
     this.stop();
-    this.destination = { x: crew.approachX, y: 644, station: id };
+    this.destination = { ...shipStop(id).approach, station: id };
   }
   private click(pointer: Phaser.Input.Pointer) {
     if (!this.canWalk() || !pointer.leftButtonDown()) return;
     document.getElementById('game-controls')?.focus({ preventScroll: true });
     this.stop();
     const { worldX: x, worldY: y } = pointer;
-    const crew = CREW.find((person) => Math.abs(x - person.x) <= 56 && y >= person.y - 118 && y <= person.y + 9);
-    if (crew) this.visitCrew(crew.id);
-    else if (x > 216 && x < 514 && y > 345 && y < 676) this.destination = { ...SHIP_TERMINAL, station: 'desk' };
-    else if (x > 931 && x < 1290 && y > 506 && y < 738) this.destination = { ...SHIP_PAD, station: 'pad' };
-    else if (x > 453 && x < 987 && y > 83 && y < 516) this.destination = { ...STACKS, station: 'shelves' };
+    const stop = clickedShipStop({ x, y });
+    if (stop) this.destination = { ...stop.approach, station: stop.id };
     else if (y > 490)
       this.destination = {
         x: clamp(x, SHIP_WALK.left, SHIP_WALK.right),
-        y: clamp(deckFootY(x, y, CREW, true), SHIP_WALK.top, SHIP_WALK.bottom),
+        y: clamp(deckFootY(x, y, ARCHIVE_CREW, true), SHIP_WALK.top, SHIP_WALK.bottom),
         station: null,
       };
   }
-  private interact() {
+  private interact(selection?: ShipAction['id']) {
+    if (!this.station) return;
+    const stop = shipStop(this.station);
+    const action = resolveShipAction(stop.actions, selection);
+    if (action === 'choose') {
+      this.stop();
+      EventBridge.emit('choose-ship-action', { station: stop.id, actions: stop.actions });
+      return;
+    }
     const { library, actions } = useGameStore.getState();
-    if (this.station === 'kit') {
+    if (action === 'talkKit') {
       const total = getBookCatalogSync().reduce((n, book) => n + book.fragments.length, 0);
       actions.openDialogue(
         bookbinderDialogue(library, total, this.conversations.kit++, this.newlyReceived, this.deck.room),
       );
     }
-    if (this.station === 'felix') actions.openDialogue(keeperDialogue(library, this.conversations.felix++));
-    if (this.station === 'pad') actions.openMissionPicker();
-    if (this.station === 'desk' || this.station === 'shelves') actions.openArchive();
+    if (action === 'talkFelix') actions.openDialogue(keeperDialogue(library, this.conversations.felix++));
+    if (action === 'openPicker') actions.openMissionPicker();
+    if (action === 'openArchive') actions.openArchive();
   }
   private walkHeld(speed: number) {
     if (!this.keys.direction) return this.walk(0, 0);
@@ -269,7 +289,7 @@ export default class ShipScene extends Scene {
     const { left, right, top, bottom } = SHIP_WALK;
     const nextX = clamp(x + dx, left, right);
     this.walkY = clamp(this.walkY + dy, top, bottom);
-    this.actor.setPosition(nextX, deckFootY(nextX, this.walkY, CREW));
+    this.actor.setPosition(nextX, deckFootY(nextX, this.walkY, ARCHIVE_CREW));
     dx = nextX - x;
     dy = this.actor.y - y;
     const distance = Math.hypot(dx, dy);
@@ -279,25 +299,26 @@ export default class ShipScene extends Scene {
       this.stride += distance / 63;
       if (Math.floor(prev) !== Math.floor(this.stride)) playFootstep(this, 'wood');
     }
-    const near = (p: Position, range: number) =>
-      Math.hypot(this.actor.x - p.x, (this.walkY - p.y) * 1.5) < range;
-    const station = near(SHIP_TERMINAL, 143)
-      ? 'desk'
-      : near(SHIP_PAD, 138)
-        ? 'pad'
-        : near(STACKS, 93)
-          ? 'shelves'
-          : CREW.find(({ approachX }) => near({ x: approachX, y: 602 }, 86))?.id ?? null;
+    this.refreshStation();
+    return distance > 0;
+  }
+
+  private refreshStation() {
+    // Passing a stop on a guided walk should neither announce a prompt
+    // nor offer an action on a station the archivist is about to leave.
+    const guiding = !!this.destination?.guided;
+    const station = guiding ? null : shipStopAt({ x: this.actor.x, y: this.walkY });
+    if (this.announced !== station) this.announced = null;
     // Show the pad control immediately, but let Kit set down her cup before
     // the spoken reminder. Use the animation clock so slow frames stay in sync.
-    const deferHint = station === 'pad' && this.welcome !== null && this.welcome !== 'still'
-      && this.deck.elapsedMs < SAUCER_MS + 500;
+    const deferHint = guiding || (station !== null && station === this.announced) ||
+      (station === 'pad' && this.welcome !== null && this.welcome !== 'still'
+        && this.deck.elapsedMs < SAUCER_MS + 500);
     if (station !== this.station || deferHint !== this.hintDeferred) {
       this.station = station;
       this.hintDeferred = deferHint;
-      EventBridge.emit('deck-station', { station, deferHint });
+      EventBridge.emit('deck-station', { station, deferHint, walking: guiding });
     }
-    return distance > 0;
   }
   // The perspective painting extends beyond both axes. A very short window
   // favours the playable floor. In a tall narrow window, pan only when the
@@ -335,11 +356,23 @@ export default class ShipScene extends Scene {
       if (d) {
         const dx = d.x - this.actor.x,
           dy = d.y - this.walkY;
-        const k = Math.min(1, speed / Math.max(0.01, Math.hypot(dx, dy)));
+        const distance = Math.hypot(dx, dy);
+        const k = Math.min(1, speed / Math.max(0.01, distance));
         moving = this.walk(dx * k, dy * k);
-        if (k === 1) {
+        const result = speed > 0
+          ? shipWalkResult(d, distance, { x: this.actor.x, y: this.walkY })
+          : 'walking';
+        if (result !== 'walking') {
           this.destination = null;
-          if (d.station) this.interact();
+          if (d.guided) {
+            if (result === 'announce') this.announced = d.station;
+            this.refreshStation();
+            if (this.announced) EventBridge.emit('ship-stop-reached', { station: this.announced });
+          } else if (result === 'interact' && d.station) {
+            // K, F and a click on a crew member always mean talk.
+            const stop = shipStop(d.station);
+            this.interact('person' in stop ? stop.actions[0].id : undefined);
+          }
         }
       } else {
         moving = this.walkHeld(speed);
@@ -356,13 +389,13 @@ export default class ShipScene extends Scene {
       if (this.canWalk()) playPorcelain(this);
     }
     this.crew.forEach((person, index) => {
-      const id = CREW[index].id;
+      const id = ARCHIVE_CREW[index].id;
       person.sprite.setFrame(this.welcome && (this.welcome !== 'still' || reduced)
         ? welcomeFrame(id, elapsed, reduced)
         : npcFrame(id, time, reduced));
       person.illuminate(this.deck.phase, 'wood', DECK_LIGHTS);
     });
-    this.archivist.illuminate(this.deck.phase, onPad(this.actor) ? 'transporter' : 'wood', DECK_LIGHTS);
+    this.archivist.illuminate(this.deck.phase, inReach(this.actor, pad) ? 'transporter' : 'wood', DECK_LIGHTS);
   }
   private beamDown(themeId: SavedThemeId, expeditionId: string) {
     if (this.departure || useGameStore.getState().session.gamePhase !== 'departing') return;
