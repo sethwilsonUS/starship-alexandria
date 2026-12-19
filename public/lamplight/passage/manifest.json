@@ -15,15 +15,15 @@
   "sources": [
     {
       "file": "scripts/lamplight-ship/deck.py",
-      "sha256": "4a278c55e19dd1f72a3013c7c0173447de852958a622cccf828ca8000f055748"
+      "sha256": "37325a714dfc5e52be6b36b4737e164be4911778bffc7674d19a60290d351331"
     },
     {
       "file": "scripts/lamplight-ship/passage.py",
-      "sha256": "2c8e390c411e56be7f0984d570787240bca5c5f21933351f5fe5a2fa8ca6e857"
+      "sha256": "a223d9240c93a2489a6ff81581a599b08330bfd185e00d92dfaae990e821ca80"
     },
     {
       "file": "scripts/lamplight-ship/passage.mjs",
-      "sha256": "b0a3dd94c9536a1e795b578cbf0191c9892dde1a411ea70820f619d7caa5d9e3"
+      "sha256": "30b547f604e0e68749c40aeec42a66c7e2dabba25577dcbd007af07e8ea983ad"
     }
   ],
   "assets": [
@@ -79,7 +79,7 @@
       "file": "public/lamplight/passage/fleet.webp",
       "width": 1344,
       "height": 192,
-      "sha256": "ca948691b65d5df6fed351524b63ec52a574a04513d8e2168202533ac8a27eb6"
+      "sha256": "7725f3f909bd2c0eaa86a6319b20a608a322da8fd4a247025c4534adaa854f41"
     }
   ]
 }

@@ -38,7 +38,7 @@ render_passage() {
   local name="$1"
   shift
   colab-force blender-run "$dir/passage.py" --target local --input "$dir/deck.py" \
-    --out "$out/$name" --wall-timeout 5400 "$@" --arg=--passes --arg="$name"
+    --out "$out/$name" --wall-timeout 5400 "$@" --arg=--passes="$name"
 }
 render_passage fleet --arg=--scale=300 --arg=--samples=192 --arg=--blend
 render_passage sunrise --arg=--scale=200 --arg=--samples=96 --arg=--blend
@@ -49,7 +49,7 @@ node --experimental-strip-types "$dir/passage.mjs" "$out"
 node --experimental-strip-types "$dir/passage.mjs" --check
 ```
 
-Check the full width of the floor, the two door crests, the open view beneath the moon and the three hulls in motion and at rest. For a neutral studio inspection of the fleet, clear the render border in a copy of its scene. The corridor has a subfloor at −0.275 m. Each hull floats about its frame centre, with the lowest fitting at −0.626 m.
+Check the full width of the floor, the two door crests, the open view beneath the moon and the three hulls in motion and at rest. For a neutral studio inspection of the fleet, clear the render border in a copy of its scene. Check that only the Fleet collection remains. The three studio lamps and six small engine lights travel with the models. The four Earth lights and solar mirror belong to the corridor. The corridor has a subfloor at −0.275 m. Each hull floats about its frame centre, with the lowest fitting at −0.626 m.
 
 ## Production checks
 
@@ -61,6 +61,6 @@ On 19 December 2026 UTC, Blender reported Metal on the Apple M2 Max for all five
 | Day | 180.510 |
 | Sunset | 185.276 |
 | Night | 202.731 |
-| Fleet | 13.715 |
+| Fleet | 13.796 |
 
 The art is original to Starship Alexandria. © 2025–2026 Seth Wilson under the [project MIT license](../../LICENSE).
