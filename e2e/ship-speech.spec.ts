@@ -116,9 +116,10 @@ test('with narration off, the board reads the saved finish separately from the p
   await expect(button(page, 'Play narration')).toBeVisible();
   expect(await played(page)).toEqual([]);
   await select(page, 'Play narration');
-  await expect.poll(() => played(page), { timeout: 45_000 }).toEqual([
+  // Wait for the final prompt. The preview itself is followed by two clips.
+  await expect.poll(() => played(page), { timeout: 60_000 }).toEqual([
     'nav.ship.guide.board', 'nav.ship.guide.part', 'nav.ship.controls.favorite',
-    'nav.ship.names.orbits', 'nav.ship.guide.oak',
+    'nav.ship.names.orbits', 'nav.ship.guide.oak', 'nav.ship.guide.sample', 'nav.ship.controls.finish',
   ]);
   await close(page);
 });
