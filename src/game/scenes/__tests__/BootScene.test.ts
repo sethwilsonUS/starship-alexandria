@@ -92,7 +92,7 @@ function createBootHarness(
   if (failedAssetKey && reportFailure) eventCallbacks.get('loaderror')?.({ key: failedAssetKey });
   onceCallbacks.get('complete')?.();
 
-  return { bootScene, sceneStart };
+  return { bootScene, sceneStart, loadedTextures };
 }
 
 describe('BootScene loading lifecycle', () => {
@@ -155,12 +155,13 @@ describe('BootScene loading lifecycle', () => {
     expect(getBookCatalogSync().flatMap((b) => b.fragments).every((page) => page.text.trim())).toBe(true);
   });
 
-  it('requires a matching normal map for the shared neighborhood atlas', async () => {
-    const key = 'lamplight-neighborhoods';
-    const { bootScene, sceneStart } = createBootHarness(key, 'normalMap', false);
+  it('boots with only the deck cast and no surface scenery or pickups', async () => {
+    const { bootScene, sceneStart, loadedTextures } = createBootHarness();
     await bootScene.create();
-    expect(sceneStart).not.toHaveBeenCalled();
-    expect(useGameStore.getState().session.contentError).toContain(key);
+    expect(sceneStart).toHaveBeenCalledWith('ShipScene');
+    expect([...loadedTextures].filter((key) => key.startsWith('lamplight-')).sort()).toEqual([
+      'lamplight-deck-archivist', 'lamplight-felix', 'lamplight-kit',
+    ]);
   });
 
   it('ignores a late content result after teardown', async () => {
@@ -179,10 +180,10 @@ describe('BootScene loading lifecycle', () => {
   });
 
   it('keeps a missing character sheet out of the playable world', async () => {
-    const { bootScene, sceneStart } = createBootHarness('lamplight-archivist');
+    const { bootScene, sceneStart } = createBootHarness('lamplight-deck-archivist');
     await bootScene.create();
     expect(sceneStart).not.toHaveBeenCalled();
-    expect(useGameStore.getState().session.contentError).toContain('lamplight-archivist');
+    expect(useGameStore.getState().session.contentError).toContain('lamplight-deck-archivist');
   });
 
   it('reports only one failure when required audio and catalogs both fail', async () => {

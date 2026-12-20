@@ -21,7 +21,7 @@ import {
   welcomeFrame,
   npcPortrait,
   npcKey,
-  preloadCast,
+  preloadDeckCast,
   archivistFrame,
   victoryFrame,
   petFrame,
@@ -74,12 +74,12 @@ const scene = {
     },
   },
 };
-preloadCast(scene);
-preloadCast(scene);
-assert.equal(queued.size, characters.length + 1 - ROOM_CREW.length);
-for (const id of ROOM_CREW) {
+preloadDeckCast(scene);
+preloadDeckCast(scene);
+assert.equal(queued.size, welcome.length + 1);
+for (const id of ['archivist', ...catalog, ...ROOM_CREW]) {
   const { key, url, frame } = castSheet(id);
-  assert(!queued.has(key), 'A room-specific sheet delayed launch: ' + id);
+  assert(!queued.has(key), 'A deferred sheet delayed launch: ' + id);
   scene.load.spritesheet(key, url, frame);
 }
 const deck = queued.get(DECK_ARCHIVIST_KEY);

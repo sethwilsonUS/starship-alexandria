@@ -1,7 +1,29 @@
 import type { ThemeId } from '../expeditions/types';
+import { EXPEDITION_THEMES } from '../expeditions/contentIndex';
+import { isNeighborhood } from './neighborhoods';
+import { objectArt } from './objects';
 import { castSheet } from './cast';
 import { isJourney } from './journeys';
 import { horizonFor } from './ruinsHorizon';
+
+export const ATLAS = 'lamplight-ruins';
+export const AFTERMATH = 'lamplight-aftermath';
+export const NEIGHBORHOODS = 'lamplight-neighborhoods';
+export const sunlight: Partial<
+  Record<ThemeId, [alpha: number, angle: number, width: number]>
+> = {
+  scriptorium: [0.15, -0.34, 435],
+  cathedral: [0.12, 0.34, 480],
+  university: [0.19, -0.53, 682],
+  gardens: [0.19, -0.35, 649],
+  caravan: [0.17, -0.43, 730],
+  school: [0.21, -0.49, 638],
+  library: [0.16, 0.32, 624],
+};
+
+export const TRACES = 'lamplight-traces';
+export const DAPPLE = 'lamplight-dapple';
+export const POOL = 'lamplight-rainpool';
 
 export const JOURNEYS = 'lamplight-journeys';
 export const ORANGERY = 'lamplight-orangery';
@@ -17,13 +39,38 @@ interface Picture {
   normal?: string;
   width: number;
   height: number;
-  frame?: { frameWidth: number; frameHeight: number };
+  frame?: { frameWidth: number; frameHeight: number; endFrame?: number };
 }
 
 const ruins = '/lamplight/ruins/';
 
+function atlas(key: string, name: string, width: number, height: number): Picture {
+  return { key, url: ruins + name + '.webp', normal: ruins + name + '-normal.webp', width, height };
+}
+
 export function destinationArt(theme: ThemeId, survivors: readonly string[]): Picture[] {
-  const pictures: Picture[] = survivors.map((id) => ({ ...castSheet(id), width: 1152, height: 768 }));
+  const pictures: Picture[] = [
+    { ...castSheet('archivist'), width: 3072, height: 3456 },
+    ...survivors.map((id) => ({ ...castSheet(id), width: 1152, height: 768 })),
+    ...objectArt(EXPEDITION_THEMES[theme]),
+    atlas(ATLAS, 'archive', 2048, 1600),
+    atlas(AFTERMATH, 'aftermath', 2048, 848),
+    atlas(TRACES, 'traces', 1664, 480),
+  ];
+  if (isNeighborhood(theme)) pictures.push(atlas(NEIGHBORHOODS, 'neighborhoods', 2048, 896));
+  if (sunlight[theme]) {
+    pictures.push({
+      key: DAPPLE, url: ruins + 'dapple.webp', width: 1120, height: 1120,
+      frame: { frameWidth: 112, frameHeight: 112, endFrame: 99 },
+    });
+  }
+  // Surface puddles, the leaking roofs and Riverside's pool share the same reflections.
+  if (['cathedral', 'gardens', 'harbor', 'theatre', 'school', 'rec', 'depot'].includes(theme)) {
+    pictures.push({
+      key: POOL, url: ruins + 'rainpool.webp', width: 1600, height: 800,
+      frame: { frameWidth: 160, frameHeight: 80, endFrame: 95 },
+    });
+  }
   if (usesJourneyAtlas(theme)) {
     pictures.push({
       key: JOURNEYS, url: ruins + 'journeys.png', normal: ruins + 'journeys-normal.png', width: 2048, height: 1408,

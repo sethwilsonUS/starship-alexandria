@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { EXPEDITION_THEME_IDS } from '../../src/game/expeditions/types.ts';
 import { EXPEDITION_THEMES } from '../../src/game/expeditions/contentIndex.ts';
-import { objectKey, preloadObjects, siteArt } from '../../src/game/lamplight/objects.ts';
+import { objectArt, objectKey, siteArt } from '../../src/game/lamplight/objects.ts';
 
 const root = new URL('../../', import.meta.url);
 const dir = new URL('public/lamplight/objects/', root);
@@ -31,21 +31,17 @@ for (const { file, sha256 } of manifest.sources) {
 }
 
 const keys = new Map();
-const scene = {
-  textures: { exists: (key) => keys.has(key) },
-  load: {
-    image(key, url) {
-      assert(!keys.has(key), 'Duplicate preload for ' + key);
-      keys.set(key, url);
-    },
-  },
-};
-preloadObjects(scene);
+for (const site of Object.values(EXPEDITION_THEMES)) {
+  const pictures = objectArt(site);
+  assert.equal(pictures.length, site.vault ? 7 : 4);
+  for (const { key, url } of pictures) {
+    if (keys.has(key)) assert.equal(keys.get(key), url);
+    keys.set(key, url);
+  }
+}
 const expected = 4 + 3 * Object.values(EXPEDITION_THEMES).filter((site) => site.vault).length;
 assert.equal(keys.size, expected);
 assert.equal(new Set(keys.values()).size, expected);
-preloadObjects(scene);
-assert.equal(keys.size, expected);
 
 const prefix = '/lamplight/objects/';
 const files = new Set(['haven.png']);

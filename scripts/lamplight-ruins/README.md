@@ -17,7 +17,7 @@ Each pair contains a material pass at 32 samples and an emission pass at eight s
 
 ## Startup textures
 
-The ship loads lossless WebP copies of the archive, aftermath and neighborhoods sheets and their normal maps, plus the traces normal map. The checked-in PNGs remain the reference. To regenerate all seven copies and refresh the manifest, put `cwebp` from libwebp 1.6.0 on your path and run `node scripts/lamplight-ruins/manifest.mjs --write` from the repository root. The encoder uses `-lossless -exact -m 6` to preserve the RGB channels even under fully transparent pixels.
+The transporter prepares lossless WebP copies of the archive, aftermath and traces sheets and their normal maps on the first trip to Earth. A neighborhood destination also needs the neighborhoods sheet and its normal map. The checked-in PNGs remain the reference. To regenerate all seven copies and refresh the manifest, put `cwebp` from libwebp 1.6.0 on your path and run `node scripts/lamplight-ruins/manifest.mjs --write` from the repository root. The encoder uses `-lossless -exact -m 6` to preserve the RGB channels even under fully transparent pixels.
 
 Normal builds and validation need no encoder. Run `node scripts/lamplight-ruins/manifest.mjs` to verify the stored hashes, dimensions, lossless encoding, size savings and every decoded RGBA byte against each PNG.
 

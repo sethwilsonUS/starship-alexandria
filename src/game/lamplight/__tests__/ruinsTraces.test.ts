@@ -4,9 +4,10 @@ import aftermath from '../../../../public/lamplight/ruins/aftermath.json';
 import landmarks from '../../../../public/lamplight/ruins/journeys.json';
 import neighborhoods from '../../../../public/lamplight/ruins/neighborhoods.json';
 import traces from '../../../../public/lamplight/ruins/traces.json';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { EXPEDITION_THEME_IDS, generateExpedition } from '../../expeditions';
-import { buildScenery, preloadRuins } from '../ruins';
+import { destinationArt, POOL } from '../destinationArt';
+import { buildScenery } from '../ruins';
 import { horizonMask } from '../ruinsHorizon';
 import { clearTraces, planTraces, poolReflections, traceFrames, WATER_FRAMES } from '../ruinsTraces';
 import { center, STEP, sceneryOccupants } from '../scenery';
@@ -21,16 +22,6 @@ describe('weathering and distant scenery', () => {
     const page = { name: 'folio0', x: 240, y: 180, scale: 1, alpha: 1 };
     expect(clearTraces(plan, [page], {})).toEqual([]);
     expect(clearTraces(plan, [page], frames)).toEqual([page]);
-  });
-
-  it('preloads shared atlases without depending on separate frame metadata responses', () => {
-    const load = { image: vi.fn(), spritesheet: vi.fn(), json: vi.fn() };
-    preloadRuins({ textures: { exists: () => false }, load } as unknown as Phaser.Scene);
-    expect(load.image.mock.calls.map(([key]) => key)).toEqual(
-      expect.arrayContaining(['lamplight-ruins', 'lamplight-traces', 'lamplight-aftermath', 'lamplight-neighborhoods']),
-    );
-    expect(load.image.mock.calls.map(([key]) => key)).not.toContain('lamplight-journeys');
-    expect(load.json).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -69,6 +60,9 @@ describe('weathering and distant scenery', () => {
       const art = buildScenery(world);
       const snapshot = JSON.stringify(world);
       const plan = planTraces(world, art, frames);
+      if (plan.pools.length || poolReflections(world).length) {
+        expect(destinationArt(themeId, []).some(({ key }) => key === POOL)).toBe(true);
+      }
       expect(plan, seed).toEqual(planTraces(world, art, frames));
       expect(JSON.stringify(world)).toBe(snapshot);
       if (seed === 'theme-' + themeId) expect(plan.marks, themeId).toHaveLength(2);

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { castSheet, SURVIVORS } from '../src/game/lamplight/cast';
 import { test, expect } from './fixtures';
 import {
   chooseTheme,
@@ -10,28 +11,53 @@ import {
   readSnapshot,
 } from './support/game';
 
-async function startAtWindow(page: Page) {
+async function visit(page: Page, name: string) {
   await page.keyboard.press('m');
   await page.getByRole('tab', { name: 'Whole ship' }).press('Enter');
-  await page.getByRole('button', { name: 'Go to Passage window', exact: true }).press('Enter');
-  await expect(page.locator('#deck-panel')).toContainText('Passage window');
+  await page.getByRole('button', { name: 'Go to ' + name, exact: true }).press('Enter');
+  await expect(page.locator('#deck-panel')).toContainText(name);
 }
 
 const save = () => window.localStorage.getItem('starship-alexandria-save');
+
+test('@cross-browser ship tours leave surface artwork untouched until departure', async ({ page }) => {
+  const surface: string[] = [];
+  const sheets = new Set(['archivist', ...SURVIVORS].map((id) => castSheet(id).url));
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (sheets.has(path) || path.startsWith('/lamplight/ruins/') || /^\/lamplight\/objects\/(?!site-)/.test(path)) {
+      surface.push(path);
+    }
+  });
+  await launchToShip(page);
+  for (const name of ['Passage window', 'Folding table', 'Pantry counter', 'Fitting bench', 'Red’s workbench', 'Captain’s station']) {
+    await visit(page, name);
+  }
+  const picker = await openMissionPicker(page);
+  expect(surface).toEqual([]);
+  await chooseTheme(page, picker, 'library');
+  expect(surface).toEqual(expect.arrayContaining([
+    '/lamplight/cast/archivist-sheet.webp', '/lamplight/cast/june-sheet.webp', '/lamplight/cast/walter-sheet.webp',
+    '/lamplight/ruins/archive.webp', '/lamplight/ruins/archive-normal.webp',
+    '/lamplight/ruins/neighborhoods.webp', '/lamplight/ruins/neighborhoods-normal.webp',
+    '/lamplight/objects/book.png',
+  ]));
+  expect(surface.some((path) => path.includes('vault-') || path.includes('journeys'))).toBe(false);
+});
 
 test('a damaged normal map offers a keyboard retry for the same school trip', async ({ page }) => {
   let attempts = 0;
   let atlas = 0;
   page.on('request', (request) => {
-    if (request.url().endsWith('/ruins/journeys.png')) atlas++;
+    if (request.url().endsWith('/ruins/neighborhoods.webp')) atlas++;
   });
-  await page.route('**/ruins/journeys-normal.png', async (route) => {
+  await page.route('**/ruins/neighborhoods-normal.webp', async (route) => {
     if (++attempts === 1) {
-      await route.fulfill({ status: 200, contentType: 'image/png', body: 'invalid image' });
+      await route.fulfill({ status: 200, contentType: 'image/webp', body: 'invalid image' });
     } else await route.continue();
   });
   await launchToShip(page, { seed: 'theme-school' });
-  await startAtWindow(page);
+  await visit(page, 'Captain’s station');
   const picker = await openMissionPicker(page);
   const school = await findDestinationCard(picker, 'school');
   const count = await school.getByText(/^\d+ fragments?$/).innerText();
@@ -61,7 +87,7 @@ test('a damaged normal map offers a keyboard retry for the same school trip', as
   await pad.getByRole('button', { name: /Leave anyway|Yes/ }).click();
   await expect(page.locator('#deck-panel')).toContainText('Transporter');
   await expect(page.getByRole('banner')).toContainText('Archive dome');
-  await chooseTheme(page, await openMissionPicker(page), 'theatre');
+  await chooseTheme(page, await openMissionPicker(page), 'library');
   expect(attempts).toBe(2);
   expect(atlas).toBe(1);
 });
@@ -74,7 +100,7 @@ test('Escape cancels a waiting departure and leaves East Branch available', asyn
     await route.continue();
   });
   await launchToShip(page, { seed: 'theme-library' });
-  await startAtWindow(page);
+  await visit(page, 'Captain’s station');
   const card = await findDestinationCard(await openMissionPicker(page), 'gardens');
   const before = await page.evaluate(save);
   try {
@@ -87,7 +113,7 @@ test('Escape cancels a waiting departure and leaves East Branch available', asyn
     await page.keyboard.press('Escape');
     await expect(page.locator('#game-controls')).toBeFocused();
     expect(await page.evaluate(save)).toBe(before);
-    await expect(page.locator('#deck-panel')).toContainText('Passage window');
+    await expect(page.locator('#deck-panel')).toContainText('Captain’s station');
     const world = await chooseTheme(page, await openMissionPicker(page), 'library');
     expect(world.themeId).toBe('library');
   } finally {

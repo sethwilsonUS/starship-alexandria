@@ -149,7 +149,11 @@ vi.mock('@/utils/voiceManifest', () => ({
 describe('room narration', () => {
   const played: Clip[] = [];
   class Clip extends EventTarget {
-    constructor(readonly src: string) { super(); }
+    src = '';
+    ended = false;
+    error: object | null = null;
+    removeAttribute() { this.src = ''; }
+    load() { this.ended = false; this.error = null; }
     async play() { played.push(this); }
     pause = vi.fn();
   }
@@ -185,6 +189,7 @@ describe('room narration', () => {
     for (const [index, id] of line.voiceLineId.entries()) {
       expect(queue.pending).toBe(true);
       expect(played[index].src).toBe(id);
+      played[index].ended = true;
       played[index].dispatchEvent(new Event('ended'));
       await flush();
     }
@@ -197,6 +202,7 @@ describe('room narration', () => {
     queue.announce(250, () => roomAnnouncement('the nave'));
     runNext();
     await flush();
+    played[0].error = {};
     played[0].dispatchEvent(new Event('error'));
     expect(queue.pending).toBe(false);
     queue.announce(250, () => roomAnnouncement('the crypt'));
@@ -225,8 +231,10 @@ describe('room narration', () => {
     speak('Dialogue', { voiceLineId: 'npc.martha.first-meet.0' });
     await flush();
     expect(queue.pending).toBe(false);
+    const previousPauses = played[2].pause.mock.calls.length;
     queue.destroy();
-    expect(played[2].pause).not.toHaveBeenCalled();
+    expect(played[2].pause).toHaveBeenCalledTimes(previousPauses);
+    expect(played[2].src).toBe('npc.martha.first-meet.0');
   });
 
   it('skips stale entries when moving quickly and still allows a return visit', async () => {

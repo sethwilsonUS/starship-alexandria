@@ -14,7 +14,12 @@ let ttsEnabled = true;
 let sfxEnabled = true;
 let audioUnlocked = false;
 let masterVolume = 0.7;
-let activeVoiceAudio: HTMLAudioElement | null = null;
+// The voice channel needs at most two players, the current recording and
+// one preload. Keep them separate from overlapping, independent UI sounds.
+const idlePlayers: HTMLAudioElement[] = [];
+let activeVoice: { audio: HTMLAudioElement; release: () => void } | undefined;
+let nextVoice: HTMLAudioElement | undefined;
+let hintDelay: ReturnType<typeof setTimeout> | undefined;
 let speechRequestId = 0;
 let onPlaybackCancelled: (() => void) | undefined;
 // The intercom must also yield while a voice is loading, before music ducks.
@@ -40,13 +45,16 @@ export function setMasterVolumeGlobal(volume: number): void {
     ? Math.min(1, Math.max(0, volume))
     : 0;
   updateChimeVolume();
-  if (activeVoiceAudio) activeVoiceAudio.volume = masterVolume;
+  if (activeVoice) activeVoice.audio.volume = masterVolume;
 }
 
 export function setAudioUnlockedGlobal(unlocked: boolean): void {
   audioUnlocked = unlocked;
   updateChimeVolume();
-  if (!unlocked) cancelSpeech();
+  if (!unlocked) {
+    cancelSpeech();
+    idlePlayers.length = 0;
+  }
 }
 
 /**
@@ -97,7 +105,7 @@ function setNarrationActive(active: boolean): void {
 
 /** Optional asides must yield to navigation, including a clip that is still loading. */
 export function isNarrationBusy(): boolean {
-  return speechPending || narrationActive || !!activeVoiceAudio;
+  return speechPending || narrationActive || !!activeVoice;
 }
 
 /** A recorded ship sound on the shared voice channel. Return null to defer
@@ -110,7 +118,7 @@ export function tryPlayIntercom(lineId: string, onStart: (durationMs: number) =>
   void speakLocalVoiceLine(id, {
     voiceLineId: lineId,
     onStart: () => {
-      const seconds = activeVoiceAudio?.duration ?? 0;
+      const seconds = activeVoice?.audio.duration ?? 0;
       onStart(Number.isFinite(seconds) ? seconds * 1000 : 0);
     },
   });
@@ -126,6 +134,7 @@ export function speak(text: string, options: SpeakOptions): () => void {
   if (!audioUnlocked || (!ttsEnabled && !options.manualPlayback) || !text.trim()) return () => {};
   const requestId = ++speechRequestId;
   cancelCurrentPlayback();
+  if (requestId !== speechRequestId) return () => {};
   onPlaybackCancelled = options.onCancel;
   void speakLocalVoiceLine(requestId, options);
   return () => {
@@ -148,12 +157,41 @@ export function speakAnnouncement(text: string, voiceLineId: SpeakOptions['voice
   };
 }
 
+function prepareVoice(path: string) {
+  const audio = idlePlayers.pop() ?? new Audio();
+  audio.preload = 'auto';
+  audio.src = path;
+  return audio;
+}
+
+function releaseVoice(audio: HTMLAudioElement) {
+  // Abort pending downloads and play promises, and reset the bookmark. An
+  // empty src string can request the document itself in some browsers.
+  audio.removeAttribute('src');
+  audio.load();
+  idlePlayers.push(audio);
+}
+
+function clearVoiceQueue() {
+  clearTimeout(hintDelay);
+  hintDelay = undefined;
+  if (nextVoice) {
+    releaseVoice(nextVoice);
+    nextVoice = undefined;
+  }
+  if (activeVoice) {
+    activeVoice.audio.pause();
+    activeVoice.release();
+  }
+}
+
 async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Promise<void> {
   speechPending = true;
   const manifest = await loadVoiceManifest();
   if (requestId !== speechRequestId) return;
 
   const unavailable = () => {
+    clearVoiceQueue();
     onPlaybackCancelled = undefined;
     setNarrationActive(false);
     options.onError?.();
@@ -170,45 +208,53 @@ async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Pr
     clips.push(clip);
   }
 
-  // Prepare one clip ahead to keep the cadence of short phrases and digits.
-  // Each request owns its own queue. No late event can start an old clip.
-  let next: HTMLAudioElement | undefined;
   const play = async (index: number, alternate?: string) => {
     if (requestId !== speechRequestId) return;
     const clip = clips[index];
     let audio: HTMLAudioElement;
     try {
-      audio = alternate ? new Audio(alternate) : (next ?? new Audio(clip.path));
-      next = undefined;
+      audio = nextVoice ?? prepareVoice(alternate ?? clip.path);
+      nextVoice = undefined;
     } catch {
       return unavailable();
     }
     audio.volume = masterVolume;
     audio.muted = e2eAudioMuted;
-    activeVoiceAudio = audio;
-    const current = () => requestId === speechRequestId && activeVoiceAudio === audio;
+    // Even within one request the same element can play several clips.
+    // Each play owns a distinct release function and controls.
+    const release = () => {
+      audio.removeEventListener('error', onError);
+      audio.removeEventListener('ended', onEnded);
+      activeVoice = undefined;
+      releaseVoice(audio);
+    };
+    const current = () => requestId === speechRequestId && activeVoice?.release === release;
+    let started = false;
     const failed = () => {
       if (!current()) return;
-      activeVoiceAudio = null;
-      audio.pause();
       // A network or decoder error can leave the other rendition usable.
       // Never restart a long reading in the middle or retry a blocked gesture.
       const ogg = clip.formats?.find((format) => format.format === 'ogg');
-      if (!alternate && !audio.currentTime && audio.error && ogg && audio.canPlayType?.('audio/ogg; codecs="vorbis"')) {
+      if (!alternate && !started && !audio.currentTime && audio.error && ogg && audio.canPlayType?.('audio/ogg; codecs="vorbis"')) {
+        clearVoiceQueue();
         void play(index, ogg.path);
       } else {
         unavailable();
       }
     };
-    audio.addEventListener('error', failed, { once: true });
-    audio.addEventListener('ended', () => {
-      if (!current()) return;
-      activeVoiceAudio = null;
+    // Ignore events queued for a previous source on this player.
+    const onError = () => { if (audio.error) failed(); };
+    const onEnded = () => {
+      if (!current() || !audio.ended) return;
+      release();
       if (index + 1 < clips.length) {
         // Leave a breath before instructions, especially after a vault code.
         // play() still checks ownership if the player advances in this pause.
         if (/^story\.(controls|choice)\./.test(ids[index + 1])) {
-          setTimeout(() => void play(index + 1), 260);
+          hintDelay = setTimeout(() => {
+            hintDelay = undefined;
+            void play(index + 1);
+          }, 260);
         } else {
           void play(index + 1);
         }
@@ -217,19 +263,23 @@ async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Pr
         setNarrationActive(false);
         options.onEnd?.();
       }
-    }, { once: true });
+    };
+    activeVoice = { audio, release };
+    audio.addEventListener('error', onError);
+    audio.addEventListener('ended', onEnded);
     try {
       await audio.play();
     } catch {
       failed();
       return;
     }
-    if (!current()) {
-      audio.pause();
-      return;
-    }
+    // Cancellation already stopped this recording. Its player may be
+    // speaking a different line by the time the old promise settles.
+    if (!current()) return;
+    started = true;
     if (index === 0) {
       setNarrationActive(true);
+      if (!current()) return;
       // Pausing can reject an outstanding play() even after a later resume.
       // Only the latest attempt may change ducking or report a failure.
       let attempt = 0;
@@ -254,8 +304,7 @@ async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Pr
     }
     if (current() && index + 1 < clips.length) {
       try {
-        next = new Audio(clips[index + 1].path);
-        next.preload = 'auto';
+        nextVoice = prepareVoice(clips[index + 1].path);
       } catch {
         // Try again when playback reaches this clip.
       }
@@ -273,11 +322,7 @@ export function cancelSpeech(): void {
 function cancelCurrentPlayback(): void {
   const notify = onPlaybackCancelled;
   onPlaybackCancelled = undefined;
-  if (activeVoiceAudio) {
-    activeVoiceAudio.pause();
-    activeVoiceAudio.currentTime = 0;
-    activeVoiceAudio = null;
-  }
+  clearVoiceQueue();
   setNarrationActive(false);
   notify?.();
 }
