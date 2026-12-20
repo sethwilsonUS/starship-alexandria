@@ -17,8 +17,9 @@ function harness(decode: (url: string) => Promise<void> = async () => {}) {
   const aborted: string[] = [];
   class TestImage {
     src = '';
-    get naturalWidth() { return dimensions.get(this.src)?.width; }
-    get naturalHeight() { return dimensions.get(this.src)?.height; }
+    get size() { return dimensions.get(this.src.split('?')[0]); }
+    get naturalWidth() { return this.size?.width; }
+    get naturalHeight() { return this.size?.height; }
     decode() {
       requests.push(this.src);
       return decode(this.src);
@@ -30,12 +31,12 @@ function harness(decode: (url: string) => Promise<void> = async () => {}) {
   const cache = new Map<string, { source: unknown[]; dataSource: unknown[] }>();
   const addImage = vi.fn((key: string, image: TestImage, normal?: TestImage) => {
     cache.set(key, {
-      source: [dimensions.get(image.src)],
-      dataSource: normal ? [dimensions.get(normal.src)] : [],
+      source: [image.size],
+      dataSource: normal ? [normal.size] : [],
     });
   });
   const addSpriteSheet = vi.fn((key: string, image: TestImage) => {
-    cache.set(key, { source: [dimensions.get(image.src)], dataSource: [] });
+    cache.set(key, { source: [image.size], dataSource: [] });
   });
   const textures = {
     exists: (key: string) => cache.has(key),
@@ -131,14 +132,17 @@ describe('destination artwork', () => {
   it('keeps a failed normal map out of the texture manager and retries just the missing half', async () => {
     let failed = true;
     const { art, requests, cache } = harness(async (url) => {
-      if (failed && url.endsWith('-normal.png')) throw new Error('decode failed');
+      if (failed && url.includes('journeys-normal.png')) throw new Error('decode failed');
     });
     await expect(art.prepare('theatre', [])).rejects.toThrow('decode failed');
     expect(cache.has(JOURNEYS)).toBe(false);
-    failed = false;
     requests.length = 0;
+    await expect(art.prepare('theatre', [])).rejects.toThrow('decode failed');
+    failed = false;
     await art.prepare('theatre', []);
-    expect(requests).toEqual(['/lamplight/ruins/journeys-normal.png']);
+    expect(requests).toEqual([
+      '/lamplight/ruins/journeys-normal.png?retry=1', '/lamplight/ruins/journeys-normal.png?retry=2',
+    ]);
     expect(cache.get(JOURNEYS)?.dataSource).toHaveLength(1);
   });
 

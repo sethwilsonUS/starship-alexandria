@@ -45,13 +45,13 @@ test('@cross-browser ship tours leave surface artwork untouched until departure'
   expect(surface.some((path) => path.includes('vault-') || path.includes('journeys'))).toBe(false);
 });
 
-test('a damaged normal map offers a keyboard retry for the same school trip', async ({ page }) => {
+test('@cross-browser a damaged normal map offers a keyboard retry for the same school trip', async ({ page }) => {
   let attempts = 0;
   let atlas = 0;
   page.on('request', (request) => {
-    if (request.url().endsWith('/ruins/neighborhoods.webp')) atlas++;
+    if (new URL(request.url()).pathname === '/lamplight/ruins/neighborhoods.webp') atlas++;
   });
-  await page.route('**/ruins/neighborhoods-normal.webp', async (route) => {
+  await page.route((url) => url.pathname === '/lamplight/ruins/neighborhoods-normal.webp', async (route) => {
     if (++attempts === 1) {
       await route.fulfill({ status: 200, contentType: 'image/webp', body: 'invalid image' });
     } else await route.continue();

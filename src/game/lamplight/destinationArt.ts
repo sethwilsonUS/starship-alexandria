@@ -92,6 +92,7 @@ const TIMEOUT_MS = 15_000;
 
 export class DestinationArt {
   private readonly images = new Map<string, Promise<HTMLImageElement>>();
+  private readonly retries = new Map<string, number>();
   private readonly lifetime = new AbortController();
   private readonly textures: Phaser.Textures.TextureManager;
 
@@ -102,6 +103,7 @@ export class DestinationArt {
   destroy() {
     this.lifetime.abort();
     this.images.clear();
+    this.retries.clear();
   }
 
   async prepare(theme: ThemeId, survivors: readonly string[]) {
@@ -138,6 +140,7 @@ export class DestinationArt {
     const pending = this.images.get(url);
     if (pending) return pending;
     const { signal } = this.lifetime;
+    const retry = this.retries.get(url) ?? 0;
     const image = new Image();
     const request = new Promise<HTMLImageElement>((resolve, reject) => {
       const cancel = () => {
@@ -146,7 +149,9 @@ export class DestinationArt {
       };
       const timer = setTimeout(cancel, TIMEOUT_MS);
       signal.addEventListener('abort', cancel, { once: true });
-      image.src = url;
+      // A browser can reuse a corrupt HTTP 200 response even for a new Image.
+      // Give just that file a fresh address while sharing requests by canonical URL.
+      image.src = retry ? url + '?retry=' + retry : url;
       image.decode().then(() => {
         if (image.naturalWidth !== width || image.naturalHeight !== height) {
           reject(new Error('Unexpected image dimensions: ' + url));
@@ -158,6 +163,7 @@ export class DestinationArt {
     }).catch((error) => {
       // Leave a successfully decoded companion available for a Retry.
       this.images.delete(url);
+      if (!signal.aborted) this.retries.set(url, retry + 1);
       throw error;
     });
     this.images.set(url, request);
