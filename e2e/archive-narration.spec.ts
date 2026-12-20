@@ -1,21 +1,11 @@
+import { observeVoices, type VoiceWindow } from './support/voices';
 import { expect, test } from './fixtures';
 import { launchToShip } from './support/game';
 
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
-type ArchiveWindow = typeof window & { recordings: HTMLMediaElement[] };
-
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    const recordings = (window as ArchiveWindow).recordings = [] as HTMLMediaElement[];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      if (this.src.includes('/audio/voices/story/')) {
-        this.addEventListener('playing', () => recordings.push(this), { once: true });
-      }
-      return play.call(this);
-    };
-  });
+  await page.addInitScript(observeVoices);
 });
 
 test('archive notes and keepsakes play on request even when automatic narration is off', async ({ page }) => {
@@ -34,9 +24,9 @@ test('archive notes and keepsakes play on request even when automatic narration 
   await launchToShip(page, { returning: true });
   await page.keyboard.press('l');
   const archive = page.getByRole('dialog', { name: 'The Alexandria Archives' });
-  const active = () => page.evaluate(() => (window as ArchiveWindow).recordings
-    .filter((audio) => !audio.paused)
-    .map((audio) => audio.currentSrc.split('/').pop()!.replace(/\.(mp3|ogg)$/, '')));
+  const active = () => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .filter(({ path, stopped }) => path.includes('/story/') && !stopped)
+    .map(({ id }) => id));
 
   const note = archive.getByRole('button', { name: 'Play archivist’s note' });
   await expect(note).toBeVisible();
@@ -75,7 +65,7 @@ test('a new player can listen to the empty cabinet hint and stop it with Space',
   await page.getByRole('tab', { name: /Curiosities/ }).press('Enter');
   const hint = page.getByRole('button', { name: 'Play keepsake hint' });
   await hint.press('Space');
-  const audio = () => page.evaluate(() => (window as ArchiveWindow).recordings.at(-1)?.paused);
+  const audio = () => page.evaluate(() => (window as VoiceWindow).playedVoices.findLast(({ path }) => path.includes('/story/'))?.stopped);
   await expect.poll(audio).toBe(false);
   await page.getByRole('button', { name: 'Stop keepsake hint' }).press('Space');
   await expect.poll(audio).toBe(true);

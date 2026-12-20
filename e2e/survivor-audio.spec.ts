@@ -1,3 +1,4 @@
+import { observeVoices, type VoiceWindow } from './support/voices';
 import voiceManifest from '../public/audio/voices/manifest.json';
 import { test, expect } from './fixtures';
 import {
@@ -9,8 +10,6 @@ import {
   openMissionPicker,
 } from './support/game';
 
-type VoiceWindow = typeof window & { playedVoices: HTMLMediaElement[] };
-
 // Keep the longer walk off software WebGL. cast.spec.ts tests portraits with WebGL.
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
@@ -18,19 +17,7 @@ test('the same survivor speaks through all four stages, with optional playback w
   page,
 }) => {
   if (process.env.CI) test.setTimeout(240_000);
-  // The game uses detached Audio elements. Observe actual playback without
-  // faking a successful load or depending on a short-lived button state.
-  await page.addInitScript(() => {
-    const voices: HTMLMediaElement[] = [];
-    (window as VoiceWindow).playedVoices = voices;
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      if (this.src.includes('/audio/voices/npc/')) {
-        this.addEventListener('playing', () => voices.push(this), { once: true });
-      }
-      return play.call(this);
-    };
-  });
+  await page.addInitScript(observeVoices);
 
   // This route takes 57 real steps from the pad to Martha, the catalog
   // card and the vault, including both trips back to her.
@@ -40,7 +27,7 @@ test('the same survivor speaks through all four stages, with optional playback w
   const expected: string[] = [];
   const played = () =>
     page.evaluate(() =>
-      (window as VoiceWindow).playedVoices.map((audio) => new URL(audio.currentSrc).pathname),
+      (window as VoiceWindow).playedVoices.map(({ path }) => path).filter(path => path.includes('/npc/')),
     );
   const close = async () => {
     await page.keyboard.press('Escape');
@@ -65,7 +52,7 @@ test('the same survivor speaks through all four stages, with optional playback w
     await expect.poll(played).toEqual(expected);
     await close();
     await expect
-      .poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices.every((audio) => audio.paused)))
+      .poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices.every(({ path, stopped }) => !path.includes('/npc/') || stopped)))
       .toBe(true);
   };
 
