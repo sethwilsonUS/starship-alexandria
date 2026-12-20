@@ -11,6 +11,7 @@ import {
   setSfxEnabledGlobal,
   setTTSEnabledGlobal,
   speak,
+  speakAnnouncement,
   tryPlayIntercom,
 } from '../speech';
 
@@ -410,6 +411,26 @@ describe('speak', () => {
     expect(cancelled).toHaveBeenCalledOnce();
   });
 
+  it('does not let a displaced announcement claim speech started by a cancellation handler', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const voiceLineId = 'opening.welcome.01';
+    const onEnd = vi.fn();
+    speak('Old reading.', {
+      voiceLineId,
+      onCancel: () => { speak('New dialogue.', { voiceLineId, onEnd }); },
+    });
+    await flushPromises();
+    const announcement = speakAnnouncement('Room.', voiceLineId);
+    await flushPromises();
+    expect(announcement.pending()).toBe(false);
+    announcement.cancel();
+    expect(play).toHaveBeenCalledTimes(2);
+    instances[0].finish();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
   it('never starts a cancelled line when the manifest arrives', async () => {
     const synth = installBrowserSpeech();
     installManifestFetch();
@@ -497,6 +518,38 @@ describe('speak', () => {
     expect(instances[0].src).toBe(voiceManifest.clips[0].formats[1].path);
     expect(synth.speak).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('handles preloads that fail before their turn with OGG support %s', async (supported) => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const id = 'opening.welcome.01';
+    const onError = vi.fn();
+    const onEnd = vi.fn();
+    const activity = vi.fn();
+    const unsubscribe = onNarrationActivity(activity);
+    try {
+      speak('Two directions.', { voiceLineId: [id, id], onError, onEnd });
+      await flushPromises();
+      const preload = instances[1];
+      preload.canPlayType = () => supported ? 'probably' : '';
+      preload.error = { code: 2 };
+      preload.dispatchEvent(new Event('error'));
+      expect(onError).not.toHaveBeenCalled();
+      instances[0].finish();
+      await flushPromises();
+      if (supported) {
+        expect(preload.src).toBe(voiceManifest.clips[0].formats[1].path);
+        preload.finish();
+      }
+      expect(play).toHaveBeenCalledTimes(supported ? 2 : 1);
+      expect(onEnd).toHaveBeenCalledTimes(supported ? 1 : 0);
+      expect(onError).toHaveBeenCalledTimes(supported ? 0 : 1);
+      expect(activity.mock.calls).toEqual([[true], [false]]);
+    } finally {
+      unsubscribe();
+    }
   });
 
   it('pauses a reading in place, restores music, and cannot resume after close', async () => {
