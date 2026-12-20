@@ -240,6 +240,8 @@ The browser suite runs axe against major overlays. The release checklist also in
 
 ## Testing layers
 
+See [Measuring sustained play](PERFORMANCE.md) for silent release checks of walking speed, narration, input latency and memory across repeated expeditions.
+
 | Layer | What it protects |
 | --- | --- |
 | Vitest unit tests | pure movement/interaction results, RNG behavior, migrations, loaders, audio gate, input routing |
