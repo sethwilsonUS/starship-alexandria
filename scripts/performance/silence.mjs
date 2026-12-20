@@ -7,6 +7,10 @@ export function silenceOutput() {
     ...muted,
     set() { muted.set.call(this, true); },
   });
+  // Native autoplay can bypass the JavaScript play method.
+  document.addEventListener('play', ({ target }) => {
+    if (target instanceof HTMLMediaElement) target.muted = true;
+  }, true);
   const play = media.play;
   media.play = function () {
     this.defaultMuted = true;
@@ -18,7 +22,8 @@ export function silenceOutput() {
   const { connect, disconnect } = AudioNode.prototype;
   const sinks = new WeakMap();
   AudioNode.prototype.connect = function (destination, ...ports) {
-    if (!(destination instanceof AudioDestinationNode)) {
+    if (!(destination instanceof AudioDestinationNode) ||
+        (window.OfflineAudioContext && this.context instanceof OfflineAudioContext)) {
       return connect.call(this, destination, ...ports);
     }
     let sink = sinks.get(destination);

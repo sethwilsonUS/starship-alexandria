@@ -209,7 +209,7 @@ try {
     if (motion) {
       await dialogue.getByText('Press Space to skip').or(leave).first().waitFor();
       const reveal = button('Show full line', dialogue);
-      if (await reveal.isVisible()) await reveal.press('Enter');
+      await reveal.evaluateAll(buttons => buttons[0]?.click());
     }
     await leave.press('Enter');
     await expect(deck).toContainText('Transporter', { timeout: 20000 });

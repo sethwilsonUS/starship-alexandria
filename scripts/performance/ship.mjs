@@ -50,13 +50,16 @@ function observe({ ids, narration }) {
   };
 
   let previous, menu, walk, arrival;
-  let sample;
-  const take = () => {
+  const empty = () => ({ frames: [], menus: [], next: [], walks: [], focus: [] });
+  let sample = empty();
+  const take = async () => {
+    // Finish pending menu samples before handing the row to Playwright.
+    if (sample.next.length < sample.menus.length) await new Promise(requestAnimationFrame);
     const old = sample;
-    sample = { frames: [], menus: [], next: [], walks: [], focus: [] };
+    sample = empty();
+    previous = undefined;
     return { ...old, audio };
   };
-  take();
   window.measure = { take, arm: key => { walk = { key }; arrival = false; }, arrived: () => arrival };
   for (const name of ['blur', 'focus']) addEventListener(name, e => {
     if (e.isTrusted) sample.focus.push(name);
@@ -86,7 +89,7 @@ function observe({ ids, narration }) {
       walk = undefined;
       arrival = true;
     }
-  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] });
+  }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label'] });
 }
 
 const percentile = (list, fraction) => {
@@ -96,10 +99,13 @@ const percentile = (list, fraction) => {
 function summarize(rows) {
   const values = key => rows.flatMap(row => row[key]);
   const frames = values('frames');
+  const menus = values('menus');
+  const next = values('next');
+  assert.equal(next.length, menus.length, 'Missing next frame after menu');
   return {
     fps: Math.round(10000 * frames.length / frames.reduce((a, b) => a + b, 0)) / 10,
-    frame95: percentile(frames, .95), menus: values('menus').length,
-    menu95: percentile(values('menus'), .95), next95: percentile(values('next'), .95),
+    frame95: percentile(frames, .95), menus: menus.length,
+    menu95: menus.length ? percentile(menus, .95) : null, next95: next.length ? percentile(next, .95) : null,
     walkMedians: rows[0].walks.map((_, i) => percentile(rows.map(row => row.walks[i]), .5)),
     audio: rows.at(-1).audio,
   };
@@ -193,6 +199,7 @@ try {
           await page.evaluate(() => {
             const frame = document.createElement('iframe');
             frame.id = 'focus-target';
+            frame.style.cssText = 'position:fixed;inset:0;width:12px;height:12px';
             document.body.append(frame);
             frame.contentWindow.focus();
           });
@@ -200,10 +207,12 @@ try {
           await controls.focus();
           await page.evaluate(() => document.getElementById('focus-target').remove());
         }
+        // Keep setup and the time spent out of focus out of the walk metrics.
+        assert.deepEqual((await take()).focus, i % 2 ? ['blur', 'focus'] : []);
         await cross(held);
         const row = await take();
         assert.equal(row.walks.length, 1);
-        assert.deepEqual(row.focus, i % 2 ? ['blur', 'focus'] : []);
+        assert.deepEqual(row.focus, []);
         (i % 2 ? refocused : ordinary).push(row);
       }
       const normal = summarize(ordinary), recovery = summarize(refocused);
@@ -266,7 +275,7 @@ try {
         assert(late[key] <= early[key] + early.frame95, 'Check sustained ' + key);
       }
       if (!quiet) {
-        await expect.poll(() => page.evaluate(() => window.measure.take().audio.captain), {
+        await expect.poll(() => page.evaluate(async () => (await window.measure.take()).audio.captain), {
           timeout: 120000,
         }).toBeGreaterThan(0);
       }
@@ -292,7 +301,7 @@ try {
     if (!reduce) {
       await dialogue.getByText('Press Space to skip').or(leave).first().waitFor();
       const reveal = button('Show full line');
-      if (await reveal.isVisible()) await reveal.press('Enter');
+      await reveal.evaluateAll(buttons => buttons[0]?.click());
     }
     await leave.press('Enter');
     await expect(page.locator('#deck-panel')).toContainText('Transporter', { timeout: 20000 });
