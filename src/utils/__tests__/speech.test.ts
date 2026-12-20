@@ -11,6 +11,7 @@ import {
   setSfxEnabledGlobal,
   setTTSEnabledGlobal,
   speak,
+  speakAnnouncement,
   tryPlayIntercom,
 } from '../speech';
 
@@ -91,9 +92,34 @@ function installAudio(playImpl: () => Promise<void> = () => Promise.resolve()) {
     currentTime = 0;
     volume = 1;
     pause = vi.fn();
+    src = '';
+    ended = false;
+    error: { code: number } | null = null;
+    canPlayType = () => '';
 
-    constructor(public src: string) {
+    removeAttribute(key: string) {
+      if (key === 'src') this.src = '';
+    }
+
+    load() {
+      this.currentTime = 0;
+      this.ended = false;
+      this.error = null;
+    }
+
+    finish() {
+      this.ended = true;
+      this.dispatchEvent(new Event('ended'));
+    }
+
+    fail() {
+      this.error = { code: 4 };
+      this.dispatchEvent(new Event('error'));
+    }
+
+    constructor(src = '') {
       super();
+      this.src = src;
       instances.push(this);
     }
 
@@ -164,14 +190,15 @@ describe('tryPlayIntercom', () => {
     expect(tryPlayIntercom(id, vi.fn())).toBeNull();
     await flushPromises();
     expect(tryPlayIntercom(id, vi.fn())).toBeNull();
-    instances[0].dispatchEvent(new Event('ended'));
+    instances[0].finish();
     const stop = tryPlayIntercom(id, vi.fn());
     await flushPromises();
     speak('Higher-priority line.', { voiceLineId: id });
     await flushPromises();
     stop?.();
-    expect(instances[1].pause).toHaveBeenCalledOnce();
-    expect(instances[2].pause).not.toHaveBeenCalled();
+    expect(instances[0].pause).toHaveBeenCalledOnce();
+    expect(instances[0].src).toBe(voiceManifest.clips[0].path);
+    expect(tryPlayIntercom(id, vi.fn())).toBeNull();
   });
 });
 
@@ -260,11 +287,13 @@ describe('speak', () => {
       speak('Look here. The refectory. The reading room.', { voiceLineId: ids, onStart, onEnd });
       for (let i = 0; i < ids.length; i++) {
         await flushPromises();
-        expect(instances).toHaveLength(Math.min(i + 2, ids.length));
-        expect(instances[i].src).toBe('/' + ids[i] + '.mp3');
+        expect(instances).toHaveLength(2);
+        const current = instances[i % 2];
+        expect(current.src).toBe('/' + ids[i] + '.mp3');
+        if (i + 1 < ids.length) expect(instances[(i + 1) % 2].src).toBe('/' + ids[i + 1] + '.mp3');
         expect(activity.mock.calls).toEqual([[true]]);
         expect(onEnd).not.toHaveBeenCalled();
-        instances[i].dispatchEvent(new Event('ended'));
+        current.finish();
       }
       expect(activity.mock.calls).toEqual([[true], [false]]);
       expect(onStart).toHaveBeenCalledTimes(1);
@@ -289,11 +318,76 @@ describe('speak', () => {
     instances[0].dispatchEvent(new Event('ended'));
     instances[0].dispatchEvent(new Event('error'));
     setTTSEnabledGlobal(false);
-    expect(instances[2].pause).toHaveBeenCalledOnce();
-    instances[2].dispatchEvent(new Event('ended'));
-    expect(instances).toHaveLength(4);
+    expect(instances).toHaveLength(2);
+    for (const audio of instances) {
+      expect(audio.src).toBe('');
+      audio.dispatchEvent(new Event('ended'));
+    }
     expect(onEnd).not.toHaveBeenCalled();
     expect(synth.speak).not.toHaveBeenCalled();
+  });
+
+  it('recycles both players across interruptions without retaining a pending preload', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const id = 'opening.welcome.01';
+    for (let i = 0; i < 20; i++) {
+      speak('Directions.', { voiceLineId: [id, id] });
+      await flushPromises();
+    }
+    expect(play).toHaveBeenCalledTimes(20);
+    expect(instances).toHaveLength(2);
+    cancelSpeech();
+    expect(instances.map((audio) => audio.src)).toEqual(['', '']);
+  });
+
+  it.each(['resolve', 'reject'] as const)('ignores a late %s of play after the same player changes owners', async (outcome) => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const pending = Promise.withResolvers<void>();
+    play.mockReturnValueOnce(pending.promise);
+    const oldStart = vi.fn();
+    const onError = vi.fn();
+    const onEnd = vi.fn();
+    const voiceLineId = 'opening.welcome.01';
+    speak('Old reading.', { voiceLineId, onStart: oldStart, onError });
+    await flushPromises();
+    speak('New reading.', { voiceLineId, onError, onEnd });
+    await flushPromises();
+    expect(instances).toHaveLength(1);
+    instances[0].dispatchEvent(new Event('error'));
+    instances[0].dispatchEvent(new Event('ended'));
+    expect(onEnd).not.toHaveBeenCalled();
+    if (outcome === 'resolve') pending.resolve();
+    else pending.reject(new Error('Superseded'));
+    await flushPromises();
+    expect(oldStart).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(instances[0].pause).toHaveBeenCalledOnce();
+    instances[0].finish();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it('does not let the first clip’s controls pause a later digit on the same player', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const id = 'opening.welcome.01';
+    const onStart = vi.fn();
+    speak('A repeated digit.', { voiceLineId: [id, id, id], onStart });
+    await flushPromises();
+    instances[0].finish();
+    await flushPromises();
+    instances[1].finish();
+    await flushPromises();
+    const controls = onStart.mock.calls[0][0];
+    controls.pause();
+    controls.resume();
+    expect(play).toHaveBeenCalledTimes(3);
+    expect(instances[0].pause).not.toHaveBeenCalled();
+    expect(instances[0].src).toBe(voiceManifest.clips[0].path);
   });
 
   it('stops just the displaced reading and ignores cleanup from a previous control', async () => {
@@ -310,11 +404,31 @@ describe('speak', () => {
     stop();
     expect(cancelled).toHaveBeenCalledOnce();
     expect(instances[0].pause).toHaveBeenCalledOnce();
-    expect(instances[1].pause).not.toHaveBeenCalled();
-    instances[1].dispatchEvent(new Event('ended'));
+    expect(instances).toHaveLength(1);
+    instances[0].finish();
     next();
     expect(ended).toHaveBeenCalledOnce();
     expect(cancelled).toHaveBeenCalledOnce();
+  });
+
+  it('does not let a displaced announcement claim speech started by a cancellation handler', async () => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const voiceLineId = 'opening.welcome.01';
+    const onEnd = vi.fn();
+    speak('Old reading.', {
+      voiceLineId,
+      onCancel: () => { speak('New dialogue.', { voiceLineId, onEnd }); },
+    });
+    await flushPromises();
+    const announcement = speakAnnouncement('Room.', voiceLineId);
+    await flushPromises();
+    expect(announcement.pending()).toBe(false);
+    announcement.cancel();
+    expect(play).toHaveBeenCalledTimes(2);
+    instances[0].finish();
+    expect(onEnd).toHaveBeenCalledOnce();
   });
 
   it('never starts a cancelled line when the manifest arrives', async () => {
@@ -360,7 +474,8 @@ describe('speak', () => {
     const onError = vi.fn();
     speak('The refectory.', { voiceLineId: 'opening.welcome.01', onEnd, onError });
     await flushPromises();
-    instances[0].dispatchEvent(new Event('error'));
+    instances[0].canPlayType = () => 'probably';
+    instances[0].fail();
     instances[0].dispatchEvent(new Event('ended'));
     expect(synth.speak).not.toHaveBeenCalled();
     expect(onEnd).not.toHaveBeenCalled();
@@ -386,16 +501,55 @@ describe('speak', () => {
   it('tries the same performance in OGG if its MP3 cannot load', async () => {
     const synth = installBrowserSpeech();
     installManifestFetch();
-    const { instances } = installAudio();
+    const { instances, play } = installAudio();
     const onError = vi.fn();
+    const pending = Promise.withResolvers<void>();
+    // Simulate a decoder failing the MP3 before playback, then rejecting
+    // its old play promise after the replacement has already started.
+    // The OGG must remain in control of the reused player.
+    play.mockReturnValueOnce(pending.promise);
     speak('Welcome aboard.', { voiceLineId: 'opening.welcome.01', onError });
     await flushPromises();
-    Object.assign(instances[0], { error: { code: 4 }, canPlayType: () => 'probably' });
-    instances[0].dispatchEvent(new Event('error'));
+    instances[0].canPlayType = () => 'probably';
+    instances[0].fail();
     await flushPromises();
-    expect(instances[1].src).toBe(voiceManifest.clips[0].formats[1].path);
+    pending.reject(new Error('Unsupported source'));
+    await flushPromises();
+    expect(instances[0].src).toBe(voiceManifest.clips[0].formats[1].path);
     expect(synth.speak).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('handles preloads that fail before their turn with OGG support %s', async (supported) => {
+    installBrowserSpeech();
+    installManifestFetch();
+    const { instances, play } = installAudio();
+    const id = 'opening.welcome.01';
+    const onError = vi.fn();
+    const onEnd = vi.fn();
+    const activity = vi.fn();
+    const unsubscribe = onNarrationActivity(activity);
+    try {
+      speak('Two directions.', { voiceLineId: [id, id], onError, onEnd });
+      await flushPromises();
+      const preload = instances[1];
+      preload.canPlayType = () => supported ? 'probably' : '';
+      preload.error = { code: 2 };
+      preload.dispatchEvent(new Event('error'));
+      expect(onError).not.toHaveBeenCalled();
+      instances[0].finish();
+      await flushPromises();
+      if (supported) {
+        expect(preload.src).toBe(voiceManifest.clips[0].formats[1].path);
+        preload.finish();
+      }
+      expect(play).toHaveBeenCalledTimes(supported ? 2 : 1);
+      expect(onEnd).toHaveBeenCalledTimes(supported ? 1 : 0);
+      expect(onError).toHaveBeenCalledTimes(supported ? 0 : 1);
+      expect(activity.mock.calls).toEqual([[true], [false]]);
+    } finally {
+      unsubscribe();
+    }
   });
 
   it('pauses a reading in place, restores music, and cannot resume after close', async () => {
@@ -463,9 +617,12 @@ describe('speak', () => {
     await flushPromises();
     vi.useFakeTimers();
     try {
-      instances[0].dispatchEvent(new Event('ended'));
+      instances[0].finish();
       expect(play).toHaveBeenCalledOnce();
+      expect(vi.getTimerCount()).toBe(1);
       cancelSpeech();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(instances[1].src).toBe('');
       await vi.runAllTimersAsync();
       expect(play).toHaveBeenCalledOnce();
     } finally {

@@ -20,6 +20,10 @@ const config: Phaser.Types.Core.GameConfig = {
   fps: {
     target: 60,
     smoothStep: true,
+    // Phaser caps each recovery frame at 1/60 s. Its default 120 frames
+    // cost two seconds of movement after refocus on a 30 fps display.
+    // Guard the first two frames, then smooth the actual intervals.
+    panicMax: 2,
   },
   scene: [BootScene, ExploreScene, ShipScene],
   physics: {

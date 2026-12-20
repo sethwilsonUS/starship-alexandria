@@ -6,7 +6,7 @@ Original artwork for Starship Alexandria, © 2025–2026 Seth Wilson, under the 
 
 ## Using the artwork
 
-Call `preloadObjects(scene)` during Phaser preload. Use `objectKey(kind, themeId, open)` for the world sprites. They share a centered origin and a 256-pixel square canvas. The 96-unit drawings have room around the contours for smooth downscaling.
+During departure, `objectArt(theme)` supplies the shared pickups and transporter plus any clue and vault sprites for the chosen site. Use `objectKey(kind, themeId, open)` for the world sprites. They share a centered origin and a 256-pixel square canvas. The 96-unit drawings have room around the contours for smooth downscaling.
 
 - [Pickups](pickups.mjs) include the manuscript, journal, map, transporter and clues. Both `book` and `fragment` select the illuminated manuscript. A shared brass key marks clues at the eight sites with vaults. Try 60–85 display pixels for a pickup. Set the transporter under the archivist’s feet at about 140 pixels wide.
 - [Vaults](vaults.mjs) keep the same footprint when opened. Moving doors and lids reveal an empty interior, so the state is visible independently of the shift from amber to blue light.

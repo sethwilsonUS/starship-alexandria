@@ -1,3 +1,4 @@
+import { observeVoices, type VoiceWindow } from './support/voices';
 import { expect, test } from './fixtures';
 import {
   chooseTheme,
@@ -10,33 +11,10 @@ import {
   planPath,
 } from './support/game';
 
-type VoiceWindow = typeof window & {
-  playedVoices: Array<{ id: string; audio: HTMLMediaElement }>;
-  systemSpeech: string[];
-};
-
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
 test.beforeEach(async ({ page }) => {
-  // Detached Audio elements never reach the DOM. Count only local clips the
-  // browser actually started playing, excluding preloads and failed decodes.
-  await page.addInitScript(() => {
-    const log = window as VoiceWindow;
-    log.playedVoices = [];
-    log.systemSpeech = [];
-    window.speechSynthesis.speak = (utterance) => { log.systemSpeech.push(utterance.text); };
-
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      if (this.src.startsWith(location.origin + '/audio/voices/')) {
-        this.addEventListener('playing', () => {
-          const file = new URL(this.currentSrc).pathname.split('/').pop()!;
-          log.playedVoices.push({ id: file.replace(/\.(mp3|ogg)$/, ''), audio: this });
-        }, { once: true });
-      }
-      return play.call(this);
-    };
-  });
+  await page.addInitScript(observeVoices);
 });
 
 test('resume speaks the saved stop once after the audio gate and never starts a conversation', async ({ page }) => {
@@ -235,7 +213,7 @@ test('inventory starts its recorded summary automatically and stops when closed'
   ]);
   await page.keyboard.press('Escape');
   await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
-    .every(({ id, audio }) => !id.startsWith('nav.ship.inventory.') || audio.paused))).toBe(true);
+    .every(({ id, stopped }) => !id.startsWith('nav.ship.inventory.') || stopped))).toBe(true);
 });
 
 test('inventory reads the pack, charm and identified find on request with automatic narration off', async ({ page }) => {
@@ -279,17 +257,17 @@ test('the directory yields to a guided arrival, which yields to conversation', a
   await page.keyboard.press('m');
   const directory = page.getByRole('dialog', { name: 'Ship directory' });
   await expect.poll(heard).toContain('nav.ship.descriptions.archive');
-  const directions = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!.audio);
+  const directions = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!);
   await directory.getByRole('button', { name: 'Walk to Kit’s bench' }).press('Enter');
-  await expect.poll(() => directions.evaluate((audio) => audio.paused)).toBe(true);
+  await expect.poll(() => directions.evaluate((clip) => clip.stopped)).toBe(true);
   await expect.poll(heard).toContain('nav.ship.actions.talkkit');
   const spoken = await heard();
   expect(spoken).toContain('nav.ship.stops.kit');
   expect(spoken).not.toContain('story.deck.kit');
-  const arrival = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!.audio);
+  const arrival = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!);
   await page.keyboard.press('e');
   await expect(page.getByRole('dialog')).toContainText('Kit Finch');
-  await expect.poll(() => arrival.evaluate((audio) => audio.paused)).toBe(true);
+  await expect.poll(() => arrival.evaluate((clip) => clip.stopped)).toBe(true);
   expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
 });
 
@@ -324,6 +302,6 @@ test('passage directions cancel on arrival and the window description can be rep
   await page.keyboard.press('Escape');
   await expect(page.locator('#game-controls')).toBeFocused();
   await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
-    .filter(({ audio }) => !audio.paused).map(({ id }) => id))).toEqual([]);
+    .filter(({ stopped }) => !stopped).map(({ id }) => id))).toEqual([]);
   expect(await page.evaluate(() => (window as VoiceWindow).systemSpeech)).toEqual([]);
 });

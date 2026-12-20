@@ -1,32 +1,11 @@
+import { observeVoices, type VoiceWindow } from './support/voices';
 import type { Page } from '@playwright/test';
 import { expect, navigationTest as test } from './fixtures';
 import phase1B from './fixtures/phase-1b.json';
 import { launchToShip } from './support/game';
 
-type VoiceWindow = typeof window & {
-  voices: { id: string; audio: HTMLMediaElement }[];
-  systemSpeech: string[];
-};
-
 test.beforeEach(async ({ page }) => {
-  // Voices use detached Audio elements. Observe actual playback, excluding
-  // the next clip in the queue until Chromium starts decoding and playing it.
-  await page.addInitScript(() => {
-    const log = window as VoiceWindow;
-    log.voices = [];
-    log.systemSpeech = [];
-    window.speechSynthesis.speak = (utterance) => { log.systemSpeech.push(utterance.text); };
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      if (this.src.startsWith(location.origin + '/audio/voices/')) {
-        this.addEventListener('playing', () => {
-          const file = new URL(this.currentSrc).pathname.split('/').pop()!;
-          log.voices.push({ id: file.replace(/\.(mp3|ogg)$/, ''), audio: this });
-        }, { once: true });
-      }
-      return play.call(this);
-    };
-  });
+  await page.addInitScript(observeVoices);
 });
 
 test.afterEach(async ({ page }) => {
@@ -35,7 +14,7 @@ test.afterEach(async ({ page }) => {
 
 const button = (page: Page, name: string) => page.getByRole('dialog').getByRole('button', { name, exact: true });
 const select = (page: Page, name: string) => button(page, name).press('Enter', { timeout: 15_000 });
-const played = (page: Page) => page.evaluate(() => (window as VoiceWindow).voices.map(({ id }) => id));
+const played = (page: Page) => page.evaluate(() => (window as VoiceWindow).playedVoices.map(({ id }) => id));
 
 async function expectLast(page: Page, ...ids: string[]) {
   await expect.poll(async () => (await played(page)).slice(-ids.length), { timeout: 40_000 }).toEqual(ids);
@@ -58,8 +37,8 @@ async function choose(page: Page, action: string) {
 async function close(page: Page) {
   await page.keyboard.press('Escape');
   await expect(page.locator('#game-controls')).toBeFocused();
-  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).voices
-    .filter(({ audio }) => !audio.paused).map(({ id }) => id))).toEqual([]);
+  await expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices
+    .filter(({ stopped }) => !stopped).map(({ id }) => id))).toEqual([]);
 }
 
 async function resume(page: Page, narrationEnabled: boolean, masterVolume = 0.55) {
@@ -100,9 +79,9 @@ test('Venn identifies the current briefing and a change of entry cancels it befo
   await resume(page, true);
   await choose(page, 'Hear the briefing and browse the log');
   await expectLast(page, 'nav.ship.controls.latest', 'nav.ship.names.log-first', 'npc.venn.log-first');
-  const current = await page.evaluateHandle(() => (window as VoiceWindow).voices.at(-1)!.audio);
+  const current = await page.evaluateHandle(() => (window as VoiceWindow).playedVoices.at(-1)!);
   await select(page, 'The cargo register');
-  await expect.poll(() => current.evaluate(audio => audio.paused)).toBe(true);
+  await expect.poll(() => current.evaluate(clip => clip.stopped)).toBe(true);
   await expectLast(page, 'nav.ship.controls.earlier', 'nav.ship.names.log-empty', 'npc.venn.log-empty');
   await close(page);
 });
@@ -133,6 +112,24 @@ test('a muted player can read Red’s report after the handoff and manual replay
   expect(await played(page)).toEqual([]);
   await select(page, 'Play narration');
   await expect.poll(() => played(page)).toEqual(['npc.red.report']);
-  expect(await page.evaluate(() => (window as VoiceWindow).voices[0].audio.volume)).toBe(0);
+  expect(await page.evaluate(() => (window as VoiceWindow).playedVoices[0].audio.volume)).toBe(0);
+  await close(page);
+});
+
+test('rapid directory and inventory changes reuse players and leave only the final line @cross-browser', async ({ page }) => {
+  await launchToShip(page);
+  for (let i = 0; i < 3; i++) {
+    for (const [key, cue] of [['m', 'nav.ship.descriptions.archive'], ['i', 'nav.ship.inventory.intro']]) {
+      const previous = (await played(page)).length;
+      await page.keyboard.press(key);
+      await expect.poll(async () => (await played(page)).slice(previous)).toContain(cue);
+      await close(page);
+    }
+  }
+  await page.keyboard.press('k');
+  await expect(page.getByRole('dialog')).toContainText('Kit Finch');
+  await expect.poll(async () => (await played(page)).at(-1)).toMatch(/^npc\.kit\./);
+  const count = await page.evaluate(() => new Set((window as VoiceWindow).playedVoices.map(({ audio }) => audio)).size);
+  expect(count).toBeLessThanOrEqual(2);
   await close(page);
 });

@@ -1,8 +1,5 @@
-import { preloadRuins } from '../lamplight/ruins';
-import { preloadObjects } from '../lamplight/objects';
 import { preloadShip } from '../lamplight/ship';
-import { preloadCast } from '../lamplight/cast';
-import { EXPEDITION_THEMES } from '../expeditions/themes';
+import { preloadDeckCast } from '../lamplight/cast';
 import { Scene } from 'phaser';
 import { EventBridge } from '../EventBridge';
 import { useGameStore } from '@/store/gameStore';
@@ -41,10 +38,8 @@ export default class BootScene extends Scene {
     };
     this.load.on('addfile', trackImage);
     preloadGameAssets(this);
-    preloadCast(this, EXPEDITION_THEMES.library.npcIds);
+    preloadDeckCast(this);
     preloadShip(this, useGameStore.getState().savedFragmentIds.length);
-    preloadRuins(this);
-    preloadObjects(this);
     this.load.off('addfile', trackImage);
     // Phaser reports the fraction of file requests finished, including
     // failures. Decoding, catalog validation and deck setup can still follow.

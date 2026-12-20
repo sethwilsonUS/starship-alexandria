@@ -44,7 +44,8 @@ The game canvas remains mounted behind these overlays. `GameContainer` marks the
 
 The desktop canvas fills its parent. [desktopViewport](../src/game/viewport.ts) expands the 1440×864 composition on the longer axis, scaling both axes together to keep the drawing buffer within 2304×1296. Phaser updates pointer coordinates on resize. A step callback resizes the buffer before the next draw. Coarse pointers without hover retain the centered 1440×864 `FIT` view. Its three scenes share the [Lamplight artwork and effects](../src/game/lamplight/).
 
-- `BootScene` preloads local assets and typed content catalogs.
+- `BootScene` preloads the archive dome, its cast, shared assets and typed content catalogs.
+- [Destination artwork](../src/game/lamplight/destinationArt.ts) loads when a player picks an expedition, including a surprise trip. The surface archivist, survivors, objects and scenery must decode at the expected dimensions before the player moves to the transporter. A paired lighting map must match its image even in Canvas mode. Completed textures stay available across trips. A failed download leaves the player aboard with Retry and Back to deck. Cancelling a departure prevents a late result from starting it.
 - [Ship stops](../src/game/lamplight/shipStops.ts) supply the name, painted target, approach and actions for each place on deck. The directory (`M`) asks the scene for the bearings from the archivist’s feet. A guided walk ends with an announcement and waits for input. Pressing `E` runs a sole action immediately or offers the available choices. The scene rechecks the stop before using a choice. The inventory (`I`) reads supplies, equipment and story finds without changing any of them. On Earth the same keys keep their map and status meanings.
 - [ShipScene](../src/game/scenes/ShipScene.ts) owns one stay aboard across [all seven rooms](SHIP_EXPANSION.md#room-to-explore). Doors, the lift and **Whole ship** move to a [named stop](adr/0006-named-ship-stops.md), announce it and wait. **Here** walks within the current room. The [table route](../src/game/lamplight/tableRoute.ts) keeps free movement, guided walks, pointer routes and spoken aisle directions consistent around the folding table.
 - The [passage](../src/game/lamplight/passage.ts) and [rooms beyond it](../src/game/lamplight/rooms.ts) load on first entry. Switching rooms hides the previous layer and keeps the crew’s conversation counts and any pending epilogue. A failed scenery download leaves the stops and controls usable.
@@ -238,6 +239,8 @@ Every essential cue has an alternative outside the canvas. The HTML layer provid
 The browser suite runs axe against major overlays. The release checklist also includes a manual keyboard and screen-reader pass.
 
 ## Testing layers
+
+See [Measuring sustained play](PERFORMANCE.md) for silent release checks of walking speed, narration, input latency and memory across repeated expeditions.
 
 | Layer | What it protects |
 | --- | --- |

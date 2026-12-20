@@ -1,11 +1,7 @@
-import type { Scene } from 'phaser';
-import type { ThemeId } from '@/game/expeditions/types';
+import type { ExpeditionTheme, ThemeId } from '@/game/expeditions/types';
 
 const base = '/lamplight/objects/';
 const common = ['book', 'journal', 'map', 'transporter'] as const;
-const vaultSites = [
-  'scriptorium', 'cathedral', 'university', 'gardens', 'harbor', 'theatre', 'observatory', 'caravan',
-] as const satisfies readonly ThemeId[];
 
 export type ObjectKind = (typeof common)[number] | 'fragment' | 'vault' | 'clue';
 
@@ -25,15 +21,14 @@ export function siteArt(themeId: ThemeId): string {
   return base + 'site-' + themeId + '.png';
 }
 
-export function preloadObjects(scene: Scene): void {
-  const load = (kind: ObjectKind, themeId: ThemeId, open = false) => {
-    const key = objectKey(kind, themeId, open);
-    if (!scene.textures.exists(key)) scene.load.image(key, base + nameFor(kind, themeId, open) + '.png');
-  };
-  for (const kind of common) load(kind, 'scriptorium');
-  for (const id of vaultSites) {
-    load('clue', id);
-    load('vault', id);
-    load('vault', id, true);
-  }
+export function objectArt({ id, vault }: ExpeditionTheme) {
+  const picture = (kind: ObjectKind, open = false) => ({
+    key: objectKey(kind, id, open),
+    url: base + nameFor(kind, id, open) + '.png',
+    width: 256,
+    height: 256,
+  });
+  const pictures = common.map((kind) => picture(kind));
+  if (vault) pictures.push(picture('clue'), picture('vault'), picture('vault', true));
+  return pictures;
 }

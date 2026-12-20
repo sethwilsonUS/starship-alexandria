@@ -1,3 +1,4 @@
+import { observeVoices, type VoiceWindow } from './support/voices';
 import type { Page } from '@playwright/test';
 import { DEFAULT_FRAGMENT_CATALOG, EXPEDITION_THEMES } from '../src/game/expeditions/contentIndex';
 import { expect, test } from './fixtures';
@@ -7,7 +8,6 @@ import {
 
 // Keep the keyboard circuits short on software CI. The visual suite covers WebGL.
 test.use({ launchOptions: { args: ['--disable-webgl'] } });
-type VoiceWindow = typeof window & { played: string[] };
 
 const petEvents = (page: Page) =>
   page.evaluate(() => window.__launchEvents!.filter(({ name }) => name === 'haven_petted'));
@@ -22,23 +22,9 @@ const trips = [
 for (const { site, seed, person, excerpt } of trips) {
   const { title } = EXPEDITION_THEMES[site];
   test(`${title} matches the preview and brings a voiced page back without a vault`, async ({ page }) => {
-    // Only count local recordings that reached playback, including detached Audio elements.
-    await page.addInitScript(() => {
-      const played: string[] = [];
-      (window as VoiceWindow).played = played;
-      const play = HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play = function () {
-        if (this.src.startsWith(location.origin + '/audio/voices/')) {
-          this.addEventListener('playing', () => {
-            const file = new URL(this.currentSrc).pathname.split('/').pop()!;
-            played.push(file.replace(/\.(mp3|ogg)$/, ''));
-          }, { once: true });
-        }
-        return play.call(this);
-      };
-    });
+    await page.addInitScript(observeVoices);
     const expectPlayed = (id: string) =>
-      expect.poll(() => page.evaluate(() => (window as VoiceWindow).played)).toContain(id);
+      expect.poll(() => page.evaluate(() => (window as VoiceWindow).playedVoices.map(({ id }) => id))).toContain(id);
     const close = async () => {
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toBeHidden();
@@ -97,7 +83,7 @@ for (const { site, seed, person, excerpt } of trips) {
       // can play the invitation earlier, so require it again after reading.
       await expectInteractionPrompt(page, /Pet Haven/);
       await expect.poll(() => page.evaluate(() => {
-        const { played } = window as VoiceWindow;
+        const played = (window as VoiceWindow).playedVoices.map(({ id }) => id);
         return played.slice(played.lastIndexOf('story.journal-library-haven.0') + 1);
       })).toContain('nav.pet');
       expect(await petEvents(page)).toEqual([]);
@@ -128,7 +114,7 @@ for (const { site, seed, person, excerpt } of trips) {
       const prompt = await expectInteractionPrompt(page, /Pet Haven/);
       await prompt.getByRole('button', { name: /Pet Haven/ }).click();
       await expect.poll(() => page.evaluate(() =>
-        (window as VoiceWindow).played.filter((id) => id === 'nav.petted').length,
+        (window as VoiceWindow).playedVoices.filter(({ id }) => id === 'nav.petted').length,
       )).toBe(2);
       expect(await petEvents(page)).toEqual([{ name: 'haven_petted' }]);
       await expect(page.locator('#game-controls')).toBeFocused();

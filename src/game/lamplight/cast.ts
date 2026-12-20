@@ -55,11 +55,11 @@ export function castSheet(id: string) {
 }
 
 /** All 192px squares share a foot pivot at (96, 172). */
-export function preloadCast(scene: Scene, survivors: readonly string[] = SURVIVORS): void {
+export function preloadDeckCast(scene: Scene): void {
   if (!scene.textures.exists(DECK_ARCHIVIST_KEY)) {
     scene.load.spritesheet(DECK_ARCHIVIST_KEY, ROOT + 'deck-archivist.webp', { frameWidth: 192, frameHeight: 192 });
   }
-  for (const id of ['archivist', ...survivors, BOOKBINDER_ID, FELIX_ID]) {
+  for (const id of [BOOKBINDER_ID, FELIX_ID]) {
     const { key, url, frame } = castSheet(id);
     if (!scene.textures.exists(key)) scene.load.spritesheet(key, url, frame);
   }
