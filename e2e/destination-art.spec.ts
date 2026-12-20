@@ -48,13 +48,18 @@ test('@cross-browser ship tours leave surface artwork untouched until departure'
 test('@cross-browser a damaged normal map offers a keyboard retry for the same school trip', async ({ page }) => {
   let attempts = 0;
   let atlas = 0;
+  let release!: () => void;
+  const retry = new Promise<void>((resolve) => { release = resolve; });
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/lamplight/ruins/neighborhoods.webp') atlas++;
   });
   await page.route((url) => url.pathname === '/lamplight/ruins/neighborhoods-normal.webp', async (route) => {
     if (++attempts === 1) {
       await route.fulfill({ status: 200, contentType: 'image/webp', body: 'invalid image' });
-    } else await route.continue();
+    } else {
+      await retry;
+      await route.continue();
+    }
   });
   await launchToShip(page, { seed: 'theme-school' });
   await visit(page, 'Captain’s station');
@@ -73,7 +78,17 @@ test('@cross-browser a damaged normal map offers a keyboard retry for the same s
   await expect(failed.getByRole('button', { name: 'Back to deck' })).toBeVisible();
   expect(await page.evaluate(save)).toBe(before);
   expect(await page.evaluate(() => Boolean(window.__STARSHIP_E2E__))).toBe(false);
-  await page.keyboard.press('Enter');
+  try {
+    await page.keyboard.press('Enter');
+    await expect(failed.getByRole('status')).toContainText('Loading scenery');
+    await page.keyboard.press('Tab');
+    const back = failed.getByRole('button', { name: 'Back to deck' });
+    await expect(back).toBeFocused();
+    await page.waitForTimeout(220); // The 150 ms first-departure delay must not steal focus on Retry.
+    await expect(back).toBeFocused();
+  } finally {
+    release();
+  }
   await page.waitForFunction(() => window.__STARSHIP_E2E__?.inputReady);
   const world = await readSnapshot(page);
   expect(world.themeId).toBe('school');

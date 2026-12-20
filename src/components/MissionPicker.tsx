@@ -86,8 +86,10 @@ function Picker({ page, setPage }: { page: number; setPage: (page: number) => vo
     playUiCue('confirm');
     // On Retry, remove the old alert right away so a second fast failure
     // gets its own announcement. Keep fast first departures quiet.
-    if (trip?.failed) setTrip({ theme: themeId, failed: false });
-    const timer = window.setTimeout(() => setTrip({ theme: themeId, failed: false }), 150);
+    const loading = { theme: themeId, failed: false };
+    if (trip?.failed) setTrip(loading);
+    // Only announce and focus once, even if a retry takes longer than 150 ms.
+    const timer = window.setTimeout(() => setTrip((current) => current ?? loading), 150);
     attempt.current = timer;
     const complete = (ready: boolean) => {
       if (attempt.current !== timer || useGameStore.getState().session.gamePhase !== 'mission-select') return;

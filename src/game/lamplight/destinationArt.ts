@@ -143,7 +143,13 @@ export class DestinationArt {
     const retry = this.retries.get(url) ?? 0;
     const image = new Image();
     const request = new Promise<HTMLImageElement>((resolve, reject) => {
+      const cleanup = () => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+      };
       const cancel = () => {
+        // A stalled decode may never settle, even after removing its source.
+        cleanup();
         image.removeAttribute('src');
         reject(new Error('Image load interrupted: ' + url));
       };
@@ -156,10 +162,7 @@ export class DestinationArt {
         if (image.naturalWidth !== width || image.naturalHeight !== height) {
           reject(new Error('Unexpected image dimensions: ' + url));
         } else resolve(image);
-      }, reject).finally(() => {
-        clearTimeout(timer);
-        signal.removeEventListener('abort', cancel);
-      });
+      }, reject).finally(cleanup);
     }).catch((error) => {
       // Leave a successfully decoded companion available for a Retry.
       this.images.delete(url);

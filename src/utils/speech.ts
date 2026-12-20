@@ -67,6 +67,8 @@ export function unlockAudioSystem(): void {
   if (context?.state === 'suspended') void context.resume().catch(() => {});
 }
 
+/** Only single-recording book readings pause and resume. Other controls
+ * stop or replay their entire sequence. */
 export interface ReadingControls {
   pause: () => void;
   resume: () => void;
@@ -128,15 +130,21 @@ export function tryPlayIntercom(lineId: string, onStart: (durationMs: number) =>
   };
 }
 
+function startSpeech(text: string, options: SpeakOptions): number | undefined {
+  if (!audioUnlocked || (!ttsEnabled && !options.manualPlayback) || !text.trim()) return;
+  const requestId = ++speechRequestId;
+  cancelCurrentPlayback();
+  // The displaced control can start a newer request during cancellation.
+  if (requestId !== speechRequestId) return;
+  onPlaybackCancelled = options.onCancel;
+  void speakLocalVoiceLine(requestId, options);
+  return requestId;
+}
+
 /** The returned cleanup owns only this request, even if a new line starts
  * before the previous control or proximity prompt leaves the screen. */
 export function speak(text: string, options: SpeakOptions): () => void {
-  if (!audioUnlocked || (!ttsEnabled && !options.manualPlayback) || !text.trim()) return () => {};
-  const requestId = ++speechRequestId;
-  cancelCurrentPlayback();
-  if (requestId !== speechRequestId) return () => {};
-  onPlaybackCancelled = options.onCancel;
-  void speakLocalVoiceLine(requestId, options);
+  const requestId = startSpeech(text, options);
   return () => {
     if (requestId === speechRequestId) cancelSpeech();
   };
@@ -144,13 +152,11 @@ export function speak(text: string, options: SpeakOptions): () => void {
 
 /** Track a whole announcement, including the wait for its first recording. */
 export function speakAnnouncement(text: string, voiceLineId: SpeakOptions['voiceLineId']) {
-  const previous = speechRequestId;
   let finished = false;
   const finish = () => { finished = true; };
-  speak(text, { voiceLineId, onEnd: finish, onError: finish });
-  const id = speechRequestId;
+  const id = startSpeech(text, { voiceLineId, onEnd: finish, onError: finish });
   // A new line or a change in settings can cancel playback without an end event.
-  const pending = () => previous !== id && !finished && id === speechRequestId;
+  const pending = () => !finished && id === speechRequestId;
   return {
     pending,
     cancel: () => { if (pending()) cancelSpeech(); },
@@ -267,6 +273,9 @@ async function speakLocalVoiceLine(requestId: number, options: SpeakOptions): Pr
     activeVoice = { audio, release };
     audio.addEventListener('error', onError);
     audio.addEventListener('ended', onEnded);
+    // A preload may have failed while the previous clip was playing, before
+    // we started listening. Some network errors leave play() pending.
+    if (audio.error) return failed();
     try {
       await audio.play();
     } catch {
