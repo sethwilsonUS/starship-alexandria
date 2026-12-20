@@ -182,13 +182,26 @@ describe('destination artwork', () => {
     expect(cache.size).toBe(destinationArt('gardens', []).length);
   });
 
+  it('drops a stalled request’s abort listener once it times out', async () => {
+    vi.useFakeTimers();
+    const { art, aborted } = harness((url) => url.endsWith('/orangery.webp')
+      ? new Promise(() => {}) : Promise.resolve());
+    const failure = expect(art.prepare('gardens', [])).rejects.toThrow('interrupted');
+    await vi.advanceTimersByTimeAsync(15_001);
+    await failure;
+    art.destroy();
+    expect(aborted).toEqual(['/lamplight/ruins/orangery.webp']);
+  });
+
   it('never registers a pending pair after scene shutdown', async () => {
+    vi.useFakeTimers();
     const { art, cache, aborted } = harness(() => new Promise(() => {}));
     const failure = expect(art.prepare('theatre', [])).rejects.toThrow('interrupted');
     art.destroy();
     await failure;
     expect(aborted).toContain('/lamplight/ruins/journeys-normal.png');
     expect(aborted).toContain('/lamplight/cast/archivist-sheet.webp');
+    expect(vi.getTimerCount()).toBe(0);
     expect(cache.size).toBe(0);
   });
 });
