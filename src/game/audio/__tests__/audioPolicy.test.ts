@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGameStore } from '@/store/gameStore';
 import {
@@ -7,6 +8,8 @@ import {
   resolveAudioPolicy,
   startAmbience,
   stopAmbience,
+  startMusic,
+  stopMusic,
 } from '../AudioDirector';
 import { ASSET_KEYS } from '@/game/assets/assetManifest';
 
@@ -70,9 +73,10 @@ function createAudioHarness(options: { deferFades?: boolean; soundCount?: number
       if (options.deferFades) fadeCallbacks.push(config.callback);
       else config.callback();
     }
-    return {};
+    return { remove: vi.fn() };
   });
   const scene = {
+    events: new EventEmitter(),
     cache: { audio: { exists: vi.fn(() => true) } },
     sound: {
       add: vi.fn(() => sounds[soundIndex++] ?? sounds.at(-1)),
@@ -368,6 +372,68 @@ describe('active ambience policy', () => {
 
     expect(addCallCount).toBe(2);
     expect(replacementPlayCallCount).toBe(1);
+  });
+});
+
+describe('loop lifetime across expeditions', () => {
+  beforeEach(() => {
+    const { settings, session } = useGameStore.getState();
+    useGameStore.setState({
+      settings: { ...settings, narrationEnabled: false, ambienceEnabled: true, musicEnabled: true, masterVolume: 0.8 },
+      session: { ...session, audioUnlocked: true },
+    });
+    return () => useGameStore.setState({ settings, session });
+  });
+
+  it.each([0, 4, 14])('retires outgoing audio when the scene closes after %i fade steps', steps => {
+    const deck = createAudioHarness({ soundCount: 2 });
+    const earth = createAudioHarness({ deferFades: true });
+    startAmbience(deck.scene, 'engine');
+    startMusic(deck.scene, 'music');
+    startAmbience(earth.scene, 'ruins');
+    stopMusic(earth.scene);
+
+    // The incoming bed, outgoing bed and outgoing music each get a timer.
+    const callbacks = new Set(earth.fadeCallbacks);
+    for (let i = 0; i < steps; i++) callbacks.forEach(tick => tick());
+    earth.scene.events.emit('shutdown');
+    const releases = deck.sounds.map(sound => sound.destroy.mock.calls.length);
+    const replacement = createAudioHarness({ soundCount: 2 });
+    startAmbience(replacement.scene, 'engine');
+    startMusic(replacement.scene, 'music');
+    earth.fadeCallbacks.forEach(tick => tick());
+    try {
+      expect(releases).toEqual([1, 1]);
+      for (const old of [...deck.sounds, earth.sound]) {
+        expect(old.stop).toHaveBeenCalledOnce();
+        expect(old.destroy).toHaveBeenCalledOnce();
+      }
+      for (const live of replacement.sounds) {
+        expect(live.isPlaying).toBe(true);
+        expect(live.destroy).not.toHaveBeenCalled();
+      }
+      expect(earth.scene.events.listenerCount('shutdown')).toBe(0);
+    } finally {
+      stopAmbience(replacement.scene);
+      stopMusic(replacement.scene);
+    }
+  });
+
+  it('keeps a muted replacement silent and restores only the requested bed', () => {
+    const deck = createAudioHarness();
+    const earth = createAudioHarness({ deferFades: true });
+    startAmbience(deck.scene, 'engine');
+    useGameStore.getState().actions.setMasterVolume(0);
+    startAmbience(earth.scene, 'ruins');
+    useGameStore.getState().actions.setMasterVolume(0.8);
+    earth.fadeCallbacks.forEach(tick => tick());
+    try {
+      expect(deck.sound.resume).not.toHaveBeenCalled();
+      expect(deck.sound.destroy).toHaveBeenCalledOnce();
+      expect(earth.sound.play).toHaveBeenCalledOnce();
+    } finally {
+      stopAmbience(deck.scene);
+    }
   });
 });
 

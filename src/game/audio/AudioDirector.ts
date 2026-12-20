@@ -37,7 +37,7 @@ type SoundBackendState = {
 
 let visibilityListenerInstalled = false;
 let policyListenerInstalled = false;
-const fadeGenerations = new WeakMap<VolumeSound, number>();
+const fades = new WeakMap<VolumeSound, () => void>();
 
 /** While narration speaks, the loop channels sit back at this fraction. */
 const NARRATION_DUCK_FACTOR = 0.35;
@@ -117,7 +117,6 @@ interface LoopChannel {
   start(scene: Phaser.Scene, key: string): void;
   stop(scene: Phaser.Scene): void;
   syncPolicy(): void;
-  handleVisibility(hidden: boolean): void;
   input(scene: Phaser.Scene): GainNode | undefined;
 }
 
@@ -125,27 +124,18 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
   let current: (VolumeSound & { muteNode?: GainNode }) | null = null;
   let currentKey: string | null = null;
   let requested: { scene: Phaser.Scene; key: string } | null = null;
-  let pausedForVisibility = false;
   const activeSounds = new Set<VolumeSound>();
 
   const targetVolume = () =>
     quietViews ? 0 : selectVolume(currentPolicy()) * volumeScale * (narrationDucked ? NARRATION_DUCK_FACTOR : 1);
 
-  const detachIfCurrent = (sound: VolumeSound) => {
-    if (sound !== current) return;
-    current = null;
-    currentKey = null;
-  };
-
-  /** Fade-failure teardown: detach if live and always release the retained entry. */
-  const releaseFailedSound = (sound: VolumeSound) => {
-    detachIfCurrent(sound);
-    activeSounds.delete(sound);
-  };
-
   const destroySound = (sound: VolumeSound) => {
+    if (!activeSounds.delete(sound)) return;
+    if (sound === current) {
+      current = null;
+      currentKey = null;
+    }
     cancelFade(sound);
-    activeSounds.delete(sound);
     try {
       sound.stop();
     } catch {
@@ -163,16 +153,15 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
     installVisibilityListener();
     installPolicyListener();
     const volume = targetVolume();
-    if (volume <= 0 || (typeof document !== 'undefined' && document.hidden)) return;
+    if (volume <= 0 || (typeof document !== 'undefined' && document.hidden)) {
+      // The next unmute must start the requested bed, even when the scene
+      // changed while silent and there was no audible crossfade.
+      if (current && currentKey !== key) destroySound(current);
+      return;
+    }
 
     if (current && currentKey === key) {
-      if (!safeSetVolume(current, volume)) {
-        destroySound(current);
-        current = null;
-        currentKey = null;
-        return;
-      }
-      if (current.isPaused) current.resume();
+      syncPolicy();
       return;
     }
 
@@ -200,14 +189,8 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
       currentKey = previousKey;
       return;
     }
-    fadeSound(scene, next, volume, 700, undefined, releaseFailedSound);
-    if (previous) {
-      fadeSound(scene, previous, 0, 500, () => {
-        if (previous !== current) {
-          destroySound(previous);
-        }
-      }, releaseFailedSound);
-    }
+    fadeSound(scene, next, volume, 700, destroySound);
+    if (previous) fadeSound(scene, previous, 0, 500, destroySound);
   };
 
   const stop = (scene: Phaser.Scene) => {
@@ -216,25 +199,15 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
     if (!sound) return;
     current = null;
     currentKey = null;
-    fadeSound(scene, sound, 0, 350, () => {
-      destroySound(sound);
-    }, releaseFailedSound);
+    fadeSound(scene, sound, 0, 350, destroySound);
   };
 
   const syncPolicy = () => {
     const sound = current;
     const volume = targetVolume();
     const hidden = typeof document !== 'undefined' && document.hidden;
-    if (!sound) {
-      if (volume > 0 && !hidden && requested) {
-        const { scene, key } = requested;
-        start(scene, key);
-      }
-      return;
-    }
     for (const outgoing of activeSounds) {
       if (outgoing === sound) continue;
-      cancelFade(outgoing);
       safeSetVolume(outgoing, 0);
       try {
         if (outgoing.isPlaying) outgoing.pause();
@@ -243,66 +216,36 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
       }
       destroySound(outgoing);
     }
+    if (!sound) {
+      if (volume > 0 && !hidden && requested) {
+        const { scene, key } = requested;
+        start(scene, key);
+      }
+      return;
+    }
     cancelFade(sound);
     if (volume <= 0 || hidden) {
       if (!safeSetVolume(sound, 0)) {
         destroySound(sound);
-        current = null;
-        currentKey = null;
         return;
       }
       try {
         if (sound.isPlaying) sound.pause();
       } catch {
-        // A scene can disappear while a persisted preference is being applied.
+        destroySound(sound);
       }
       return;
     }
 
     if (!safeSetVolume(sound, volume)) {
       destroySound(sound);
-      current = null;
-      currentKey = null;
       return;
     }
     try {
       if (sound.isPaused) sound.resume();
     } catch {
-      // A destroyed backend is treated as silence.
+      destroySound(sound);
     }
-  };
-
-  const handleVisibility = (hidden: boolean) => {
-    const sound = current;
-    if (hidden) {
-      if (!sound) return;
-      try {
-        pausedForVisibility = sound.isPlaying;
-        if (pausedForVisibility) sound.pause();
-      } catch {
-        // A dead backend has nothing left to pause; drop it so the other
-        // channel keeps working.
-        releaseFailedSound(sound);
-        pausedForVisibility = false;
-      }
-      return;
-    }
-    if (requested && requested.key !== currentKey) {
-      pausedForVisibility = false;
-      const { scene, key } = requested;
-      start(scene, key);
-      return;
-    }
-    if (!sound) {
-      syncPolicy();
-      return;
-    }
-    try {
-      if (pausedForVisibility && targetVolume() > 0) sound.resume();
-    } catch {
-      releaseFailedSound(sound);
-    }
-    pausedForVisibility = false;
   };
 
   function input(scene: Phaser.Scene) {
@@ -310,7 +253,7 @@ function createLoopChannel(volumeScale: number, selectVolume: (policy: ReturnTyp
     return current.muteNode;
   }
 
-  return { start, stop, syncPolicy, handleVisibility, input };
+  return { start, stop, syncPolicy, input };
 }
 
 const ambienceChannel = createLoopChannel(0.18, (policy) => policy.ambienceVolume);
@@ -371,51 +314,44 @@ function fadeSound(
   sound: VolumeSound,
   target: number,
   durationMs: number,
-  onComplete?: () => void,
-  onBackendFailure?: (sound: VolumeSound) => void,
+  destroySound: (sound: VolumeSound) => void,
 ): void {
-  if (!hasUsableVolumeBackend(sound)) {
-    onBackendFailure?.(sound);
-    safelyDestroySound(sound);
-    onComplete?.();
-    return;
-  }
-  let start = 0;
+  cancelFade(sound);
+  if (!hasUsableVolumeBackend(sound)) return destroySound(sound);
+  let start: number;
   try {
     start = Number.isFinite(sound.volume) ? sound.volume : 0;
   } catch {
-    onBackendFailure?.(sound);
-    safelyDestroySound(sound);
-    onComplete?.();
-    return;
+    return destroySound(sound);
   }
+
+  // Sounds live on the game, but the clock driving a fade belongs to a
+  // scene. If its clock goes away, the last tick will never release the
+  // outgoing sound. Preserve the current bed for the next crossfade.
+  let timer: Phaser.Time.TimerEvent | undefined;
+  const cancel = () => {
+    fades.delete(sound);
+    scene.events.off('shutdown', finish);
+    timer?.remove(false);
+  };
+  const finish = () => {
+    if (fades.get(sound) !== cancel) return;
+    cancel();
+    if (target === 0) destroySound(sound);
+  };
+  fades.set(sound, cancel);
+  scene.events.once('shutdown', finish);
+
   const steps = 14;
   let step = 0;
-  let failed = false;
-  const generation = (fadeGenerations.get(sound) ?? 0) + 1;
-  fadeGenerations.set(sound, generation);
-  scene.time.addEvent({
+  timer = scene.time.addEvent({
     delay: durationMs / steps,
     repeat: steps - 1,
     callback: () => {
-      if (failed || fadeGenerations.get(sound) !== generation) return;
-      if (!hasUsableVolumeBackend(sound)) {
-        failed = true;
-        onBackendFailure?.(sound);
-        safelyDestroySound(sound);
-        onComplete?.();
-        return;
-      }
-      step += 1;
-      const progress = step / steps;
-      if (!safeSetVolume(sound, start + (target - start) * progress)) {
-        failed = true;
-        onBackendFailure?.(sound);
-        safelyDestroySound(sound);
-        onComplete?.();
-        return;
-      }
-      if (step === steps) onComplete?.();
+      if (fades.get(sound) !== cancel) return;
+      const volume = start + (target - start) * (++step / steps);
+      if (!safeSetVolume(sound, volume)) return destroySound(sound);
+      if (step === steps) finish();
     },
   });
 }
@@ -438,23 +374,8 @@ function hasUsableVolumeBackend(sound: VolumeSound): boolean {
   return !('volumeNode' in backend) || backend.volumeNode !== null;
 }
 
-/** Fade-path teardown for sounds whose backend failed mid-flight. */
-function safelyDestroySound(sound: VolumeSound): void {
-  cancelFade(sound);
-  try {
-    sound.stop();
-  } catch {
-    // The backend was never fully initialized.
-  }
-  try {
-    sound.destroy();
-  } catch {
-    // Nothing further to release.
-  }
-}
-
 function cancelFade(sound: VolumeSound): void {
-  fadeGenerations.set(sound, (fadeGenerations.get(sound) ?? 0) + 1);
+  fades.get(sound)?.();
 }
 
 function installPolicyListener(): void {
@@ -476,6 +397,6 @@ function installVisibilityListener(): void {
   if (visibilityListenerInstalled || typeof document === 'undefined') return;
   visibilityListenerInstalled = true;
   document.addEventListener('visibilitychange', () => {
-    for (const channel of loopChannels) channel.handleVisibility(document.hidden);
+    for (const channel of loopChannels) channel.syncPolicy();
   });
 }
