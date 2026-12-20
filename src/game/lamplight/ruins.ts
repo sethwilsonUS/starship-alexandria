@@ -19,7 +19,9 @@ import { isJourney, JourneyScenery } from './journeys';
 import { skylight } from './skylight';
 import { scatterRemnants } from './afterRain';
 import { addHorizon } from './ruinsHorizon';
-import { JOURNEYS, ORANGERY, usesJourneyAtlas } from './destinationArt';
+import {
+  AFTERMATH, ATLAS, DAPPLE, JOURNEYS, NEIGHBORHOODS, ORANGERY, POOL, TRACES, sunlight, usesJourneyAtlas,
+} from './destinationArt';
 import { clearTraces, planTraces, poolReflections, traceFrames, WATER_FRAMES } from './ruinsTraces';
 import { journeyWeather } from './journeyWeather';
 
@@ -32,50 +34,6 @@ export interface RuinLayer {
   castLights: RuinLight[];
   update?(time: number, reduced: boolean, counting?: boolean): void;
   destroy(): void;
-}
-
-const ATLAS = 'lamplight-ruins';
-const AFTERMATH = 'lamplight-aftermath';
-const NEIGHBORHOODS = 'lamplight-neighborhoods';
-const sunlight: Partial<
-  Record<GeneratedExpedition['themeId'], [alpha: number, angle: number, width: number]>
-> = {
-  scriptorium: [0.15, -0.34, 435],
-  cathedral: [0.12, 0.34, 480],
-  university: [0.19, -0.53, 682],
-  gardens: [0.19, -0.35, 649],
-  caravan: [0.17, -0.43, 730],
-  school: [0.21, -0.49, 638],
-  library: [0.16, 0.32, 624],
-};
-
-const TRACES = 'lamplight-traces';
-const DAPPLE = 'lamplight-dapple';
-const POOL = 'lamplight-rainpool';
-
-export function preloadRuins(scene: Phaser.Scene): void {
-  if (!scene.textures.exists(TRACES))
-    scene.load.image(TRACES, ['/lamplight/ruins/traces.webp', '/lamplight/ruins/traces-normal.webp']);
-  if (!scene.textures.exists(DAPPLE))
-    scene.load.spritesheet(DAPPLE, '/lamplight/ruins/dapple.webp', {
-      frameWidth: 112,
-      frameHeight: 112,
-      endFrame: 99,
-    });
-  if (!scene.textures.exists(POOL))
-    scene.load.spritesheet(POOL, '/lamplight/ruins/rainpool.webp', {
-      frameWidth: 160,
-      frameHeight: 80,
-      endFrame: 95,
-    });
-  for (const [key, texture] of [
-    [ATLAS, 'archive'],
-    [AFTERMATH, 'aftermath'],
-    [NEIGHBORHOODS, 'neighborhoods'],
-  ]) {
-    if (scene.textures.exists(key)) continue;
-    scene.load.image(key, [`/lamplight/ruins/${texture}.webp`, `/lamplight/ruins/${texture}-normal.webp`]);
-  }
 }
 
 // Only the atlas coordinates use physical texels. Keep the projected

@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXPEDITION_THEMES, EXPEDITION_THEME_IDS, type ThemeId } from '../../expeditions';
 import { DestinationArt, destinationArt, JOURNEYS } from '../destinationArt';
-import { preloadCast } from '../cast';
 import manifest from '../../../../public/lamplight/ruins/manifest.json';
+import objects from '../../../../public/lamplight/objects/manifest.json';
 import castManifest from '../../../../public/lamplight/cast/manifest.json';
 
 const dimensions = new Map<string, { width?: number; height?: number }>([
   ...manifest.assets.map((asset) => [asset.file.slice('public'.length), asset] as const),
+  ...objects.assets.map((asset) => ['/lamplight/objects/' + asset.file, asset] as const),
   ...castManifest.assets.map((asset) => ['/lamplight/cast/' + asset.file, asset] as const),
 ]);
 const survivors = (theme: ThemeId) => EXPEDITION_THEMES[theme].npcIds;
@@ -57,33 +58,51 @@ describe('destination artwork', () => {
     const { requests } = harness();
     const pictures = destinationArt(theme, survivors(theme));
     const files = pictures.flatMap(({ url, normal }) => normal ? [url, normal] : [url]);
-    const expected = survivors(theme).map((id) => '/lamplight/cast/' + id + '-sheet.webp');
+    const expected = ['archivist', ...survivors(theme)].map((id) => '/lamplight/cast/' + id + '-sheet.webp');
+    for (const name of ['book', 'journal', 'map', 'transporter']) expected.push('/lamplight/objects/' + name + '.png');
+    if (EXPEDITION_THEMES[theme].vault) {
+      for (const name of ['clue-' + theme, 'vault-' + theme, 'vault-' + theme + '-open']) {
+        expected.push('/lamplight/objects/' + name + '.png');
+      }
+    }
+    const atlases = ['archive', 'traces', 'aftermath'];
+    if (['school', 'library', 'depot', 'rec'].includes(theme)) atlases.push('neighborhoods');
+    for (const atlas of atlases) {
+      expected.push('/lamplight/ruins/' + atlas + '.webp', '/lamplight/ruins/' + atlas + '-normal.webp');
+    }
+    if (['scriptorium', 'cathedral', 'university', 'gardens', 'caravan', 'school', 'library'].includes(theme)) {
+      expected.push('/lamplight/ruins/dapple.webp');
+    }
+    if (['cathedral', 'gardens', 'harbor', 'theatre', 'school', 'rec', 'depot'].includes(theme)) {
+      expected.push('/lamplight/ruins/rainpool.webp');
+    }
     if (['harbor', 'theatre', 'caravan', 'observatory', 'school'].includes(theme)) {
       expected.push('/lamplight/ruins/journeys.png', '/lamplight/ruins/journeys-normal.png');
     }
     if (theme === 'gardens') expected.push('/lamplight/ruins/orangery.webp');
     if (theme === 'harbor') expected.push('/lamplight/ruins/quay.webp');
     if (theme === 'observatory') expected.push('/lamplight/ruins/summit.webp');
-    expect(files).toEqual(expected);
+    expect(files.sort()).toEqual(expected.sort());
     expect(requests).toEqual([]);
-    for (const { url, normal, width, height } of pictures) {
+    for (const { url, normal, width, height, frame } of pictures) {
       expect(dimensions.get(url)).toMatchObject({ width, height });
       if (normal) expect(dimensions.get(normal)).toMatchObject({ width, height });
+      if (frame) {
+        expect(width % frame.frameWidth).toBe(0);
+        expect(height % frame.frameHeight).toBe(0);
+      }
     }
   });
 
-  it('has all the East Branch cast at boot and queues nothing else for that trip', async () => {
-    const { art, requests, cache } = harness();
-    const spritesheet = vi.fn((key: string, url: string) => {
-      cache.set(key, { source: [dimensions.get(url)], dataSource: [] });
-    });
-    preloadCast({ textures: { exists: () => false }, load: { spritesheet } } as unknown as Phaser.Scene, survivors('library'));
-    expect([...cache.keys()].sort()).toEqual([
-      'lamplight-archivist', 'lamplight-deck-archivist', 'lamplight-felix',
-      'lamplight-june', 'lamplight-kit', 'lamplight-walter',
-    ]);
+  it('repairs an incomplete shared neighborhood normal map on the next trip', async () => {
+    const { art, cache, requests } = harness();
     await art.prepare('library', survivors('library'));
-    expect(requests).toEqual([]);
+    const texture = cache.get('lamplight-neighborhoods')!;
+    texture.dataSource = [{ width: 1, height: 1 }];
+    requests.length = 0;
+    await art.prepare('library', survivors('library'));
+    expect(requests.sort()).toEqual(['/lamplight/ruins/neighborhoods-normal.webp', '/lamplight/ruins/neighborhoods.webp']);
+    expect(cache.get('lamplight-neighborhoods')?.dataSource[0]).toMatchObject({ width: 2048, height: 896 });
   });
 
   it('shares in-flight downloads across the theatre and school, including duplicate clicks', async () => {
@@ -96,14 +115,16 @@ describe('destination artwork', () => {
       art.prepare('theatre', survivors('theatre')),
     ]);
     expect(cache.size).toBe(0);
-    expect(requests).toHaveLength(6);
+    const sites: ThemeId[] = ['school', 'theatre'];
+    const expected = new Map(sites.flatMap((theme) =>
+      destinationArt(theme, survivors(theme)).map((picture) => [picture.key, picture] as const)));
+    const urls = [...expected.values()].flatMap(({ url, normal }) => normal ? [url, normal] : [url]);
+    expect(requests.sort()).toEqual(urls.sort());
     release();
     await pending;
     await art.prepare('school', survivors('school'));
-    await art.prepare('caravan', []);
-    expect(requests).toHaveLength(6);
-    expect(addImage).toHaveBeenCalledTimes(1);
-    expect(addSpriteSheet).toHaveBeenCalledTimes(4);
+    expect(requests.sort()).toEqual(urls.sort());
+    expect(addImage.mock.calls.length + addSpriteSheet.mock.calls.length).toBe(expected.size);
     expect(cache.get(JOURNEYS)?.dataSource).toHaveLength(1);
   });
 
@@ -115,10 +136,9 @@ describe('destination artwork', () => {
     await expect(art.prepare('theatre', [])).rejects.toThrow('decode failed');
     expect(cache.has(JOURNEYS)).toBe(false);
     failed = false;
+    requests.length = 0;
     await art.prepare('theatre', []);
-    expect(requests).toEqual([
-      '/lamplight/ruins/journeys.png', '/lamplight/ruins/journeys-normal.png', '/lamplight/ruins/journeys-normal.png',
-    ]);
+    expect(requests).toEqual(['/lamplight/ruins/journeys-normal.png']);
     expect(cache.get(JOURNEYS)?.dataSource).toHaveLength(1);
   });
 
@@ -136,14 +156,14 @@ describe('destination artwork', () => {
     expect(cache.size).toBe(0);
     width.mockRestore();
     await art.prepare('gardens', []);
-    expect(cache.size).toBe(1);
+    expect(cache.size).toBe(destinationArt('gardens', []).length);
   });
 
   it('bounds a stalled request, ignores its late completion and lets a new attempt succeed', async () => {
     vi.useFakeTimers();
     let release!: () => void;
     let stall = true;
-    const { art, cache, aborted } = harness(() => stall
+    const { art, cache, aborted } = harness((url) => stall && url.endsWith('/orangery.webp')
       ? new Promise<void>((resolve) => { release = resolve; })
       : Promise.resolve());
     const failure = expect(art.prepare('gardens', [])).rejects.toThrow('interrupted');
@@ -152,10 +172,10 @@ describe('destination artwork', () => {
     expect(aborted).toEqual(['/lamplight/ruins/orangery.webp']);
     release();
     await Promise.resolve();
-    expect(cache.size).toBe(0);
+    expect(cache.has('lamplight-orangery')).toBe(false);
     stall = false;
     await art.prepare('gardens', []);
-    expect(cache.size).toBe(1);
+    expect(cache.size).toBe(destinationArt('gardens', []).length);
   });
 
   it('never registers a pending pair after scene shutdown', async () => {
@@ -163,7 +183,8 @@ describe('destination artwork', () => {
     const failure = expect(art.prepare('theatre', [])).rejects.toThrow('interrupted');
     art.destroy();
     await failure;
-    expect(aborted).toHaveLength(2);
+    expect(aborted).toContain('/lamplight/ruins/journeys-normal.png');
+    expect(aborted).toContain('/lamplight/cast/archivist-sheet.webp');
     expect(cache.size).toBe(0);
   });
 });
